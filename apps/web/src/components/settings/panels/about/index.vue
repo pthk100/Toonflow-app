@@ -1,7 +1,7 @@
 <template>
   <div class="about">
     <div class="brand">
-      <div class="brandMark"><img class="brandLogo" :src="logoUrl" alt="Toonflow Logo" /></div>
+      <div class="brandMark"><img class="brandLogo" :src="logoUrl" alt="MyMyPanda" /></div>
       <div class="brandInfo">
         <h3>Toonflow</h3>
         <div class="brandMeta">
@@ -137,7 +137,7 @@
           :persistent="false"
           @update:visible="(visible) => setSponsorVisible(sponsor.id, visible)">
           <template #reference>
-            <button class="sponsorEntry" type="button" :aria-label="`查看 ${sponsor.name} 详情`">
+            <button class="sponsorEntry" type="button" :aria-label="`View ${sponsor.name} details`">
               <span v-if="sponsor.logoUrl" class="sponsorLogo"><img :src="sponsor.logoUrl" :alt="`${sponsor.name} logo`" /></span>
               <span class="sponsorName">{{ sponsor.name }}</span>
             </button>
@@ -237,7 +237,7 @@ import {
   IconBrandWechat,
   IconQrcode,
 } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
+import logoUrl from "@toonflow/assets/mymypanda-logo.png";
 import type { Sponsor } from "@toonflow/server/channel";
 import http from "@/lib/http";
 import { saveSettings } from "@/stores/settings";
@@ -414,8 +414,8 @@ async function runUpdate(nextAction: "read" | "check" | "download" | "apply") {
       background: var(--el-fill-color-light);
 
       .brandLogo {
-        width: 42px;
-        height: 42px;
+        width: 132px;
+        height: 28px;
         object-fit: contain;
 
         .dark & {
