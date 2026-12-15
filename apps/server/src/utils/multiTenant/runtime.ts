@@ -6,6 +6,7 @@ import { posix } from "node:path";
 import type { AuthIdentity } from "@mymypanda/multi-tenant-auth";
 import { authenticateHost, authenticateWeb } from "./index";
 import { creationPort, isEnabled } from "./mode";
+import { resolveSaasMode } from "../../../../../aics/saas.ts";
 import { errorFromCause } from "@/lib/responseFormat";
 import { getAppOrigin } from "@/utils/mcp/control";
 import { stopMobileLinkRuntime } from "@/utils/mobileLink";
@@ -92,6 +93,8 @@ async function closeListener(value: Runtime) {
 }
 
 export async function startMultiTenantRuntime(app: Application, onEnabledChange?: (enabled: boolean) => void) {
+  // SaaS mode runs no second tenancy: the runtime is never initialised, so never started.
+  if (resolveSaasMode(process.env).enabled) return;
   const value = runtime(app);
   value.started = true;
   value.onEnabledChange = onEnabledChange;
@@ -110,6 +113,9 @@ export async function stopMultiTenantRuntime(app: Application) {
 }
 
 export async function changeMultiTenantEnabled(app: Application, enabled: boolean, commit: () => void, response?: Response) {
+  if (resolveSaasMode(process.env).enabled) {
+    throw Object.assign(new Error("多租户能力在 SaaS 模式下已关闭"), { status: 409 });
+  }
   const value = runtime(app);
   await serial(value, async () => {
     if (!value.started) throw Object.assign(new Error("多租户服务尚未启动"), { status: 503 });
