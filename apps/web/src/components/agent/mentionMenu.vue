@@ -30,7 +30,7 @@
               <el-button v-if="hasMore && !loadError" class="mentionMore" text :loading="loading" :disabled="selecting" @click="loadMore">加载更多</el-button>
             </div>
           </el-scrollbar>
-          <div class="mentionFooter"><span>{{ selectedNode ? `已选 ${selectedOutputs.length} 项` : '↑ ↓ 选择 · Enter 确认 · Esc 关闭' }}</span><el-button v-if="selectedNode" type="primary" size="small" :loading="selecting" :disabled="!selectedOutputs.length" @click="confirmOutputs">插入引用</el-button><span v-else-if="selecting">正在插入…</span></div>
+          <div class="mentionFooter"><span>{{ selectedNode ? `${selectedOutputs.length} items selected` : '↑ ↓ 选择 · Enter 确认 · Esc 关闭' }}</span><el-button v-if="selectedNode" type="primary" size="small" :loading="selecting" :disabled="!selectedOutputs.length" @click="confirmOutputs">插入引用</el-button><span v-else-if="selecting">正在插入…</span></div>
           <div v-if="selectionError" class="mentionError" role="alert">{{ selectionError }}</div>
         </el-card>
       </div>
@@ -39,14 +39,14 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch, type CSSProperties } from "vue";
 import { ClickOutside as vClickOutside, type ScrollbarInstance } from "element-plus";
 import { useVirtualizer } from "@tanstack/vue-virtual";
 import { IconAt, IconBox, IconCheck, IconChevronLeft, IconChevronRight, IconFileText, IconFolder, IconVector, IconVideo, IconMusic, IconPhoto, IconSearch, IconX } from "@tabler/icons-vue";
-import type { AgentMention } from "@toonflow/server/agent/types";
-import { mentionAssetType } from "@toonflow/server/agent/mentionSources";
+import type { AgentMention } from "@mymypanda/server/agent/types";
+import { mentionAssetType } from "@mymypanda/server/agent/mentionSources";
 import { useMentionSources, type MentionAsset, type MentionNode, type MentionOutput } from "./mentionSources";
 import mentionThumbnail from "./mentionThumbnail.vue";
 

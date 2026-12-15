@@ -2,7 +2,7 @@
   <div class="personalization">
     <section class="settingSection" aria-labelledby="instructionsTitle">
       <div class="settingInfo">
-        <h3 id="instructionsTitle">Toonflow 说明</h3>
+        <h3 id="instructionsTitle">MyMyPanda 说明</h3>
         <p class="description">为所有聊天提供额外说明和上下文。支持 Markdown，保存后下一次发送消息时生效。</p>
       </div>
       <el-alert v-if="document.error" :title="getDocumentError(document)" type="error" :closable="false" showIcon />
@@ -35,7 +35,7 @@
             :disabled="!document.loaded || document.loading || document.conflict || !isDirty(document) || document.content.length > maxLength"
             aria-label="保存 Toonflow 说明"
             @click="saveDocument(document, 'agents')">
-            保存
+            Save
           </el-button>
         </div>
       </div>
@@ -63,7 +63,7 @@
             :disabled="!!memoryAction || memoryDocument.loading || memoryDocument.saving"
             aria-label="删除本地记忆"
             @click="deleteMemory">
-            删除
+            Delete
           </el-button>
         </div>
         <div class="settingHeader">
@@ -113,7 +113,7 @@
               :disabled="memoryDocument.loading || memoryDocument.conflict || !isDirty(memoryDocument) || memoryDocument.content.length > maxLength"
               aria-label="保存本地记忆"
               @click="saveMemory">
-              保存
+              Save
             </el-button>
             <el-button v-else type="primary" :icon="IconEdit" :disabled="memoryDocument.loading" aria-label="编辑本地记忆" @click="memoryEditing = true">
               编辑
@@ -126,7 +126,7 @@
 </template>
 
 <script setup lang="ts">
-import { msg, translate } from "@toonflow/i18n/vue";
+import { msg, translate } from "@mymypanda/i18n/vue";
 import { computed, onActivated, reactive, ref, watch } from "vue";
 import axios from "axios";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -149,7 +149,7 @@ type DocumentResponse = { code: number; data: DocumentContent; message?: string 
 
 const props = defineProps<{ visible: boolean }>();
 const maxLength = 20000;
-const headers = { "x-toonflow-workspace": "1" };
+const headers = { "x-mymypanda-workspace": "1" };
 const conflictMessage = msg`文件已被其他操作修改。当前草稿已保留，请先复制需要保留的内容，再重新加载最新版本。`;
 const document = reactive<DocumentState>({
   content: "",
@@ -186,7 +186,7 @@ function errorMessage(error: unknown) {
     ? error.response?.data?.message || error.message
     : error instanceof Error
     ? error.message
-    : translate("操作失败，请重试");
+    : translate("Action failed. Please try again.");
 }
 
 async function loadDocument(document: DocumentState, name: "agents" | "memory", discardChanges = false) {
@@ -229,7 +229,7 @@ async function saveDocument(document: DocumentState, name: "agents" | "memory") 
   if (!document.loaded || document.loading || document.saving || document.conflict || !isDirty(document)) return;
   const content = document.content;
   if (content.length > maxLength) {
-    ElMessage.error(`内容不能超过 ${maxLength} 个字符`);
+    ElMessage.error(`Content cannot exceed ${maxLength} characters`);
     return;
   }
   document.saving = true;
@@ -248,7 +248,7 @@ async function saveDocument(document: DocumentState, name: "agents" | "memory") 
     document.savedContent = data.data.content;
     document.revision = data.data.revision;
     if (document.content === content) document.content = data.data.content;
-    ElMessage.success(`${name === "agents" ? "Toonflow 说明" : "本地记忆"}已保存`);
+    ElMessage.success(`${name === "agents" ? "ToonFlow notes" : "Local memory"} saved`);
     return true;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 409) document.conflict = true;
@@ -309,8 +309,8 @@ async function deleteMemory() {
     }
     try {
       await ElMessageBox.confirm("将删除所有工作区共用的本地记忆及未保存的记忆修改，此操作无法撤销。Toonflow 说明会保留。", "删除本地记忆", {
-        confirmButtonText: "删除",
-        cancelButtonText: "取消",
+        confirmButtonText: "Delete",
+        cancelButtonText: "Cancel",
         type: "warning",
       });
     } catch {

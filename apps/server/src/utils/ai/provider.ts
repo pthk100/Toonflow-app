@@ -54,13 +54,16 @@ export const accountProviderSchema = providerSchema.extend({
 });
 
 export function getAccountToken() {
-  const account = conf.get("settings", {}).toonflowAccount as { token?: unknown } | null | undefined;
+  const settings = conf.get("settings", {}) as Record<string, unknown>;
+  // read the pre-rename key too: settings.json may predate the MyMyPanda rename
+  const account = (settings.mymypandaAccount ?? settings.toonflowAccount) as { token?: unknown } | null | undefined;
   return typeof account?.token === "string" ? account.token.trim() : "";
 }
 
 export function getAccountProvider() {
   const accountToken = getAccountToken();
-  const parsed = accountProviderSchema.safeParse(conf.get("settings", {}).toonflowProvider);
+  const stored = conf.get("settings", {}) as Record<string, unknown>;
+  const parsed = accountProviderSchema.safeParse(stored.mymypandaProvider ?? stored.toonflowProvider);
   return accountToken && parsed.success && parsed.data.token ? { ...parsed.data, apiKey: parsed.data.token } : undefined;
 }
 

@@ -3,7 +3,7 @@ import type { Application, Request, Response, NextFunction } from "express";
 import type { Server } from "node:http";
 import type { Socket } from "node:net";
 import { posix } from "node:path";
-import type { AuthIdentity } from "@toonflow/multi-tenant-auth";
+import type { AuthIdentity } from "@mymypanda/multi-tenant-auth";
 import { authenticateHost, authenticateWeb } from "./index";
 import { creationPort, isEnabled } from "./mode";
 import { errorFromCause } from "@/lib/responseFormat";
@@ -16,7 +16,7 @@ const runtimes = new WeakMap<Application, Runtime>();
 const userRoutes = new Set(["register", "login", "session", "logout", "host"].map(name => `/api/multitenant/user/${name}`));
 const controlRoutes = new Set(["status", "setup", "login", "logout", "state", "enabled", "registration", "hostsession"].map(name => `/api/multitenant/${name}`));
 const userReadRoutes = new Set(["/api/ai/models", "/api/ai/media/models", "/api/multitenant/user/balance", "/api/nodes/get", "/api/nodes/files", "/api/ext/list", "/api/ext/read", "/api/tools/get"]);
-const modelWriteRoutes = new Set(["/api/ai/generate", "/api/ai/media/price", "/api/ai/media/generate", "/api/ai/media/tasks/status", "/api/ai/media/tasks/cancel"]);
+const modelWriteRoutes = new Set(["/api/ai/generate", "/api/ai/media/price", "/api/ai/media/generate", "/api/ai/media/tasks/status", "/api/ai/media/tasks/cancel", "/api/ai/aics/quote", "/api/ai/aics/approve"]);
 const communityReads = new Set(["getAdvertisements", "getExploreProjects", "getExploreProject", "getExploreProcess", "getExploreDownload", "getSponsorList"]
   .map(name => `/api/channel/community/${name.toLowerCase()}`));
 const platformPrefixes = ["/api/providers", "/api/plugins", "/api/localmodels", "/api/mcp/servers", "/api/channel/account", "/api/channel/model", "/api/channel/provider", "/api/channel/subaccounts", "/api/channel/user", "/api/channel/wallet", "/api/channel/plugin"];
@@ -73,7 +73,7 @@ async function openListener(app: Application, value: Runtime) {
   try {
     await new Promise<void>((resolve, reject) => {
       const ready = () => { server.off("error", failed); resolve(); };
-      const failed = () => { server.off("listening", ready); reject(Object.assign(new Error("无法监听多租户端口 10888，请检查端口占用"), { status: 409 })); };
+      const failed = () => { server.off("listening", ready); reject(Object.assign(new Error(`Unable to listen on the multi-tenant port ${creationPort}; check what is using it`), { status: 409 })); };
       server.once("listening", ready);
       server.once("error", failed);
     });
@@ -149,13 +149,21 @@ export async function multiTenantAccess(req: Request, res: Response, next: NextF
   if (!isEnabled()) return next();
   const path = accessPath(req);
   if (path === null) return next();
+  // The AICS provider runs in this same process and must fetch the studio
+  // artifact after an approval. It is a loopback-only internal call; the
+  // approval id is the capability and every other path still authenticates.
+  if (path === "/api/ai/aics/render" && req.method === "POST"
+    && req.get("x-aics-internal") === "1"
+    && ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "")) {
+    return next();
+  }
   const publicWeb = res.locals.multiTenantWeb === true;
   const managementRoute = controlRoutes.has(path)
     || ["/api/multitenant/users", "/api/multitenant/sourcemapping", "/api/multitenant/models", "/api/multitenant/providers", "/api/multitenant/billing"].some(prefix => path === prefix || path.startsWith(`${prefix}/`));
   const desktopRoute = path === "/api/desktop" || path.startsWith("/api/desktop/");
   if (userRoutes.has(path) && (publicWeb || path === "/api/multitenant/user/session")) return next();
   if (!publicWeb && (managementRoute || path === "/api/desktop/ready")) return next();
-  if (!publicWeb && !desktopRoute) throw Object.assign(new Error("请通过端口 10888 访问创作功能"), { status: 403 });
+  if (!publicWeb && !desktopRoute) throw Object.assign(new Error(`Open the creative workspace on port ${creationPort}`), { status: 403 });
   const platformRoute = platformPrefixes.some(prefix => path === prefix || path.startsWith(`${prefix}/`))
     || platformControlRoutes.has(path) || path === "/api/ai/media/balance" || path === "/api/ai/media/balanceevents";
   if (publicWeb && (managementRoute || desktopRoute || platformRoute || path === "/api/mobilelink" || path.startsWith("/api/mobilelink/"))) {

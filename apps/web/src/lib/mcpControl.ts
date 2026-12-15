@@ -1,8 +1,8 @@
-import { locale } from "@toonflow/i18n/vue";
+import { locale } from "@mymypanda/i18n/vue";
 import { onScopeDispose, shallowRef, watch, type WatchSource } from "vue";
 import { useRouter } from "vue-router";
-import type { NodeToolInfo } from "@toonflow/tools-scaffold/runtime";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import type { NodeToolInfo } from "@mymypanda/tools-scaffold/runtime";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
 import { saveSettings, settings } from "@/stores/settings";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { confirmPluginInstall } from "@/lib/pluginInstallConfirmation";
@@ -78,7 +78,7 @@ export function useMcpControl() {
       const connectionId = crypto.randomUUID();
       const connection = new AbortController();
       const signal = AbortSignal.any([lifetime.signal, connection.signal]);
-      const headers = { Authorization: `Bearer ${token}`, "x-toonflow-workspace": "1" };
+      const headers = { Authorization: `Bearer ${token}`, "x-mymypanda-workspace": "1" };
       let revision = 0;
       async function post(path: "state" | "result", body: object, callSignal?: AbortSignal) {
         const response = await fetch(`/api/mcp/control/${path}`, {
@@ -86,7 +86,7 @@ export function useMcpControl() {
           body: JSON.stringify({ connectionId, ...(path === "state" ? { revision: ++revision } : {}), ...body }), signal,
         });
         if (path === "result" && response.status === 404 && callSignal?.aborted) return;
-        if (!response.ok) throw new Error(`MCP ${path} 请求失败（${response.status}）`);
+        if (!response.ok) throw new Error(`MCP ${path} request failed (${response.status})`);
       }
       let stopState = () => {};
       const connectionCalls = new Map<string, AbortController>();
@@ -135,8 +135,8 @@ export function useMcpControl() {
               });
               invalidateNodeModels("media");
             }
-            window.dispatchEvent(new CustomEvent("toonflow:plugin-installed", { detail: { type, name: typeof name === "string" ? name : "" } }));
-            if (type === "ext" && typeof name === "string") window.dispatchEvent(new CustomEvent("toonflow:ext-updated", { detail: { name } }));
+            window.dispatchEvent(new CustomEvent("mymypanda:plugin-installed", { detail: { type, name: typeof name === "string" ? name : "" } }));
+            if (type === "ext" && typeof name === "string") window.dispatchEvent(new CustomEvent("mymypanda:ext-updated", { detail: { name } }));
             result = { refreshed: true };
           } else if (request.name === "openProject") {
             const directory = request.args.directory;
@@ -175,7 +175,7 @@ export function useMcpControl() {
       }
       try {
         const response = await fetch(`/api/mcp/control/events?connectionId=${encodeURIComponent(connectionId)}`, { headers: { ...headers, "Accept-Language": locale.value }, signal });
-        if (!response.ok || !response.body) throw new Error(`MCP 连接失败（${response.status}）`);
+        if (!response.ok || !response.body) throw new Error(`MCP connection failed (${response.status})`);
         stopState = watch(() => JSON.stringify(getState()), state => {
           void post("state", { state: JSON.parse(state) }).catch(error => { if (!signal.aborted) connection.abort(error); });
         }, { immediate: true, flush: "post" });
@@ -205,7 +205,7 @@ export function useMcpControl() {
           reader.releaseLock();
         }
       } catch (error) {
-        if (!signal.aborted) console.warn("MCP 控制连接已中断", error);
+        if (!signal.aborted) console.warn("MCP control connection was interrupted", error);
       } finally {
         stopState();
         connection.abort();

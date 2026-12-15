@@ -1,5 +1,5 @@
 import { t, translateMessage } from "@/lib/i18n";
-import { mkdir, mkdtemp, lstat, readFile, readdir, rename, rm, unlink, writeFile } from "@toonflow/file";
+import { mkdir, mkdtemp, lstat, readFile, readdir, rename, rm, unlink, writeFile } from "@mymypanda/file";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { crc32, inflateRawSync } from "node:zlib";
@@ -49,8 +49,8 @@ export function parsePluginVersion(value: unknown) {
 export function requireNewerVersion(current: unknown, incoming: unknown, label: string) {
   const installed = parsePluginVersion(current);
   const next = parsePluginVersion(incoming);
-  if (!installed || !next) invalid(t`${label}已安装，但现有或待安装版本缺失或无效，无法判断更新顺序；请在开发者设置中使用强制安装`, 409);
-  if (Bun.semver.order(next, installed) <= 0) invalid(t`${label}已安装版本 ${installed}，待安装版本 ${next} 不高于现有版本；如需覆盖或降级，请在开发者设置中使用强制安装`, 409);
+  if (!installed || !next) invalid(t`${label} is installed, but the current or pending version is missing or invalid, so the update order cannot be determined; use force install in developer settings`, 409);
+  if (Bun.semver.order(next, installed) <= 0) invalid(t`${label} installed version is ${installed} and the pending version ${next} is not newer; to overwrite or downgrade, use force install in developer settings`, 409);
 }
 
 function nodeVersion(source: string) {
@@ -95,10 +95,10 @@ async function download(url: string, limit: number, label: string, callerSignal?
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get("location");
         await response.body?.cancel();
-        if (!location) invalid(t`${label}下载失败：服务器重定向响应缺少 Location 地址`, 502);
-        if (redirects === 5) invalid(t`${label}下载失败：重定向超过 5 次，请使用文件的直接下载地址`, 502);
+        if (!location) invalid(t`${label} download failed: the server redirect response is missing a Location address`, 502);
+        if (redirects === 5) invalid(t`${label} download failed: more than 5 redirects; use a direct link to the file`, 502);
         try { address = remoteAddress(new URL(location, address).href); }
-        catch { invalid(t`${label}下载失败：重定向目标不是有效的 HTTP / HTTPS 地址`, 502); }
+        catch { invalid(t`${label} download failed: the redirect target is not a valid HTTP / HTTPS address`, 502); }
         continue;
       }
       if (!response.ok) {
@@ -110,18 +110,18 @@ async function download(url: string, limit: number, label: string, callerSignal?
           : response.status === 429 ? "下载请求过于频繁，请稍后重试"
           : response.status >= 500 ? "下载服务器暂时异常，请稍后重试"
           : "服务器未返回文件，请检查下载地址";
-        invalid(t`${label}下载失败（HTTP ${response.status}）：${translateMessage(hint)}`, 502);
+        invalid(t`${label} download failed (HTTP ${response.status}): ${translateMessage(hint)}`, 502);
       }
-      if (!response.body) invalid(t`${label}下载失败：服务器没有返回文件内容`, 502);
-      const bytes = await readBounded(response.body, limit, t`${label}文件不能超过 ${limit / 1024 / 1024} MB`);
-      if (!bytes.byteLength) invalid(t`${label}下载失败：文件内容为空，请重新上传文件`, 502);
+      if (!response.body) invalid(t`${label} download failed: the server did not return file content`, 502);
+      const bytes = await readBounded(response.body, limit, t`${label} file cannot exceed ${limit / 1024 / 1024} MB`);
+      if (!bytes.byteLength) invalid(t`${label} download failed: the file content is empty; upload the file again`, 502);
       return bytes;
     }
   } catch (error) {
     callerSignal?.throwIfAborted();
     if (error instanceof Error && "status" in error) throw error;
-    if (signal.aborted) invalid(t`${label}下载超时（30 秒），请检查网络或重新获取下载链接`, 504);
-    invalid(t`${label}下载连接失败，请检查网络、下载域名和 HTTPS 证书后重试`, 502);
+    if (signal.aborted) invalid(t`${label} download timed out (30 seconds); check the network or obtain the download link again`, 504);
+    invalid(t`${label} download connection failed; check the network, the download domain and the HTTPS certificate, then retry`, 502);
   }
   return invalid("下载地址无效");
 }
@@ -141,7 +141,7 @@ export async function installNode(fileName: string, source: string, force = fals
   }
   // ACT: 仅静态检查脚手架约定和语法，确认安装后由画布加载执行。
   if (!source.includes("toonflowNodeHost")) invalid("文件不是兼容的 Toonflow 节点，请使用节点脚手架构建生成的 .umd.js 文件");
-  if (!source.includes(`toonflowNodes.${name}`)) invalid(t`文件名与节点导出名不一致：${fileName} 需要导出 toonflowNodes.${name}，请按实际节点名修改文件名`);
+  if (!source.includes(`toonflowNodes.${name}`)) invalid(t`File name does not match the node export name: ${fileName} must export toonflowNodes.${name}; rename the file to match the actual node name`);
   try { new Bun.Transpiler({ loader: "js" }).scan(source); }
   catch { invalid("节点脚本语法无效，请重新构建并上传完整的 .umd.js 文件"); }
   parseNodeServerTool(source, name);
@@ -154,7 +154,7 @@ export async function installNode(fileName: string, source: string, force = fals
   try {
     const current = await lstat(path).catch((error: NodeJS.ErrnoException) => { if (error.code !== "ENOENT") throw error; });
     if (current && !current.isFile()) invalid("现有节点必须是普通文件", 403);
-    if (current && !force) requireNewerVersion(current.size <= maxBytes ? nodeVersion(await readFile(path, "utf8")) : undefined, marketVersion ?? nodeVersion(source), t`节点“${name}”`);
+    if (current && !force) requireNewerVersion(current.size <= maxBytes ? nodeVersion(await readFile(path, "utf8")) : undefined, marketVersion ?? nodeVersion(source), t`Node "${name}"`);
     signal?.throwIfAborted();
     await writeWorkspaceFile(path, source, !current);
     recordInstalledAt("node", name);
@@ -184,7 +184,7 @@ export async function installExt(fileName: string, source: string, force = false
       let version: string | undefined;
       try { if (installed.size <= maxBytes) version = parseExt(await readFile(installedPath, "utf8"), name).version; }
       catch { /* 损坏的已安装版本只能由明确的强制安装覆盖。 */ }
-      requireNewerVersion(version, marketVersion ?? metadata.version, t`文件扩展“${name}”`);
+      requireNewerVersion(version, marketVersion ?? metadata.version, t`File extension "${name}"`);
     }
     signal?.throwIfAborted();
     await writeWorkspaceFile(path, source, !current);
@@ -216,7 +216,7 @@ export async function installTool(fileName: string, source: string, force = fals
         const previous = await readFile(path, "utf8");
         try { version = parseTool(previous, name).metadata.version; } catch { /* 损坏元数据没有可比较的版本。 */ }
       }
-      requireNewerVersion(version, marketVersion ?? metadata.version, t`工具“${name}”`);
+      requireNewerVersion(version, marketVersion ?? metadata.version, t`Tool "${name}"`);
     }
     signal?.throwIfAborted();
     await writeWorkspaceFile(path, source, !current);
@@ -242,7 +242,7 @@ function skillEntryPaths(maxEntries = 2000) {
     const path = skillPath(original, directory);
     if (entries.has(path.toLowerCase())) invalid("压缩包包含重名文件或目录");
     entries.add(path.toLowerCase());
-    if (entries.size > maxEntries) invalid(t`压缩包最多包含 ${maxEntries} 个文件和目录`);
+    if (entries.size > maxEntries) invalid(t`The archive may contain at most ${maxEntries} files and directories`);
     const parts = path ? path.split("/") : [];
     for (let index = 1; index <= parts.length; index++) {
       const nested = parts.slice(0, index).join("/");
@@ -268,7 +268,7 @@ export function skillZip(bytes: Uint8Array, options: { maxBytes?: number; maxEnt
   const start = data.readUInt32LE(end + 16);
   if (data.readUInt16LE(end + 4) || data.readUInt16LE(end + 6) || data.readUInt16LE(end + 8) !== count
     || count === 0xffff || start + data.readUInt32LE(end + 12) !== end) invalid("请使用未分卷的普通 ZIP 压缩包，不支持 ZIP64");
-  if (count > entryLimit) invalid(t`压缩包最多包含 ${entryLimit} 个文件和目录`);
+  if (count > entryLimit) invalid(t`The archive may contain at most ${entryLimit} files and directories`);
   const entryPath = skillEntryPaths(entryLimit);
   const entries: { path: string; directory: boolean; size: number; checksum: number; method: number; start: number; end: number; header: number; mode: number }[] = [];
   let total = 0;
@@ -294,7 +294,7 @@ export function skillZip(bytes: Uint8Array, options: { maxBytes?: number; maxEnt
     if (![0, 0x4000, 0x8000].includes(kind)) invalid("ZIP 压缩包不能包含链接、设备或其他特殊文件");
     const path = entryPath(original, directory);
     total += size;
-    if (size === 0xffffffff || compressed === 0xffffffff || total > byteLimit) invalid(t`压缩包解压后不能超过 ${byteLimit / 1024 / 1024} MB`, 413);
+    if (size === 0xffffffff || compressed === 0xffffffff || total > byteLimit) invalid(t`The archive cannot exceed ${byteLimit / 1024 / 1024} MB after extraction`, 413);
     if (directory && size !== 0 || method === 0 && compressed !== size) invalid("ZIP 压缩包文件大小无效");
     if (data.readUInt32LE(header) !== 0x04034b50 || data.readUInt16LE(header + 6) !== flags
       || data.readUInt16LE(header + 8) !== method || data.readUInt16LE(header + 26) !== nameLength) invalid("ZIP 压缩包条目不一致");
@@ -408,7 +408,7 @@ export async function installSkill(fileName: string, bytes: Uint8Array, force = 
   let preserveBackup = false;
   try {
     const existing = (await readdir(directory)).find(item => item.toLowerCase() === name.toLowerCase());
-    if (existing && existing !== name) invalid(t`技能目录“${existing}”与“${name}”大小写冲突，请先统一名称`, 409);
+    if (existing && existing !== name) invalid(t`Skill directories "${existing}" and "${name}" conflict in letter case; unify the names first`, 409);
     if (existing) {
       if (!(await lstat(target)).isDirectory()) invalid("现有技能必须是独立的普通目录", 403);
       const current = await lstat(join(target, "SKILL.md"));
@@ -426,7 +426,7 @@ export async function installSkill(fileName: string, bytes: Uint8Array, force = 
             existingSkillValid = installed.name === name && typeof installed.description === "string" && !!installed.description.trim();
           } catch { /* 损坏元数据没有可比较的版本。 */ }
         }
-        try { requireNewerVersion(version, marketVersion ?? (frontmatter.metadata as Record<string, unknown> | undefined)?.version, t`技能“${name}”`); }
+        try { requireNewerVersion(version, marketVersion ?? (frontmatter.metadata as Record<string, unknown> | undefined)?.version, t`Skill "${name}"`); }
         catch (error) {
           // ACT: 旧安装没有市场关联；包内名称与有效的已安装技能完全一致时补记，不重写同版本技能。
           signal?.throwIfAborted();
@@ -455,7 +455,7 @@ export async function installSkill(fileName: string, bytes: Uint8Array, force = 
         try { await rename(backup, target); }
         catch (restoreError) {
           preserveBackup = true;
-          throw new AggregateError([error, restoreError], t`技能更新失败，旧版保留在 ${backup}，请恢复后重试`);
+          throw new AggregateError([error, restoreError], t`Skill update failed; the old version was kept at ${backup}. Restore it and retry`);
         }
       }
       throw error;
@@ -465,7 +465,7 @@ export async function installSkill(fileName: string, bytes: Uint8Array, force = 
   } finally {
     try {
       if (temporary && !preserveBackup && temporary !== root && isWithin(root, temporary)) {
-        await rm(temporary, { recursive: true, force: true }).catch(error => console.warn(`技能安装暂存目录清理失败：${temporary}`, error));
+        await rm(temporary, { recursive: true, force: true }).catch(error => console.warn(`Failed to clean up the skill install staging directory: ${temporary}`, error));
       }
     } finally { release(); }
   }
@@ -482,9 +482,9 @@ export async function installRemotePlugin(type: PluginInstallType, url: string, 
   const patterns = { node: /^[a-z][a-zA-Z0-9]*\.umd\.js$/, ext: /^(?:[a-z][a-zA-Z0-9]*\.ext\.js|ext-[a-z][a-zA-Z0-9]*\.umd\.js)$/, tool: /^[a-z][a-zA-Z0-9]*\.tool\.js$/, skill: /\.(md|zip|tar|tar\.gz|tgz)$/i, provider: /^[a-z][a-zA-Z0-9]*\.ts$/, agent: /^[a-z][a-zA-Z0-9]*\.agent\.zip$/ };
   const examples = { node: "audioNode.umd.js", ext: "image.ext.js", tool: "exampleTool.tool.js", skill: "example.zip、SKILL.md、example.tar、example.tar.gz 或 example.tgz", provider: "exampleProvider.ts", agent: "exampleTeam.agent.zip" };
   if (!Object.hasOwn(patterns, type)) invalid("不支持此插件类型，可选值为 node、ext、tool、skill、provider、agent");
-  if (!fileName) invalid(t`下载地址缺少文件名，请使用指向文件的地址，例如 ${examples[type]}`);
+  if (!fileName) invalid(t`The download address has no file name; use an address that points to the file, for example ${examples[type]}`);
   if (fileName.length > 128 || /[\\/]/.test(fileName)) invalid("插件文件名无效，不能包含目录路径或超过 128 字符");
-  if (!patterns[type].test(fileName)) invalid(t`下载文件名“${fileName.slice(0, 128)}”不符合 ${type} 类型规范，文件名示例：${examples[type]}；改名后请重新生成下载链接`);
+  if (!patterns[type].test(fileName)) invalid(t`Download file name "${fileName.slice(0, 128)}" does not follow the ${type} naming convention. Example file names: ${examples[type]}. After renaming, generate the download link again`);
   const bytes = await download(url, type === "provider" ? 2 * 1024 * 1024 : maxBytes, { node: "节点", ext: "文件扩展", tool: "工具", skill: "技能", provider: "供应商", agent: "团队" }[type], signal);
   signal?.throwIfAborted();
   // ACT: 市场更新以卡片版本比较已安装文件的内部版本；其他入口沿用待安装文件版本。

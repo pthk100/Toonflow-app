@@ -48,8 +48,8 @@
 import { computed, onScopeDispose, ref, shallowRef, useId, watch, watchEffect } from "vue";
 import { ElButton, ElRadioButton, ElRadioGroup } from "element-plus";
 import { IconArrowRight } from "@tabler/icons-vue";
-import { useNodeModel } from "@toonflow/nodes-scaffold/nodeModel";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import { useNodeModel } from "@mymypanda/nodes-scaffold/nodeModel";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
 import { fitsUpscaleSize, getUpscaleSample, predictUpscaleTile, upscaleScales } from "../upscaleTiles";
 import { previewUpscaleSample } from "../imageModels";
 

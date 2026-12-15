@@ -6,7 +6,7 @@
       </div>
       <div class="providerInfo">
         <div class="providerHeading">
-          <el-text class="providerName" tag="strong">Toonflow</el-text>
+          <el-text class="providerName" tag="strong">MyMyPanda</el-text>
           <div class="providerBadges">
             <el-tag size="small" type="success" effect="dark">官方</el-tag>
           </div>
@@ -17,9 +17,7 @@
             <span>已加载</span>
           </span>
           <el-text v-if="provider" class="modelCount" size="small">{{ provider.models.length }} 个模型</el-text>
-          <el-link class="websiteLink" href="https://api.toonflow.net/" target="_blank" rel="noopener noreferrer" type="primary">
-            跳转至网页查看<icon-external-link :size="12" aria-hidden="true" />
-          </el-link>
+
         </div>
       </div>
       <div class="providerActions">
@@ -31,10 +29,10 @@
   </el-card>
   <el-dialog
     v-model="catalogVisible"
-    class="toonflowCatalogDialog"
-    :class="{ catalogReady: !!toonflowAccountToken }"
-    title="Toonflow"
-    :width="toonflowAccountToken ? 'min(1040px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'"
+    class="mymypandaCatalogDialog"
+    :class="{ catalogReady: !!mymypandaAccountToken }"
+    title="MyMyPanda"
+    :width="mymypandaAccountToken ? 'min(1040px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
     destroyOnClose>
@@ -42,35 +40,35 @@
       <div class="catalogHeading">
         <img class="catalogLogo" :src="logoUrl" alt="" />
         <div class="catalogTitle">
-          <h2 :id="titleId">Toonflow</h2>
+          <h2 :id="titleId">MyMyPanda</h2>
           <span>{{ scope === "text" ? "文本模型" : "媒体模型" }}</span>
         </div>
       </div>
     </template>
-    <el-alert v-if="!toonflowAccountToken" title="请先在账号与余额中登录 Toonflow 账号" type="info" :closable="false" showIcon />
+    <el-alert v-if="!mymypandaAccountToken" title="请先在账号与余额中登录 Toonflow 账号" type="info" :closable="false" showIcon />
     <modelCatalog
       v-else-if="catalogVisible"
       class="dialogCatalog"
       :class="{ textCatalog: scope === 'text' }"
       :visible="catalogVisible"
-      :token="toonflowAccountToken"
+      :token="mymypandaAccountToken"
       :scope="scope" />
   </el-dialog>
-  <component :is="rechargeDialog" v-model="rechargeVisible" :token="toonflowAccountToken" />
+  <component :is="rechargeDialog" v-model="rechargeVisible" :token="mymypandaAccountToken" />
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from "vue";
 import { IconCircleCheck, IconCreditCard, IconExternalLink, IconEye } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
-import { toonflowAccountToken } from "@/stores/settings";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
+import { mymypandaAccountToken } from "@/stores/settings";
 
 const props = defineProps<{ scope: "text" | "media"; provider?: { models: unknown[]; loadError?: string } }>();
 const modelCatalog = defineAsyncComponent(() => import("./panels/account/modelCatalog.vue"));
 const rechargeDialog = defineAsyncComponent(() => import("./panels/account/rechargeDialog.vue"));
 const catalogVisible = ref(false);
 const rechargeVisible = ref(false);
-const providerLoaded = computed(() => !!toonflowAccountToken.value && !!props.provider && !props.provider.loadError);
+const providerLoaded = computed(() => !!mymypandaAccountToken.value && !!props.provider && !props.provider.loadError);
 </script>
 
 <style lang="scss" scoped>
@@ -219,7 +217,7 @@ const providerLoaded = computed(() => !!toonflowAccountToken.value && !!props.pr
 </style>
 
 <style lang="scss">
-.toonflowCatalogDialog {
+.mymypandaCatalogDialog {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 48px);

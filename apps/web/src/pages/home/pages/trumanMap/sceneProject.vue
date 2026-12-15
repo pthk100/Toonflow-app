@@ -12,23 +12,23 @@ import axios from "axios";
 import { markRaw, onBeforeUnmount, onMounted, provide, shallowRef, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { VueFlow, useVueFlow, type Node, type NodeTypesObject } from "@vue-flow/core";
-import type { NodePersistenceContext, NodeProjectContext } from "@toonflow/nodes-scaffold/nodeDocument";
-import { useNodeToolsContext } from "@toonflow/nodes-scaffold/nodeTools";
-import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
+import type { NodePersistenceContext, NodeProjectContext } from "@mymypanda/nodes-scaffold/nodeDocument";
+import { useNodeToolsContext } from "@mymypanda/nodes-scaffold/nodeTools";
+import { uploadNodeFile } from "@mymypanda/nodes-scaffold/workspaceFiles";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { currentUser } from "@/stores/multiTenant";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { loadNodeComponent } from "@/pages/workspace/panels/canvas/loadNodeComponent";
 import assetLibrary from "@/pages/workspace/panels/canvas/components/assetLibrary.vue";
 
-type ProjectFile = { toonflowCanvas: true; nodes: Node[]; edges: unknown[]; viewport: { x: number; y: number; zoom: number } };
+type ProjectFile = { mymypandaCanvas: true; nodes: Node[]; edges: unknown[]; viewport: { x: number; y: number; zoom: number } };
 export type SceneRequest = { prompt: string; images: File[]; model: string; reasoningEffort: string; format: string };
 
 // request：首页“生成预演”新建的场景，打开后设好画幅，把描述作为第一条消息发给内置 Agent。
 const props = defineProps<{ directory: string; request?: SceneRequest }>();
 const emit = defineEmits<{ close: [] }>();
 // 项目文件沿用画布格式，场景数据由插件写在同一目录的 assets/节点ID/ 下；同一文件夹也能作为普通项目打开。
-const projectPath = "白模预演.json";
+const projectPath = "WhiteModelPreview.json";
 const nodeName = "trumanMap";
 const nodeType = `remote-${nodeName}`;
 const flowId = `trumanMap-${crypto.randomUUID()}`;
@@ -50,12 +50,12 @@ onBeforeUnmount(() => lifetime.abort());
 let saving = Promise.resolve();
 
 function showError(error: unknown) {
-  ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "操作失败，请重试");
+  ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "Action failed. Please try again.");
 }
 
 function saveProject() {
   const task = saving.then(() => {
-    if (!files || !project) throw new Error("请先选择工作目录");
+    if (!files || !project) throw new Error("Select a working directory first");
     const data = flow.findNode(nodeId.value)?.data;
     return files.writeJson(projectPath, { ...project, nodes: project.nodes.map(item => item.id === nodeId.value && data ? { ...item, data } : item) });
   });
@@ -64,11 +64,11 @@ function saveProject() {
 }
 
 provide("workspaceFiles", () => {
-  if (!files) throw new Error("请先选择工作目录");
+  if (!files) throw new Error("Select a working directory first");
   return files;
 });
 provide("workspaceDirectory", () => {
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   return directory;
 });
 provide("nodePersistence", (): NodePersistenceContext | undefined => directory ? {
@@ -122,9 +122,9 @@ watch(() => flow.findNode(nodeId.value)?.data, (data, previous) => {
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get<{ data: { name: string; url: string; enabled?: boolean }[] }>("/api/nodes/get", { headers: { "Cache-Control": "no-cache", "x-toonflow-workspace": "1" } });
+    const { data } = await axios.get<{ data: { name: string; url: string; enabled?: boolean }[] }>("/api/nodes/get", { headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" } });
     const plugin = data.data.find(item => item.name === nodeName && item.enabled !== false && item.url === `/api/nodes/files?name=${nodeName}`);
-    if (!plugin) throw new Error("远程节点未加载，请确认插件已安装并启用");
+    if (!plugin) throw new Error("Remote nodes are not loaded. Check that the plugin is installed and enabled.");
     // 不支持独立项目的旧版插件挂上去不会打开编辑器，只会一直等：先查声明；页面里缓存的可能是更新前的脚本，重新拉一次最新安装的再判断。
     const supportsProject = (value: unknown) => (value as { nodeProject?: unknown }).nodeProject === true;
     let component = await loadNodeComponent(nodeName, plugin.url);
@@ -136,10 +136,10 @@ onMounted(async () => {
     let saved: ProjectFile | undefined;
     if (listing.entries.some(entry => entry.path === projectPath && entry.type === "file")) saved = await target.readJson<ProjectFile>(projectPath);
     else {
-      saved = { toonflowCanvas: true, nodes: [{ id: crypto.randomUUID(), type: nodeType, position: { x: 0, y: 0 }, data: { label: nodeName } }], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
+      saved = { mymypandaCanvas: true, nodes: [{ id: crypto.randomUUID(), type: nodeType, position: { x: 0, y: 0 }, data: { label: nodeName } }], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
       await target.writeJson(projectPath, saved, true);
     }
-    const node = saved?.toonflowCanvas === true && Array.isArray(saved.nodes) ? saved.nodes.find(item => item?.type === nodeType && typeof item.id === "string") : undefined;
+    const node = saved?.mymypandaCanvas === true && Array.isArray(saved.nodes) ? saved.nodes.find(item => item?.type === nodeType && typeof item.id === "string") : undefined;
     if (!node) throw new Error("该文件夹里的“白模预演.json”不是白模预演场景，请换一个文件夹");
     workspaceStore.addScene(listing.directory);
     files = target;

@@ -1,8 +1,8 @@
 <template>
-  <el-dialog v-model="visible" title="快速打开" width="min(620px, 94vw)" top="12vh" :closeOnClickModal="false" @closed="cancel" @opened="input?.focus()">
+  <el-dialog v-model="visible" title="Quick open" width="min(620px, 94vw)" top="12vh" :closeOnClickModal="false" @closed="cancel" @opened="input?.focus()">
     <div class="quickOpen" @keydown.down.prevent="step(1)" @keydown.up.prevent="step(-1)" @keydown.enter.prevent="choose(selected)">
       <el-input ref="input" v-model="query" placeholder="输入文件路径或节点名称" aria-label="快速打开文件" clearable />
-      <p class="status" role="status">{{ loading ? '正在读取工作区…' : `已找到 ${entries.length} 个文件与节点` }}{{ results.length > 100 ? '，仅展示前 100 个匹配，请缩小范围' : '' }}</p>
+      <p class="status" role="status">{{ loading ? '正在读取工作区…' : `Found ${entries.length} files and nodes` }}{{ results.length > 100 ? '，仅展示前 100 个匹配，请缩小范围' : '' }}</p>
       <el-alert v-if="error" :title="error" type="warning" :closable="false" />
       <div class="resultList" role="listbox" aria-label="快速打开结果">
         <button v-for="(item, index) in results.slice(0, 100)" :key="item.key" class="resultItem" :class="{ selected: selected === index }" role="option" :aria-selected="selected === index" @click="choose(index)">

@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import axios from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { actualPlatform } from "./platform";
 
 type MobileConnection = { mode: "local" | "remote"; name?: string; url?: string; online?: boolean | null; appVersion?: string; remoteAppVersion?: string };
@@ -9,8 +9,8 @@ export const mobileConnection = ref<MobileConnection>({ mode: actualPlatform.isR
 export const deviceHubEnabled = ref(false);
 export const deviceConnectionSupported = ref(true);
 export function getDeviceVersionWarning(appVersion?: string, remoteAppVersion?: string) {
-  if (!appVersion || !remoteAppVersion) return t`无法确认设备版本（本机：${appVersion || translate("未知")}，对方：${remoteAppVersion || translate("未知")}），建议双方升级到同一版本。`;
-  return appVersion === remoteAppVersion ? "" : t`设备版本不一致（本机：${appVersion}，对方：${remoteAppVersion}），可能影响部分功能，建议双方升级到同一版本。`;
+  if (!appVersion || !remoteAppVersion) return t`Cannot confirm the device version (local: ${appVersion || translate("Unknown")}, remote: ${remoteAppVersion || translate("Unknown")}). Upgrade both sides to the same version.`;
+  return appVersion === remoteAppVersion ? "" : t`Device versions differ (this device: ${appVersion}, other device: ${remoteAppVersion}). Some features may be affected; update both devices to the same version.`;
 }
 export const mobileConnectionVersionWarning = computed(() => mobileConnection.value.mode === "remote" && mobileConnection.value.online === true
   ? getDeviceVersionWarning(mobileConnection.value.appVersion, mobileConnection.value.remoteAppVersion) : "");
@@ -43,7 +43,7 @@ export async function refreshMobileConnection() {
       if (data.mode !== "local" && data.mode !== "remote") throw new Error("设备连接状态无效，请重试");
       mobileConnection.value = data;
       if (!actualPlatform.isMobile && data.mode === "local") {
-        const status = await fetch("/api/mobileLink/status", { headers: { "x-toonflow-mobile-link": "1" }, cache: "no-store", signal: request.signal });
+        const status = await fetch("/api/mobileLink/status", { headers: { "x-mymypanda-mobile-link": "1" }, cache: "no-store", signal: request.signal });
         if (status.ok) {
           const body = await status.json() as { code?: number; data?: { enabled?: boolean; hubEnabled?: boolean } };
           if (body.code !== 200) throw new Error("无法读取共享状态，请重试");
@@ -71,9 +71,9 @@ export async function changeDeviceConnection(action: "connect" | "disconnect", b
     if (deviceHubEnabled.value) throw new Error("请先在设置 → 设备互联中关闭“允许其他设备连接”");
   }
   if (!deviceConnectionSupported.value) throw new Error("请使用 Toonflow 桌面端或移动客户端连接其他设备");
-  const { data } = await axios.post<{ restart: "mobile" | "host"; message?: string }>(`/api/connection/${action}`, body ?? {}, { headers: { "x-toonflow-workspace": "1" } });
+  const { data } = await axios.post<{ restart: "mobile" | "host"; message?: string }>(`/api/connection/${action}`, body ?? {}, { headers: { "x-mymypanda-workspace": "1" } });
   if (data?.restart !== "mobile" && data?.restart !== "host") throw new Error(data?.message || "设备未返回有效的切换方式，请重试");
-  if (data.restart === "mobile") window.location.href = "toonflow://restart";
+  if (data.restart === "mobile") window.location.href = "mymypanda://restart";
 }
 
 document.addEventListener("visibilitychange", () => {

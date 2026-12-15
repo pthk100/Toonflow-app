@@ -1,5 +1,5 @@
 <template>
-  <span ref="element" class="mentionThumbnail" aria-hidden="true" :aria-busy="preparingPreview" :title="preparingPreview ? '正在生成兼容预览…' : previewError || undefined">
+  <span ref="element" class="mentionThumbnail" aria-hidden="true" :aria-busy="preparingPreview" :title="preparingPreview ? 'Generating compatibility preview…' : previewError || undefined">
     <template v-if="mediaSrc && !failed && !preparingPreview && !previewError">
       <video v-if="thumbnail?.mimeType.startsWith('video/')" :src="mediaSrc" preload="auto" muted playsinline @loadeddata="handleLoaded" @error="handleError" />
       <img v-else :src="mediaSrc" alt="" draggable="false" @load="handleLoaded" @error="handleError" />
@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
 
 const props = defineProps<{ thumbnail?: { url: string; mimeType: string }; directory?: string; globalAsset?: boolean }>();
 const element = ref<HTMLElement>();

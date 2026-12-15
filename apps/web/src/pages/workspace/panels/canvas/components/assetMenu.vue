@@ -5,10 +5,10 @@
         <template #move>
           <el-popover v-model:visible="moveVisible" trigger="hover" placement="right-start" :width="220" :offset="0" :showArrow="false" :showAfter="0" :hideAfter="150" appendTo=".assetActionMenu">
             <template #reference>
-              <span class="moveTrigger"><span class="moveLabel">移动到</span><icon-chevron-right :size="14" /></span>
+              <span class="moveTrigger"><span class="moveLabel">Move to</span><icon-chevron-right :size="14" /></span>
             </template>
-            <div class="moveDestinations" role="menu" aria-label="移动到目录" @click.stop @keydown.stop>
-              <el-button text :icon="IconFolderPlus" :disabled="busy" role="menuitem" @click="createMoveFolder">新建文件夹</el-button>
+            <div class="moveDestinations" role="menu" aria-label="Move to folder" @click.stop @keydown.stop>
+              <el-button text :icon="IconFolderPlus" :disabled="busy" role="menuitem" @click="createMoveFolder">New folder</el-button>
               <el-scrollbar maxHeight="260px">
                 <el-button v-for="item in moveFolders" :key="item.path" text :icon="IconFolder" :disabled="busy || destinationDisabled(item.path)" role="menuitem" :title="item.label" @click="moveTo(item.path)">{{ item.label }}</el-button>
               </el-scrollbar>
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, ref, shallowRef } from "vue";
 import axios from "axios";
 import saveFile from "@/lib/saveFile";
@@ -46,7 +46,7 @@ const moveFolders = computed(() => {
       ...flatten(item.children ?? []),
     ]);
   }
-  return [{ label: translate("素材库根目录"), path: "." }, ...flatten(props.entries)];
+  return [{ label: translate("Asset library root"), path: "." }, ...flatten(props.entries)];
 });
 
 function destinationDisabled(path: string) {
@@ -99,13 +99,13 @@ async function createMoveFolder() {
   const entry = activeEntry.value!;
   closeMenu();
   try {
-    const { value } = await ElMessageBox.prompt("新文件夹将创建在素材库根目录", "新建文件夹", {
-      inputValue: "新建文件夹",
+    const { value } = await ElMessageBox.prompt("The new folder will be created in the asset library root", "New folder", {
+      inputValue: "New folder",
       inputPattern: /^[^\\/]+$/,
-      inputValidator: value => !!value?.trim() || "请输入文件夹名称",
-      inputErrorMessage: "名称不能包含斜杠",
-      confirmButtonText: "创建并移动",
-      cancelButtonText: "取消",
+      inputValidator: value => !!value?.trim() || "Enter a folder name",
+      inputErrorMessage: "The name cannot contain slashes",
+      confirmButtonText: "Create and move",
+      cancelButtonText: "Cancel",
     });
     const name = value.trim();
     await axios.post("/api/assets/mkdir", { path: name });
@@ -130,20 +130,20 @@ async function handleCommand(command: string) {
       await saveFile(() => axios.get<Blob>("/api/assets/read", { params: { path: entry.path, download: true }, responseType: "blob" }).then(({ data }) => data), entry.name);
     }
     if (command === "rename") {
-      const { value } = await ElMessageBox.prompt("名称", "重命名", {
+      const { value } = await ElMessageBox.prompt("Name", "Rename", {
         inputValue: entry.name,
         inputPattern: /^[^\\/]+$/,
-        inputValidator: value => !!value?.trim() || "请输入名称",
-        inputErrorMessage: "名称不能包含斜杠",
-        confirmButtonText: "保存",
-        cancelButtonText: "取消",
+        inputValidator: value => !!value?.trim() || "Enter a name",
+        inputErrorMessage: "The name cannot contain slashes",
+        confirmButtonText: "Save",
+        cancelButtonText: "Cancel",
       });
       await relocate(entry, parent === "." ? value.trim() : parent + "/" + value.trim());
     }
     if (command === "delete") {
       await ElMessageBox.confirm(entry.type === "directory"
-        ? `确定删除文件夹“${entry.name}”及其全部内容？此操作无法撤销。`
-        : "确定删除“" + entry.name + "”？", "删除素材", { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" });
+        ? `Delete the folder “${entry.name}” and all its contents? This cannot be undone.`
+        : "Delete “" + entry.name + "”？", "Delete asset", { type: "warning", confirmButtonText: "Delete", cancelButtonText: "Cancel" });
       busy.value = true;
       try {
         await axios.delete("/api/assets/remove", { data: { path: entry.path } });

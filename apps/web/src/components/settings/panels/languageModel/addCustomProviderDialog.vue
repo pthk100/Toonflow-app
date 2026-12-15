@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="providerDialog"
-    :title="provider ? '编辑供应商' : '添加供应商'"
+    :title="provider ? 'Edit provider' : 'Add provider'"
     :width="provider ? 'min(760px, calc(100vw - 32px))' : 'min(960px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
@@ -148,7 +148,7 @@
                         <el-input
                           :modelValue="getReasoningValue(item, level)"
                           :placeholder="level === 'off' ? '留空使用协议默认值' : '接口值，例如 ' + level"
-                          :aria-label="level + ' 接口值'"
+                          :aria-label="level + ' API value'"
                           @update:modelValue="setReasoningValue(item, level, $event)" />
                       </div>
                     </div>
@@ -163,7 +163,7 @@
       </el-scrollbar>
     </div>
     <template #footer>
-      <el-button :disabled="saving || builtinSaving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving || builtinSaving" @click="visible = false">Cancel</el-button>
       <el-button type="primary" :loading="saving || builtinSaving" :disabled="!provider && addMode === 'builtin' ? !builtinForm?.canSubmit : fetching" @click="submitProvider">
         {{ provider ? "保存修改" : "添加供应商" }}
       </el-button>
@@ -188,7 +188,7 @@
     </div>
     <el-text type="info">{{ filteredModels.length }} 个结果，已勾选 {{ selectedIds.size }} 个</el-text>
     <template #footer>
-      <el-button @click="resultsVisible = false">取消</el-button>
+      <el-button @click="resultsVisible = false">Cancel</el-button>
       <el-button type="primary" :disabled="!selectedIds.size" @click="addSelectedModels">添加勾选的模型（{{ selectedIds.size }}）</el-button>
     </template>
   </el-dialog>
@@ -197,7 +197,7 @@
 <script setup lang="ts">
 import { computed, h, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
 import axios from "axios";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import { ElCheckbox, type FormInstance, type FormRules, type Column } from "element-plus";
 import {
   IconPlus,
@@ -209,8 +209,8 @@ import {
 } from "@tabler/icons-vue";
 import { saveSettings, type CustomProvider, type CustomProviderModel } from "@/stores/settings";
 import { useBuiltinProviders, type BuiltinLanguageProvider } from "@/lib/builtinProviders";
-import { modelIcon } from "@toonflow/model-icons";
-import { thinkingLevels, type ThinkingLevel, type ReasoningEfforts } from "@toonflow/server/modelReasoning";
+import { modelIcon } from "@mymypanda/model-icons";
+import { thinkingLevels, type ThinkingLevel, type ReasoningEfforts } from "@mymypanda/server/modelReasoning";
 import addProviderDialog from "./addProviderDialog.vue";
 
 const props = defineProps<{ provider?: CustomProvider }>();
@@ -246,7 +246,7 @@ const resultColumns = computed<Column[]>(() => [
       h(ElCheckbox, {
         modelValue: selectedIds.value.has(rowData.id),
         disabled: addedIds.value.has(rowData.id),
-        ariaLabel: t`选择 ${rowData.id}`,
+        ariaLabel: t`Select ${rowData.id}`,
         onChange: (value: boolean | string | number) => {
           if (value) selectedIds.value.add(rowData.id);
           else selectedIds.value.delete(rowData.id);
@@ -433,7 +433,7 @@ async function addProvider() {
   if (saving.value || !(await providerForm.value?.validate().catch(() => false))) return;
   if (!visible.value || addMode.value !== "custom") return;
   if (form.id.toLowerCase() === "toonflow") {
-    formError.value = "toonflow 为账号供应商保留 ID，请使用其他 ID";
+    formError.value = "MyMyPanda 为账号供应商保留 ID，请使用其他 ID";
     return;
   }
   const providerId = props.provider?.id;

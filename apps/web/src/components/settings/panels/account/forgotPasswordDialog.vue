@@ -10,15 +10,15 @@
           <smsCodeButton :phone="form.phone" :disabled="submitting" :visible="visible" isForget />
         </div>
       </el-form-item>
-      <el-form-item label="新密码" :error="form.newPassword && form.newPassword.length < 6 ? '新密码至少 6 位' : ''">
+      <el-form-item label="新密码" :error="form.newPassword && form.newPassword.length < 6 ? 'The new password must be at least 6 characters' : ''">
         <el-input v-model="form.newPassword" type="password" autocomplete="new-password" showPassword placeholder="请输入至少 6 位的新密码" />
       </el-form-item>
-      <el-form-item label="确认密码" :error="form.confirmPassword && form.confirmPassword !== form.newPassword ? '两次输入的密码不一致' : ''">
+      <el-form-item label="确认密码" :error="form.confirmPassword && form.confirmPassword !== form.newPassword ? 'The passwords do not match' : ''">
         <el-input v-model="form.confirmPassword" type="password" autocomplete="new-password" showPassword placeholder="请再次输入新密码" />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
+      <el-button @click="visible = false">Cancel</el-button>
       <el-button type="primary" nativeType="submit" :form="formId" :loading="submitting" :disabled="!ready">重置密码</el-button>
     </template>
   </el-dialog>

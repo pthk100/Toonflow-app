@@ -19,7 +19,7 @@
                 <el-image v-if="item.file.type.startsWith('image/')" :src="item.url" fit="cover" :previewSrcList="[item.url]" previewTeleported />
                 <videoPlayer v-else-if="item.file.type.startsWith('video/')" class="referenceVideo" :src="item.url" :label="item.file.name" muted />
                 <icon-music v-else :size="22" aria-hidden="true" />
-                <el-button class="removeReference" circle size="small" :icon="IconX" :disabled="busy || disabled" :aria-label="`移除 ${item.file.name}`" @click="removeReference(index)" />
+                <el-button class="removeReference" circle size="small" :icon="IconX" :disabled="busy || disabled" :aria-label="`Remove ${item.file.name}`" @click="removeReference(index)" />
                 <el-select v-if="activeModel?.type === 'video' && item.file.type.startsWith('image/')" v-model="item.role" size="small" aria-label="参考图用途">
                   <el-option label="参考图" value="images" /><el-option label="首帧" value="firstFrame" /><el-option label="尾帧" value="lastFrame" />
                 </el-select>
@@ -76,7 +76,7 @@
             </div>
           </el-tab-pane>
           <el-tab-pane label="响应数据" name="response"><pre v-if="responseText">{{ responseText }}</pre></el-tab-pane>
-          <el-tab-pane :label="`请求日志${logs.length ? ` (${logs.length})` : ''}`" name="logs">
+          <el-tab-pane :label="`Request log${logs.length ? ` (${logs.length})` : ''}`" name="logs">
             <el-collapse>
               <el-collapse-item v-for="log in logs" :key="log.id" :name="log.id">
                 <template #title>
@@ -96,7 +96,7 @@
       <el-button v-if="allowFeedback" :disabled="busy || feedbackDisabled" @click="sendFeedback">发送给 AI 修改</el-button>
     </div>
     <div class="testFooter">
-      <el-text size="small" :type="status === '成功' ? 'success' : status === '失败' ? 'danger' : 'info'" role="status" aria-live="polite">{{ statusLabel }}{{ elapsed ? ` · ${(elapsed / 1000).toFixed(1)} 秒` : '' }}</el-text>
+      <el-text size="small" :type="status === '成功' ? 'success' : status === '失败' ? 'danger' : 'info'" role="status" aria-live="polite">{{ statusLabel }}{{ elapsed ? ` · ${(elapsed / 1000).toFixed(1)} seconds` : '' }}</el-text>
       <div class="testActions">
         <slot name="actions" :busy="busy" />
         <el-button v-if="busy" type="danger" :icon="IconPlayerStop" @click="stop">停止</el-button>
@@ -107,14 +107,14 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import axios from "axios";
 import { IconPlus, IconX, IconMusic, IconPlayerPlay, IconPlayerStop } from "@tabler/icons-vue";
-import { getVideoRatios, type Provider } from "@toonflow/providers";
+import { getVideoRatios, type Provider } from "@mymypanda/providers";
 import videoPlayer from "@/components/videoPlayer.vue";
-import formCreate, { copyProviderRules, type Api, type Options } from "@toonflow/provider-web/formCreate";
-import type { MediaProvider, MediaProviderModel } from "@toonflow/provider-web/types";
+import formCreate, { copyProviderRules, type Api, type Options } from "@mymypanda/provider-web/formCreate";
+import type { MediaProvider, MediaProviderModel } from "@mymypanda/provider-web/types";
 
 type DebugLog = { id: number; method: string; url: string; state: string; status?: number; duration?: number; request?: string; response?: string; error?: string };
 const props = defineProps<{
@@ -217,7 +217,7 @@ async function buildRequest(signal: AbortSignal) {
       const abort = () => reader.abort();
       signal.addEventListener("abort", abort, { once: true });
       reader.onload = () => resolve(String(reader.result).split(",")[1]!);
-      reader.onerror = () => reject(new Error(`读取 ${item.file.name} 失败`));
+      reader.onerror = () => reject(new Error(`Failed to read ${item.file.name}`));
       reader.onabort = () => reject(signal.reason ?? new DOMException("测试已停止", "AbortError"));
       reader.onloadend = () => signal.removeEventListener("abort", abort);
       reader.readAsDataURL(item.file);
@@ -292,9 +292,9 @@ async function run() {
   let parameters: unknown;
   try {
     const parsed: unknown = JSON.parse(extraParameters.value || "{}");
-    parameters = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : "更多请求参数必须是 JSON 对象，已省略原文";
+    parameters = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : "Additional request parameters must be a JSON object; the original text has been omitted";
   }
-  catch { parameters = "更多请求参数不是有效 JSON，已省略原文"; }
+  catch { parameters = "Additional request parameters are not valid JSON; the original text has been omitted"; }
   lastRequest = { model: selectedModelId.value, prompt: prompt.value, parameters };
   const currentConfig = formApi.value?.formData() ?? configValues.value;
   secrets = [...collectSecrets(currentConfig), ...collectSecrets(parameters)];
@@ -317,7 +317,7 @@ async function run() {
     const request = await buildRequest(signal);
     signal.throwIfAborted();
     lastRequest = request;
-    const response = await fetch("/api/providers/debug/run", { method: "POST", headers: { "x-toonflow-workspace": "1", "Accept-Language": locale.value, "Content-Type": "application/json" }, body: JSON.stringify({ source, config, request, models }), signal });
+    const response = await fetch("/api/providers/debug/run", { method: "POST", headers: { "x-mymypanda-workspace": "1", "Accept-Language": locale.value, "Content-Type": "application/json" }, body: JSON.stringify({ source, config, request, models }), signal });
     if (!response.ok) throw new Error((await response.json()).message || "测试请求失败");
     if (!response.body) throw new Error("未收到运行结果");
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -365,13 +365,13 @@ function sendFeedback() {
     return [secret, token].flatMap(value => [value, encodeURIComponent(value.toWellFormed()), JSON.stringify(value).slice(1, -1)]).filter(Boolean);
   }))].sort((left, right) => right.length - left.length);
   function redact(value: unknown, key = "", depth = 0): unknown {
-    if (secretFields.test(key) || key === "config") return "[已隐藏]";
-    if (/^(?:data|b64_json|base64)$/.test(key) && typeof value === "string") return "[媒体数据已省略]";
-    if (depth > 20) return "[嵌套内容已省略]";
+    if (secretFields.test(key) || key === "config") return "[hidden]";
+    if (/^(?:data|b64_json|base64)$/.test(key) && typeof value === "string") return "[media data omitted]";
+    if (depth > 20) return "[nested content omitted]";
     if (Array.isArray(value)) return value.map(item => redact(item, "", depth + 1));
     if (value && typeof value === "object") {
       const object = value as Record<string, unknown>;
-      return Object.fromEntries(Object.entries(object).map(([field, item]) => [field, field === "data" && object.type === "base64" ? "[参考素材已省略]" : redact(item, field, depth + 1)]));
+      return Object.fromEntries(Object.entries(object).map(([field, item]) => [field, field === "data" && object.type === "base64" ? "[reference material omitted]" : redact(item, field, depth + 1)]));
     }
     if (typeof value !== "string") return value;
     if (/^\s*(?:\{|\[|")/.test(value)) {
@@ -379,16 +379,16 @@ function sendFeedback() {
       catch { /* ACT: 混合请求日志和非 JSON 错误按文本脱敏，保留可用的排错信息。 */ }
     }
     let text = value;
-    for (const secret of secretVariants) text = text.replaceAll(secret, "[已隐藏]");
-    return text.replace(/((?:Bearer|Basic)\s+)[^\s"'<>]+/gi, "$1[已隐藏]")
+    for (const secret of secretVariants) text = text.replaceAll(secret, "[hidden]");
+    return text.replace(/((?:Bearer|Basic)\s+)[^\s"'<>]+/gi, "$1[hidden]")
       .replace(/(https?:\/\/)[^/\s@]+@/gi, "$1[已隐藏]@")
-      .replace(/([?&][^=&#\s]+)=[^&#\s"'<>]*/g, "$1=[已隐藏]")
+      .replace(/([?&][^=&#\s]+)=[^&#\s"'<>]*/g, "$1=[hidden]")
       .replace(/("(?:\\.|[^"\\])*")\s*:\s*("(?:\\.|[^"\\])*")/g, (match, field: string) => {
-        try { return secretFields.test(JSON.parse(field)) ? `${field}:"[已隐藏]"` : match; }
+        try { return secretFields.test(JSON.parse(field)) ? `${field}:"[hidden]"` : match; }
         catch { return match; }
       })
-      .replace(/((?:api[_-]?key|secret|token|password|authorization|cookie|credential|private[_-]?key|access[_-]?key|signature)["']?\s*[:=]\s*["']?)[^\s"',;}&<>]+/gi, "$1[已隐藏]")
-      .replace(/data:[^;,\s]+;base64,[a-zA-Z0-9+/=\s]+/g, "[参考素材已省略]")
+      .replace(/((?:api[_-]?key|secret|token|password|authorization|cookie|credential|private[_-]?key|access[_-]?key|signature)["']?\s*[:=]\s*["']?)[^\s"',;}&<>]+/gi, "$1[hidden]")
+      .replace(/data:[^;,\s]+;base64,[a-zA-Z0-9+/=\s]+/g, "[reference material omitted]")
       .replace(/("(?:data|b64_json|base64)"\s*:\s*")[^"]*(")/gi, "$1[媒体数据已省略]$2")
       .slice(0, 4000);
   }

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { readReference } from "@/utils/media/generation";
 import { createFileTransport, getUnsupportedFileText, type FileProvider } from "@/utils/ai/files";
 import { getRequestFiles } from "@/utils/ai/requestFiles";
-import { readFile, stat } from "@toonflow/file";
+import { readFile, stat } from "@mymypanda/file";
 import { resolveWorkspacePath } from "@/utils/workspace/files";
 import { getReadableFileMimeType } from "@/lib/documentFormats";
 import { readDocument } from "@/utils/documents";
@@ -108,7 +108,7 @@ export async function readAiReferences(
       if (!info.isFile() || info.size > 100 * 1024 * 1024) throw Object.assign(new Error("参考文档须为不超过 100 MB 的文件"), { status: 400 });
       const content = await readDocument(item.value.url, await readFile(path, { signal }), item.value.mimeType);
       signal?.throwIfAborted();
-      return { dataType: "STRING" as const, value: `参考文档：${item.value.url}\n${content.toString("utf8")}` };
+      return { dataType: "STRING" as const, value: `Reference document: ${item.value.url}\n${content.toString("utf8")}` };
     }
     const unsupported = provider && getUnsupportedFileText(provider, { path: item.value.url, mimeType: item.value.mimeType });
     if (unsupported) return { dataType: "STRING" as const, value: unsupported };
@@ -192,7 +192,7 @@ export function streamAi(
 ) {
   const { provider, model: configuredModel, baseUrl } = configured;
   const model: Model<typeof provider.protocol> = {
-    id: configuredModel.id, name: configuredModel.label, provider: "toonflow", api: provider.protocol, baseUrl,
+    id: configuredModel.id, name: configuredModel.label, provider: "Toonflow", api: provider.protocol, baseUrl,
     reasoning: false, input: ["text", "image"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: configuredModel.contextWindow,

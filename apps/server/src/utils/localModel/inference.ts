@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { t } from "@/lib/i18n";
-import { localModelElementBytes, localModelTensorBytes, type LocalModelRunRequest, type LocalModelRunResult, type LocalModelTensor } from "@toonflow/plugin-server/localModelInference";
+import { localModelElementBytes, localModelTensorBytes, type LocalModelRunRequest, type LocalModelRunResult, type LocalModelTensor } from "@mymypanda/plugin-server/localModelInference";
 import { getRegisteredModel } from "@/utils/localModel";
 import { getDeploymentModelRunner } from "@/utils/localModel/runners";
 import { runOnnxModel } from "@/utils/localModel/onnx/runner";
@@ -31,7 +31,7 @@ function tensorError(values: Record<string, LocalModelTensor>) {
     if (!Number.isSafeInteger(totalBytes) || totalBytes > localModelTensorBytes) return t`输入张量总大小超过 64 MiB`;
     const padding = (3 - length % 3) % 3;
     if (data.length !== 4 * Math.ceil(length / 3) || !data.endsWith("=".repeat(padding))
-      || /[^A-Za-z0-9+/]/.test(data.slice(0, data.length - padding))) return t`张量 ${name} 的数据与形状不符`;
+      || /[^A-Za-z0-9+/]/.test(data.slice(0, data.length - padding))) return t`Tensor ${name} data does not match its shape`;
   }
 }
 

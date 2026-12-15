@@ -5,7 +5,7 @@
         <el-button class="toolButton" text aria-label="退出项目" title="退出项目" @click="exitVisible = true">
           <icon-logout :size="18" aria-hidden="true" />
         </el-button>
-        <el-button class="toolButton" text :aria-label="hasDesktopUpdate ? '设置，有新版本可用' : '设置'" title="设置" @click="emit('openSettings')">
+        <el-button class="toolButton" text :aria-label="hasDesktopUpdate ? 'Settings, a new version is available' : 'Settings'" title="设置" @click="emit('openSettings')">
           <el-badge isDot :hidden="!hasDesktopUpdate">
             <icon-settings :size="18" aria-hidden="true" />
           </el-badge>
@@ -15,7 +15,7 @@
     <el-dialog v-model="exitVisible" title="退出项目" width="360px" alignCenter appendToBody>
       <span>是否退出当前项目并返回首页？</span>
       <template #footer>
-        <el-button @click="exitVisible = false">取消</el-button>
+        <el-button @click="exitVisible = false">Cancel</el-button>
         <el-button type="primary" :loading="leaving" @click="exitProject">退出项目</el-button>
       </template>
     </el-dialog>

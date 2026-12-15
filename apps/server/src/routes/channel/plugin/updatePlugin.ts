@@ -17,7 +17,7 @@ const fields = {
 const schema = z.strictObject(fields).superRefine((value, context) => {
   const maxMegabytes = value.fileName.toLowerCase().endsWith(".zip") ? 20 : 10;
   if (Buffer.byteLength(value.fileBase64, "base64") > maxMegabytes * 1024 * 1024) {
-    context.addIssue({ code: "custom", path: ["fileBase64"], message: t`插件文件不能超过 ${maxMegabytes} MB` });
+    context.addIssue({ code: "custom", path: ["fileBase64"], message: t`Plugin file cannot exceed ${maxMegabytes} MB` });
   }
 });
 

@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { mkdir, readFile, writeAtomic } from "@toonflow/file";
+import { mkdir, readFile, writeAtomic } from "@mymypanda/file";
 import { validateSourcePolicy } from "./sourcePolicy";
 
 export type KilnRenderResult = { glb: Buffer; tris: number; meta: Record<string, unknown>; warnings: string[]; artifactGlbSha256: string; buildCache?: { key: string; hit: boolean }; [key: string]: unknown };

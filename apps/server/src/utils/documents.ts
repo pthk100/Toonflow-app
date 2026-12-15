@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "@toonflow/file";
+import { readFile } from "@mymypanda/file";
 import { decodeTextFile, getDocumentExtension, getReadableFileMimeType, getTextMimeType } from "@/lib/documentFormats";
 
 async function loadDocumentParser() {
@@ -58,14 +58,14 @@ export async function readDocument(name: string, bytes: Buffer, mimeType?: strin
     } catch (error) {
       const failure = error as { code?: string; pages?: number[]; message?: string };
       const messages: Record<string, string> = {
-        needsOcr: `此 PDF 包含需要 OCR 的页面${failure.pages?.length ? `（${failure.pages.join(", ")}）` : ""}，本地解析无法提取完整内容，请先进行 OCR 后重试`,
+        needsOcr: `This PDF contains pages that require OCR${failure.pages?.length ? `（${failure.pages.join(", ")}）` : ""}, local parsing cannot extract the complete content; run OCR first and retry`,
         encrypted: "文档已加密，请先解除密码保护后重试",
         malformed: "文档内容损坏或无法解析",
         resourceLimit: "文档超过解析器的安全资源限制",
         missingPart: "文档缺少必要内容，无法完整解析",
         unsupported: "不支持此文档的实际格式",
       };
-      throw new Error(`读取文档 ${name} 失败：${messages[failure.code ?? ""] ?? failure.message ?? String(error)}`, { cause: error });
+      throw new Error(`Failed to read document ${name}: ${messages[failure.code ?? ""] ?? failure.message ?? String(error)}`, { cause: error });
     }
   })();
   pending.set(key, conversion);

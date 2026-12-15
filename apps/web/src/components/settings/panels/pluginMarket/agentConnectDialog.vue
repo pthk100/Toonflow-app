@@ -7,7 +7,7 @@
       <el-alert v-if="error" :title="error" type="error" :closable="false" showIcon />
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
       <el-button type="primary" :loading="saving" :disabled="!name.trim() || !cardUrl.trim()" @click="connect">连接</el-button>
     </template>
   </el-dialog>
@@ -41,7 +41,7 @@ async function connect() {
   try {
     const { data } = await axios.post("/api/agents/connect", {
       name: name.value.trim(), cardUrl: cardUrl.value.trim(), ...(token.value.trim() ? { token: token.value.trim() } : {}),
-    }, { headers: { "x-toonflow-workspace": "1" } });
+    }, { headers: { "x-mymypanda-workspace": "1" } });
     if (data.code !== 200) throw new Error(data.message || "连接失败");
     emit("saved");
     ElMessage.success("远程 Agent 已连接");

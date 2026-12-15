@@ -15,8 +15,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { IconChevronRight, IconClock, IconPlayerPlay, IconX } from "@tabler/icons-vue";
-import { locale, t, translate } from "@toonflow/i18n/vue";
-import type { AgentAutomation } from "@toonflow/server/agent/types";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
+import type { AgentAutomation } from "@mymypanda/server/agent/types";
 
 const props = defineProps<{ tasks: AgentAutomation[]; sessionFile?: string; cancelling: boolean }>();
 const emit = defineEmits<{ open: []; cancel: [task: AgentAutomation] }>();
@@ -41,7 +41,7 @@ const status = computed(() => {
 const label = computed(() => [
   translate("自动化任务"), task.value?.name, status.value,
   dueAt.value && translate("下次运行") + " " + new Date(dueAt.value).toLocaleString(locale.value),
-  eligible.value.length > 1 && t`另有 ${eligible.value.length - 1} 项任务`,
+  eligible.value.length > 1 && t`${eligible.value.length - 1} more tasks`,
 ].filter(Boolean).join(" · "));
 
 watch(dueAt, (at, _, onCleanup) => {

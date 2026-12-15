@@ -1,13 +1,13 @@
 <template>
   <div class="homeAccount" :class="{ collapsed }">
     <el-dropdown class="accountDropdown" trigger="click" placement="top-start" popperClass="homeAccountMenu" @command="handleCommand" @visibleChange="(opened: boolean) => { if (opened) refreshBalance(); }">
-      <button class="accountTrigger" type="button" :aria-label="loggedIn ? '账号与余额' : '更多'" :title="loggedIn ? accountName : '更多'" aria-haspopup="menu">
+      <button class="accountTrigger" type="button" :aria-label="loggedIn ? 'Account and balance' : 'More'" :title="loggedIn ? accountName : 'More'" aria-haspopup="menu">
         <span v-if="loggedIn" class="accountInfo">
           <span class="accountName">{{ accountName }}</span>
           <span v-if="showBalance" class="accountBalance" :title="balanceError || balanceText"><span>余额</span><span>{{ balanceText || '—' }}</span></span>
         </span>
         <icon-dots v-else class="moreIcon" :size="18" aria-hidden="true" />
-        <span v-if="!loggedIn" class="moreLabel">更多</span>
+        <span v-if="!loggedIn" class="moreLabel">More</span>
         <icon-chevron-up v-if="loggedIn" class="accountChevron" :size="14" aria-hidden="true" />
       </button>
       <template #dropdown>
@@ -35,18 +35,18 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings } from "@tabler/icons-vue";
-import { locale, translate } from "@toonflow/i18n/vue";
-import type { Login, PreviewData } from "@toonflow/server/channel";
+import { locale, translate } from "@mymypanda/i18n/vue";
+import type { Login, PreviewData } from "@mymypanda/server/channel";
 import http from "@/lib/http";
-import { multiTenantEnabled, saveSettings, settings, toonflowAccountToken } from "@/stores/settings";
+import { multiTenantEnabled, saveSettings, settings, mymypandaAccountToken } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import { desktopUpdateAction, desktopUpdateSnapshot, hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { deviceHubEnabled, mobileConnection, mobileConnectionLabel } from "@/lib/mobile";
 
 defineProps<{ collapsed: boolean }>();
 const emit = defineEmits<{ openSettings: []; openAccount: []; openUpdate: []; openDeviceLink: [] }>();
-const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!toonflowAccountToken.value);
-const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.toonflowAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
+const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!mymypandaAccountToken.value);
+const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.mymypandaAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
 const showBalance = computed(() => loggedIn.value && (publicWeb.value ? currentUser.value?.role === "user" : !multiTenantEnabled.value));
 const updateDownloading = computed(() => desktopUpdateAction.value === "download"
   || (!!desktopUpdateSnapshot.value?.updating && !desktopUpdateSnapshot.value.updateReady));
@@ -71,9 +71,9 @@ async function refreshBalance() {
       const result = await http<{ wallets: { currency: "CNY" | "USD"; balance: string }[] }>({ method: "GET", url: "/api/multiTenant/user/balance", signal: request.signal });
       if (!request.signal.aborted) balanceText.value = result.wallets.map(wallet => `${wallet.balance} ${wallet.currency}`).join(" / ");
     } else {
-      const token = toonflowAccountToken.value;
+      const token = mymypandaAccountToken.value;
       const result = await http<PreviewData>({ method: "GET", url: "/api/channel/account/getPreviewData", signal: request.signal, headers: { Authorization: `Bearer ${token}` } });
-      if (!request.signal.aborted && toonflowAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
+      if (!request.signal.aborted && mymypandaAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
     }
   } catch (error) {
     if (!request.signal.aborted) balanceError.value = error instanceof Error ? error.message : translate("加载余额失败，请刷新重试");
@@ -92,8 +92,8 @@ async function handleCommand(command: string) {
       await http({ method: "POST", url: "/api/multiTenant/user/logout" });
       window.location.reload();
     } else {
-      const token = toonflowAccountToken.value;
-      const saved = await saveSettings(() => toonflowAccountToken.value === token ? { toonflowAccount: null } : undefined);
+      const token = mymypandaAccountToken.value;
+      const saved = await saveSettings(() => mymypandaAccountToken.value === token ? { mymypandaAccount: null } : undefined);
       if (saved) ElMessage.success("已退出登录");
     }
   } catch (error) {
@@ -103,7 +103,7 @@ async function handleCommand(command: string) {
   }
 }
 
-watch([publicWeb, currentUser, toonflowAccountToken, multiTenantEnabled, locale], () => {
+watch([publicWeb, currentUser, mymypandaAccountToken, multiTenantEnabled, locale], () => {
   controller?.abort();
   balanceText.value = "";
   balanceError.value = "";

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { ModelAdapter, ModelExecution } from "@toonflow/multi-tenant-gateway/types";
-import { modelRouteSchema } from "@toonflow/multi-tenant-models/config";
-import type { ModelPrice, ModelRoute } from "@toonflow/multi-tenant-models/config";
+import type { ModelAdapter, ModelExecution } from "@mymypanda/multi-tenant-gateway/types";
+import { modelRouteSchema } from "@mymypanda/multi-tenant-models/config";
+import type { ModelPrice, ModelRoute } from "@mymypanda/multi-tenant-models/config";
 import { translateMessage } from "@/lib/i18n";
 import { getModelLimits, getModelReasoning, providerSchema } from "@/utils/ai/provider";
 import { getChannel } from "@/utils/channel";
@@ -41,8 +41,8 @@ const secretField = /^keys?$|^host(?:name)?$|^port$|^protocol$|^proxy$|^model(?:
 function fail(message: string, status = 400): never { throw Object.assign(new Error(message), { status }); }
 
 export function formatModelPrice(price: ModelPrice) {
-  if (price.mode === "perMillionTokens") return `${translateMessage("输入")} ${price.input} / ${translateMessage("输出")} ${price.output} ${price.currency}/1M Token`;
-  return `${price.amount} ${price.currency}/${translateMessage(price.mode === "perRequest" ? "次" : "秒")}`;
+  if (price.mode === "perMillionTokens") return `${translateMessage("Input")} ${price.input} / ${translateMessage("Output")} ${price.output} ${price.currency}/1M tokens`;
+  return `${price.amount} ${price.currency}/${translateMessage(price.mode === "perRequest" ? "request" : "second")}`;
 }
 
 export async function loadModelCloud(token: string, signal?: AbortSignal): Promise<Cloud> {
@@ -104,11 +104,11 @@ const textAdapter: ModelAdapter<TextUpstream, TextCapabilities, Cloud> = {
         return textUpstream(providers.find(item => item.kind === "text" && item.id === route.providerId)?.config, route);
       },
     },
-    toonflowCloud: {
+    mymypandaCloud: {
       async available(type, { cloud }) {
         if (type !== "text") return [];
-        return cloud?.language.models.map(model => ({ target: "toonflowCloud" as const,
-          providerId: "toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
+        return cloud?.language.models.map(model => ({ target: "mymypandaCloud" as const,
+          providerId: "Toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
       },
       async resolve(route, resources) {
         if (route.providerId.toLowerCase() !== "toonflow") fail("平台模型上游配置无效", 503);
@@ -177,11 +177,11 @@ function publicRules(value: unknown, secrets: string[]) {
 function restoreMedia(value: unknown, route: ModelRoute): MediaUpstream {
   const parsed = mediaUpstreamSchema.safeParse(value);
   if (!parsed.success || parsed.data.upstreamModelId !== route.upstreamModelId
-    || parsed.data.cloud !== (route.target === "toonflowCloud")) fail("媒体任务路由快照无效", 409);
+    || parsed.data.cloud !== (route.target === "mymypandaCloud")) fail("媒体任务路由快照无效", 409);
   let metadata: ReturnType<typeof validateMediaProviderSource>;
   try { metadata = validateMediaProviderSource(parsed.data.source); }
   catch { fail("媒体任务路由快照无效", 409); }
-  if (metadata.id !== (parsed.data.cloud ? "toonflow" : route.providerId)) fail("媒体任务路由快照无效", 409);
+  if (metadata.id !== (parsed.data.cloud ? "Toonflow" : route.providerId)) fail("媒体任务路由快照无效", 409);
   const model = metadata.models.find(item => item.id === route.upstreamModelId && item.type === route.type);
   if (!model) fail("媒体任务路由快照无效", 409);
   return { ...parsed.data, model,
@@ -198,8 +198,16 @@ function validateMedia({ upstream }: ModelExecution<MediaUpstream>, request: unk
     || ![Object.prototype, null].includes(Object.getPrototypeOf(other))) invalid();
   const values = Object.entries(other);
   if (!values.length) return;
+  // AICS approvals are a one-time capability minted by the studio. They are not
+  // user-tunable provider parameters, so they travel in `other` without
+  // appearing in the model's public rules; the studio still validates them.
+  const internalFields = new Set(["aicsQuoteId", "aicsApprovalId"]);
   const rules = new Map(publicRules(upstream.model.rules, upstream.secretValues).map(rule => [rule.field, rule]));
   for (const [field, value] of values) {
+    if (internalFields.has(field)) {
+      if (typeof value !== "string" || !value) invalid();
+      continue;
+    }
     const rule = rules.get(field);
     if (!rule || secretField.test(field) || containsSecret(value, upstream.secretValues)) invalid();
     if (rule.type === "switch" || rule.type === "checkbox" && !rule.options?.length) {
@@ -272,11 +280,11 @@ const mediaAdapter: ModelAdapter<MediaUpstream, MediaCapabilities, Cloud> = {
           secretValues: secretsFrom(provider.config, metadata.rules) };
       },
     },
-    toonflowCloud: {
+    mymypandaCloud: {
       async available(type, { cloud }) {
         if (type === "text") return [];
-        return cloud?.mediaModels.filter(model => model.type === type).map(model => ({ target: "toonflowCloud" as const,
-          providerId: "toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
+        return cloud?.mediaModels.filter(model => model.type === type).map(model => ({ target: "mymypandaCloud" as const,
+          providerId: "Toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
       },
       async resolve(route, resources) {
         if (route.providerId.toLowerCase() !== "toonflow") fail("平台模型上游配置无效", 503);

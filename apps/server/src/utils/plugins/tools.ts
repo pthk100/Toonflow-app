@@ -1,14 +1,14 @@
 import { createTranslator, t, translateMessage, validationOptions } from "@/lib/i18n";
 import { createHash } from "node:crypto";
-import { lstat, readFile, readdir } from "@toonflow/file";
+import { lstat, readFile, readdir } from "@mymypanda/file";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as zod from "zod";
-import { toolMetadataSchema, toolNameSchema, type ToolMetadata, type ToolPlugin } from "@toonflow/tools-scaffold/runtime";
+import { toolMetadataSchema, toolNameSchema, type ToolMetadata, type ToolPlugin } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import type { ModelPlugin } from "./modelContext";
 
-export { toolNameSchema } from "@toonflow/tools-scaffold/runtime";
+export { toolNameSchema } from "@mymypanda/tools-scaffold/runtime";
 
 const { z } = zod;
 
@@ -16,8 +16,8 @@ const { z } = zod;
 Bun.plugin({
   name: "toolHost",
   setup(build) {
-    build.module("toonflow:tool-zod", () => ({ exports: zod, loader: "object" }));
-    build.module("toonflow:tool-i18n", () => ({ exports: { createTranslator }, loader: "object" }));
+    build.module("mymypanda:tool-zod", () => ({ exports: zod, loader: "object" }));
+    build.module("mymypanda:tool-i18n", () => ({ exports: { createTranslator }, loader: "object" }));
   },
 });
 
@@ -98,7 +98,7 @@ export async function loadToolModule(path: string, metadata: ToolMetadata, owner
   const module = await import(pathToFileURL(path).href) as { default: ToolPlugin; [key: string]: unknown };
   const plugin = module.default;
   if (typeof plugin?.createTools !== "function" || typeof plugin.validateConfig !== "function") {
-    throw Object.assign(new Error(t`${metadata.displayName} 未导出有效的工具插件`), { status: 400 });
+    throw Object.assign(new Error(t`${metadata.displayName} does not export a valid tool plugin`), { status: 400 });
   }
   const { createPluginModelContext } = await import("./modelContext");
   const model = createPluginModelContext(owner);

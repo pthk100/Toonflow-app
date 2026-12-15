@@ -15,7 +15,7 @@
         <icon-search :size="18" aria-hidden="true" />
       </el-button>
     </el-tooltip>
-    <el-tooltip v-else-if="button === 'assets' && hasCanvas && currentUser?.role !== 'user'" :content="assetsVisible ? '关闭素材库' : '打开素材库'" :placement="placement" :showArrow="false" :hideAfter="0" :enterable="false" :triggerKeys="[]">
+    <el-tooltip v-else-if="button === 'assets' && hasCanvas && currentUser?.role !== 'user'" :content="assetsVisible ? 'Close asset library' : 'Open asset library'" :placement="placement" :showArrow="false" :hideAfter="0" :enterable="false" :triggerKeys="[]">
       <el-button class="toolButton" text :type="assetsVisible ? 'primary' : 'default'" :aria-pressed="assetsVisible" aria-label="素材库" @click="assetsVisible = !assetsVisible">
         <icon-folders :size="18" aria-hidden="true" />
       </el-button>
@@ -42,14 +42,14 @@
   </template>
   <el-dialog v-if="hasHelp" v-model="contactVisible" :title="translate(contactInfo.title)" width="min(360px, calc(100vw - 32px))" alignCenter appendToBody>
     <div class="contactContent">
-      <q-r-code :value="contactInfo.url" :size="192" type="svg" color="#000000" bgColor="#ffffff" borderless role="img" :aria-label="`${translate(contactInfo.title)}二维码`" />
+      <q-r-code :value="contactInfo.url" :size="192" type="svg" color="#000000" bgColor="#ffffff" borderless role="img" :aria-label="`${translate(contactInfo.title)} QR code`" />
       <p class="contactTip">{{ translate(contactInfo.tip) }}</p>
     </div>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { markMessages, translate } from "@toonflow/i18n/vue";
+import { markMessages, translate } from "@mymypanda/i18n/vue";
 import { computed, ref, watch } from "vue";
 import { IconPointer, IconHandStop, IconMarquee2, IconPlus, IconSearch, IconFolders, IconHelp, IconBook, IconBug, IconBrandWechat, IconBriefcase } from "@tabler/icons-vue";
 import { QRCode } from "tdesign-vue-next";

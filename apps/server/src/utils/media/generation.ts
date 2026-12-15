@@ -1,9 +1,9 @@
 import { t, translateMessage } from "@/lib/i18n";
-import { mkdir, readFile, realpath, stat, unlink } from "@toonflow/file";
+import { mkdir, readFile, realpath, stat, unlink } from "@mymypanda/file";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
-import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData } from "@toonflow/providers";
-import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@toonflow/tools-scaffold/runtime";
+import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData } from "@mymypanda/providers";
+import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { getAccountProvider } from "@/utils/ai/provider";
 import { getMediaProvider, listMediaProviders, loadMediaProviderSource } from "@/utils/media/provider";
@@ -89,7 +89,7 @@ export async function readReference(cwd: string, reference: MediaReference, medi
   const bytes = await readFile(path, { signal });
   if (!bytes.length || bytes.length > maxMediaSize) invalid("参考媒体为空或超过 100 MB");
   const mimeType = detectMimeType(bytes, reference.mimeType);
-  if (!mimeType.startsWith(`${mediaType}/`)) invalid(t`参考媒体类型须为 ${mediaType}`);
+  if (!mimeType.startsWith(`${mediaType}/`)) invalid(t`The reference media type must be ${mediaType}`);
   return { type: "base64", data: bytes.toString("base64"), mimeType, name: reference.path };
 }
 
@@ -98,7 +98,7 @@ async function downloadAsset(url: string, signal?: AbortSignal) {
   const response = await fetch(url, { signal });
   if (!response.ok) {
     await response.body?.cancel();
-    throw Object.assign(new Error(t`下载生成结果失败（HTTP ${response.status}）`), {
+    throw Object.assign(new Error(t`Failed to download the generated result (HTTP ${response.status})`), {
       code: [401, 403, 404, 410].includes(response.status) ? "MEDIA_ASSET_URL_EXPIRED" : "MEDIA_ASSET_DOWNLOAD_FAILED",
     });
   }
@@ -161,17 +161,17 @@ function resumableAssets(assets: MediaAsset[], mediaType: "image" | "video" | "a
 async function prepareRequest<T>(directory: string | undefined, mediaType: "image" | "video" | "audio", request: MediaGenerationRequest,
   read: (cwd: string, reference: MediaReference, type: string, signal?: AbortSignal) => Promise<T>, signal?: AbortSignal) {
   // ACT: 仅向已适配引用映射的内置供应商传递，其他第三方适配器仍接收原有公共参数。
-  const referenceOrder = mediaType === "video" && ["toonflow", "apiMart", "metaso", "compshare"].includes(request.providerId) ? request.referenceOrder : undefined;
+  const referenceOrder = mediaType === "video" && ["Toonflow", "apiMart", "metaso", "compshare"].includes(request.providerId) ? request.referenceOrder : undefined;
   if (referenceOrder) {
     const media = { image: request.images, video: request.videos, audio: request.audios };
     for (const [index, reference] of referenceOrder.entries()) {
       const available = reference.type === "text" || ("index" in reference
         ? Number.isSafeInteger(reference.index) && reference.index >= 0 && !!media[reference.type]?.[reference.index]
         : !!request[reference.type]);
-      if (!available) invalid(`参考 ${index + 1} 指向的素材不存在，请重新选择引用`);
+      if (!available) invalid(`The asset for reference ${index + 1} does not exist; select the reference again`);
     }
     for (const match of request.prompt.matchAll(/\{\{ref (\d+)\}\}/g)) {
-      if (!referenceOrder[Number(match[1]) - 1]) invalid(`引用标记 ${match[0]} 没有对应素材，请重新选择引用`);
+      if (!referenceOrder[Number(match[1]) - 1]) invalid(`Reference marker ${match[0]} has no matching asset; select the reference again`);
     }
   }
   const references = async (items: MediaReference[] | undefined, type: string) => {
@@ -316,7 +316,7 @@ async function executeMedia(
       const { provider, request: upstreamRequest } = await configuredProvider(request, mediaType, signal, directory,
         task ? data => task.save({ providerData: data }) : undefined, false, modelRouteCipher);
       const generate = mediaType === "image" ? provider.generateImage : mediaType === "video" ? provider.generateVideo : provider.generateAudio;
-      if (typeof generate !== "function") invalid(t`此供应商不支持${translateMessage({ image: "图片", video: "视频", audio: "音频" }[mediaType])}生成`);
+      if (typeof generate !== "function") invalid(t`This provider does not support ${translateMessage({ image: "image", video: "video", audio: "audio" }[mediaType])} generation`);
       const rules = Array.isArray(provider.rules) ? provider.rules : [];
       if (provider.id !== "toonflow" && rules.some(rule => rule.field === "apiKey")
         && (typeof provider.config.apiKey !== "string" || !provider.config.apiKey.trim())) invalid("请先在媒体模型设置中配置供应商 API Key");

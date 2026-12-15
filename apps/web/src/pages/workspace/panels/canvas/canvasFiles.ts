@@ -4,7 +4,7 @@ import type useWorkspaceFiles from "@/lib/workspaceFiles";
 import { isCanvasFile } from "@/pages/workspace/canvasFile";
 
 type Files = ReturnType<typeof useWorkspaceFiles>;
-type CanvasFile = { toonflowCanvas: true; nodes: Node[]; edges: Edge[]; viewport: ViewportTransform };
+type CanvasFile = { mymypandaCanvas: true; nodes: Node[]; edges: Edge[]; viewport: ViewportTransform };
 export type DocumentNode = { canvasPath: string; nodeId: string; label: string; nodeType?: string; parentNode?: string };
 export type DocumentNodeOptions = { canvasPath?: string; includeGroups?: boolean; signal?: AbortSignal; onError?: (path: string, error: unknown) => void };
 
@@ -65,13 +65,13 @@ export async function readCanvasFiles(files: Files, path = "", options: Omit<Doc
       if (!/\.json$/i.test(entry.name) || !await isCanvasFile(files, entry.path, signal)) continue;
       const data = await files.readJson<CanvasFile>(entry.path, signal);
       signal?.throwIfAborted();
-      if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+      if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
         || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0
         || data.nodes.some(node => !node || typeof node.id !== "string" || !node.id || /[\\/\0]/.test(node.id) || [".", ".."].includes(node.id))) {
-        throw new Error(`画布文件格式无效：${entry.path}`);
+        throw new Error(`Invalid canvas file format: ${entry.path}`);
       }
       const ids = new Set(data.nodes.map(node => node.id));
-      if (ids.size !== data.nodes.length || data.edges.some(edge => !edge || !ids.has(edge.source) || !ids.has(edge.target))) throw new Error(`画布节点或连线无效：${entry.path}`);
+      if (ids.size !== data.nodes.length || data.edges.some(edge => !edge || !ids.has(edge.source) || !ids.has(edge.target))) throw new Error(`Invalid canvas node or connection: ${entry.path}`);
       canvases.push({ id: entry.path, name: entry.name.slice(0, -5), data });
     } catch (error) {
       signal?.throwIfAborted();
@@ -85,7 +85,7 @@ export async function readCanvasFiles(files: Files, path = "", options: Omit<Doc
 export async function copyCanvasFiles(files: Files, path: string, target: string) {
   const canvases = await readCanvasFiles(files, path);
   if (!canvases.length) { await files.copy(path, target); return []; }
-  const temporary = `.toonflowCopy${crypto.randomUUID()}`;
+  const temporary = `.mymypandaCopy${crypto.randomUUID()}`;
   const root = canvases.length ? (await files.list()).entries : [];
   const assets = root.some(entry => entry.type === "directory" && entry.path === "assets") ? (await files.list("assets")).entries : [];
   const owned = new Set(assets.filter(entry => entry.type === "directory").map(entry => entry.name));
@@ -158,7 +158,7 @@ export async function copyCanvasFiles(files: Files, path: string, target: string
   } catch (error) {
     const cleanup = await Promise.allSettled([...copiedAssets, ...(copied ? [temporary] : [])].map(path => files.remove(path, true)));
     if (createdAssets) cleanup.push(...await Promise.allSettled([files.remove("assets")]));
-    if (cleanup.some(result => result.status === "rejected")) throw new Error(`复制失败且部分副本未能清理，请检查“${target}”：${error instanceof Error ? error.message : "文件操作失败"}`);
+    if (cleanup.some(result => result.status === "rejected")) throw new Error(`Copying failed and some copies could not be cleaned up. Check “${target}”: ${error instanceof Error ? error.message : "File operation failed"}`);
     throw error;
   }
 }

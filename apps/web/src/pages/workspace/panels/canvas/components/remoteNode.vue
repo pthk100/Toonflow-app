@@ -10,7 +10,7 @@
         <el-button :icon="IconTrash" text title="移除节点" aria-label="移除节点" @click.stop="removeNodes(node.id)" />
       </div>
     </div>
-    <p>{{ error || runtimeError || "远程节点未加载，请确认插件已安装并启用" }}</p>
+    <p>{{ error || runtimeError || "Remote nodes are not loaded. Check that the plugin is installed and enabled." }}</p>
   </el-card>
 </template>
 
@@ -19,7 +19,7 @@ import { inject, onErrorCaptured, ref, watch, type Component } from "vue";
 import { useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard } from "element-plus";
 import { IconRefresh, IconTrash } from "@tabler/icons-vue";
-import { nodeSkeleton, type NodeData } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, type NodeData } from "@mymypanda/nodes-scaffold/runtime";
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ component?: Component | string; error?: string; loading?: boolean }>();
@@ -31,7 +31,7 @@ const reloading = ref(false);
 
 onErrorCaptured(error => {
   runtimeError.value = error instanceof Error ? error.message : String(error);
-  console.error(`远程节点 ${node.type} (${node.id}) 运行失败`, error);
+  console.error(`Remote node ${node.type} (${node.id}) failed to run`, error);
   return false;
 });
 watch(() => props.component, () => { runtimeError.value = ""; });

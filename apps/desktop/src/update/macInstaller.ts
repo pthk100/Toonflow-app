@@ -1,5 +1,5 @@
-import { lstat, realpath } from "@toonflow/file";
-import { t } from "@toonflow/server/i18n";
+import { lstat, realpath } from "@mymypanda/file";
+import { t } from "@mymypanda/server/i18n";
 import { execFile } from "node:child_process";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";

@@ -7,10 +7,10 @@ import * as elementPlusRuntime from "element-plus";
 // 节点里的滑块、开关等会不可见；这里随共享运行时加载完整样式。宿主覆盖写在 html:root 下，优先级更高，不受加载顺序影响。
 import "element-plus/theme-chalk/index.css";
 import * as threeRuntime from "three";
-import * as modelIcons from "@toonflow/model-icons";
+import * as modelIcons from "@mymypanda/model-icons";
 import { runAgentLoop } from "@earendil-works/pi-agent-core";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
-import { createTranslator } from "@toonflow/i18n/vue";
+import { createTranslator } from "@mymypanda/i18n/vue";
 
 type NodeComponent = Exclude<NodeTypesObject[string], string>;
 
@@ -41,9 +41,9 @@ export function loadNodeComponent(name: string, url: string, force = false): Pro
   const request = (async () => {
     const scriptUrl = force ? `${url}${url.includes("?") ? "&" : "?"}reload=${crypto.randomUUID()}` : url;
     const response = await fetch(scriptUrl);
-    if (!response.ok) throw new Error(`节点脚本加载失败（HTTP ${response.status}）`);
+    if (!response.ok) throw new Error(`Failed to load the node script (HTTP ${response.status})`);
     const code = await response.text();
-    if (code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
+    if (code.includes("mymypandaTiptapHost")) await import("@/lib/tiptapHost");
     return new Promise<NodeComponent>((resolve, reject) => {
       delete nodeWindow.toonflowNodes?.[name];
       const script = document.createElement("script");
@@ -52,7 +52,7 @@ export function loadNodeComponent(name: string, url: string, force = false): Pro
         script.remove();
         const component = nodeWindow.toonflowNodes?.[name];
         if (!Object.hasOwn(nodeWindow.toonflowNodes ?? {}, name) || !component || (typeof component !== "object" && typeof component !== "function")) {
-          reject(new Error(`节点脚本未导出 ${name} 组件`));
+          reject(new Error(`The node script does not export the ${name} component`));
           return;
         }
         resolve(component);

@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { dirname, join, relative } from "node:path";
-import { lstat, mkdir, readFile, realpath, writeAtomic } from "@toonflow/file";
-import type { ProviderTaskData } from "@toonflow/providers";
-import type { GeneratedMedia, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
-import type { AuthIdentity } from "@toonflow/multi-tenant-auth";
-import type { ModelOutcome } from "@toonflow/multi-tenant-gateway/types";
+import { lstat, mkdir, readFile, realpath, writeAtomic } from "@mymypanda/file";
+import type { ProviderTaskData } from "@mymypanda/providers";
+import type { GeneratedMedia, MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
+import type { AuthIdentity } from "@mymypanda/multi-tenant-auth";
+import type { ModelOutcome } from "@mymypanda/multi-tenant-gateway/types";
 import { audioGenerationSchema, imageGenerationSchema, videoGenerationSchema } from "@/utils/media/schemas";
 import { z } from "zod";
 import { error, errorFromCause, success } from "@/lib/responseFormat";

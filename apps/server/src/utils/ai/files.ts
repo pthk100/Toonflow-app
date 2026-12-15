@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
-import { mkdir, readFile, unlink, writeAtomic } from "@toonflow/file";
+import { mkdir, readFile, unlink, writeAtomic } from "@mymypanda/file";
 import conf from "@/utils/conf";
 import { getRequestFiles, getRequestFileReferences } from "@/utils/ai/requestFiles";
 
@@ -46,7 +46,7 @@ const adapters: FileAdapter[] = [{
   supports: mimeType => ["image/jpeg", "image/png", "image/gif", "image/webp"].includes(mimeType.toLowerCase()),
   unsupported(file) {
     if (!file.mimeType.toLowerCase().startsWith("video/")) return;
-    return `${file.path ? `视频文件：${file.path}。` : ""}当前 DeepSeek 接口不接收视频输入；${file.path ? "这里只提供文件路径" : "本次未发送视频内容"}，尚未读取或理解视频画面和声音。`;
+    return `${file.path ? `视频文件：${file.path}。` : ""}The DeepSeek API does not accept video input; ${file.path ? "only the file path is provided here" : "no video content was sent this time"}, so the video image and audio have not been read or understood.`;
   },
   reference(protocol, fileId) {
     if (protocol === "anthropic-messages") return { type: "image", source: { type: "file", file_id: fileId } };
@@ -67,7 +67,7 @@ const adapters: FileAdapter[] = [{
     const extension = source.mimeType.slice(6).replace("jpeg", "jpg");
     form.set("file", new Blob([Uint8Array.from(Buffer.from(source.data.replace(/\s/g, ""), "base64")).buffer], { type: source.mimeType }), `toonflow-${hash(source.data).slice(0, 16)}.${extension}`);
     const response = await request(this.endpoint, { method: "POST", headers, body: form, signal });
-    if (!response.ok) throw Object.assign(new Error(`DeepSeek 文件上传失败（HTTP ${response.status}）：${await response.text()}`), { status: response.status });
+    if (!response.ok) throw Object.assign(new Error(`DeepSeek file upload failed (HTTP ${response.status}): ${await response.text()}`), { status: response.status });
     const file = await response.json() as { id?: unknown; expires_at?: unknown };
     if (typeof file.id !== "string" || !file.id.trim() || typeof file.expires_at !== "number" || !Number.isFinite(file.expires_at)
       || file.expires_at * 1000 <= Date.now() + 60 * 60 * 1000) throw new Error("DeepSeek 文件上传返回了无效的文件 ID 或过期时间");
@@ -218,7 +218,7 @@ export function createFileTransport(provider: FileProvider, options: { fetch?: t
       if (!file.mimeType.toLowerCase().startsWith("image/")) continue;
       const data = file.data.replace(/\s/g, "");
       const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
-      if (bytes > adapter!.limits.imageBytes) throw new Error(`${adapter!.label} 单张输入图片不能超过 ${adapter!.limits.imageBytes / 1024 / 1024} MiB`);
+      if (bytes > adapter!.limits.imageBytes) throw new Error(`${adapter!.label}: a single input image cannot exceed ${adapter!.limits.imageBytes / 1024 / 1024} MiB`);
       totalBytes += bytes;
       imageCount++;
     }
@@ -229,7 +229,7 @@ export function createFileTransport(provider: FileProvider, options: { fetch?: t
     const excessBytes = Math.max(0, totalBytes - adapter!.limits.totalImageBytes);
     const excessCount = Math.max(0, imageCount - adapter!.limits.images);
     if (excessBytes || excessCount) throw new FileRequestLimitError(excessBytes, excessCount,
-      `${adapter!.label} 每次请求的输入图片总量不能超过 ${adapter!.limits.totalImageBytes / 1024 / 1024} MiB 或 ${adapter!.limits.images} 张`);
+      `${adapter!.label}: the total input image size per request cannot exceed ${adapter!.limits.totalImageBytes / 1024 / 1024} MiB or ${adapter!.limits.images} images`);
     for (const file of files) {
       options.signal?.throwIfAborted();
       if (!file.inlineBytes || !adapter!.supports(file.mimeType)) continue;

@@ -218,7 +218,7 @@ export class Toonflow implements Channel {
     } catch {
       if (params.signal?.aborted) fail("请求已取消", 499);
       if (timeout.aborted) fail("Toonflow 请求超时，请重试", 504);
-      if (response && !response.ok) fail(t`Toonflow 请求失败（HTTP ${response.status}）`, response.status >= 400 && response.status <= 599 ? response.status : 502);
+      if (response && !response.ok) fail(t`MyMyPanda request failed (HTTP ${response.status})`, response.status >= 400 && response.status <= 599 ? response.status : 502);
       fail(response ? "Toonflow 响应格式不正确" : "Toonflow 请求失败，请检查网络连接", 502);
     }
     if (params.signal?.aborted) fail("请求已取消", 499);
@@ -601,12 +601,12 @@ export class Toonflow implements Channel {
   async uploadPlugin(params: UploadPluginParams, options: AuthenticatedOptions): Promise<string> {
     for (const [value, label] of [[params.name, "插件名称"], [params.identifier, "插件标识"], [params.fileBase64, "插件文件内容"],
       [params.fileName, "插件文件名"], [params.version, "版本号"]] as const) {
-      if (typeof value !== "string" || !value.trim()) fail(t`${translateMessage(label)}不能为空`);
+      if (typeof value !== "string" || !value.trim()) fail(t`${translateMessage(label)} cannot be empty`);
     }
     if (!pluginTypes.includes(params.type)) fail("不支持的插件类型");
     if (params.desc !== undefined && typeof params.desc !== "string") fail("插件描述格式不正确");
     const extension = params.type === "skill" || params.type === "agent" ? ".zip" : ".js";
-    if (!params.fileName.trim().toLowerCase().endsWith(extension)) fail(t`此类插件只支持 ${extension} 文件`);
+    if (!params.fileName.trim().toLowerCase().endsWith(extension)) fail(t`This plugin type only supports ${extension} files`);
     const data = await this.request<string>({
       ...authenticated(options), method: "POST", path: "/web/web/plugIn/uploadPlugin", timeout: 60000,
       data: {
@@ -626,7 +626,7 @@ export class Toonflow implements Channel {
     if (!Number.isSafeInteger(params.id) || params.id < 1) fail("插件 ID 必须为正整数");
     for (const [value, label] of [[params.name, "插件名称"], [params.fileBase64, "插件文件内容"],
       [params.fileName, "插件文件名"], [params.version, "版本号"]] as const) {
-      if (typeof value !== "string" || !value.trim()) fail(t`${translateMessage(label)}不能为空`);
+      if (typeof value !== "string" || !value.trim()) fail(t`${translateMessage(label)} cannot be empty`);
     }
     if (params.desc !== undefined && typeof params.desc !== "string") fail("插件描述格式不正确");
     const archive = params.fileName.trim().toLowerCase().endsWith(".zip");

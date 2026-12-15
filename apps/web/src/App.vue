@@ -23,18 +23,18 @@
           <dl class="failureVersions">
             <div>
               <dt>当前运行版本</dt>
-              <dd><strong>{{ installFailure.currentVersion ? `v${installFailure.currentVersion}` : "未知版本" }}</strong><code>{{ installFailure.currentHash || "构建标识未知" }}</code></dd>
+              <dd><strong>{{ installFailure.currentVersion ? `v${installFailure.currentVersion}` : "未知版本" }}</strong><code>{{ installFailure.currentHash || "Build ID unknown" }}</code></dd>
             </div>
             <div>
               <dt>本次更新目标</dt>
-              <dd><strong>{{ installFailure.targetVersion ? `v${installFailure.targetVersion}` : "未知版本" }}</strong><code>{{ installFailure.targetHash || "构建标识未知" }}</code></dd>
+              <dd><strong>{{ installFailure.targetVersion ? `v${installFailure.targetVersion}` : "未知版本" }}</strong><code>{{ installFailure.targetHash || "Build ID unknown" }}</code></dd>
             </div>
           </dl>
-          <p class="failureHint">请前往 GitHub 最新发布页或官网 toonflow.net，选择适合当前系统的完整安装包，关闭客户端后重新安装。</p>
+          <p class="failureHint">请选择适合当前系统的完整安装包，关闭客户端后重新安装。</p>
         </div>
         <template #footer>
           <el-button @click="installFailureVisible = false">稍后</el-button>
-          <el-button tag="a" href="https://toonflow.net" target="_blank" rel="noopener noreferrer">前往官网</el-button>
+
           <el-button tag="a" type="primary" :href="installFailure.downloadUrl" target="_blank" rel="noopener noreferrer">前往下载页</el-button>
         </template>
       </el-dialog>
@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from "vue";
 import { useZIndex } from "element-plus";
-import { elementLocales } from "@toonflow/i18n/elementPlus";
+import { elementLocales } from "@mymypanda/i18n/elementPlus";
 import { ConfigProvider, type GlobalConfigProvider } from "tdesign-vue-next";
 import tdesignZhCn from "tdesign-vue-next/es/locale/zh_CN";
 import tdesignZhTw from "tdesign-vue-next/es/locale/zh_TW";
@@ -54,8 +54,8 @@ import tdesignJa from "tdesign-vue-next/es/locale/ja_JP";
 import tdesignRu from "tdesign-vue-next/es/locale/ru_RU";
 import tdesignKo from "tdesign-vue-next/es/locale/ko_KR";
 import tdesignAr from "tdesign-vue-next/es/locale/ar_KW";
-import { locale } from "@toonflow/i18n/vue";
-import type { updateSnapshot } from "@toonflow/server/desktop";
+import { locale } from "@mymypanda/i18n/vue";
+import type { updateSnapshot } from "@mymypanda/server/desktop";
 import { chatLocale } from "@/lib/i18n";
 import { registerAppearance } from "@/lib/appearance";
 import { actualPlatform, isMobile } from "@/lib/platform";

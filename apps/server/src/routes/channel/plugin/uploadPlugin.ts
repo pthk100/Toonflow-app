@@ -25,11 +25,11 @@ const schema = z.strictObject(fields).superRefine((value, context) => {
   const archive = value.type === "skill" || value.type === "agent";
   const extension = archive ? ".zip" : ".js";
   if (!value.fileName.toLowerCase().endsWith(extension)) {
-    context.addIssue({ code: "custom", path: ["fileName"], message: t`此类插件只支持 ${extension} 文件` });
+    context.addIssue({ code: "custom", path: ["fileName"], message: t`This plugin type only supports ${extension} files` });
   }
   const maxBytes = (archive ? 20 : 10) * 1024 * 1024;
   if (Buffer.byteLength(value.fileBase64, "base64") > maxBytes) {
-    context.addIssue({ code: "custom", path: ["fileBase64"], message: t`插件文件不能超过 ${archive ? 20 : 10} MB` });
+    context.addIssue({ code: "custom", path: ["fileBase64"], message: t`Plugin file cannot exceed ${archive ? 20 : 10} MB` });
   }
 });
 

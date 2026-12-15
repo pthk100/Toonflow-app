@@ -1,8 +1,8 @@
 import { t, validationOptions } from "@/lib/i18n";
 import { createHash } from "node:crypto";
-import { lstat, readFile, readdir, realpath } from "@toonflow/file";
+import { lstat, readFile, readdir, realpath } from "@mymypanda/file";
 import { dirname, resolve } from "node:path";
-import { teamLimits, teamNameSchema, teamSchema, validateTeamResources } from "@toonflow/teams-scaffold/runtime";
+import { teamLimits, teamNameSchema, teamSchema, validateTeamResources } from "@mymypanda/teams-scaffold/runtime";
 import conf from "@/utils/conf";
 import { decodeText, skillPath } from "@/utils/plugins/install";
 import { parseTool } from "@/utils/plugins/tools";
@@ -10,7 +10,7 @@ import { isWithin, lockWorkspaceFiles } from "@/utils/workspace/files";
 
 export const agentsDirectory = resolve(dirname(conf.path), "agents");
 export const maxBytes = teamLimits.maxTotalBytes;
-export const installRecord = ".toonflowInstall.json";
+export const installRecord = ".mymypandaInstall.json";
 export const teamNamePattern = /^[a-z][a-zA-Z0-9]{0,95}$/;
 
 let pending = Promise.resolve();
@@ -46,13 +46,13 @@ export function validateFiles(name: string, files: Map<string, Uint8Array>) {
   if (!raw) throw Object.assign(new Error("团队包缺少 team.json"), { status: 400 });
   let manifest;
   try { manifest = teamSchema.parse(JSON.parse(decodeText(raw)), validationOptions()); }
-  catch (error) { throw Object.assign(new Error(t`team.json 无效：${error instanceof Error ? error.message : String(error)}`), { status: 400 }); }
+  catch (error) { throw Object.assign(new Error(t`Invalid team.json: ${error instanceof Error ? error.message : String(error)}`), { status: 400 }); }
   if (manifest.name !== name) throw Object.assign(new Error("团队名称、目录及安装文件名必须一致"), { status: 400 });
   let total = 0;
   const names = new Map<string, string>();
   for (const [path, bytes] of files) {
     if (skillPath(path) !== path || !(editablePath(path) || /^readme\.md$/i.test(path) || /^tools\/[a-z][a-zA-Z0-9]*\.tool\.js$/.test(path))) {
-      throw Object.assign(new Error(t`团队包包含不支持的文件：${path}`), { status: 400 });
+      throw Object.assign(new Error(t`The team package contains an unsupported file: ${path}`), { status: 400 });
     }
     const parts = path.split("/");
     for (let index = 1; index <= parts.length; index++) {
@@ -67,7 +67,7 @@ export function validateFiles(name: string, files: Map<string, Uint8Array>) {
       parseTool(source, path.slice(6, -8));
       try {
         if (!new Bun.Transpiler({ loader: "js" }).scan(source).exports.includes("default")) throw new Error("default");
-      } catch { throw Object.assign(new Error(t`私有工具语法无效或缺少默认导出：${path}`), { status: 400 }); }
+      } catch { throw Object.assign(new Error(t`Private tool has invalid syntax or no default export: ${path}`), { status: 400 }); }
     }
   }
   if (files.size > 2000 || total > maxBytes) throw Object.assign(new Error("团队包最多包含 2000 个文件，文件总大小不能超过 20 MB"), { status: 413 });

@@ -1,6 +1,6 @@
 import { $ } from "bun";
-import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync, writeAtomic } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync, writeAtomic } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";

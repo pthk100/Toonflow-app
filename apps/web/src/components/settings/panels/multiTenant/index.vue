@@ -31,7 +31,7 @@
         <el-switch id="setupMultiTenantEnabled" v-model="enabled" aria-label="开启多租户" />
       </div>
       <div class="formActions">
-        <el-button type="primary" nativeType="submit" :loading="saving" :disabled="saving">保存</el-button>
+        <el-button type="primary" nativeType="submit" :loading="saving" :disabled="saving">Save</el-button>
       </div>
     </el-form>
     <el-alert v-else-if="status" title="请在服务端本机设置超级管理员账号和密码" type="error" :closable="false" showIcon />
@@ -48,7 +48,7 @@
         <el-alert v-if="credentialsError" :title="credentialsError" type="error" :closable="false" showIcon />
       </el-form>
       <template #footer>
-        <el-button :disabled="saving" @click="credentialsVisible = false">取消</el-button>
+        <el-button :disabled="saving" @click="credentialsVisible = false">Cancel</el-button>
         <el-button type="primary" nativeType="submit" form="multiTenantCredentialsForm" :loading="saving" :disabled="saving">确认</el-button>
       </template>
     </el-dialog>
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import type { InputInstance } from "element-plus";

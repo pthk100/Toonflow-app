@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ToolPlugin } from "@toonflow/tools-scaffold/runtime";
+import type { ToolPlugin } from "@mymypanda/tools-scaffold/runtime";
 import { assetRequestSchema } from "./runtime";
 
 const configSchema = z.object({ readOnly: z.boolean().default(false) }).strict();

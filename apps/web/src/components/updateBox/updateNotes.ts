@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 
 type ReleaseNote = {
   label: string;
@@ -19,7 +19,7 @@ export const updateSteps = markMessages<ReleaseStep[]>([
         title: "媒体节点新增「更多」菜单",
         showMediaCatalog: true,
         notes: [
-          { label: "更多", text: "可按名称、分类或预设搜索工具。空图片、视频和音频节点可先选工具，再导入素材。" },
+          { label: "More", text: "可按名称、分类或预设搜索工具。空图片、视频和音频节点可先选工具，再导入素材。" },
           { label: "生成节点", text: "图片、视频和音频生成后可直接从「更多」继续处理。处理进度显示在画布的新节点上，支持取消。" },
           { label: "选择素材", text: "需要添加素材的工具可从画布、素材库或本地文件选择。" },
           { label: "图片转视频", text: "多张图片转视频可以跟随首图比例，最多支持 300 张，可添加一段配音或配乐。点击镜头切换预览，拖动调整顺序。", preview: "imageSequence" },
@@ -151,7 +151,7 @@ export const updateSteps = markMessages<ReleaseStep[]>([
           { label: "文本节点", text: "修复表格列较多时出现横向滚动的问题，单元格文字会自动换行。" },
           { label: "画布标题", text: "修复左上角项目名与画布名没有对齐的问题。" },
           { label: "工具卡片", text: "修复在 Agent 工具卡片中按 Ctrl+C 时报错的问题。" },
-          { label: "工作目录", text: "macOS 选择文件夹时从用户主目录打开。不能再选择应用安装目录作为工作目录。" },
+          { label: "Working directory", text: "macOS 选择文件夹时从用户主目录打开。不能再选择应用安装目录作为工作目录。" },
           { label: "Windows 通知", text: "修复系统通知无法发送的问题。" },
           { label: "Windows 更新", text: "修复部分电脑因任务计划程序拒绝访问导致更新失败的问题。" },
         ],

@@ -1,7 +1,7 @@
 <template>
   <div class="thumbnailItem" :class="{ fileAttachment: !isMedia }">
     <template v-if="isText">
-      <button class="textAttachmentButton" type="button" :title="attachment.name" :aria-label="`预览 ${attachment.name}`" @click="textPreviewVisible = true">
+      <button class="textAttachmentButton" type="button" :title="attachment.name" :aria-label="`Preview ${attachment.name}`" @click="textPreviewVisible = true">
         <icon-file-text :size="18" />
         <span>{{ attachment.name }}</span>
       </button>
@@ -20,19 +20,19 @@
       :aria-busy="preparingPreview"
       tabindex="0"
       role="button"
-      :aria-label="`预览 ${attachment.name}`"
+      :aria-label="`Preview ${attachment.name}`"
       @keydown.enter.prevent="imageRef?.showPreview()"
       @keydown.space.prevent="imageRef?.showPreview()"
       @load="handleLoaded"
       @error="handleError">
       <template #error><icon-photo :size="20" /></template>
     </el-image>
-    <button v-else-if="attachment.mimeType.startsWith('video/')" class="thumbnailButton" type="button" :title="previewError || (preparingPreview ? '正在生成兼容预览…' : attachment.name)" :aria-label="`预览 ${attachment.name}`" :aria-busy="preparingPreview" :disabled="!thumbnailUrl" @click="videoPreviewVisible = true">
+    <button v-else-if="attachment.mimeType.startsWith('video/')" class="thumbnailButton" type="button" :title="previewError || (preparingPreview ? '正在生成兼容预览…' : attachment.name)" :aria-label="`Preview ${attachment.name}`" :aria-busy="preparingPreview" :disabled="!thumbnailUrl" @click="videoPreviewVisible = true">
       <video v-if="mediaSrc && !preparingPreview && !previewError" :src="mediaSrc" preload="auto" muted playsinline aria-hidden="true" @loadeddata="handleLoaded" @error="handleError" />
       <icon-video class="videoIcon" :size="16" />
     </button>
     <div v-else class="fileAttachmentCard" :title="attachment.name"><icon-file-text :size="18" /><span>{{ attachment.name }}</span></div>
-    <el-button v-if="removable" class="removeAttachment" circle :disabled="disabled" :aria-label="`移除 ${attachment.name}`" title="移除附件" @click="emit('remove')"><icon-x :size="10" /></el-button>
+    <el-button v-if="removable" class="removeAttachment" circle :disabled="disabled" :aria-label="`Remove ${attachment.name}`" title="移除附件" @click="emit('remove')"><icon-x :size="10" /></el-button>
     <el-dialog v-model="videoPreviewVisible" :title="attachment.name" width="min(800px, 90vw)" alignCenter appendToBody destroyOnClose>
       <p v-if="preparingPreview || previewError" :role="previewError ? 'alert' : 'status'">{{ preparingPreview ? '正在生成兼容预览…' : previewError }}</p>
       <video v-else-if="videoPreviewVisible && mediaSrc" class="videoPreview" :src="mediaSrc" controls playsinline preload="auto" @loadeddata="handleLoaded" @error="handleError" />
@@ -49,7 +49,7 @@ import { computed, ref, watch } from "vue";
 import type { ImageInstance } from "element-plus";
 import { IconFileText, IconPhoto, IconVideo, IconX } from "@tabler/icons-vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
 import type { AgentAttachment } from "./types";
 import { readTextAttachment } from "./textAttachments";
 

@@ -5,7 +5,7 @@
     <span class="tabLabel">{{ session.context.resource.label }}</span>
     <span v-if="params.params.view.description" class="tabDescription">{{ params.params.view.description }}</span>
     <span v-if="session.context.dirty" class="dirtyMark" aria-label="尚未保存">●</span>
-    <button class="closeTab" :disabled="session.closing" :aria-label="`关闭 ${session.context.resource.label}`" @pointerdown.stop @mousedown.stop @click.stop="close">
+    <button class="closeTab" :disabled="session.closing" :aria-label="`Close ${session.context.resource.label}`" @pointerdown.stop @mousedown.stop @click.stop="close">
       <icon-x :size="13" />
     </button>
   </div>

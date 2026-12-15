@@ -1,6 +1,6 @@
 import { join, relative } from "node:path";
-import { lstat, readFile } from "@toonflow/file";
-import { fitsUpscaleSize, predictUpscaleTile, upscaleTiles } from "@toonflow/node-image/upscaleTiles";
+import { lstat, readFile } from "@mymypanda/file";
+import { fitsUpscaleSize, predictUpscaleTile, upscaleTiles } from "@mymypanda/node-image/upscaleTiles";
 import type { ImageModelOptions } from "@/routes/localModels/processImage";
 import { runLocalModel } from "@/utils/localModel/inference";
 import { createMaterialNormals } from "@/utils/localModel/image/materialNormals";

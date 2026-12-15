@@ -4,7 +4,7 @@ import {
   Shape, SphereGeometry, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { disposeObject } from "./sceneResources";
 import { validateModel } from "./assetLibrary";
 import { createTubeGeometry, tubeSegments } from "./assetModelParts";

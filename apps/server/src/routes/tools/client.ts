@@ -1,4 +1,4 @@
-import { lstat } from "@toonflow/file";
+import { lstat } from "@mymypanda/file";
 import { resolve } from "node:path";
 import { Router } from "express";
 import { z } from "zod";

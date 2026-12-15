@@ -2,7 +2,7 @@
   <div class="homePanel">
     <section class="creationPanel" aria-label="创建项目">
       <div class="brand">
-        <el-image class="brandLogo" :src="logoUrl" fit="contain" alt="Toonflow" />
+        <el-image class="brandLogo" :src="logoUrl" fit="contain" alt="MyMyPanda" />
         <h1>今天要做点什么？</h1>
       </div>
       <div class="promptArea">
@@ -23,8 +23,8 @@
               </div>
               <div class="sendActions">
                 <modelPopover v-model="selectedModel" v-model:reasoningEffort="reasoningEffort" class="modelSelect" :disabled="disabled" />
-                <el-button class="sendButton" type="primary" :circle="!!workspaceDirectory" :icon="workspaceDirectory ? IconArrowUp : IconFolder" :loading="loading" :disabled="disabled || (!!workspaceDirectory && pendingPastes > 0)" :aria-label="workspaceDirectory ? '发送' : '选择工作目录'" @click="workspaceDirectory ? submit() : promptWorkspacePicker?.chooseDirectory()">
-                  <template v-if="!workspaceDirectory" #default>选择工作目录</template>
+                <el-button class="sendButton" type="primary" :circle="!!workspaceDirectory" :icon="workspaceDirectory ? IconArrowUp : IconFolder" :loading="loading" :disabled="disabled || (!!workspaceDirectory && pendingPastes > 0)" :aria-label="workspaceDirectory ? 'Send' : 'Choose working directory'" @click="workspaceDirectory ? submit() : promptWorkspacePicker?.chooseDirectory()">
+                  <template v-if="!workspaceDirectory" #default>Choose working directory</template>
                 </el-button>
               </div>
             </div>
@@ -36,7 +36,7 @@
     <section class="previewSection" aria-labelledby="homeProjectsTitle">
       <div class="sectionHeader">
         <h2 id="homeProjectsTitle">项目</h2>
-        <button class="moreButton" type="button" @click="emit('showSection', 'projects')">更多<icon-chevron-right :size="16" aria-hidden="true" /></button>
+        <button class="moreButton" type="button" @click="emit('showSection', 'projects')">More<icon-chevron-right :size="16" aria-hidden="true" /></button>
       </div>
       <div class="previewGrid">
         <projectLaunchCard :disabled="disabled" :loading="loading" @create="emit('create')" />
@@ -46,7 +46,7 @@
     <section v-if="exploreProjects.length" class="previewSection" aria-labelledby="homeExploreTitle">
       <div class="sectionHeader">
         <h2 id="homeExploreTitle">探索</h2>
-        <button class="moreButton" type="button" @click="emit('showSection', 'explore')">更多<icon-chevron-right :size="16" aria-hidden="true" /></button>
+        <button class="moreButton" type="button" @click="emit('showSection', 'explore')">More<icon-chevron-right :size="16" aria-hidden="true" /></button>
       </div>
       <div class="previewGrid exploreGrid">
         <exploreCard v-for="item in exploreProjects" :key="item.id" :item="item" @click="selectedProjectId = item.id" />
@@ -57,18 +57,18 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { ElMessage, type InputInstance } from "element-plus";
-import { getReadableFileMimeType, readableFileAccept } from "@toonflow/server/documentFormats";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import type { ExplorePage, ExploreProject } from "@toonflow/server/channel";
+import { getReadableFileMimeType, readableFileAccept } from "@mymypanda/server/documentFormats";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import type { ExplorePage, ExploreProject } from "@mymypanda/server/channel";
 import { IconArrowUp, IconFolder, IconPaperclip } from "@tabler/icons-vue";
 import modelPopover from "@/components/modelPopover.vue";
 import attachmentList from "@/components/agent/attachmentList.vue";
 import { createPastedTextFile, readTextAttachment } from "@/components/agent/textAttachments";
 import type { AgentAttachment } from "@/components/agent/types";
-import logoUrl from "@toonflow/assets/logo.svg";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import { getClipboardFiles } from "@/lib/clipboard";
 import http from "@/lib/http";
@@ -173,7 +173,7 @@ async function loadExploreProjects() {
     const result = await http<ExplorePage>({ method: "POST", url: "/api/channel/community/getExploreProjects", signal: pageLifetime.signal, data: { limit: 3 } });
     exploreProjects.value = result.list.slice(0, 3);
   } catch (error) {
-    if (!pageLifetime.signal.aborted) console.warn("加载探索作品失败", error);
+    if (!pageLifetime.signal.aborted) console.warn("Failed to load explore works", error);
   }
 }
 
@@ -305,8 +305,8 @@ async function restoreAttachment(index: number) {
 
       .brandLogo {
         flex-shrink: 0;
-        width: clamp(28px, 3.4vw, 44px);
-        height: clamp(28px, 3.4vw, 44px);
+        width: clamp(122px, 15vw, 190px);
+        height: clamp(26px, 3.1vw, 40px);
 
         .dark & {
           filter: invert(1);

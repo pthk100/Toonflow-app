@@ -18,7 +18,7 @@
     <div class="menuActions">
       <el-popover v-if="subAgents?.length" v-model:visible="subAgentsVisible" trigger="click" placement="bottom-end" :width="340" :showArrow="false" :popperStyle="{ maxWidth: 'calc(100vw - 24px)' }">
         <template #reference>
-          <el-button class="subAgentTrigger" text circle :aria-label="`子 Agent，共 ${subAgents.length} 个`" :aria-expanded="subAgentsVisible" title="子 Agent">
+          <el-button class="subAgentTrigger" text circle :aria-label="`Sub-agents, ${subAgents.length} total`" :aria-expanded="subAgentsVisible" title="子 Agent">
             <icon-users-group :size="16" />
             <span class="subAgentCount" aria-hidden="true">{{ subAgents.length }}</span>
           </el-button>
@@ -66,10 +66,10 @@
               <span class="historyName">{{ item.name }}</span>
               <icon-check v-if="item.file === sessionFile" :size="15" />
             </button>
-            <el-button class="historyAction" text circle :aria-label="`重命名对话 ${item.name}`" title="重命名对话" @click.stop="renameHistory(item)">
+            <el-button class="historyAction" text circle :aria-label="`Rename conversation ${item.name}`" title="重命名对话" @click.stop="renameHistory(item)">
               <icon-pencil :size="14" />
             </el-button>
-            <el-button v-if="history.length > 1" class="historyAction" text circle :aria-label="`移除历史对话 ${item.name}`" title="移除历史对话" @click.stop="emit('remove', item.file)">
+            <el-button v-if="history.length > 1" class="historyAction" text circle :aria-label="`Remove conversation ${item.name}`" title="移除历史对话" @click.stop="emit('remove', item.file)">
               <icon-trash :size="14" />
             </el-button>
           </div>
@@ -87,7 +87,7 @@
 import { nextTick, ref, watch } from "vue";
 import { ElMessageBox, type InputInstance } from "element-plus";
 import type { AgentHistory } from "./types";
-import type { AgentSubAgent } from "@toonflow/server/agent/types";
+import type { AgentSubAgent } from "@mymypanda/server/agent/types";
 import nodeToolsDialog from "./nodeToolsDialog.vue";
 import {
   IconMessagePlus, IconHistory,
@@ -150,8 +150,8 @@ function saveName(event: Event) {
 async function renameHistory(item: AgentHistory) {
   const result = await ElMessageBox.prompt("请输入对话名称", "重命名对话", {
     inputValue: item.name,
-    confirmButtonText: "保存",
-    cancelButtonText: "取消",
+    confirmButtonText: "Save",
+    cancelButtonText: "Cancel",
     inputValidator: value => !!value?.trim() && value.trim().length <= 80 || "请输入 1–80 个字符的对话名称",
   }).catch(() => null);
   if (result) emit("rename", item.file, result.value.trim());

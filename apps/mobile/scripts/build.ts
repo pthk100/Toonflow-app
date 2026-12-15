@@ -1,4 +1,4 @@
-import { copyFile, cp, existsSync, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@toonflow/file";
+import { copyFile, cp, existsSync, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@mymypanda/file";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import config from "../../../electrobun.config";
 

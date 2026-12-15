@@ -1,9 +1,9 @@
 import axios from "axios";
 import * as vue from "vue";
 import * as elementPlus from "element-plus";
-import * as i18n from "@toonflow/i18n/vue";
+import * as i18n from "@mymypanda/i18n/vue";
 import { saveSettings, settings } from "@/stores/settings";
-import { defineExt, type ExtDefinition, type ExtResource } from "@toonflow/ext-scaffold/runtime";
+import { defineExt, type ExtDefinition, type ExtResource } from "@mymypanda/ext-scaffold/runtime";
 
 export type InstalledExtension = Omit<ExtDefinition, "load"> & { name: string; enabled: boolean; url: string; version: string; revision?: string; loadError?: string; config?: Record<string, unknown> };
 const host = window as typeof window & { toonflowExts?: Record<string, ExtDefinition> };
@@ -50,7 +50,7 @@ export function listExtensions(refresh = false): Promise<InstalledExtension[]> {
   if (!installed) {
     const requestedRevision = revision;
     const requestedConfigRevision = configRevision;
-    installed = axios.get<{ data: InstalledExtension[] }>("/api/ext/list", { headers: { "x-toonflow-workspace": "1" } })
+    installed = axios.get<{ data: InstalledExtension[] }>("/api/ext/list", { headers: { "x-mymypanda-workspace": "1" } })
       .then(({ data }): InstalledExtension[] | Promise<InstalledExtension[]> => {
         if (requestedRevision !== revision) return listExtensions();
         definitions.value = data.data.map(extension => {
@@ -82,9 +82,9 @@ function loadExtension(extension: InstalledExtension) {
       }
       url.searchParams.set("revision", `${extension.revision ?? extension.version}-${requestedRevision}`);
       const response = await fetch(url.href);
-      if (!response.ok) throw new Error(`扩展加载失败：${extension.displayName}（HTTP ${response.status}）`);
+      if (!response.ok) throw new Error(`Failed to load extension: ${extension.displayName} (HTTP ${response.status})`);
       const code = await response.text();
-      if (code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
+      if (code.includes("mymypandaTiptapHost")) await import("@/lib/tiptapHost");
       if (requestedRevision !== revision) throw new Error("文件扩展已更新，请重新打开");
       return new Promise<ExtDefinition>((resolve, reject) => {
         const script = document.createElement("script");
@@ -98,7 +98,7 @@ function loadExtension(extension: InstalledExtension) {
             resolve(defineExt(definition));
           } catch (error) { reject(error); }
         };
-        script.onerror = () => { script.remove(); reject(new Error(`扩展加载失败：${extension.displayName}`)); };
+        script.onerror = () => { script.remove(); reject(new Error(`Failed to load extension: ${extension.displayName}`)); };
         delete host.toonflowExts?.[extension.id];
         document.head.append(script);
       });
@@ -143,8 +143,8 @@ export function updateExtensionConfig(id: string, config: Record<string, unknown
 export function saveExtensionConfig(name: string, config: Record<string, unknown>) {
   const snapshot = structuredClone(vue.toRaw(config));
   const saving = (configSaves.get(name) ?? Promise.resolve()).catch(() => {}).then(async () => {
-    const { data } = await axios.put<{ data: Record<string, unknown> }>("/api/ext/save", { name, config: snapshot }, { headers: { "x-toonflow-workspace": "1" } });
-    window.dispatchEvent(new CustomEvent("toonflow:ext-config-updated", { detail: { name, config: data.data } }));
+    const { data } = await axios.put<{ data: Record<string, unknown> }>("/api/ext/save", { name, config: snapshot }, { headers: { "x-mymypanda-workspace": "1" } });
+    window.dispatchEvent(new CustomEvent("mymypanda:ext-config-updated", { detail: { name, config: data.data } }));
   });
   configSaves.set(name, saving);
   return saving;
@@ -162,15 +162,15 @@ function configUpdated(event: Event) {
   }
 }
 
-window.addEventListener("toonflow:ext-updated", extensionsUpdated);
-window.addEventListener("toonflow:ext-config-updated", configUpdated);
+window.addEventListener("mymypanda:ext-updated", extensionsUpdated);
+window.addEventListener("mymypanda:ext-config-updated", configUpdated);
 import.meta.hot?.dispose(() => {
-  window.removeEventListener("toonflow:ext-updated", extensionsUpdated);
-  window.removeEventListener("toonflow:ext-config-updated", configUpdated);
+  window.removeEventListener("mymypanda:ext-updated", extensionsUpdated);
+  window.removeEventListener("mymypanda:ext-config-updated", configUpdated);
 });
 
 export async function resolveExtension(resource: ExtResource, id: string): Promise<ExtDefinition> {
   const extension = (await extensionCandidates(resource)).find(extension => extension.id === id);
-  if (!extension) throw new Error(`尚未启用支持此文件的扩展，请到插件市场安装或启用：${resource.label}`);
+  if (!extension) throw new Error(`No enabled extension supports this file. Install or enable one in the plugin market: ${resource.label}`);
   return defineExt({ ...extension, load: async () => (await loadExtension(extension)).load() });
 }

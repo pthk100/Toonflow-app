@@ -1,4 +1,4 @@
-import { packLocalTensor, unpackLocalTensor, type LocalModelClient, type LocalModelTensor } from "@toonflow/plugin-server/localModelClient";
+import { packLocalTensor, unpackLocalTensor, type LocalModelClient, type LocalModelTensor } from "@mymypanda/plugin-server/localModelClient";
 import { samplingAxis } from "./videoSubject";
 
 type Axis = ReturnType<typeof samplingAxis>;

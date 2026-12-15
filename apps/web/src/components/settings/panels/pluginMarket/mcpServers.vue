@@ -24,22 +24,22 @@
               size="small"
               :loading="pendingServers.has(server.id)"
               :disabled="loading || pendingServers.has(server.id) || (server.transport === 'stdio' && !localSupported)"
-              :aria-label="`启用 ${server.name}`"
+              :aria-label="`Enable ${server.name}`"
               @change="setEnabled(server, $event === true)" />
           </label>
           <el-text v-else size="small" type="info">{{ server.enabled ? "已启用" : "已禁用" }}</el-text>
           <div v-if="canManage" class="serverActions">
             <el-button size="small" :disabled="loading || pendingServers.has(server.id)" @click="openEditor(server)">编辑</el-button>
             <el-popconfirm
-              :title="`确定删除“${server.name}”吗？`"
+              :title="`Delete “${server.name}”?`"
               width="240"
-              confirmButtonText="删除"
-              cancelButtonText="取消"
+              confirmButtonText="Delete"
+              cancelButtonText="Cancel"
               confirmButtonType="danger"
               hideIcon
               @confirm="removeServer(server)">
               <template #reference>
-                <el-button size="small" :loading="pendingServers.has(server.id)" :disabled="loading || pendingServers.has(server.id)">删除</el-button>
+                <el-button size="small" :loading="pendingServers.has(server.id)" :disabled="loading || pendingServers.has(server.id)">Delete</el-button>
               </template>
             </el-popconfirm>
           </div>
@@ -49,7 +49,7 @@
 
     <el-dialog
       v-model="editorVisible"
-      :title="form.id ? '编辑 MCP' : '添加 MCP'"
+      :title="form.id ? 'Edit MCP' : 'Add MCP'"
       width="min(680px, calc(100vw - 32px))"
       alignCenter
       appendToBody
@@ -74,7 +74,7 @@
           </el-form>
           <el-form v-if="creationMode === 'quick'" class="serverForm" labelPosition="top" :disabled="saving || testing" @submit.prevent="saveServer">
             <div class="connectionFields">
-              <el-form-item label="名称" required>
+              <el-form-item label="Name" required>
                 <el-input v-model="form.name" autocomplete="off" :maxlength="100" />
               </el-form-item>
               <el-form-item label="连接方式">
@@ -162,10 +162,10 @@
             </template>
           </div>
           <div class="editorActions">
-            <el-button :disabled="saving" @click="editorVisible = false">取消</el-button>
+            <el-button :disabled="saving" @click="editorVisible = false">Cancel</el-button>
             <template v-if="creationMode === 'quick'">
               <el-button :loading="testing" :disabled="saving || (form.transport === 'stdio' && !localSupported)" @click="testConnection">{{ testing ? "连接中…" : "测试连接" }}</el-button>
-              <el-button type="primary" :loading="saving" :disabled="testing || (form.transport === 'stdio' && !localSupported)" @click="saveServer">保存</el-button>
+              <el-button type="primary" :loading="saving" :disabled="testing || (form.transport === 'stdio' && !localSupported)" @click="saveServer">Save</el-button>
             </template>
             <el-button v-else type="primary" :loading="saving" :disabled="!importForm?.ready" @click="importForm?.importServers()">导入</el-button>
           </div>
@@ -177,7 +177,7 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconPlus, IconFileCode, IconPackage, IconCircleCheck, IconAlertCircle, IconLoader2 } from "@tabler/icons-vue";
@@ -199,7 +199,7 @@ type McpServerConfig = {
 type TestResult = { tools: { name: string; description?: string }[]; serverName?: string };
 const { visible = true } = defineProps<{ visible?: boolean }>();
 const transportLabels = { stdio: "本地（stdio）", http: "远程（Streamable HTTP）", sse: "远程（SSE）" };
-const requestHeaders = { "x-toonflow-workspace": "1" };
+const requestHeaders = { "x-mymypanda-workspace": "1" };
 const servers = ref<(McpServerConfig & { id: string })[]>([]);
 const canManage = ref(false);
 const localSupported = ref(false);
@@ -233,8 +233,8 @@ const settingsSummary = computed(() => {
   if (value.trim()) {
     try {
       const config = JSON.parse(value);
-      parts.push(config && typeof config === "object" && !Array.isArray(config) ? t`${label} ${Object.keys(config).length} 项` : t`${label}已填写`);
-    } catch { parts.push(t`${label}已填写`); }
+      parts.push(config && typeof config === "object" && !Array.isArray(config) ? t`${label}: ${Object.keys(config).length} items` : t`${label} filled in`);
+    } catch { parts.push(t`${label} filled in`); }
   }
   return parts.join(" · ");
 });
@@ -309,16 +309,16 @@ function openEditor(server?: McpServerConfig) {
 function finishImport(count: number) {
   editorVisible.value = false;
   refreshKey.value++;
-  ElMessage.success(`已导入 ${count} 个 MCP 服务`);
+  ElMessage.success(`Imported ${count} MCP servers`);
 }
 
 function parseRecord(value: string, label: string): Record<string, string> | undefined {
   if (!value.trim()) return undefined;
   let parsed: unknown;
   try { parsed = JSON.parse(value); }
-  catch { throw new Error(`${label}必须是有效的 JSON 对象`); }
+  catch { throw new Error(`${label} must be a valid JSON object`); }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.values(parsed).some(item => typeof item !== "string")) {
-    throw new Error(`${label}必须是 JSON 对象，所有值均为字符串`);
+    throw new Error(`${label} must be a JSON object with string values only`);
   }
   return parsed as Record<string, string>;
 }

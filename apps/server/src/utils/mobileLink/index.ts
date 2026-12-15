@@ -4,9 +4,10 @@ import { createServer } from "node:http";
 import type { Server } from "node:http";
 import type { Socket } from "node:net";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { creationPort } from "@/utils/multiTenant/mode";
 import { hostname, networkInterfaces } from "node:os";
 import { isAbsolute, posix } from "node:path";
-import { realpath, stat } from "@toonflow/file";
+import { realpath, stat } from "@mymypanda/file";
 import conf from "@/utils/conf";
 import { errorFromCause } from "@/lib/responseFormat";
 import { isEnabled } from "@/utils/multiTenant/mode";
@@ -51,7 +52,7 @@ export function assertMobileLinkControl(req: Request) {
   const localSocket = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "");
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(req.hostname);
   if (isMobileLinkRequest(req) || !localSocket || !localHost || !sameOrigin ||
-    (req.get("x-toonflow-mobile-link") !== "1" && req.get("x-toonflow-workspace") !== "1")) {
+    (req.get("x-mymypanda-mobile-link") !== "1" && req.get("x-mymypanda-workspace") !== "1")) {
     throw Object.assign(new Error("只允许本机 Toonflow 页面管理设备互联"), { status: 403 });
   }
   if (!getRuntime(req.app).supported) throw Object.assign(new Error("当前运行环境不支持共享后端"), { status: 403 });
@@ -99,7 +100,7 @@ async function listen(app: Application, port: number) {
   });
   gateway.use("/api/mobileLink/pair", express.json({ limit: "4kb" }));
   gateway.use((req, res, next) => {
-    if (isEnabled()) throw Object.assign(new Error("请通过端口 10888 访问创作功能"), { status: 403 });
+    if (isEnabled()) throw Object.assign(new Error(`Open the creative workspace on port ${creationPort}`), { status: 403 });
     const path = posix.normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname).replaceAll("\\", "/")).toLowerCase();
     if (req.method === "POST" && path.replace(/\/$/, "") === "/api/mobilelink/pair") {
       Object.defineProperty(res.locals, pairingKey, { value: true });
@@ -109,12 +110,12 @@ async function listen(app: Application, port: number) {
     if (path === "/api/desktop" || path.startsWith("/api/desktop/") || (!heartbeat && (path === "/api/mobilelink" || path.startsWith("/api/mobilelink/")))) {
       throw Object.assign(new Error("共享连接不能访问本机管理接口"), { status: 403 });
     }
-    const token = req.get("x-toonflow-device-token") ?? "";
+    const token = req.get("x-mymypanda-device-token") ?? "";
     const device = token.length >= 32 && token.length <= 128 && getMobileLinkConfig().devices.find(item => matchesHash(token, item.tokenHash));
     if (!device) throw Object.assign(new Error("设备未配对或授权已撤销"), { status: 401 });
     Object.defineProperty(res.locals, deviceKey, { value: device.id });
     const lastSeen = getRuntime(app).lastSeen;
-    const version = req.get("x-toonflow-app-version");
+    const version = req.get("x-mymypanda-app-version");
     const appVersion = version && /^[\w.+-]{1,64}$/.test(version) ? version : undefined;
     lastSeen.set(device.id, { at: Date.now(), appVersion: heartbeat ? appVersion : lastSeen.get(device.id)?.appVersion });
     listener.sockets.get(req.socket)?.add(device.id);
@@ -163,7 +164,7 @@ export function suspendMobileLinkRuntime(app: Application) {
 }
 
 export async function configureMobileLink(app: Application, value: Omit<MobileLinkConfig, "devices">) {
-  if (isEnabled()) throw Object.assign(new Error("请通过端口 10888 访问创作功能"), { status: 403 });
+  if (isEnabled()) throw Object.assign(new Error(`Open the creative workspace on port ${creationPort}`), { status: 403 });
   const runtime = getRuntime(app);
   if (!runtime.supported) throw Object.assign(new Error("当前运行环境不支持共享后端"), { status: 403 });
   if (runtime.changing) throw Object.assign(new Error("设备互联配置正在保存，请稍后重试"), { status: 409 });
@@ -189,7 +190,7 @@ export async function configureMobileLink(app: Application, value: Omit<MobileLi
     const replaceListener = value.enabled && (!runtime.listener || config.port !== value.port);
     if (replaceListener) listener = await listen(app, value.port);
     if (!runtime.supported) throw Object.assign(new Error("设备互联已停止"), { status: 503 });
-    if (isEnabled()) throw Object.assign(new Error("请通过端口 10888 访问创作功能"), { status: 403 });
+    if (isEnabled()) throw Object.assign(new Error(`Open the creative workspace on port ${creationPort}`), { status: 403 });
     conf.set("mobileLink", { ...getMobileLinkConfig(), enabled: value.enabled, port: value.port, publicUrl, directories: [...new Set(directories)] });
     runtime.pairing = undefined;
     runtime.lastSeen.clear();
@@ -220,7 +221,7 @@ export function createMobilePairing(app: Application, source: string) {
   const code = randomBytes(32).toString("base64url");
   const manualCode = randomInt(1_000_000_000_000).toString().padStart(12, "0");
   runtime.pairing = { codeHash: digest(code), manualCodeHash: digest(manualCode), manualAttempts: 0, manualWindowStartedAt: Date.now() };
-  return { qrCode: JSON.stringify({ type: "toonflowMobile", version: 1, appVersion: app.locals.appVersion, url: url.origin, name: hostname(), code }), manualCode, url: url.origin };
+  return { qrCode: JSON.stringify({ type: "mymypandaMobile", version: 1, appVersion: app.locals.appVersion, url: url.origin, name: hostname(), code }), manualCode, url: url.origin };
 }
 
 export function pairMobileDevice(req: Request, code: string, name: string) {

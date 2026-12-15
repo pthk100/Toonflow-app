@@ -37,8 +37,8 @@
     </div>
     <template #footer>
       <el-alert v-if="saveError" class="saveError" :title="saveError" type="error" :closable="false" showIcon />
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="saveConfig">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" :loading="saving" @click="saveConfig">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -47,8 +47,8 @@
 import axios from "axios";
 import { ref, useId, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import { nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
 import { agentNodeToolPermissions, saveSettings } from "@/stores/settings";
 
 const visible = defineModel<boolean>({ default: false });

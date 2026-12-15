@@ -1,6 +1,6 @@
 <template>
   <section class="releaseToolList" aria-label="媒体工具">
-    <p class="entryCount">{{ t`${entryCount} 个入口` }}</p>
+    <p class="entryCount">{{ t`${entryCount} menu entries` }}</p>
     <section v-for="category in categories" :key="category.label" class="mediaCategory">
       <h5>{{ translate(category.label) }} <span>{{ category.count }}</span></h5>
       <ul class="toolGroups">
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { releaseMediaCatalog } from "./releaseMediaCatalog";
 
 const categories = releaseMediaCatalog.map(category => ({

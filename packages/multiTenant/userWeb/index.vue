@@ -3,8 +3,7 @@
     <div class="authContent">
       <header class="authHeader">
         <div class="brand">
-          <img v-if="logoUrl" class="brandLogo" :src="logoUrl" alt="Toonflow" />
-          <span class="brandName">Toonflow</span>
+          <img v-if="logoUrl" class="brandLogo" :src="logoUrl" alt="MyMyPanda" />
         </div>
       </header>
       <main class="authMain">
@@ -34,15 +33,14 @@
     <aside v-if="$slots.art" class="artPanel" aria-hidden="true">
       <slot name="art" />
       <div class="artBrand">
-        <img v-if="logoUrl" class="artLogo" :src="logoUrl" alt="" />
-        <span>Toonflow</span>
+        <img v-if="logoUrl" class="artLogo" :src="logoUrl" alt="MyMyPanda" />
       </div>
     </aside>
   </div>
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { ElAlert, ElButton, ElForm, ElFormItem, ElInput, type InputInstance } from "element-plus";
 import type { UserIdentity, UserRequest } from "./types";
@@ -160,7 +158,7 @@ onBeforeUnmount(() => {
         align-items: center;
         gap: 10px;
 
-        .brandLogo { width: 30px; height: 30px; object-fit: contain; .dark & { filter: invert(1); } }
+        .brandLogo { height: 26px; width: auto; max-width: 172px; object-fit: contain; .dark &, :global(.dark) & { filter: invert(1); } }
         .brandName { font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -0.5px; }
       }
     }
@@ -231,7 +229,7 @@ onBeforeUnmount(() => {
       font-weight: 600;
       letter-spacing: 0.4px;
 
-      .artLogo { width: 44px; height: 44px; object-fit: contain; filter: brightness(0) invert(1); }
+      .artLogo { height: 30px; width: auto; max-width: 190px; object-fit: contain; filter: brightness(0) invert(1); }
     }
   }
 

@@ -54,7 +54,7 @@
 </template>
 
 <script lang="ts">
-import type { SingleAgentToolDescriptor, SingleAgentToolReference, SingleAgentToolResult, SingleAgentResult } from "@toonflow/server/singleAgent/types";
+import type { SingleAgentToolDescriptor, SingleAgentToolReference, SingleAgentToolResult, SingleAgentResult } from "@mymypanda/server/singleAgent/types";
 import type { AgentMessage } from "./agent/types";
 
 export type SingleAgentTool = SingleAgentToolReference | (SingleAgentToolDescriptor & {
@@ -65,14 +65,14 @@ export type SingleAgentDialogResult = SingleAgentResult & { messages: AgentMessa
 
 <script setup lang="ts">
 import axios from "axios";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, useSlots, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconArrowUp, IconChevronRight, IconPlayerPause, IconPlayerPlay, IconPlayerStopFilled } from "@tabler/icons-vue";
-import type { SingleAgentEvent } from "@toonflow/server/singleAgent/types";
-import type { ThinkingLevel } from "@toonflow/server/modelReasoning";
-import type { ToolCall } from "@toonflow/tools-scaffold/runtime";
-import { useNodeModelSelection } from "@toonflow/nodes-scaffold/nodeAi";
+import type { SingleAgentEvent } from "@mymypanda/server/singleAgent/types";
+import type { ThinkingLevel } from "@mymypanda/server/modelReasoning";
+import type { ToolCall } from "@mymypanda/tools-scaffold/runtime";
+import { useNodeModelSelection } from "@mymypanda/nodes-scaffold/nodeAi";
 import modelPopover from "@/components/modelPopover.vue";
 import messageMarkdown from "@/components/messageMarkdown.vue";
 import toolMessage from "./agent/toolMessage.vue";
@@ -111,7 +111,7 @@ const messageList = ref<HTMLElement>();
 const tools = computed<ToolCall[]>(() => msgList.value.flatMap(message => message.parts?.flatMap(part => part.type === "tool" ? [part.tool] : []) ?? []));
 const reasoningEffort = computed({ get: () => thinkingLevel.value ?? "", set: (value: string) => { thinkingLevel.value = value ? value as ThinkingLevel : undefined; } });
 const statusLabels = { idle: "", running: "执行中", pausing: "等待当前操作结束…", paused: "已暂停，可人工操作" };
-const requestHeaders = { "x-toonflow-workspace": "1" };
+const requestHeaders = { "x-mymypanda-workspace": "1" };
 let lifecycle = new AbortController();
 let turnController: AbortController | undefined;
 let turnId: string | undefined;
@@ -176,7 +176,7 @@ async function executeClientTool(event: Extract<SingleAgentEvent, { type: "clien
   let updates = Promise.resolve();
   let acceptingUpdates = true;
   try {
-    if (!tool) throw new Error(`未找到工具：${event.name}`);
+    if (!tool) throw new Error(`Tool not found: ${event.name}`);
     const result = await tool.execute(event.toolCallId, event.args, signal, partial => {
       if (!acceptingUpdates || signal.aborted) return;
       updates = updates.then(() => sendResult({ result: partial, partial: true }));
@@ -236,8 +236,8 @@ async function send(content = draft.value) {
       if (event.type === "text" || event.type === "thinking" || event.type === "tool" || event.type === "question" || event.type === "retry") stream.receive(event);
       if (event.type === "question" && !signal.aborted && !notifiedQuestions.has(event.callId)) {
         notifiedQuestions.add(event.callId);
-        void showNotification({ title: "Toonflow", body: translate("工具正在等待你的确认") })
-          .catch(error => console.warn("系统通知发送失败", error));
+        void showNotification({ title: "MyMyPanda", body: translate("A tool is waiting for your confirmation") })
+          .catch(error => console.warn("Failed to send system notification", error));
       }
       if (event.type === "status") changeStatus(event.status);
       if (event.type === "tool" || event.type === "toolResult" || event.type === "clientTool") emit("toolEvent", event);
@@ -246,8 +246,8 @@ async function send(content = draft.value) {
         stream.finish();
         if (!notifiedCompletion && !signal.aborted) {
           notifiedCompletion = true;
-          void showNotification({ title: "Toonflow", body: translate("Agent 已完成回复") })
-            .catch(error => console.warn("系统通知发送失败", error));
+          void showNotification({ title: "MyMyPanda", body: translate("Agent finished replying") })
+            .catch(error => console.warn("Failed to send system notification", error));
         }
         emit("complete", { text: event.text, toolResults: event.toolResults, messages: JSON.parse(JSON.stringify(msgList.value)) });
       }

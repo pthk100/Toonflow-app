@@ -33,7 +33,7 @@
             class="shortcutInput"
             :code="generalSettings.canvasShortcuts[field.id]"
             :mode="bindMode"
-            :label="`${field.label}快捷键`"
+            :label="`${field.label} shortcut`"
             :hold="field.hold"
             :allowNone="field.allowNone"
             @change="setShortcut(field.id, $event)" />
@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconRestore, IconChevronDown, IconChevronUp, IconKeyboard, IconEdit, IconHandTwoFingers, IconMouse } from "@tabler/icons-vue";
 import { generalSettings, updateGeneralSettings } from "@/stores/settings";
 import { canvasShortcutFields, defaultCanvasShortcuts, getShortcutBindings, isShortcutAllowed, normalizeShortcut, type CanvasShortcutAction } from "@/lib/canvasShortcuts";
@@ -85,7 +85,7 @@ function setShortcut(action: CanvasShortcutAction, value: string) {
   const conflict = canvasShortcutFields.find(other => other.id !== action && other.gesture === field.gesture
     && getShortcutBindings(generalSettings.value.canvasShortcuts[other.id]).some(value => bindings.includes(value)));
   if (conflict) {
-    issues.value[action] = t`与「${conflict.label}」重复，请换一个快捷键。`;
+    issues.value[action] = t`Conflicts with “${conflict.label}”. Choose a different shortcut.`;
     return;
   }
   delete issues.value[action];

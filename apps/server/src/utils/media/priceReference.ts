@@ -1,6 +1,6 @@
-import { open, stat, withFileAccess } from "@toonflow/file";
-import type { ProviderPriceReference } from "@toonflow/providers";
-import type { MediaReference } from "@toonflow/tools-scaffold/runtime";
+import { open, stat, withFileAccess } from "@mymypanda/file";
+import type { ProviderPriceReference } from "@mymypanda/providers";
+import type { MediaReference } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { getStatus } from "@/utils/ffmpeg";
 import { resolveWorkspacePath } from "@/utils/workspace/files";
@@ -104,7 +104,7 @@ async function loadPriceReference(cwd: string, reference: MediaReference, mediaT
     try { await handle.read(header, 0, header.length, 0); }
     finally { await handle.close(); }
     const mimeType = detectMimeType(header, reference.mimeType);
-    if (!mimeType.startsWith(`${mediaType}/`)) throw new Error(`参考媒体类型须为 ${mediaType}`);
+    if (!mimeType.startsWith(`${mediaType}/`)) throw new Error(`The reference media type must be ${mediaType}`);
     const metadata: ProviderPriceReference = { mimeType, sizeBytes: info.size };
     const deadline = AbortSignal.timeout(5000);
     try {

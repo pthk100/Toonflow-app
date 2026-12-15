@@ -137,31 +137,31 @@
 </template>
 
 <script setup lang="ts">
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
+import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCard, ElOption, ElOptionGroup, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
 import { IconCameraAi, IconSparkles, IconArrowUp, IconPlayerStop, IconPlayerPlay, IconPlayerPause, IconTrash, IconTransfer, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward } from "@tabler/icons-vue";
-import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import { getVideoRatios } from "@toonflow/providers";
-import modelLabel from "@toonflow/node-shared/modelLabel";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useNodeGeneration } from "@toonflow/node-shared/useNodeGeneration";
-import { getModelFormValues, useModelForm } from "@toonflow/node-shared/useModelForm";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
-import { getPromptText } from "@toonflow/node-shared/promptText";
-import promptInput from "@toonflow/node-shared/promptInput";
-import videoPlayer from "@toonflow/node-video/videoPlayer";
-import videoFilmstrip from "@toonflow/node-video/videoFilmstrip";
-import { processVideo, spliceVideo } from "@toonflow/node-video/videoProcessing";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
-import videoActions from "@toonflow/node-video/videoActions";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import mediaHistory from "@toonflow/node-shared/mediaHistory";
-import mediaPrice from "@toonflow/node-shared/mediaPrice";
-import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
+import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeMediaResult, type NodeVideoRequest, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
+import { groupNodeModels } from "@mymypanda/node-shared/groupNodeModels";
+import { getVideoRatios } from "@mymypanda/providers";
+import modelLabel from "@mymypanda/node-shared/modelLabel";
+import modelSelect from "@mymypanda/node-shared/modelSelect";
+import { showNodeError } from "@mymypanda/node-shared/showNodeError";
+import { useNodeGeneration } from "@mymypanda/node-shared/useNodeGeneration";
+import { getModelFormValues, useModelForm } from "@mymypanda/node-shared/useModelForm";
+import { useNodeReferences } from "@mymypanda/node-shared/useNodeReferences";
+import { getPromptText } from "@mymypanda/node-shared/promptText";
+import promptInput from "@mymypanda/node-shared/promptInput";
+import videoPlayer from "@mymypanda/node-video/videoPlayer";
+import videoFilmstrip from "@mymypanda/node-video/videoFilmstrip";
+import { processVideo, spliceVideo } from "@mymypanda/node-video/videoProcessing";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import mediaToolMenu from "@mymypanda/node-shared/mediaToolMenu";
+import videoActions from "@mymypanda/node-video/videoActions";
+import referenceItem from "@mymypanda/node-shared/referenceItem";
+import mediaHistory from "@mymypanda/node-shared/mediaHistory";
+import mediaPrice from "@mymypanda/node-shared/mediaPrice";
+import { useMediaPrice } from "@mymypanda/node-shared/useMediaPrice";
 import generationSettings from "./components/generationSettings.vue";
 
 defineOptions({
@@ -638,19 +638,19 @@ async function togglePreview(mode: PreviewMode) {
 }
 
 onMounted(() => {
-  window.addEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.addEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.addEventListener("mymypanda:plugin-installed", refreshProviderModels);
+  window.addEventListener("mymypanda:provider-config-changed", refreshProviderModels);
   void loadModels().catch(error => { if (!disposed) showNodeError(error, "模型读取失败"); });
 });
 onScopeDispose(() => {
   disposed = true;
-  window.removeEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.removeEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.removeEventListener("mymypanda:plugin-installed", refreshProviderModels);
+  window.removeEventListener("mymypanda:provider-config-changed", refreshProviderModels);
   generationController?.abort();
 });
 
 async function refreshProviderModels(event?: Event) {
-  if (event?.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+  if (event?.type === "mymypanda:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
   try {
     await generation;
     if (!disposed && !deleting.value) await loadModels();

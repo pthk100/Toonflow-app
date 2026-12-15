@@ -9,10 +9,10 @@ export const desktopTarget = process.platform === "darwin" ? (process.arch === "
 
 export default {
   app: {
-    name: "toonflow",
-    identifier: "local.toonflow.desktop",
+    name: "mymypanda",
+    identifier: "local.mymypanda.desktop",
     version: process.env.appVersion ?? "2.0.0",
-    urlSchemes: ["toonflow"],
+    urlSchemes: ["mymypanda"],
   },
   build: {
     mainProcess: "bun",

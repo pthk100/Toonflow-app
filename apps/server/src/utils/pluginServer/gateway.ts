@@ -2,8 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import {
   base64ToBytes, bytesToBase64, matchServicePath, normalizeServicePath, pluginServerLimits, readBody,
-} from "@toonflow/plugin-server/protocol";
-import type { PluginHttpResponse } from "@toonflow/plugin-server/protocol";
+} from "@mymypanda/plugin-server/protocol";
+import type { PluginHttpResponse } from "@mymypanda/plugin-server/protocol";
 import type { PluginRuntime, PluginService, PluginSocket } from "./types";
 
 const hiddenHeaders = new Set([

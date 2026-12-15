@@ -2,7 +2,7 @@
   <el-radio-group class="layoutOptions" :class="{ compact }" :modelValue="modelValue">
     <el-radio v-for="(layout, mode) in canvasLayouts" :key="mode" :value="mode" :title="translate(layout.label)" border @change="emit('update:modelValue', mode)">
       <span class="cardLabel">
-        <strong>{{ layout.shortName ? t`类 ${layout.shortName} 布局` : translate(layout.label) }}</strong>
+        <strong>{{ layout.shortName ? t`${layout.shortName}-style layout` : translate(layout.label) }}</strong>
         <canvasLayoutPreview :mode="mode" />
       </span>
     </el-radio>
@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { canvasLayouts, type CanvasLayoutMode } from "@/lib/canvasLayouts";
 import canvasLayoutPreview from "./canvasLayoutPreview.vue";
 

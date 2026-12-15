@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :modelValue="true" class="exploreDetailDialog" :title="detail?.title || '作品详情'" width="min(1200px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="!cloning" :closeOnPressEscape="!cloning" :showClose="false" @update:modelValue="!$event && emit('close')">
+  <el-dialog :modelValue="true" class="exploreDetailDialog" :title="detail?.title || 'Work details'" width="min(1200px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="!cloning" :closeOnPressEscape="!cloning" :showClose="false" @update:modelValue="!$event && emit('close')">
     <div class="projectDetail">
       <div class="videoStage" :class="{ videoReady: detail?.videoUrl && !videoFailed }">
         <div class="viewerNavigation">
@@ -51,11 +51,11 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconArrowLeft, IconShare, IconTopologyStar3, IconCopy, IconX } from "@tabler/icons-vue";
-import type { ExploreDetail, ExploreProcess } from "@toonflow/server/channel";
+import type { ExploreDetail, ExploreProcess } from "@mymypanda/server/channel";
 import http from "@/lib/http";
 import { writeClipboardText } from "@/lib/clipboard";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
@@ -155,9 +155,9 @@ async function cloneProject() {
     const { downloadUrl } = await http<{ downloadUrl: string }>({ method: "POST", url: "/api/channel/community/getExploreDownload", data: { projectId: project.id }, signal });
     signal.throwIfAborted();
     const { directory } = await useWorkspaceFiles(parentDirectory).cloneProject({ url: downloadUrl, name: project.title }, signal);
-    cloneStatus.value = t`已下载到 ${directory}`;
+    cloneStatus.value = t`Downloaded to ${directory}`;
     await workspace.addProject(directory, project.title);
-    cloneStatus.value = t`已添加到项目列表 · ${directory}`;
+    cloneStatus.value = t`Added to the project list · ${directory}`;
     ElMessage.success("项目已克隆并添加到项目列表");
   } catch (error) {
     if (!signal.aborted) cloneError.value = errorMessage(error, "克隆项目失败");

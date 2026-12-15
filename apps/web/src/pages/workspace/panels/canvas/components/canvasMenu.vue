@@ -2,20 +2,20 @@
   <panel class="canvasMenuPanel" position="top-left">
     <el-card class="canvasMenu" shadow="never" :bodyStyle="{ padding: '2px 4px' }">
       <div class="menuContent">
-        <el-input v-model="projectNameDraft" class="workspaceNameInput" :style="{ '--workspaceName': JSON.stringify(projectNameDraft || ' ') }" size="small" :title="directory" :disabled="!workspaceStore.project" aria-label="项目名称"
+        <el-input v-model="projectNameDraft" class="workspaceNameInput" :style="{ '--workspaceName': JSON.stringify(projectNameDraft || ' ') }" size="small" :title="directory" :disabled="!workspaceStore.project" aria-label="Project name"
           @keydown.stop @keydown.enter="saveProjectName" @keydown.esc.prevent="projectNameDraft = workspaceName" @blur="saveProjectName" />
         <el-divider direction="vertical" />
         <el-popover v-model:visible="canvasListVisible" trigger="click" placement="bottom-start" :width="320" :showArrow="false" :disabled="!directory">
           <template #reference>
-            <el-button class="canvasTrigger" text :loading="busy" :disabled="busy || !directory" aria-label="切换画布" :aria-expanded="canvasListVisible">
+            <el-button class="canvasTrigger" text :loading="busy" :disabled="busy || !directory" aria-label="Switch canvas" :aria-expanded="canvasListVisible">
               <span>{{ activeCanvasName }}</span><component :is="canvasListVisible ? IconChevronUp : IconChevronDown" :size="14" aria-hidden="true" />
             </el-button>
           </template>
           <div ref="canvasPicker" class="canvasPicker" @keydown.esc="canvasListVisible = false">
             <div class="pickerToolbar">
-              <el-input v-model="searchQuery" :prefixIcon="IconSearch" placeholder="搜索画布" aria-label="搜索画布" clearable @keydown.esc.stop="searchQuery = ''" />
-              <el-button class="iconButton" text :icon="IconFolderPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="新建文件夹" aria-label="新建画布文件夹" @click="startFolder" />
-              <el-button class="iconButton" text :icon="IconPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="新增画布" aria-label="新增画布" @click="handleAddCanvas" />
+              <el-input v-model="searchQuery" :prefixIcon="IconSearch" placeholder="Search canvases" aria-label="Search canvases" clearable @keydown.esc.stop="searchQuery = ''" />
+              <el-button class="iconButton" text :icon="IconFolderPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New folder" aria-label="New canvas folder" @click="startFolder" />
+              <el-button class="iconButton" text :icon="IconPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New canvas" aria-label="New canvas" @click="handleAddCanvas" />
             </div>
             <el-scrollbar v-loading="loadingTree" maxHeight="min(440px, calc(100dvh - 198px))">
               <el-tree v-if="canvasListVisible" ref="canvasTree" class="canvasTree" :data="treeEntries" nodeKey="path" :props="{ label: 'name', isLeaf: entry => entry.type === 'file' || entry.draft || entry.empty === true }" lazy :load="loadTreeNode" :defaultExpandedKeys="expandedFolders" :autoExpandParent="false" :icon="IconChevronRight" :currentNodeKey="activeCanvasId" :filterNodeMethod="filterEntry" highlightCurrent emptyText="" @nodeClick="selectEntry" @nodeExpand="expandFolder" @nodeCollapse="collapseFolder">
@@ -23,11 +23,11 @@
                   <div class="canvasEntry" :title="data.path" @contextmenu="openItemMenu($event, data)">
                     <component v-if="data.type === 'directory'" :is="node.expanded && !node.isLeaf ? IconFolderOpen : IconFolder" class="folderIcon" :size="18" aria-hidden="true" />
                     <icon-vector v-else class="canvasIcon" :size="18" />
-                    <el-input v-if="data.draft" ref="folderInput" v-model="folderDraft" class="nameEditor" size="small" aria-label="文件夹名称" :disabled="busy" :maxlength="120" @click.stop @keydown.stop @keydown.enter.prevent="saveFolder" @keydown.esc.prevent="cancelFolder" @blur="saveFolder" />
-                    <el-input v-else-if="editingId === data.path" ref="nameInput" v-model="canvasName" class="nameEditor" size="small" :disabled="busy" :maxlength="120" :aria-label="newCanvasId === data.path ? '新画布名称' : '画布名称'" @click.stop @keydown.stop @keydown.enter="saveCanvas" @keydown.esc.prevent="finishEdit" @blur="saveCanvas" />
+                    <el-input v-if="data.draft" ref="folderInput" v-model="folderDraft" class="nameEditor" size="small" aria-label="Folder name" :disabled="busy" :maxlength="120" @click.stop @keydown.stop @keydown.enter.prevent="saveFolder" @keydown.esc.prevent="cancelFolder" @blur="saveFolder" />
+                    <el-input v-else-if="editingId === data.path" ref="nameInput" v-model="canvasName" class="nameEditor" size="small" :disabled="busy" :maxlength="120" :aria-label="newCanvasId === data.path ? 'New canvas name' : 'Canvas name'" @click.stop @keydown.stop @keydown.enter="saveCanvas" @keydown.esc.prevent="finishEdit" @blur="saveCanvas" />
                     <span v-else class="entryName">{{ data.name }}</span>
                     <icon-check v-if="activeCanvasId === data.path" class="selectedIcon" :size="16" aria-hidden="true" />
-                    <el-button v-if="!data.draft && editingId !== data.path" class="moreButton" text :icon="IconDots" :disabled="pickerBusy || editingId !== null || folderDraft !== null" :aria-label="'更多 ' + data.name" title="更多" @click.stop="openItemMenu($event, data)" />
+                    <el-button v-if="!data.draft && editingId !== data.path" class="moreButton" text :icon="IconDots" :disabled="pickerBusy || editingId !== null || folderDraft !== null" :aria-label="'More ' + data.name" title="More" @click.stop="openItemMenu($event, data)" />
                   </div>
                 </template>
               </el-tree>
@@ -39,11 +39,11 @@
     </el-card>
     <div class="menuExtension"><slot /></div>
   </panel>
-  <panel v-if="showToonflowBalance || otherProviderBalances.length" class="balanceMenuPanel" position="top-right">
-    <div class="balanceList" tabindex="0" aria-label="供应商余额">
-      <toonflowBalance v-if="showToonflowBalance" :token="toonflowAccountToken" />
+  <panel v-if="showMymypandaBalance || otherProviderBalances.length" class="balanceMenuPanel" position="top-right">
+    <div class="balanceList" tabindex="0" aria-label="Provider balances">
+      <mymypandaBalance v-if="showMymypandaBalance" :token="mymypandaAccountToken" />
       <el-card v-for="item in otherProviderBalances" :key="item.id" class="balanceCard" shadow="never" :bodyStyle="{ padding: '2px 4px' }">
-        <el-button class="balanceTrigger" text :loading="item.loading" :title="item.error || `点击刷新 ${item.label} 余额`" :aria-label="`刷新 ${item.label} 余额`" @click="refreshProviderBalance(item.id)">
+        <el-button class="balanceTrigger" text :loading="item.loading" :title="item.error || `Click to refresh ${item.label} balance`" :aria-label="`Refresh ${item.label} balance`" @click="refreshProviderBalance(item.id)">
           <span class="providerLabel">{{ item.label }}</span>
           <span>{{ item.balance ? `${balanceFormat.format(Math.min(item.balance.balance, item.balance.keyBalance ?? Infinity))} ${item.balance.unit}` : '—' }}</span>
         </el-button>
@@ -55,17 +55,17 @@
       <el-dropdown-menu v-if="menuEntry">
         <el-dropdown-item command="move" :disabled="pickerBusy">
           <el-popover v-model:visible="moveVisible" trigger="hover" placement="right-start" :width="220" :offset="0" :showArrow="false" :showAfter="0" :hideAfter="150" :appendTo="canvasPicker">
-            <template #reference><span class="moveTrigger"><span class="moveLabel">移动到</span><icon-chevron-right :size="14" /></span></template>
-            <div class="moveDestinations" role="menu" aria-label="移动到目录" @click.stop @keydown.stop>
-              <el-button text :icon="IconFolderPlus" :disabled="pickerBusy" role="menuitem" @click="createMoveFolder">新建文件夹</el-button>
+            <template #reference><span class="moveTrigger"><span class="moveLabel">Move to</span><icon-chevron-right :size="14" /></span></template>
+            <div class="moveDestinations" role="menu" aria-label="Move to folder" @click.stop @keydown.stop>
+              <el-button text :icon="IconFolderPlus" :disabled="pickerBusy" role="menuitem" @click="createMoveFolder">New folder</el-button>
               <el-scrollbar maxHeight="260px">
                 <el-button v-for="folder in moveFolders" :key="folder.path" text :icon="IconFolder" :disabled="pickerBusy || destinationDisabled(folder.path)" role="menuitem" :title="folder.label" @click="moveEntry(folder.path)">{{ folder.label }}</el-button>
               </el-scrollbar>
             </div>
           </el-popover>
         </el-dropdown-item>
-        <el-dropdown-item command="rename" :disabled="pickerBusy">重命名</el-dropdown-item>
-        <el-dropdown-item class="deleteAction" command="delete" :disabled="pickerBusy || (menuEntry.type === 'directory' && !menuEntry.empty)" :title="menuEntry.type === 'directory' && !menuEntry.empty ? '请先移出或删除文件夹内的内容' : undefined">删除</el-dropdown-item>
+        <el-dropdown-item command="rename" :disabled="pickerBusy">Rename</el-dropdown-item>
+        <el-dropdown-item class="deleteAction" command="delete" :disabled="pickerBusy || (menuEntry.type === 'directory' && !menuEntry.empty)" :title="menuEntry.type === 'directory' && !menuEntry.empty ? 'Move or delete the contents of this folder first' : undefined">Delete</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch, type ShallowRef } from "vue";
 import { Panel, useVueFlow, type FlowExportObject } from "@vue-flow/core";
 import { ElMessage, ElMessageBox, type DropdownInstance, type FilterNodeMethodFunction, type InputInstance, type LoadFunction, type TreeInstance } from "element-plus";
@@ -83,8 +83,8 @@ import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { getCanvasAssetDirectories, isCanvasFile } from "@/pages/workspace/canvasFile";
 import { findRemainingCanvas } from "../canvasFiles";
 import { providerBalances, refreshProviderBalance } from "@/lib/providerBilling";
-import { multiTenantEnabled, toonflowAccountToken } from "@/stores/settings";
-import toonflowBalance from "./toonflowBalance.vue";
+import { multiTenantEnabled, mymypandaAccountToken } from "@/stores/settings";
+import mymypandaBalance from "./mymypandaBalance.vue";
 
 const props = defineProps<{
   directory?: string;
@@ -94,10 +94,10 @@ const props = defineProps<{
   getSnapshot: () => FlowExportObject;
 }>();
 const workspaceStore = useWorkspaceStore();
-const showToonflowBalance = computed(() => !multiTenantEnabled.value && !!toonflowAccountToken.value);
+const showMymypandaBalance = computed(() => !multiTenantEnabled.value && !!mymypandaAccountToken.value);
 const otherProviderBalances = computed(() => providerBalances.value.filter(item => item.id !== "toonflow"));
 const balanceFormat = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 6 }));
-const workspaceName = computed(() => workspaceStore.project?.name || translate("未命名工作区"));
+const workspaceName = computed(() => workspaceStore.project?.name || translate("Untitled workspace"));
 const projectNameDraft = ref("");
 watch([() => workspaceStore.project?.directory, workspaceName], () => {
   projectNameDraft.value = workspaceName.value;
@@ -120,7 +120,7 @@ watch(canvases, () => {
   if (boundCanvas.value) activeCanvasId.value = canvases.value.includes(boundCanvas.value) ? boundCanvas.value.id : "";
 }, { flush: "sync" });
 const canvasListVisible = ref(false);
-const activeCanvasName = computed(() => canvases.value.find(canvas => canvas.id === activeCanvasId.value)?.name || translate("选择画布"));
+const activeCanvasName = computed(() => canvases.value.find(canvas => canvas.id === activeCanvasId.value)?.name || translate("Select canvas"));
 const busy = ref(false);
 const initialized = ref(false);
 const loadError = ref("");
@@ -168,7 +168,7 @@ const treeEntries = computed(() => {
   if (folderDraft.value !== null) entries.unshift({ path: draftFolderPath, name: folderDraft.value, type: "directory", draft: true });
   return entries;
 });
-const moveFolders = computed(() => [{ path: "", label: translate("画布根目录") }, ...folders.value.map(folder => ({ path: folder.path, label: folder.path }))]);
+const moveFolders = computed(() => [{ path: "", label: translate("Canvas root") }, ...folders.value.map(folder => ({ path: folder.path, label: folder.path }))]);
 
 function parentPath(path: string) { return path.slice(0, path.lastIndexOf("/") + 1).replace(/\/$/, ""); }
 const filterEntry: FilterNodeMethodFunction = (query: string, entry) => !!entry.draft || String(entry.path).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
@@ -225,7 +225,7 @@ const loadTreeNode: LoadFunction = (node, resolve, reject) => {
   void loadDirectory(path).then(() => resolve(treeChildren(path))).catch(error => {
     reject();
     expandedFolders.value = expandedFolders.value.filter(value => value !== path);
-    if (!axios.isCancel(error) && !(error instanceof Error && error.name === "AbortError")) renameError.value = errorMessage(error, "读取文件夹失败");
+    if (!axios.isCancel(error) && !(error instanceof Error && error.name === "AbortError")) renameError.value = errorMessage(error, "Could not read the folder");
   });
 };
 
@@ -241,7 +241,7 @@ watch(searchQuery, (query, _previous, onCleanup) => {
   if (!query.trim()) return;
   const controller = new AbortController();
   const timer = setTimeout(() => { void getCanvases(controller.signal).catch(error => {
-    if (!controller.signal.aborted) renameError.value = errorMessage(error, "搜索画布失败");
+    if (!controller.signal.aborted) renameError.value = errorMessage(error, "Could not search canvases");
   }); }, 250);
   onCleanup(() => { clearTimeout(timer); controller.abort(); });
 });
@@ -254,7 +254,7 @@ watch(moveVisible, (visible, _previous, onCleanup) => {
   void listCanvasEntries(directory, "", true, controller.signal).then(loaded => {
     checkCanvasDirectory(directory, controller.signal);
     folders.value = loaded.folders;
-  }).catch(error => { if (!controller.signal.aborted) renameError.value = errorMessage(error, "读取移动目录失败"); });
+  }).catch(error => { if (!controller.signal.aborted) renameError.value = errorMessage(error, "Could not read the destination folders"); });
 });
 
 async function refreshTree() {
@@ -313,7 +313,7 @@ watch(() => props.directory, async (directory, _previous, onCleanup) => {
     if (cancelled) return;
     if (!canvases.value.length) {
       try {
-        const canvas = await createCanvasFile(directory, "画布1", controller.signal);
+        const canvas = await createCanvasFile(directory, "Canvas 1", controller.signal);
         checkCanvasDirectory(directory, controller.signal);
         mergeCanvases([canvas]);
       } catch (err) {
@@ -333,7 +333,7 @@ watch(() => props.directory, async (directory, _previous, onCleanup) => {
     if (canvases.value[0]) await applyCanvas(canvases.value[0].id, directory, controller.signal);
   } catch (err) {
     if (!cancelled) {
-      loadError.value = errorMessage(err, "读取画布失败");
+      loadError.value = errorMessage(err, "Could not read the canvas");
       if (!props.initialCanvasId) ElMessage.error(loadError.value);
     }
   } finally {
@@ -362,21 +362,21 @@ async function getCanvases(signal?: AbortSignal) {
 
 function getCanvasDirectory(signal?: AbortSignal) {
   signal?.throwIfAborted();
-  if (!props.directory) throw new Error("请先选择工作目录");
-  if (busy.value || editingId.value !== null) throw new Error("画布正在加载或编辑，请稍后重试");
+  if (!props.directory) throw new Error("Select a working directory first");
+  if (busy.value || editingId.value !== null) throw new Error("The canvas is loading or being edited. Please try again shortly.");
   return props.directory;
 }
 
 function checkCanvasDirectory(directory: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
-  if (props.directory !== directory) throw new Error("工作目录已切换，本次画布操作已停止");
+  if (props.directory !== directory) throw new Error("The working directory changed; this canvas operation was stopped");
 }
 
 async function applyCanvas(canvasId: string, directory: string, signal?: AbortSignal) {
   checkCanvasDirectory(directory, signal);
   const nextCanvas = canvases.value.find(canvas => canvas.id === canvasId);
   const currentCanvas = canvases.value.find(canvas => canvas.id === activeCanvasId.value);
-  if (!nextCanvas) throw new Error("画布不存在，请重新获取画布列表");
+  if (!nextCanvas) throw new Error("Canvas not found. Refresh the canvas list.");
   if (nextCanvas === currentCanvas) return;
   if (currentCanvas && props.activateCanvas) {
     await props.activateCanvas(canvasId, signal);
@@ -384,10 +384,10 @@ async function applyCanvas(canvasId: string, directory: string, signal?: AbortSi
     return;
   }
   if (!nextCanvas.flow) {
-    const data = await useWorkspaceFiles(directory).readJson<Partial<NonNullable<Canvas["flow"]>> & { toonflowCanvas?: boolean } | null>(nextCanvas.id);
+    const data = await useWorkspaceFiles(directory).readJson<Partial<NonNullable<Canvas["flow"]>> & { mymypandaCanvas?: boolean } | null>(nextCanvas.id);
     checkCanvasDirectory(directory, signal);
-    if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
-      || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("画布文件格式无效");
+    if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+      || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("Invalid canvas file format");
     // 旧画布可能保存了临时导出进度，重新打开时任务已不存在。
     for (const node of data.nodes) if (node.type === "remote-videoNode" && node.data) delete node.data.exportProgress;
     nextCanvas.flow = { nodes: data.nodes, edges: data.edges, viewport: data.viewport };
@@ -426,7 +426,7 @@ async function handleSwitchCanvas(canvasId: string) {
   try {
     await switchCanvas(canvasId);
   } catch (err) {
-    if (props.directory === directory) ElMessage.error(errorMessage(err, "切换画布失败"));
+    if (props.directory === directory) ElMessage.error(errorMessage(err, "Could not switch canvas"));
   }
 }
 
@@ -441,27 +441,27 @@ async function removeCanvas(canvas: Canvas) {
     const nextCanvas = await findRemainingCanvas(files, id, treeController.signal);
     checkCanvasDirectory(directory, treeController.signal);
     if (!nextCanvas) {
-      ElMessage.warning("项目里需要保留至少一个画布。你可以先新建一个，再删除这个画布。");
+      ElMessage.warning("A project needs at least one canvas. Create a new one before deleting this canvas.");
       return;
     }
     mergeCanvases([nextCanvas]);
-    const confirmed = await ElMessageBox.confirm(`确定删除画布“${canvas.name}”吗？对应的“${id}”文件及仅由这个画布使用的素材也会删除，其他画布共用的素材会保留。删除后无法恢复。`, "删除画布", {
-      type: "warning", confirmButtonText: "删除", cancelButtonText: "取消", closeOnClickModal: false,
+    const confirmed = await ElMessageBox.confirm(`Delete the canvas “${canvas.name}”? Its “${id}” file and any assets used only by this canvas will also be deleted; assets shared with other canvases are kept. This cannot be undone.`, "Delete canvas", {
+      type: "warning", confirmButtonText: "Delete", cancelButtonText: "Cancel", closeOnClickModal: false,
     }).then(() => true, () => false);
     if (!confirmed) return;
     checkCanvasDirectory(directory);
     if (activeCanvasId.value === id) await applyCanvas(nextCanvas.id, directory);
     const readNodes = async (canvasId: string) => {
-      const data = await files.readJson<{ toonflowCanvas?: boolean; nodes?: { id: string; data?: unknown }[] }>(canvasId);
-      if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || data.nodes.some(node => !node || typeof node.id !== "string")) {
-        throw new Error(`无法确认画布“${canvasId}”的素材引用，已停止后续删除操作。`);
+      const data = await files.readJson<{ mymypandaCanvas?: boolean; nodes?: { id: string; data?: unknown }[] }>(canvasId);
+      if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || data.nodes.some(node => !node || typeof node.id !== "string")) {
+        throw new Error(`Could not confirm the asset references of the canvas “${canvasId}”; the rest of the delete was stopped.`);
       }
       return [...data.nodes, ...getRetainedNodes(canvasId)];
     };
     let removedNodes: { id: string; data?: unknown }[] = [];
     await props.flushSave(async () => {
       checkCanvasDirectory(directory);
-      if (canvas.id !== id || !canvases.value.includes(canvas)) throw new Error("画布已变更，请重新选择");
+      if (canvas.id !== id || !canvases.value.includes(canvas)) throw new Error("The canvas changed. Please select again.");
       removedNodes = await readNodes(id);
       if (!performFileAction) {
         await files.remove(id);
@@ -481,11 +481,11 @@ async function removeCanvas(canvas: Canvas) {
         if (!axios.isAxiosError<{ data?: { code?: string } }>(error) || error.response?.data.data?.code !== "ENOENT") throw error;
       })));
       const failed = results.flatMap((result, index) => result.status === "rejected" ? [assetDirectories[index]] : []);
-      if (failed.length) throw new Error(`画布已删除，但 ${failed.length} 个素材目录清理失败：${failed.join("、")}`);
+      if (failed.length) throw new Error(`The canvas was deleted, but ${failed.length} asset folders could not be cleaned up: ${failed.join(", ")}`);
     });
-    if (props.directory === directory) ElMessage.success("画布已删除");
+    if (props.directory === directory) ElMessage.success("Canvas deleted");
   } catch (err) {
-    if (props.directory === directory) ElMessage.error(errorMessage(err, "删除画布失败"));
+    if (props.directory === directory) ElMessage.error(errorMessage(err, "Could not delete the canvas"));
   } finally {
     if (props.directory === directory) busy.value = false;
   }
@@ -497,10 +497,10 @@ async function createCanvasFile(directory: string, name?: string, signal?: Abort
   const flow = { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
   for (let number = 1; ; number++) {
     checkCanvasDirectory(directory, signal);
-    const canvasName = name ?? `画布${number}`;
+    const canvasName = name ?? `Canvas ${number}`;
     const id = `${canvasName}.json`;
     try {
-      await files.writeJson(id, { toonflowCanvas: true, ...flow }, true);
+      await files.writeJson(id, { mymypandaCanvas: true, ...flow }, true);
       return { id, name: canvasName, flow };
     } catch (err) {
       if (name !== undefined || !axios.isAxiosError<{ data?: { code?: string } }>(err) || err.response?.status !== 409 || err.response.data.data?.code !== "EEXIST") throw err;
@@ -571,7 +571,7 @@ async function handleAddCanvas() {
     busy.value = false;
     await editCanvas(canvas);
   } catch (err) {
-    if (props.directory === directory) ElMessage.error(errorMessage(err, "新增画布失败"));
+    if (props.directory === directory) ElMessage.error(errorMessage(err, "Could not create the canvas"));
   } finally {
     if (props.directory === directory) busy.value = false;
   }
@@ -591,7 +591,7 @@ async function startFolder() {
   if (pickerBusy.value || editingId.value !== null || folderDraft.value !== null) return;
   searchQuery.value = "";
   renameError.value = "";
-  folderDraft.value = "新建文件夹";
+  folderDraft.value = "New folder";
   await nextTick();
   folderInput.value?.focus();
   folderInput.value?.select();
@@ -600,9 +600,9 @@ async function startFolder() {
 function cancelFolder() { if (!busy.value) folderDraft.value = null; }
 
 function normalizeFolderName(name: string) {
-  name = normalizeCanvasName(name, "文件夹");
-  if (name.toLowerCase() === "assets") throw new Error("“assets”是保留的节点素材目录名称，请使用其他文件夹名称。");
-  if (name.toLowerCase() === ".agent") throw new Error("“.agent”是保留的 Agent 数据目录名称，请使用其他文件夹名称。");
+  name = normalizeCanvasName(name, "Folder");
+  if (name.toLowerCase() === "assets") throw new Error("“assets” is reserved for node assets. Please use a different folder name.");
+  if (name.toLowerCase() === ".agent") throw new Error("“.agent” is reserved for Agent data. Please use a different folder name.");
   return name;
 }
 
@@ -620,7 +620,7 @@ async function saveFolder(event?: Event) {
     folderDraft.value = null;
     await refreshTree();
   } catch (error) {
-    if (directory === props.directory) renameError.value = errorMessage(error, "创建文件夹失败");
+    if (directory === props.directory) renameError.value = errorMessage(error, "Could not create the folder");
   } finally { if (directory === props.directory) busy.value = false; }
 }
 
@@ -643,7 +643,7 @@ function destinationDisabled(path: string) {
 
 async function relocateEntry(entry: CanvasEntry, target: string, directory: string) {
   checkCanvasDirectory(directory);
-  if (!performFileAction) throw new Error("工作区文件管理尚未就绪");
+  if (!performFileAction) throw new Error("Workspace file management is not ready");
   await performFileAction(directory, "move", entry.path, target, entry.type === "directory" ? "directory" : "canvas");
   checkCanvasDirectory(directory);
   await refreshTree();
@@ -663,7 +663,7 @@ async function moveEntry(path: string, createFolder = false) {
     }
     await relocateEntry(entry, `${path ? `${path}/` : ""}${entry.path.split("/").at(-1)}`, directory);
   } catch (error) {
-    if (directory === props.directory) renameError.value = errorMessage(error, "移动失败");
+    if (directory === props.directory) renameError.value = errorMessage(error, "Move failed");
   } finally { if (directory === props.directory) busy.value = false; }
 }
 
@@ -671,13 +671,13 @@ async function createMoveFolder() {
   const directory = props.directory;
   itemMenu.value?.handleClose();
   try {
-    const { value } = await ElMessageBox.prompt("新文件夹将创建在画布根目录", "新建文件夹", {
-      inputValue: "新建文件夹", confirmButtonText: "创建并移动", cancelButtonText: "取消",
+    const { value } = await ElMessageBox.prompt("The new folder will be created in the canvas root", "New folder", {
+      inputValue: "New folder", confirmButtonText: "Create and move", cancelButtonText: "Cancel",
       inputValidator: name => { try { normalizeFolderName(name); return true; } catch (error) { return (error as Error).message; } },
     });
     if (directory !== props.directory) return;
     await moveEntry(normalizeFolderName(value), true);
-  } catch (error) { if (error !== "cancel" && error !== "close") ElMessage.error(errorMessage(error, "创建文件夹失败")); }
+  } catch (error) { if (error !== "cancel" && error !== "close") ElMessage.error(errorMessage(error, "Could not create the folder")); }
 }
 
 async function handleItemCommand(command: string) {
@@ -698,14 +698,14 @@ async function handleItemCommand(command: string) {
   renameError.value = "";
   try {
     if (command === "rename") {
-      const { value } = await ElMessageBox.prompt("文件夹名称", "重命名", {
-        inputValue: entry.name, confirmButtonText: "保存", cancelButtonText: "取消",
+      const { value } = await ElMessageBox.prompt("Folder name", "Rename", {
+        inputValue: entry.name, confirmButtonText: "Save", cancelButtonText: "Cancel",
         inputValidator: name => { try { normalizeFolderName(name); return true; } catch (error) { return (error as Error).message; } },
       });
       const name = normalizeFolderName(value);
       if (name !== entry.name) await relocateEntry(entry, `${parentPath(entry.path) ? `${parentPath(entry.path)}/` : ""}${name}`, directory);
     } else if (command === "delete") {
-      await ElMessageBox.confirm(`确定删除文件夹“${entry.name}”？`, "删除文件夹", { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" });
+      await ElMessageBox.confirm(`Delete the folder “${entry.name}”?`, "Delete folder", { type: "warning", confirmButtonText: "Delete", cancelButtonText: "Cancel" });
       checkCanvasDirectory(directory);
       // 只删除真实空目录；隐藏文件和普通文档也应阻止删除，不能依据过滤后的画布树递归删除。
       await useWorkspaceFiles(directory).remove(entry.path);
@@ -713,7 +713,7 @@ async function handleItemCommand(command: string) {
       await refreshTree();
     }
   } catch (error) {
-    if (directory === props.directory && error !== "cancel" && error !== "close") renameError.value = errorMessage(error, "文件夹操作失败");
+    if (directory === props.directory && error !== "cancel" && error !== "close") renameError.value = errorMessage(error, "Folder operation failed");
   } finally { if (directory === props.directory) busy.value = false; }
 }
 
@@ -726,11 +726,11 @@ async function finishEdit() {
   if (createdId) await handleSwitchCanvas(createdId);
 }
 
-function normalizeCanvasName(name: string, label = "画布") {
+function normalizeCanvasName(name: string, label = "Canvas") {
   name = name.trim();
   if (!name || name.length > 120 || /[<>:"/\\|?*\x00-\x1f]/.test(name) || /[. ]$/.test(name)
     || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
-    throw new Error(label === "文件夹" ? "文件夹名称不是有效文件名" : "画布名称不是有效文件名");
+    throw new Error(label === "文件夹" ? "The folder name is not a valid file name" : "The canvas name is not a valid file name");
   }
   return name;
 }
@@ -738,7 +738,7 @@ function normalizeCanvasName(name: string, label = "画布") {
 async function renameCanvasFile(id: string, name: string, directory: string, signal?: AbortSignal) {
   checkCanvasDirectory(directory, signal);
   const canvas = canvases.value.find(item => item.id === id);
-  if (!canvas) throw new Error("画布不存在，请重新获取画布列表");
+  if (!canvas) throw new Error("Canvas not found. Refresh the canvas list.");
   name = normalizeCanvasName(name);
   if (name === canvas.name) return;
   const target = `${id.slice(0, id.lastIndexOf("/") + 1)}${name}.json`;
@@ -796,7 +796,7 @@ async function saveCanvas(event?: Event) {
     await finishEdit();
   } catch (err) {
     if (props.directory === directory) {
-      renameError.value = errorMessage(err, "重命名画布失败");
+      renameError.value = errorMessage(err, "Could not rename the canvas");
       canvasListVisible.value = true;
     }
   } finally {

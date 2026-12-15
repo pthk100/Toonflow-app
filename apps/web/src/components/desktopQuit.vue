@@ -11,7 +11,7 @@
     @opened="focusCancel">
     退出后，正在运行的任务将被中断。确定要退出吗？
     <template #footer>
-      <el-button ref="cancelButton" @click="cancel">取消</el-button>
+      <el-button ref="cancelButton" @click="cancel">Cancel</el-button>
       <el-button type="primary" @click="finish(true)">退出</el-button>
     </template>
   </el-dialog>
@@ -61,12 +61,12 @@ function confirmQuit(event: Event) {
 }
 
 onMounted(() => {
-  window.addEventListener("toonflow:confirm-quit", confirmQuit);
+  window.addEventListener("mymypanda:confirm-quit", confirmQuit);
   hostWindow.__electrobunSendToHost?.({ type: "quitReady", ready: true });
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("toonflow:confirm-quit", confirmQuit);
+  window.removeEventListener("mymypanda:confirm-quit", confirmQuit);
   cancel();
   hostWindow.__electrobunSendToHost?.({ type: "quitReady", ready: false });
 });

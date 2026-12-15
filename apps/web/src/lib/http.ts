@@ -13,10 +13,10 @@ export default async function http<T>(config: HttpRequestConfig): Promise<T> {
     const { data } = await axios.request<HttpResponse<T>>({
       timeout: 25000,
       ...config,
-      headers: { ...config.headers, "x-toonflow-workspace": "1" },
+      headers: { ...config.headers, "x-mymypanda-workspace": "1" },
     });
     if (!data || typeof data.code !== "number") throw new Error("接口响应格式不正确");
-    if (data.code !== 200) throw Object.assign(new Error(data.message || "请求失败"), { status: data.code });
+    if (data.code !== 200) throw Object.assign(new Error(data.message || "Request failed"), { status: data.code });
     return data.data;
   } catch (error) {
     if (axios.isCancel(error) || !axios.isAxiosError<{ message?: unknown }>(error)) throw error;

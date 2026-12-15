@@ -11,7 +11,7 @@ declare function cloneInto(value: unknown, target: Window): unknown;
 const port = browser.runtime.connectNative("toonflow");
 port.onMessage.addListener(message => {
   if (message.type !== "save" || typeof message.detail?.requestId !== "string" || typeof message.detail.saved !== "boolean") return;
-  window.dispatchEvent(new CustomEvent("toonflow:mobile-save", { detail: cloneInto(message.detail, window) }));
+  window.dispatchEvent(new CustomEvent("mymypanda:mobile-save", { detail: cloneInto(message.detail, window) }));
 });
 
 const probe = document.querySelector<HTMLMetaElement>('meta[name="toonflowBrowserProbe"]');

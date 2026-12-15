@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, readdir, rename, unlink, writeAtomic, writeFile } from "@toonflow/file";
+import { copyFile, cp, mkdir, readFile, readdir, rename, unlink, writeAtomic, writeFile } from "@mymypanda/file";
 import { resolve } from "node:path";
 
 export default async function initializePlugins(targetDirectory: string, sourceDirectory: string, fileFilter?: RegExp | readonly string[], revision?: string) {
@@ -33,7 +33,7 @@ export default async function initializePlugins(targetDirectory: string, sourceD
       await rename(temporary, target);
     } catch (error) {
       await unlink(temporary).catch((cleanupError: NodeJS.ErrnoException) => {
-        if (cleanupError.code !== "ENOENT") console.warn(`插件同步临时文件清理失败：${temporary}`, cleanupError);
+        if (cleanupError.code !== "ENOENT") console.warn(`Failed to clean up the plugin sync temporary file: ${temporary}`, cleanupError);
       });
       throw error;
     }

@@ -249,7 +249,7 @@ const props = withDefaults(
     }
   >(),
   {
-    label: "未命名节点",
+    label: "Untitled node",
     handles: () => [],
     outputs: () => ({}),
     processing: false,
@@ -619,7 +619,7 @@ async function handleCommand(command: string) {
       zIndex: node.zIndex,
       type: node.type,
       position: copyPosition,
-      data: { ...data, label: `${props.label} - 副本` },
+      data: { ...data, label: `${props.label} - copy` },
       parentNode: node.parentNode,
     });
     await nextTick();

@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { ElTag } from "element-plus";
-import * as modelIcons from "@toonflow/model-icons";
+import * as modelIcons from "@mymypanda/model-icons";
 
 defineProps<{ label: string; providerId?: string; modelId?: string }>();
 // ACT: 旧宿主缺少图标模块时保留文字标签，不让装饰图标阻断节点运行。

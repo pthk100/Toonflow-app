@@ -1,4 +1,4 @@
-import { readFile } from "@toonflow/file";
+import { readFile } from "@mymypanda/file";
 import { spawn, type SpawnOptions } from "node:child_process";
 import { registerHooks } from "node:module";
 import { text } from "node:stream/consumers";

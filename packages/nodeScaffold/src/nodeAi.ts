@@ -2,7 +2,7 @@ import { computed, inject, onScopeDispose, toValue, watch, type MaybeRefOrGetter
 import { runAgentLoop, type AgentTool, type AgentToolResult } from "@earendil-works/pi-agent-core";
 import { createAssistantMessageEventStream, type AssistantMessage, type Context, type Message, type Model } from "@earendil-works/pi-ai";
 import { EventSourceParserStream } from "eventsource-parser/stream";
-import type { MediaGenerationRequest, MediaModel } from "@toonflow/tools-scaffold/runtime";
+import type { MediaGenerationRequest, MediaModel } from "@mymypanda/tools-scaffold/runtime";
 import type { NodeOutput } from "./values";
 import { readNodeModels, subscribeNodeModels } from "./modelCatalog";
 export { invalidateNodeModels, readNodeModels, subscribeNodeModels } from "./modelCatalog";
@@ -79,7 +79,33 @@ export type NodeVideoRequest = Omit<MediaGenerationRequest, "size"> & { director
 export type NodeVideoResult = { path: string; mimeType: string; mediaType: "video" };
 /** videoDurations 仅用于报价：参考视频提交前会被截取时，按截取后的时长估价，与 videos 一一对应。 */
 export type NodeMediaPriceRequest = (NodeImageRequest & { mediaType: "image" }) | (NodeVideoRequest & { mediaType: "video"; videoDurations?: number[] }) | (NodeAudioRequest & { mediaType: "audio" });
-export type NodeMediaPrice = { price: string; tips: string; totalAmount?: number };
+export type NodeMediaPrice = {
+  price: string;
+  tips: string;
+  totalAmount?: number;
+  /** Credits for the studio quote; shown beside the USD amount. */
+  credits?: number;
+  /** AICS studio quotes: one entry per render in the batch. */
+  studio?: { quotes: Array<{ quoteId: string; credits: number; confirmToken: string }> };
+};
+
+// In multiTenant mode the canvas sees the public route id (`providerId:
+// "multiTenant"`), while the upstream is AICS. These model ids are the
+// studio-priced canvas models; the provider source is selected by the gateway.
+export const AICS_CANVAS_MODEL_IDS = new Set([
+  "ltx-draft",
+  "ltx-msr-draft",
+  "ltx-xpldv-draft",
+  "ltx-lora-draft",
+  "flux2-klein-draft",
+  "qwen-image-2512-draft",
+  "chatterbox-turbo",
+  "ace-step-1.5-xl",
+]);
+
+export function isAicsMediaRequest(request: { providerId?: string; modelId?: string }) {
+  return request.providerId === "aicsComfy" || AICS_CANVAS_MODEL_IDS.has(request.modelId ?? "");
+}
 
 export function getMediaPriceKey(input: NodeMediaPriceRequest) {
   // 保存目录不参与计价；重绘的临时输出目录、对象属性顺序也不改变同一次报价。
@@ -353,7 +379,7 @@ export function useNodeAi(options: { onModelsChanged?: () => unknown } = {}) {
         || ("firstFrame" in input && input.firstFrame) || ("lastFrame" in input && input.lastFrame));
       const pending = { expires: Infinity, fresh, value: Promise.resolve<NodeMediaPrice | null>(null) };
       // ACT: 最多缓存 500 条 / 30 秒；参考文件没有前端修订号，只合并进行中的查询，避免同路径覆盖后复用旧价。
-      pending.value = fetch("/api/ai/media/price", {
+      pending.value = fetch(isAicsMediaRequest(input) ? "/api/ai/aics/quote" : "/api/ai/media/price", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
         body: JSON.stringify(fresh ? { ...input, fresh } : input),

@@ -5,8 +5,8 @@ import { fromJsonSchema, isInitializeRequest, McpServer, ProtocolError, Protocol
 import type { CallToolResult, ReadResourceResult, Resource } from "@modelcontextprotocol/server";
 import { Router } from "express";
 import type { Request } from "express";
-import type { MessageDescriptor } from "@toonflow/i18n";
-import { detectLocale, msg, translate } from "@toonflow/i18n";
+import type { MessageDescriptor } from "@mymypanda/i18n";
+import { detectLocale, msg, translate } from "@mymypanda/i18n";
 
 export type { ReadResourceResult, Resource } from "@modelcontextprotocol/server";
 

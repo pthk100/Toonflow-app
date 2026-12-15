@@ -18,14 +18,14 @@ function createCatalog(): CatalogState {
       }
     };
     const invalidate = (event: Event) => {
-      if (event.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+      if (event.type === "mymypanda:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
       invalidateNodeModels("language");
       invalidateNodeModels("media");
     };
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("toonflow:provider-config-changed", invalidate);
-    window.addEventListener("toonflow:plugin-installed", invalidate);
+    window.addEventListener("mymypanda:provider-config-changed", invalidate);
+    window.addEventListener("mymypanda:plugin-installed", invalidate);
   }
   return state;
 }

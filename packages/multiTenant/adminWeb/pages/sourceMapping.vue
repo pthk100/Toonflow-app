@@ -28,8 +28,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { translate } from "@toonflow/i18n/vue";
-import type { SourceMapping, SourceMappingSnapshot } from "@toonflow/multi-tenant-source-mapping/config";
+import { translate } from "@mymypanda/i18n/vue";
+import type { SourceMapping, SourceMappingSnapshot } from "@mymypanda/multi-tenant-source-mapping/config";
 import { ElAlert, ElButton, ElForm, ElMessage, ElMessageBox, ElOption, ElSelect, ElSkeleton } from "element-plus";
 import type { AdminRequest } from "../types";
 import "element-plus/es/components/alert/style/css";

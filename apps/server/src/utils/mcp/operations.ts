@@ -1,6 +1,6 @@
 import { getLocale, t, validationOptions } from "@/lib/i18n";
 import { z } from "zod";
-import { toolNameSchema } from "@toonflow/tools-scaffold/runtime";
+import { toolNameSchema } from "@mymypanda/tools-scaffold/runtime";
 import { addMediaProvider, mediaModelsSchema, mediaProviderFileSchema, validateMediaProviderSource } from "@/utils/media/provider";
 import { getAppRequestHeaders, getMcpRuntime } from "@/utils/mcp/runtime";
 import { installNode, installRemotePlugin, installSkill, installTool } from "@/utils/plugins/install";
@@ -147,7 +147,7 @@ export type InstallDetails = { name: string; type: string; version?: string; sou
 
 export async function runAppOperation(name: string, parameters: Record<string, unknown>, signal: AbortSignal, confirmInstall: (details: InstallDetails) => Promise<AbortSignal>): Promise<unknown> {
   const operation = appOperations.find(item => item.name === name);
-  if (!operation) throw new Error(t`未知应用操作：${name}`);
+  if (!operation) throw new Error(t`Unknown app operation: ${name}`);
   const args = operation.parameters.parse(parameters, validationOptions()) as Record<string, unknown>;
   if (operation.installType) {
     const type = operation.installType;
@@ -170,7 +170,7 @@ export async function runAppOperation(name: string, parameters: Record<string, u
   const origin = getMcpRuntime().appOrigin;
   if (!origin) throw new Error("Toonflow 服务尚未就绪");
   const url = new URL(operation.path, origin);
-  const headers: Record<string, string> = { ...getAppRequestHeaders(), "x-toonflow-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
+  const headers: Record<string, string> = { ...getAppRequestHeaders(), "x-mymypanda-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
   let body: string | ArrayBuffer | undefined;
   if (operation.name === "saveAsset") {
     url.searchParams.set("path", args.path as string);
@@ -197,6 +197,6 @@ export async function runAppOperation(name: string, parameters: Record<string, u
     return { path: args.path, mimeType: response.headers.get("content-type"), base64: bytes.toString("base64") };
   }
   const result = await response.json() as { code?: number; data?: unknown; message?: string };
-  if (!response.ok || result.code !== 200) throw new Error(result.message || t`应用操作失败（${response.status}）`);
+  if (!response.ok || result.code !== 200) throw new Error(result.message || t`App operation failed (${response.status})`);
   return result.data ?? null;
 }

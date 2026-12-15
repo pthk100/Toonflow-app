@@ -1,4 +1,4 @@
-import { readdir, readFile, writeAtomic, mkdir } from "@toonflow/file";
+import { readdir, readFile, writeAtomic, mkdir } from "@mymypanda/file";
 import { resolve, relative } from "node:path";
 import { parse } from "@babel/parser";
 import type { Node } from "@babel/types";
