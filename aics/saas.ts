@@ -95,7 +95,6 @@ export interface SaasAuthOptions {
 interface SaasRequest {
   headers: Record<string, string | string[] | undefined>;
   aics?: SaasIdentity;
-  [key: string]: unknown;
 }
 
 interface SaasResponse {
@@ -104,8 +103,8 @@ interface SaasResponse {
 
 const WORKSPACE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-function refuse(res: SaasResponse, status: number, code: string, message: string): unknown {
-  return res.status(status).json({ code: status, error: code, message });
+function refuse(res: SaasResponse, status: number, code: string, message: string): void {
+  res.status(status).json({ code: status, error: code, message });
 }
 
 /**
@@ -122,14 +121,15 @@ export function createSaasAuth(options: SaasAuthOptions) {
   const doFetch = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? 5000;
 
-  return async function saasAuth(req: SaasRequest, res: SaasResponse, next: (error?: unknown) => void): Promise<unknown> {
+  return async function saasAuth(req: SaasRequest, res: SaasResponse, next: (error?: unknown) => void): Promise<void> {
     let token: string;
     let authorization: string;
     try {
       token = bearerToken(req.headers.authorization);
       authorization = forwardedAuthorization(req.headers.authorization);
     } catch (error) {
-      return refuse(res, 401, "unauthenticated", error instanceof Error ? error.message : "missing workspace token");
+      refuse(res, 401, "unauthenticated", error instanceof Error ? error.message : "missing workspace token");
+      return;
     }
 
     // Display-shape check only (no signature verification here): a token that is not a JWT with a
@@ -138,7 +138,8 @@ export function createSaasAuth(options: SaasAuthOptions) {
     try {
       local = peekWorkspaceClaims(token);
     } catch (error) {
-      return refuse(res, 401, "unauthenticated", error instanceof Error ? error.message : "malformed workspace token");
+      refuse(res, 401, "unauthenticated", error instanceof Error ? error.message : "malformed workspace token");
+      return;
     }
 
     let response: Response;
@@ -149,27 +150,32 @@ export function createSaasAuth(options: SaasAuthOptions) {
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
-      return refuse(res, 503, "auth_unavailable", "the control plane cannot verify the workspace token right now");
+      refuse(res, 503, "auth_unavailable", "the control plane cannot verify the workspace token right now");
+      return;
     }
     if (response.status === 401 || response.status === 403) {
-      return refuse(res, 401, "unauthenticated", "the control plane refused the workspace token");
+      refuse(res, 401, "unauthenticated", "the control plane refused the workspace token");
+      return;
     }
     if (!response.ok) {
-      return refuse(res, 503, "auth_unavailable", `the control plane answered ${response.status}`);
+      refuse(res, 503, "auth_unavailable", `the control plane answered ${response.status}`);
+      return;
     }
     const body = (await response.json().catch(() => null)) as
       | { ws?: unknown; workspace_id?: unknown; sub?: unknown; role?: unknown }
       | null;
     const ws = body?.ws ?? body?.workspace_id;
     if (!body || typeof ws !== "string" || !WORKSPACE_ID.test(ws) || typeof body.sub !== "string" || body.sub.length === 0) {
-      return refuse(res, 503, "auth_unavailable", "the control plane's answer carried no workspace");
+      refuse(res, 503, "auth_unavailable", "the control plane's answer carried no workspace");
+      return;
     }
     if (ws !== local.ws) {
-      return refuse(res, 401, "unauthenticated", "the workspace token disagrees with the control plane's answer");
+      refuse(res, 401, "unauthenticated", "the workspace token disagrees with the control plane's answer");
+      return;
     }
     const role = body.role === "owner" || body.role === "editor" || body.role === "viewer" ? body.role : "viewer";
     req.aics = { workspaceId: ws, sub: body.sub, role, authorization };
-    return next();
+    next();
   };
 }
 
