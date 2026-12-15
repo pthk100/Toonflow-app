@@ -13,6 +13,7 @@ import { languageRequest, setLocaleFallback, translateError, translateMessage } 
 import { detectLocale, normalizeLocale } from "@mymypanda/i18n";
 import type { ResolveModelRunner } from "@/types/localModels";
 import { configureModelRunners } from "@/utils/localModel/runners";
+import { createSaasAuth, isSaasDisabledRoute, resolveSaasMode } from "../../../aics/saas.ts";
 
 export async function createApp({
   webRoot,
@@ -37,6 +38,10 @@ export async function createApp({
   pluginRevision?: string;
   resolveModelRunner?: ResolveModelRunner;
 }) {
+  // SaaS mode (TOONFLOW_AUTH=disabled): the fork's own auth is off, every /api request must carry
+  // the workspace token and the control plane is the only authority for it. Refused at boot when
+  // the switch is on without a control-plane URL (fail closed, never boot open).
+  const saas = resolveSaasMode(process.env);
   // conf 由下方的路由动态加载，必须先确定整个进程共用的数据目录。
   if (dataDirectory) process.env.TOONFLOW_DATA_DIR = resolve(dataDirectory);
   const { default: conf } = await import("@/utils/conf");
@@ -90,9 +95,21 @@ export async function createApp({
   }
   app.use(cors());
   app.use(languageRequest);
-  const { initializeMultiTenantRuntime, multiTenantAccess } = await import("@/utils/multiTenant/runtime");
-  initializeMultiTenantRuntime(app);
-  app.use(multiTenantAccess);
+  if (saas.enabled) {
+    // The fork's own login/session/wallet routes are not mounted in SaaS mode: a request naming
+    // one gets 404 before the token check or any storage is touched. Then every /api request must
+    // present the workspace token; missing/expired/forged → 401 before a route handler runs.
+    const saasAuth = createSaasAuth({ apiUrl: saas.apiUrl! });
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (isSaasDisabledRoute(req.path)) return res.status(404).json({ code: 404, message: "not found" });
+      next();
+    });
+    app.use("/api", saasAuth);
+  } else {
+    const { initializeMultiTenantRuntime, multiTenantAccess } = await import("@/utils/multiTenant/runtime");
+    initializeMultiTenantRuntime(app);
+    app.use(multiTenantAccess);
+  }
   const { initializePluginServerRuntime } = await import("@/utils/pluginServer");
   initializePluginServerRuntime(app);
   app.use("/api/pluginServer/message", express.json({ limit: "12mb" }));

@@ -1,24 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
-import { createHmac } from "node:crypto";
 import { homedir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import type { MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
+import { AicsClient, type CanvasApproval, type CanvasQuote } from "../../../../../aics/api-client.ts";
+import { resolveSaasMode } from "../../../../../aics/saas.ts";
 import { readReference } from "./generation";
 
-type AicsConfig = { apiUrl?: string; workspaceId: string; secret: string };
 type CanvasReference = { mime: string; dataBase64: string };
-type StudioQuote = {
-  quoteId: string;
-  requestHash: string;
-  capability: string;
-  model: string;
-  credits: number;
-  usd: number;
-  expiresAt: string;
-  confirmToken: string;
-};
-type StudioApproval = { id: string; quoteId: string; requestHash: string; model: string; credits: number; expiresAt: string };
 type CanvasBody = {
   version: 1;
   capability: string;
@@ -30,43 +18,18 @@ type CanvasBody = {
   lora?: string;
 };
 
-function config(): AicsConfig {
-  const path = process.env.AICS_CONFIG || join(homedir(), "toonflow", "aics.json");
-  const parsed = JSON.parse(readFileSync(path, "utf8")) as Partial<AicsConfig>;
-  if (typeof parsed.apiUrl !== "string" || typeof parsed.workspaceId !== "string" || typeof parsed.secret !== "string") {
-    throw new Error("AICS Studio: aics.json must contain apiUrl, workspaceId and secret");
+/**
+ * The canvas -> control-plane proxy backend. The fork holds NO signing key (IDENTITY-ROLES §2.4):
+ * every call forwards the workspace token it was given, unchanged, through AicsClient; the
+ * control plane is the only authority on the token and the only render gateway. Tenant scope
+ * comes from the verified token, never from a path or body value.
+ */
+function clientFor(authorization: string): AicsClient {
+  const saas = resolveSaasMode(process.env);
+  if (!saas.enabled || !saas.apiUrl) {
+    throw Object.assign(new Error("AICS_API_URL is required for the canvas gateway"), { status: 503 });
   }
-  return { apiUrl: parsed.apiUrl.replace(/\/+$/, ""), workspaceId: parsed.workspaceId, secret: parsed.secret };
-}
-
-function makeToken(cfg: AicsConfig): string {
-  const b64 = (value: string) => Buffer.from(value).toString("base64url");
-  const now = Math.floor(Date.now() / 1000);
-  const header = b64(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-  const payload = b64(JSON.stringify({ ws: cfg.workspaceId, sub: "toonflow-canvas", role: "owner", iat: now, exp: now + 300 }));
-  const signature = createHmac("sha256", cfg.secret).update(`${header}.${payload}`).digest("base64url");
-  return `${header}.${payload}.${signature}`;
-}
-
-async function studioCall<T>(path: string, body: unknown, options: { auth?: boolean; timeoutMs?: number } = {}): Promise<T> {
-  const cfg = config();
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (options.auth !== false) headers.authorization = `Bearer ${makeToken(cfg)}`;
-  const response = await fetch(`${cfg.apiUrl}${path}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
-  });
-  const text = await response.text();
-  let result: { code?: number; data?: T; message?: string; [key: string]: unknown } = {};
-  try { result = text ? JSON.parse(text) : {}; } catch {
-    throw new Error(`AICS Studio HTTP ${response.status}: ${text.slice(0, 300)}`);
-  }
-  if (!response.ok || (typeof result.code === "number" && result.code !== 200)) {
-    throw new Error(`AICS Studio: ${result.message || `HTTP ${response.status}`}`);
-  }
-  return (result.data ?? result) as T;
+  return new AicsClient({ baseUrl: saas.apiUrl, authorization });
 }
 
 function promptFor(request: MediaGenerationRequest): string {
@@ -147,9 +110,14 @@ function prunePending(now = Date.now()) {
   for (const [id, entry] of pendingQuotes) if (entry.expires <= now) pendingQuotes.delete(id);
 }
 
-export async function quoteAicsCanvas(directory: string, mediaType: "image" | "video" | "audio", request: MediaGenerationRequest): Promise<NodeStudioPrice> {
+export async function quoteAicsCanvas(
+  directory: string,
+  mediaType: "image" | "video" | "audio",
+  request: MediaGenerationRequest,
+  authorization: string,
+): Promise<NodeStudioPrice> {
   const canvas = await canvasRequest(directory, mediaType, request);
-  const quote = await studioCall<StudioQuote>("/v1/canvas/quote", { request: canvas });
+  const quote: CanvasQuote = await clientFor(authorization).canvasQuote(canvas);
   const expires = new Date(quote.expiresAt).getTime();
   prunePending();
   if (pendingQuotes.size >= 500) pendingQuotes.delete(pendingQuotes.keys().next().value!);
@@ -163,31 +131,37 @@ export async function quoteAicsCanvas(directory: string, mediaType: "image" | "v
   };
 }
 
-export async function approveAicsCanvas(input: { quoteId: string; credits: number; confirmToken: string }): Promise<StudioApproval> {
-  return studioCall<StudioApproval>("/v1/canvas/confirm", input, { auth: false });
+export async function approveAicsCanvas(
+  input: { quoteId: string; credits: number; confirmToken: string },
+  authorization: string,
+): Promise<CanvasApproval> {
+  return clientFor(authorization).confirmCanvas(input);
 }
 
-export async function renderAicsCanvas(input: { quoteId: string; approvalId: string; jobId: string }): Promise<{ data: string; mimeType: string; assetKey: string }> {
+export async function renderAicsCanvas(
+  input: { quoteId: string; approvalId: string; jobId: string },
+  identity: { authorization: string; workspaceId: string },
+): Promise<{ data: string; mimeType: string; assetKey: string }> {
   prunePending();
   const pending = pendingQuotes.get(input.quoteId);
   if (!pending) throw new Error("AICS Studio: quote expired on the server — click generate again for a fresh price");
-  const rendered = await studioCall<{ assetKey?: string; status?: string; creditsBilled?: number }>("/v1/canvas/render", {
+  const rendered = await clientFor(identity.authorization).renderCanvas({
     jobId: input.jobId,
     quoteId: input.quoteId,
     approvalId: input.approvalId,
     request: pending.canvas,
-  }, { timeoutMs: 20 * 60_000 });
+  });
   if (!rendered.assetKey || !/^ws\/[0-9a-f-]{36}\//.test(rendered.assetKey) || rendered.assetKey.includes("..")) {
     throw new Error("AICS Studio: render did not return a tenant-scoped asset key");
   }
-  const cfg = config();
   const root = resolve(process.env.AICS_ARTIFACT_ROOT || process.env.AICS_ARTIFACT_DIR || join(homedir(), "ai-content-studio", ".artifacts"));
   const objectRoot = resolve(root, "objects");
   const file = resolve(objectRoot, rendered.assetKey);
   if (file !== objectRoot && !file.startsWith(`${objectRoot}${sep}`)) {
     throw new Error("AICS Studio: rendered asset escaped the artifact root");
   }
-  if (!file.startsWith(resolve(objectRoot, `ws/${cfg.workspaceId}/`))) {
+  // The workspace token's ws — never a body or config value — decides whose artifact this is.
+  if (!file.startsWith(resolve(objectRoot, `ws/${identity.workspaceId}/`))) {
     throw new Error("AICS Studio: rendered asset belongs to another workspace");
   }
   const bytes = await readFile(file);

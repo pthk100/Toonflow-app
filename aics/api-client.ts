@@ -1,6 +1,7 @@
 /**
- * Typed client for the AI Content Studio control plane. Every call carries the workspace token; the
- * server derives the workspace from that token, never from these arguments.
+ * Typed client for the AI Content Studio control plane. Every call carries the workspace token
+ * forwarded from the incoming request; the server derives the workspace from that token, never
+ * from these arguments. The client holds no signing key and mints nothing.
  */
 export class ControlPlaneError extends Error {
   readonly status: number;
@@ -15,7 +16,10 @@ export class ControlPlaneError extends Error {
 
 export interface AicsClientOptions {
   baseUrl: string;
-  token: string;
+  /** Raw workspace token (a `Bearer ` prefix is added). */
+  token?: string;
+  /** The incoming Authorization header, forwarded verbatim (preferred in SaaS mode). */
+  authorization?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -27,16 +31,60 @@ export interface Project {
   target_seconds: number;
 }
 
+export interface CanvasQuote {
+  quoteId: string;
+  requestHash: string;
+  capability: string;
+  model: string;
+  credits: number;
+  usd: number;
+  expiresAt: string;
+  confirmToken: string;
+}
+
+export interface CanvasApproval {
+  id: string;
+  quoteId: string;
+  requestHash: string;
+  model: string;
+  credits: number;
+  expiresAt: string;
+}
+
+export interface CanvasRenderResult {
+  status?: string;
+  assetKey?: string;
+  creditsBilled?: number;
+}
+
+export interface CanvasDocument {
+  revision: number;
+  updatedAt: string;
+  nodes: unknown[];
+  edges: unknown[];
+  [key: string]: unknown;
+}
+
+export interface CanvasShotInput {
+  id?: string;
+  sceneId: string;
+  ordinal: number;
+  durationS?: number;
+  prompt?: Record<string, unknown>;
+  narration?: string;
+}
+
 export class AicsClient {
   private readonly baseUrl: string;
-  private readonly token: string;
+  private readonly authorization: string;
   private readonly doFetch: typeof fetch;
 
   constructor(options: AicsClientOptions) {
     if (!options.baseUrl) throw new Error("AICS_API_URL is required in SaaS mode");
-    if (!options.token) throw new Error("a workspace token is required");
+    const authorization = options.authorization ?? (options.token ? `Bearer ${options.token}` : "");
+    if (!authorization) throw new Error("a workspace token is required");
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
-    this.token = options.token;
+    this.authorization = authorization;
     this.doFetch = options.fetchImpl ?? fetch;
   }
 
@@ -45,7 +93,7 @@ export class AicsClient {
       method,
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${this.token}`,
+        authorization: this.authorization,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -55,6 +103,11 @@ export class AicsClient {
       throw new ControlPlaneError(response.status, payload?.error ?? "request_failed", payload?.message ?? response.statusText);
     }
     return payload as T;
+  }
+
+  /** Who this workspace token is — answered by the only authority for it. */
+  whoami(): Promise<{ workspace_id: string; ws: string; sub: string; role: string }> {
+    return this.call("GET", "/v1/whoami");
   }
 
   createProject(input: { title: string; aspect?: string; targetSeconds?: number }): Promise<Project> {
@@ -87,5 +140,46 @@ export class AicsClient {
       `/v1/shots/${shotId}/render`,
       input,
     );
+  }
+
+  /** Price one canonical canvas request; returns the one-time confirm token. */
+  canvasQuote(request: unknown): Promise<CanvasQuote> {
+    return this.call<CanvasQuote>("POST", "/v1/canvas/quote", { request });
+  }
+
+  /** Consume the quote's one-time confirm token; mints the single-use approval. */
+  confirmCanvas(input: { quoteId: string; credits: number; confirmToken: string }): Promise<CanvasApproval> {
+    return this.call<CanvasApproval>("POST", "/v1/canvas/confirm", input);
+  }
+
+  /** Render an approved canvas request. The control plane is the only render gateway. */
+  renderCanvas(input: {
+    jobId: string;
+    quoteId: string;
+    approvalId: string;
+    request: unknown;
+  }): Promise<CanvasRenderResult> {
+    return this.call<CanvasRenderResult>("POST", "/v1/canvas/render", input);
+  }
+
+  /** The opaque canvas document at ws/<ws>/projects/<id>/canvas.json (object storage). */
+  getCanvas(projectId: string): Promise<{ key: string; revision: number; document: CanvasDocument | null }> {
+    return this.call("GET", `/v1/projects/${projectId}/canvas`);
+  }
+
+  /** Replace the opaque canvas document; the revision must be current + 1 (409 otherwise). */
+  putCanvas(projectId: string, document: CanvasDocument) {
+    return this.call<{ key: string; revision: number; document: CanvasDocument }>("PUT", `/v1/projects/${projectId}/canvas`, document);
+  }
+
+  /**
+   * A canvas edit that changes the shot list goes through this call: the control plane writes the
+   * Postgres shot rows and bumps the document revision — the canvas never writes shots itself.
+   */
+  syncCanvasShots(
+    projectId: string,
+    input: { expectedRevision: number; shots: CanvasShotInput[] },
+  ): Promise<{ key: string; revision: number; shots: Array<{ id: string; sceneId: string; ordinal: number; durationS: number }> }> {
+    return this.call("POST", `/v1/projects/${projectId}/canvas/shots`, input);
   }
 }

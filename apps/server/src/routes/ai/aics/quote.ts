@@ -3,6 +3,7 @@ import { z } from "zod";
 import { success, error } from "@/lib/responseFormat";
 import u from "@/utils";
 import { quoteAicsCanvas } from "@/utils/media/aicsStudio";
+import { saasIdentityOf } from "../../../../../../aics/saas";
 
 const bodySchema = z.object({
   directory: z.string().min(1).max(4096).optional(),
@@ -18,6 +19,7 @@ export default Router().post("/", async (req, res) => {
   if (!parsed.success) return res.status(400).json(error("参数错误", parsed.error.issues, 400));
   const { directory, mediaType, fresh: _fresh, ...request } = parsed.data;
   if (!directory) throw Object.assign(new Error("工作目录是报价所必需的"), { status: 400 });
+  const identity = saasIdentityOf(req);
   const cwd = await u.workspace.resolveWorkspace(req, directory);
-  res.set("Cache-Control", "no-store").json(success(await quoteAicsCanvas(cwd, mediaType, request as never)));
+  res.set("Cache-Control", "no-store").json(success(await quoteAicsCanvas(cwd, mediaType, request as never, identity.authorization)));
 });
