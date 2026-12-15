@@ -3,10 +3,12 @@ import { actualPlatform } from "./platform";
 import { toValue, type MaybeRefOrGetter } from "vue";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { registerApiLanguage } from "@/lib/i18n";
+import { installAicsWorkspaceAuth } from "@/lib/aicsWorkspaceToken";
 
 type WorkspaceEntry = { name: string; path: string; type: "file" | "directory" };
 export type TextSnapshot = { text: string; revision: string; encoding: "utf-8" | "utf-8-bom" | "utf-16le" | "utf-16be" };
 const client = axios.create({ baseURL: "/api/workspaces/files", headers: { "x-mymypanda-workspace": "1" } });
+installAicsWorkspaceAuth(client);
 registerApiLanguage(client);
 const fileUrls = new Map<string, { directory: string; path: string; url: Promise<string>; users: number }>();
 // ACT: Linux 桌面的 WebKitGTK 按 Range 读取 blob 音视频会错位，并可能导致主进程崩溃，因此改用服务端签名的 HTTP 直连；图片等仍使用 blob。

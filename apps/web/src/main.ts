@@ -1,5 +1,7 @@
 import { createApp, h, nextTick, ref, type App } from "vue";
+import axios from "axios";
 import { migrateBrandStorage } from "@/lib/brandStorage";
+import { installAicsWorkspaceAuth } from "@/lib/aicsWorkspaceToken";
 import { ElButton, ElResult } from "element-plus";
 import { isRtlLocale } from "@mymypanda/i18n";
 import "@/assets/main.scss";
@@ -16,6 +18,7 @@ import { publicWeb } from "@/stores/multiTenant";
 import { detectLocale, locale, setLocale, translate } from "@mymypanda/i18n/vue";
 
 migrateBrandStorage();
+installAicsWorkspaceAuth(axios);
 setLocale(detectLocale(navigator.languages));
 document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.lang = locale.value;

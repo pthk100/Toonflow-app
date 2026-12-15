@@ -74,6 +74,7 @@
       <canvasMenu ref="canvasMenuRef" v-model:canvasId="canvasId" :directory="project?.directory" :initialCanvasId="initialCanvasId" :activateCanvas="activateCanvas" :flushSave="flushCanvases ?? flushCanvasSave" :getSnapshot="mediaResults.getSnapshot">
         <assetLibrary v-if="currentUser?.role !== 'user'" ref="assetLibraryRef" v-model="assetsVisible" :directory="project?.directory" />
       </canvasMenu>
+      <shotListPanel v-if="aicsSession && canvasReady" :shots="shotList" :busy="shotListBusy" :error="shotListError" @change="changeShotList" />
       <canvasControls
         v-if="canvasId"
         ref="canvasControlsRef"
@@ -182,6 +183,7 @@ import { readClipboardFiles, readClipboardText, writeClipboardImage } from "@/li
 import nodeMenu from "./components/nodeMenu.vue";
 import remoteNode from "./components/remoteNode.vue";
 import canvasMenu from "./components/canvasMenu.vue";
+import shotListPanel from "./components/shotListPanel.vue";
 import canvasControls from "./components/canvasControls.vue";
 import canvasEmpty from "./components/canvasEmpty.vue";
 import canvasViewportHint from "./components/canvasViewportHint.vue";
@@ -202,6 +204,7 @@ import { currentUser } from "@/stores/multiTenant";
 import { generalSettings, settingsStorage } from "@/stores/settings";
 import { getShortcutBindings, shortcutLabel, shortcutMatches, shortcutPressed } from "@/lib/canvasShortcuts";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
+import { activeAicsCanvasSession, CanvasRevisionConflictError, sameShotList, type CanvasDocumentInput, type CanvasSessionClient, type CanvasShotInput, type CanvasShotRow } from "@/lib/aicsCanvas";
 import anonymousData from "@/lib/anonymousData";
 import { createClipboardMediaFile, dropCanvasFiles, getCanvasFileType, getClipboardMediaFiles, importCanvasFiles, importCanvasSource, isCanvasFileDrag } from "./canvasDrop";
 import "@vue-flow/core/dist/style.css";
@@ -510,6 +513,73 @@ function getCanvasContext() {
   return canvasId.value || canvasMenuRef.value?.initialized ? createCanvasContext(canvasId.value, canvasController.signal, workspaceController.signal) : undefined;
 }
 const canvasReady = computed(() => !!canvasId.value && !nodeListLoading.value && nodeLoads.size === 0);
+// SaaS mode (ADR-0001): the canvas document and the shot list live in the control plane. The shot
+// list is read from the rows endpoint and an edit that changes it is reconciled through
+// syncCanvasShots — it is never derived from, or written into, the canvas document.
+const aicsSession = computed<CanvasSessionClient | null>(() => {
+  void canvasId.value;
+  return activeAicsCanvasSession(project.value?.directory);
+});
+const shotList = ref<CanvasShotRow[]>([]);
+const shotListError = ref("");
+const shotListBusy = ref(false);
+let shotListRequest = 0;
+
+async function loadShotList() {
+  const session = aicsSession.value;
+  const request = ++shotListRequest;
+  shotListError.value = "";
+  if (!session) { shotList.value = []; return; }
+  try {
+    const rows = await session.getShots();
+    if (request === shotListRequest) shotList.value = rows;
+  } catch (error) {
+    if (request !== shotListRequest) return;
+    shotListError.value = error instanceof Error ? error.message : "Could not load the shot list";
+  }
+}
+
+watch([aicsSession, canvasId], ([session, id]) => {
+  if (session && id) void loadShotList();
+  else shotList.value = [];
+}, { immediate: true });
+
+async function reloadCanvasDocument() {
+  const session = aicsSession.value;
+  if (!session) return;
+  saveError = undefined;
+  canvasDirty.value = false;
+  await canvasMenuRef.value?.reloadFromServer();
+  try {
+    shotList.value = await session.getShots();
+    shotListError.value = "";
+  } catch (error) {
+    shotListError.value = error instanceof Error ? error.message : "Could not reload the shot list";
+  }
+  ElMessage.warning("The canvas changed elsewhere; the latest version was reloaded.");
+  canvasSaveError.value = "The canvas changed elsewhere; the latest version was reloaded.";
+}
+
+async function changeShotList(next: CanvasShotInput[]) {
+  const session = aicsSession.value;
+  if (!session || shotListBusy.value) return;
+  if (sameShotList(shotList.value, next)) return;
+  shotListBusy.value = true;
+  shotListError.value = "";
+  try {
+    // rows win: the control plane reconciles the shot rows and bumps the document revision
+    shotList.value = await session.syncShots(next);
+  } catch (error) {
+    if (error instanceof CanvasRevisionConflictError) {
+      await reloadCanvasDocument();
+    } else {
+      shotListError.value = error instanceof Error ? error.message : "Could not save the shot list";
+      ElMessage.error(shotListError.value);
+    }
+  } finally {
+    shotListBusy.value = false;
+  }
+}
 const canDeleteSelection = computed(() => props.active && !props.settingsVisible && canvasReady.value
   && flow.getSelectedNodes.value.some(node => node.deletable !== false));
 provide("canvas", getCanvasContext);
@@ -643,9 +713,14 @@ function documentHandles(node: Node<DocumentNodeData>) {
 async function readDocumentCanvas(directory: string, canvasPath: string, nodeId: string) {
   checkDocumentDirectory(directory);
   const files = useWorkspaceFiles(directory);
-  const canvas = await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
+  const session = activeAicsCanvasSession(directory);
+  const canvas = session
+    ? ((await session.load()).document as { mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] } | null)
+    : await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
   checkDocumentDirectory(directory);
-  if (canvas?.mymypandaCanvas !== true || !Array.isArray(canvas.nodes)) throw new Error("The file is not a valid canvas");
+  if (!canvas) throw new Error("The file is not a valid canvas");
+  if (!session && canvas.mymypandaCanvas !== true) throw new Error("The file is not a valid canvas");
+  if (!Array.isArray(canvas.nodes)) throw new Error("The file is not a valid canvas");
   const node = canvas.nodes.find((item) => item && item.id === nodeId);
   if (!node) throw new Error("The node was deleted. Refresh the file tree.");
   if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("Invalid node data");
@@ -661,7 +736,7 @@ async function readDocumentCanvas(directory: string, canvasPath: string, nodeId:
       textPath.split(/[\\/]/).includes(".."))
   )
     throw new Error("Text file paths must be inside the workspace");
-  return { files, canvas, node, liveNode, textPath };
+  return { files, canvas, node, liveNode, textPath, session };
 }
 
 async function readDocumentNode(directory: string, canvasPath: string, nodeId: string) {
@@ -688,7 +763,7 @@ async function readDocumentNode(directory: string, canvasPath: string, nodeId: s
 async function saveDocumentNode(directory: string, canvasPath: string, nodeId: string, handleId: string, text: string, expectedText?: string) {
   checkDocumentDirectory(directory);
   await flushCanvasSave(async () => {
-    const { files, canvas, node, liveNode, textPath } = await readDocumentCanvas(directory, canvasPath, nodeId);
+    const { files, canvas, node, liveNode, textPath, session } = await readDocumentCanvas(directory, canvasPath, nodeId);
     if (!documentHandles(liveNode ?? node).some((handle) => handle.id === handleId)) throw new Error("The text output was deleted. Reopen the node.");
     if (expectedText !== undefined) {
       const output = (liveNode ?? node).data?.outputs?.[handleId];
@@ -714,7 +789,8 @@ async function saveDocumentNode(directory: string, canvasPath: string, nodeId: s
       const output = data.outputs?.[handleId];
       if (output?.dataType === "STRING") output.value = text;
       else (data.outputs ??= {})[handleId] = { dataType: "STRING", value: text };
-      await files.writeJson(canvasPath, canvas);
+      if (session) await session.save(canvas as unknown as CanvasDocumentInput);
+      else await files.writeJson(canvasPath, canvas);
     }
     checkDocumentDirectory(directory);
   });
@@ -811,11 +887,22 @@ const saveCanvas = debounce((directory: string, fileName: string) => {
   // ACT: 同页保存按顺序完成，防止慢请求覆盖后续修改；不处理多个客户端的并发编辑。
   saving = saving.then(async () => {
     try {
-      await useWorkspaceFiles(directory).writeJson(fileName, { mymypandaCanvas: true, nodes: flow.nodes, edges: flow.edges, viewport: flow.viewport });
+      const session = activeAicsCanvasSession(directory);
+      if (session) {
+        // SaaS mode: opaque document through the canvas API (revision = current + 1; 409 = conflict)
+        await session.save({ mymypandaCanvas: true, nodes: flow.nodes, edges: flow.edges, viewport: flow.viewport });
+      } else {
+        await useWorkspaceFiles(directory).writeJson(fileName, { mymypandaCanvas: true, nodes: flow.nodes, edges: flow.edges, viewport: flow.viewport });
+      }
       saveError = undefined;
       canvasSaveError.value = "";
       if (revision === saveRevision) canvasDirty.value = false;
     } catch (err) {
+      if (err instanceof CanvasRevisionConflictError) {
+        if (revision === saveRevision) canvasDirty.value = false;
+        await reloadCanvasDocument();
+        return;
+      }
       saveError = err;
       canvasSaveError.value = axios.isAxiosError<{ message?: string }>(err) ? err.response?.data.message || err.message : err instanceof Error ? err.message : "Could not save the canvas";
       ElMessage.error(

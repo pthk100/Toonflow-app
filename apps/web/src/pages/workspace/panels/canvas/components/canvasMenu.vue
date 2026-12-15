@@ -14,8 +14,8 @@
           <div ref="canvasPicker" class="canvasPicker" @keydown.esc="canvasListVisible = false">
             <div class="pickerToolbar">
               <el-input v-model="searchQuery" :prefixIcon="IconSearch" placeholder="Search canvases" aria-label="Search canvases" clearable @keydown.esc.stop="searchQuery = ''" />
-              <el-button class="iconButton" text :icon="IconFolderPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New folder" aria-label="New canvas folder" @click="startFolder" />
-              <el-button class="iconButton" text :icon="IconPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New canvas" aria-label="New canvas" @click="handleAddCanvas" />
+              <el-button v-if="!aicsCanvas" class="iconButton" text :icon="IconFolderPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New folder" aria-label="New canvas folder" @click="startFolder" />
+              <el-button v-if="!aicsCanvas" class="iconButton" text :icon="IconPlus" :disabled="pickerBusy || editingId !== null || folderDraft !== null" title="New canvas" aria-label="New canvas" @click="handleAddCanvas" />
             </div>
             <el-scrollbar v-loading="loadingTree" maxHeight="min(440px, calc(100dvh - 198px))">
               <el-tree v-if="canvasListVisible" ref="canvasTree" class="canvasTree" :data="treeEntries" nodeKey="path" :props="{ label: 'name', isLeaf: entry => entry.type === 'file' || entry.draft || entry.empty === true }" lazy :load="loadTreeNode" :defaultExpandedKeys="expandedFolders" :autoExpandParent="false" :icon="IconChevronRight" :currentNodeKey="activeCanvasId" :filterNodeMethod="filterEntry" highlightCurrent emptyText="" @nodeClick="selectEntry" @nodeExpand="expandFolder" @nodeCollapse="collapseFolder">
@@ -27,7 +27,7 @@
                     <el-input v-else-if="editingId === data.path" ref="nameInput" v-model="canvasName" class="nameEditor" size="small" :disabled="busy" :maxlength="120" :aria-label="newCanvasId === data.path ? 'New canvas name' : 'Canvas name'" @click.stop @keydown.stop @keydown.enter="saveCanvas" @keydown.esc.prevent="finishEdit" @blur="saveCanvas" />
                     <span v-else class="entryName">{{ data.name }}</span>
                     <icon-check v-if="activeCanvasId === data.path" class="selectedIcon" :size="16" aria-hidden="true" />
-                    <el-button v-if="!data.draft && editingId !== data.path" class="moreButton" text :icon="IconDots" :disabled="pickerBusy || editingId !== null || folderDraft !== null" :aria-label="'More ' + data.name" title="More" @click.stop="openItemMenu($event, data)" />
+                    <el-button v-if="!aicsCanvas && !data.draft && editingId !== data.path" class="moreButton" text :icon="IconDots" :disabled="pickerBusy || editingId !== null || folderDraft !== null" :aria-label="'More ' + data.name" title="More" @click.stop="openItemMenu($event, data)" />
                   </div>
                 </template>
               </el-tree>
@@ -80,6 +80,7 @@ import { ElMessage, ElMessageBox, type DropdownInstance, type FilterNodeMethodFu
 import { IconVector, IconCheck, IconChevronDown, IconChevronUp, IconChevronRight, IconDots, IconFolder, IconFolderOpen, IconFolderPlus, IconPlus, IconSearch } from "@tabler/icons-vue";
 import { useWorkspaceStore } from "@/stores/workspace";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
+import { openAicsCanvasSession, type CanvasDocument, type CanvasSessionClient } from "@/lib/aicsCanvas";
 import { getCanvasAssetDirectories, isCanvasFile } from "@/pages/workspace/canvasFile";
 import { findRemainingCanvas } from "../canvasFiles";
 import { providerBalances, refreshProviderBalance } from "@/lib/providerBilling";
@@ -116,6 +117,25 @@ const getRetainedNodes = inject<(id: string) => { id: string; data?: unknown }[]
 const performFileAction = inject<(directory: string, action: "copy" | "rename" | "move" | "delete", path: string, target?: string, entryType?: "canvas" | "directory") => Promise<void>>("performWorkspaceFileAction");
 const boundCanvas = shallowRef<Canvas>();
 const activeCanvasId = defineModel<string>("canvasId", { default: "" });
+// SaaS mode: the canvas is the project's opaque control-plane document (ADR-0001), not a workspace
+// file. The menu exposes one virtual canvas entry and loads/saves it through the canvas API.
+const aicsCanvasId = "canvas.json";
+const aicsSession = shallowRef<CanvasSessionClient | null>(null);
+const aicsCanvas = computed(() => !!aicsSession.value);
+
+function canvasFlowFromDocument(document: CanvasDocument | null): NonNullable<Canvas["flow"]> {
+  type CanvasFlow = NonNullable<Canvas["flow"]>;
+  const emptyViewport = { x: 0, y: 0, zoom: 1 };
+  const nodes = (document && Array.isArray(document.nodes) ? document.nodes : []) as CanvasFlow["nodes"];
+  const edges = (document && Array.isArray(document.edges) ? document.edges : []) as CanvasFlow["edges"];
+  const viewport = document?.viewport as CanvasFlow["viewport"] | undefined;
+  if (!viewport || ![viewport.x, viewport.y, viewport.zoom].every(Number.isFinite) || viewport.zoom <= 0) {
+    return { nodes, edges, viewport: emptyViewport } as CanvasFlow;
+  }
+  // 旧画布可能保存了临时导出进度，重新打开时任务已不存在。
+  for (const node of nodes) if (node?.type === "remote-videoNode" && node.data) delete node.data.exportProgress;
+  return { nodes, edges, viewport } as CanvasFlow;
+}
 watch(canvases, () => {
   if (boundCanvas.value) activeCanvasId.value = canvases.value.includes(boundCanvas.value) ? boundCanvas.value.id : "";
 }, { flush: "sync" });
@@ -301,6 +321,18 @@ watch(() => props.directory, async (directory, _previous, onCleanup) => {
     editingId.value = null;
     renameError.value = "";
     if (!directory) return;
+    // SaaS mode loads the project's opaque canvas document (revision CAS) instead of workspace files.
+    const opened = await openAicsCanvasSession(directory);
+    if (opened.available && opened.client) {
+      aicsSession.value = opened.client;
+      const loaded = opened.loaded ?? await opened.client.load();
+      canvases.value = [{ id: aicsCanvasId, name: translate("Canvas"), flow: canvasFlowFromDocument(loaded.document) }];
+      folders.value = [];
+      loadedDirectories.value = [""];
+      await applyCanvas(aicsCanvasId, directory, controller.signal);
+      return;
+    }
+    aicsSession.value = null;
     if (props.initialCanvasId) {
       await applyCanvas(props.initialCanvasId, directory);
       return;
@@ -384,6 +416,11 @@ async function applyCanvas(canvasId: string, directory: string, signal?: AbortSi
     return;
   }
   if (!nextCanvas.flow) {
+    if (nextCanvas.id === aicsCanvasId && aicsSession.value) {
+      const loaded = await aicsSession.value.load();
+      checkCanvasDirectory(directory, signal);
+      nextCanvas.flow = canvasFlowFromDocument(loaded.document);
+    } else {
     const data = await useWorkspaceFiles(directory).readJson<Partial<NonNullable<Canvas["flow"]>> & { mymypandaCanvas?: boolean } | null>(nextCanvas.id);
     checkCanvasDirectory(directory, signal);
     if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
@@ -391,6 +428,7 @@ async function applyCanvas(canvasId: string, directory: string, signal?: AbortSi
     // 旧画布可能保存了临时导出进度，重新打开时任务已不存在。
     for (const node of data.nodes) if (node.type === "remote-videoNode" && node.data) delete node.data.exportProgress;
     nextCanvas.flow = { nodes: data.nodes, edges: data.edges, viewport: data.viewport };
+    }
   }
   await props.flushSave();
   checkCanvasDirectory(directory, signal);
@@ -432,6 +470,7 @@ async function handleSwitchCanvas(canvasId: string) {
 
 async function removeCanvas(canvas: Canvas) {
   if (busy.value || editingId.value !== null || !props.directory) return;
+  if (aicsCanvas.value) { ElMessage.warning("This project's canvas is a control-plane document; canvas files are not available in SaaS mode."); return; }
   const directory = props.directory;
   const id = canvas.id;
   busy.value = true;
@@ -492,6 +531,7 @@ async function removeCanvas(canvas: Canvas) {
 }
 
 async function createCanvasFile(directory: string, name?: string, signal?: AbortSignal) {
+  if (aicsCanvas.value) throw new Error("This project's canvas is a control-plane document; canvas files are not available in SaaS mode.");
   if (name !== undefined) name = normalizeCanvasName(name);
   const files = useWorkspaceFiles(directory);
   const flow = { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
@@ -626,7 +666,7 @@ async function saveFolder(event?: Event) {
 
 function openItemMenu(event: MouseEvent, entry: CanvasEntry) {
   event.preventDefault();
-  if (pickerBusy.value || editingId.value !== null || folderDraft.value !== null || entry.draft) return;
+  if (aicsCanvas.value || pickerBusy.value || editingId.value !== null || folderDraft.value !== null || entry.draft) return;
   itemMenu.value?.handleClose();
   menuEntry.value = entry;
   moveVisible.value = false;
@@ -737,6 +777,7 @@ function normalizeCanvasName(name: string, label = "Canvas") {
 
 async function renameCanvasFile(id: string, name: string, directory: string, signal?: AbortSignal) {
   checkCanvasDirectory(directory, signal);
+  if (aicsCanvas.value) throw new Error("This project's canvas is a control-plane document; canvas files are not available in SaaS mode.");
   const canvas = canvases.value.find(item => item.id === id);
   if (!canvas) throw new Error("Canvas not found. Refresh the canvas list.");
   name = normalizeCanvasName(name);
@@ -804,6 +845,24 @@ async function saveCanvas(event?: Event) {
   }
 }
 
+/** After a 409 stale_revision: adopt the server's document and revision, then redraw the flow. */
+async function reloadFromServer() {
+  const session = aicsSession.value;
+  const directory = props.directory;
+  if (!session || !directory) return;
+  const document = await session.resolveConflict();
+  const flow = canvasFlowFromDocument(document);
+  const canvas = canvases.value.find(item => item.id === aicsCanvasId);
+  if (canvas) canvas.flow = flow;
+  activeCanvasId.value = "";
+  setNodes(flow.nodes);
+  setEdges(flow.edges);
+  await setViewport(flow.viewport);
+  await nextTick();
+  checkCanvasDirectory(directory);
+  activeCanvasId.value = aicsCanvasId;
+}
+
 function syncDocumentNode(canvasId: string, nodeId: string, handleId: string, text: string, inline: boolean) {
   const node = canvases.value.find(canvas => canvas.id === canvasId)?.flow?.nodes.find(node => node.id === nodeId);
   if (!node) return;
@@ -813,7 +872,7 @@ function syncDocumentNode(canvasId: string, nodeId: string, handleId: string, te
   else if (inline) (data.outputs ??= {})[handleId] = { dataType: "STRING", value: text };
 }
 
-defineExpose({ getCanvases, peekCanvases, initialized, addCanvas, switchCanvas, renameCanvas, syncCanvasPath, syncDocumentNode, loadError });
+defineExpose({ getCanvases, peekCanvases, initialized, addCanvas, switchCanvas, renameCanvas, syncCanvasPath, syncDocumentNode, reloadFromServer, loadError });
 </script>
 
 <style lang="scss" scoped>

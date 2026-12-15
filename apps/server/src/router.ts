@@ -36,6 +36,8 @@ import route32 from "./routes/ai/media/price";
 import routeAicsQuote from "./routes/ai/aics/quote";
 import routeAicsApprove from "./routes/ai/aics/approve";
 import routeAicsRender from "./routes/ai/aics/render";
+import routeAicsCanvas from "./routes/ai/aics/canvas";
+import routeAicsCanvasShots from "./routes/ai/aics/canvasShots";
 import route33 from "./routes/ai/media/tasks/cancel";
 import route34 from "./routes/ai/media/tasks/status";
 import route35 from "./routes/ai/models";
@@ -285,6 +287,8 @@ export default (app: Express) => {
     mount("/api/ai/aics/quote", routeAicsQuote);
     mount("/api/ai/aics/approve", routeAicsApprove);
     mount("/api/ai/aics/render", routeAicsRender);
+    mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
+    mount("/api/ai/aics/canvas", routeAicsCanvas);
   }
   mount("/api/ai/media/tasks/cancel", route33);
   mount("/api/ai/media/tasks/status", route34);

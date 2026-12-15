@@ -11,7 +11,22 @@ import { currentUser, publicWeb, hostWeb } from "@/stores/multiTenant";
 export async function initializeMultiTenant(): Promise<{ session: UserSession; app: App<Element> | undefined }> {
   const hostWindow = window as Window & { mymypandaHostReady?: Promise<void> };
   await hostWindow.mymypandaHostReady;
-  const session = await http<UserSession>({ method: "GET", url: "/api/multiTenant/user/session", headers: { "Accept-Language": locale.value } });
+  let session: UserSession;
+  try {
+    session = await http<UserSession>({ method: "GET", url: "/api/multiTenant/user/session", headers: { "Accept-Language": locale.value } });
+  } catch (error) {
+    // SaaS mode (TOONFLOW_AUTH=disabled): the fork's own login/session routes are unmounted, so the
+    // session probe answers 404. There is no local user to read — the workspace token is the only
+    // authority (ADR-0002), and the creation app boots as the workspace owner.
+    if ((error as { status?: number } | null)?.status !== 404) throw error;
+    session = {
+      user: { id: "aics-workspace", userName: "aics", role: "admin" },
+      enabled: false,
+      publicWeb: false,
+      host: false,
+      registrationEnabled: false,
+    };
+  }
   currentUser.value = session.user;
   publicWeb.value = session.publicWeb;
   hostWeb.value = session.host;

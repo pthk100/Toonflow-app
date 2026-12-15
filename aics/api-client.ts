@@ -74,6 +74,16 @@ export interface CanvasShotInput {
   narration?: string;
 }
 
+/** A shot row as the control plane returns it (GET/POST .../canvas/shots). */
+export interface CanvasShotRow {
+  id: string;
+  sceneId: string;
+  ordinal: number;
+  durationS: number;
+  prompt?: Record<string, unknown>;
+  narration?: string;
+}
+
 export class AicsClient {
   private readonly baseUrl: string;
   private readonly authorization: string;
@@ -112,6 +122,11 @@ export class AicsClient {
 
   createProject(input: { title: string; aspect?: string; targetSeconds?: number }): Promise<Project> {
     return this.call<Project>("POST", "/v1/projects", input);
+  }
+
+  /** The workspace's projects (the fork binds a local project directory to one of these). */
+  listProjects(): Promise<{ workspace_id: string; projects: Array<Project> }> {
+    return this.call("GET", "/v1/projects");
   }
 
   getProject(id: string): Promise<Project> {
@@ -173,13 +188,21 @@ export class AicsClient {
   }
 
   /**
+   * The project's shot rows — the canvas's shot list. Rows win: the canvas reads its shot list
+   * here, never out of the opaque canvas document.
+   */
+  getCanvasShots(projectId: string): Promise<{ key: string; revision: number; shots: CanvasShotRow[] }> {
+    return this.call("GET", `/v1/projects/${projectId}/canvas/shots`);
+  }
+
+  /**
    * A canvas edit that changes the shot list goes through this call: the control plane writes the
    * Postgres shot rows and bumps the document revision — the canvas never writes shots itself.
    */
   syncCanvasShots(
     projectId: string,
     input: { expectedRevision: number; shots: CanvasShotInput[] },
-  ): Promise<{ key: string; revision: number; shots: Array<{ id: string; sceneId: string; ordinal: number; durationS: number }> }> {
+  ): Promise<{ key: string; revision: number; shots: CanvasShotRow[] }> {
     return this.call("POST", `/v1/projects/${projectId}/canvas/shots`, input);
   }
 }
