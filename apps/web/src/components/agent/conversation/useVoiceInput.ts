@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState } from "@toonflow/asr";
+import { translate } from "@mymypanda/i18n/vue";
+import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState } from "@mymypanda/asr";
 import type xSender from "x-sender";
 
 export default function useVoiceInput(options: {
@@ -34,7 +34,7 @@ export default function useVoiceInput(options: {
     meterStream = undefined;
     const context = meterContext;
     meterContext = undefined;
-    if (context && context.state !== "closed") void context.close().catch(error => console.warn("关闭麦克风音量采集失败", error));
+    if (context && context.state !== "closed") void context.close().catch(error => console.warn("Failed to stop microphone volume capture", error));
   }
 
   async function startVoiceMeter(asr: ReturnType<typeof createBrowserAsr>) {
@@ -72,14 +72,14 @@ export default function useVoiceInput(options: {
           meterFrame = requestAnimationFrame(updateLevel);
         } catch (error) {
           stopVoiceMeter();
-          console.warn("无法读取麦克风音量", error);
+          console.warn("Unable to read microphone volume", error);
         }
       }
       meterFrame = requestAnimationFrame(updateLevel);
     } catch (error) {
       if (run !== meterRun) return;
       stopVoiceMeter();
-      console.warn("无法读取麦克风音量", error);
+      console.warn("Unable to read microphone volume", error);
     }
   }
 
@@ -128,7 +128,7 @@ export default function useVoiceInput(options: {
     try {
       asr?.destroy();
     } catch (error) {
-      console.warn("关闭语音识别失败", error);
+      console.warn("Failed to stop speech recognition", error);
     }
   }
 
@@ -167,7 +167,7 @@ export default function useVoiceInput(options: {
         },
         onError({ code, message }) {
           if (voiceAsr !== asr) return;
-          console.warn("浏览器原生语音识别失败", { code, message, userAgent: navigator.userAgent });
+          console.warn("Browser native speech recognition failed", { code, message, userAgent: navigator.userAgent });
           const errors: Record<string, string> = {
             "not-allowed": translate("麦克风权限未获允许，请在浏览器或系统设置中开启"),
             "service-not-allowed": translate("当前浏览器或 WebView 未允许使用语音识别服务，暂时无法进行语音输入。"),
@@ -177,7 +177,7 @@ export default function useVoiceInput(options: {
             "language-not-supported": translate("当前语音识别服务不支持中文"),
           };
           cancelVoiceInput();
-          ElMessage.warning(errors[code] ?? `语音识别失败：${message}`);
+          ElMessage.warning(errors[code] ?? `Speech recognition failed: ${message}`);
         },
       });
       voiceAsr = asr;

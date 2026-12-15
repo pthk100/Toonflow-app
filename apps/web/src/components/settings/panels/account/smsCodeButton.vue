@@ -13,7 +13,7 @@
         :disabled="disabled || visible === false || !phone.trim() || countdown > 0 || sending"
         :loading="loading || sending"
         @keydown.esc="closeCaptcha">
-        {{ countdown > 0 ? `${countdown}s 后重试` : "获取验证码" }}
+        {{ countdown > 0 ? `Retry in ${countdown}s` : "获取验证码" }}
       </el-button>
     </template>
   </el-popover>
@@ -72,7 +72,7 @@ const sending = ref(false);
 const retryAt = ref(0);
 const now = ref(Date.now());
 const countdown = computed(() => Math.max(0, Math.ceil((retryAt.value - now.value) / 1000)));
-const storageKey = "toonflowSmsRetry";
+const storageKey = "mymypandaSmsRetry";
 let captcha: CaptchaInstance | undefined;
 let controller: AbortController | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;

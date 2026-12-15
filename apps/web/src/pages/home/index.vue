@@ -6,7 +6,7 @@
         <div class="sidebarBrand">
           <el-image class="sidebarLogo" :src="logoUrl" fit="contain" alt="MyMyPanda" />
         </div>
-        <button class="sidebarToggle" type="button" :aria-label="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :title="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :aria-expanded="!sidebarCollapsed" aria-controls="homeSidebar" @click="sidebarCollapsed = !sidebarCollapsed">
+        <button class="sidebarToggle" type="button" :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!sidebarCollapsed" aria-controls="homeSidebar" @click="sidebarCollapsed = !sidebarCollapsed">
           <icon-layout-sidebar-left-expand v-if="sidebarCollapsed" :size="18" aria-hidden="true" />
           <icon-layout-sidebar-left-collapse v-else :size="18" aria-hidden="true" />
         </button>
@@ -57,14 +57,14 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { defineAsyncComponent, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox, type ScrollbarInstance } from "element-plus";
 import { IconHome, IconCompass, IconFolder } from "@tabler/icons-vue";
-import type { HomeAdvertisement, HomeAdvertisements } from "@toonflow/server/channel";
-import logoUrl from "@toonflow/assets/mymypanda-logo.png";
+import type { HomeAdvertisement, HomeAdvertisements } from "@mymypanda/server/channel";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
@@ -172,7 +172,7 @@ async function loadAdvertisements() {
       </svg>`)}`;
     const banner: HomeAdvertisement = {
       title: "Creative inspiration starts here",
-      content: "探索 **节点与技能**，开始你的下一个作品。\n[创作灵感](/home?section=explore) · [插件市场](settings:pluginMarket) · [项目主页](https://github.com/HBAI-Ltd/Toonflow-app)",
+      content: "Explore **nodes and skills** and start your next work.\n[Creative inspiration](/home?section=explore) · [Plugin marketplace](settings:pluginMarket) · [Project home](https://github.com/HBAI-Ltd/Toonflow-app)",
       imageUrl: preview === "image" ? bannerImage : "",
       buttonText: "Discover tools",
       actionType: "settings",
@@ -252,7 +252,7 @@ async function openProject(project: Project) {
     try { await workspaceStore.openProject(directory); }
     catch (err) {
       if (!axios.isAxiosError(err) || err.response?.status !== 404) throw err;
-      const reselect = await ElMessageBox.confirm(`项目“${project.name}”的文件夹不存在，是否重新选择文件夹？`, "工作目录不存在", {
+      const reselect = await ElMessageBox.confirm(`The folder for project “${project.name}” does not exist. Choose a different folder?`, "工作目录不存在", {
         confirmButtonText: "重新选择", cancelButtonText: "Cancel", type: "warning",
       }).then(() => true, () => false);
       if (!reselect) return;
@@ -277,7 +277,7 @@ async function createProject(request?: NonNullable<typeof workspaceStore.pending
   try {
     const { directory, empty } = await useWorkspaceFiles(path).list();
     if (request && !empty) return ElMessage.warning("That folder isn't empty. Choose an empty folder; to open an existing project use “New project” or pick it from the project list.");
-    if (empty) await useWorkspaceFiles(directory).writeJson("Canvas 1.json", { toonflowCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
+    if (empty) await useWorkspaceFiles(directory).writeJson("Canvas 1.json", { mymypandaCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     if (request && (request.prompt.trim() || request.attachments?.length)) {
       workspaceStore.pendingAgentMessage = { ...request, directory: workspaceStore.project!.directory };

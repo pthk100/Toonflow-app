@@ -1,7 +1,7 @@
 import type { Usage } from "@earendil-works/pi-ai";
 import { createAgentSession, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
 import type { AgentSession, CreateAgentSessionOptions, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { ToolCall } from "@toonflow/tools-scaffold/runtime";
+import type { ToolCall } from "@mymypanda/tools-scaffold/runtime";
 import { createAgentResources } from "@/agent/runtime/resources";
 import { configureAgentRequests } from "@/agent/runtime/requests";
 
@@ -85,9 +85,9 @@ export async function runSubAgent(options: SubAgentModel & {
     session.subscribe(event => {
       if (signal.aborted) return;
       if (event.type === "message_start" && event.message.role === "assistant") onProgress?.("正在处理");
-      if (event.type === "tool_execution_start") onProgress?.(`正在调用 ${event.toolName}`);
+      if (event.type === "tool_execution_start") onProgress?.(`Calling ${event.toolName}`);
     });
-    await session.prompt(`你正在执行委派的独立子任务。仅处理下述任务，遵守系统中的授权与工作区规则。缺少信息或授权时，说明阻碍并交回调用方；若提供 requestInput 则使用它等待补充。最终返回简明结论、实际修改的文件相对路径、验证情况与未完成项；长篇产物写入已授权的工作区文件。\n\n${JSON.stringify({ name, task })}`, { expandPromptTemplates: false });
+    await session.prompt(`You are executing a delegated, independent subtask. Handle only the task below and follow the authorization and workspace rules in the system prompt. If information or authorization is missing, state the blocker and hand the task back to the caller; if requestInput is provided, use it to wait for input. In your final answer, return a concise conclusion, the workspace-relative paths of the files you actually changed, the verification performed, and any unfinished items; write long deliverables to authorized workspace files.\n\n${JSON.stringify({ name, task })}`, { expandPromptTemplates: false });
     signal.throwIfAborted();
     const question = inputRequired?.();
     const reply = session.messages.findLast(message => message.role === "assistant");
@@ -96,7 +96,7 @@ export async function runSubAgent(options: SubAgentModel & {
     const text = question ?? reply.content.filter(part => part.type === "text").map(part => part.text).join("\n").trim();
     if (!text) throw new Error("子任务没有返回文本结果");
     result.status = question ? "inputRequired" : reply.stopReason === "length" || text.length > 16000 ? "limited" : "completed";
-    result.result = `${text.slice(0, 16000)}${text.length > 16000 ? "\n[结果过长，已截断；请读取工作区产物]" : ""}${reply.stopReason === "length" ? "\n[模型输出达到长度限制，任务可能未完成]" : ""}`.trim();
+    result.result = `${text.slice(0, 16000)}${text.length > 16000 ? "\n[Result too long and was truncated; read the workspace artifacts]" : ""}${reply.stopReason === "length" ? "\n[Model output reached the length limit; the task may be incomplete]" : ""}`.trim();
   } catch (error) {
     result.status = signal.aborted ? "cancelled" : "error";
     const reason = signal.aborted ? signal.reason : error;

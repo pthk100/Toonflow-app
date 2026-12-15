@@ -120,35 +120,35 @@
 </template>
 
 <script setup lang="ts">
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
+import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCard, ElOption, ElOptionGroup, ElImageViewer } from "element-plus";
 import { IconCheck, IconPhotoAi, IconSparkles, IconArrowUp, IconPlayerStop, IconTransfer, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconChevronDown } from "@tabler/icons-vue";
-import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { groupNodeModels } from "@toonflow/node-shared/groupNodeModels";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
-import mediaToolDialog from "@toonflow/node-shared/mediaToolDialog";
-import type { MediaToolSelection } from "@toonflow/node-shared/mediaTools";
-import { imageTools, runImageTool } from "@toonflow/node-image/imageTools";
-import modelLabel from "@toonflow/node-shared/modelLabel";
-import modelSelect from "@toonflow/node-shared/modelSelect";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import { useNodeGeneration } from "@toonflow/node-shared/useNodeGeneration";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
-import { getModelFormValues, useImageModelForm } from "@toonflow/node-shared/useModelForm";
-import promptInput from "@toonflow/node-shared/promptInput";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import mediaHistory from "@toonflow/node-shared/mediaHistory";
-import mediaPrice from "@toonflow/node-shared/mediaPrice";
-import { useMediaPrice } from "@toonflow/node-shared/useMediaPrice";
-import imageGridSplit from "@toonflow/node-image/imageGridSplit";
-import imageEditor from "@toonflow/node-image/imageEditor";
-import { buildInpaintRequest, useImageInpaint, type ImageInpaint } from "@toonflow/node-image/imageInpaint";
-import imageLighting from "@toonflow/node-image/imageLighting";
-import imagePanorama from "@toonflow/node-image/imagePanorama";
-import imageMultiAngle from "@toonflow/node-image/imageMultiAngle";
-import imageGenerationSettings from "@toonflow/node-shared/imageGenerationSettings";
+import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelMemory, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
+import { groupNodeModels } from "@mymypanda/node-shared/groupNodeModels";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import mediaToolMenu from "@mymypanda/node-shared/mediaToolMenu";
+import mediaToolDialog from "@mymypanda/node-shared/mediaToolDialog";
+import type { MediaToolSelection } from "@mymypanda/node-shared/mediaTools";
+import { imageTools, runImageTool } from "@mymypanda/node-image/imageTools";
+import modelLabel from "@mymypanda/node-shared/modelLabel";
+import modelSelect from "@mymypanda/node-shared/modelSelect";
+import { showNodeError } from "@mymypanda/node-shared/showNodeError";
+import { useNodeGeneration } from "@mymypanda/node-shared/useNodeGeneration";
+import { useNodeReferences } from "@mymypanda/node-shared/useNodeReferences";
+import { getModelFormValues, useImageModelForm } from "@mymypanda/node-shared/useModelForm";
+import promptInput from "@mymypanda/node-shared/promptInput";
+import referenceItem from "@mymypanda/node-shared/referenceItem";
+import mediaHistory from "@mymypanda/node-shared/mediaHistory";
+import mediaPrice from "@mymypanda/node-shared/mediaPrice";
+import { useMediaPrice } from "@mymypanda/node-shared/useMediaPrice";
+import imageGridSplit from "@mymypanda/node-image/imageGridSplit";
+import imageEditor from "@mymypanda/node-image/imageEditor";
+import { buildInpaintRequest, useImageInpaint, type ImageInpaint } from "@mymypanda/node-image/imageInpaint";
+import imageLighting from "@mymypanda/node-image/imageLighting";
+import imagePanorama from "@mymypanda/node-image/imagePanorama";
+import imageMultiAngle from "@mymypanda/node-image/imageMultiAngle";
+import imageGenerationSettings from "@mymypanda/node-shared/imageGenerationSettings";
 
 defineOptions({
   inheritAttrs: false,
@@ -265,19 +265,19 @@ const previewUrl = files.useFileUrl(
 const imagePreviewUrl = computed(() => editor.value?.previewSrc || previewUrl.value);
 
 onMounted(() => {
-  window.addEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.addEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.addEventListener("mymypanda:plugin-installed", refreshProviderModels);
+  window.addEventListener("mymypanda:provider-config-changed", refreshProviderModels);
   void loadModels().catch(error => { if (!disposed) showNodeError(error, "模型读取失败"); });
 });
 onScopeDispose(() => {
   disposed = true;
-  window.removeEventListener("toonflow:plugin-installed", refreshProviderModels);
-  window.removeEventListener("toonflow:provider-config-changed", refreshProviderModels);
+  window.removeEventListener("mymypanda:plugin-installed", refreshProviderModels);
+  window.removeEventListener("mymypanda:provider-config-changed", refreshProviderModels);
   generationController?.abort();
 });
 
 async function refreshProviderModels(event?: Event) {
-  if (event?.type === "toonflow:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
+  if (event?.type === "mymypanda:plugin-installed" && (event as CustomEvent<{ type?: string }>).detail?.type !== "provider") return;
   try {
     await generation;
     if (!disposed && !deleting.value) await loadModels();

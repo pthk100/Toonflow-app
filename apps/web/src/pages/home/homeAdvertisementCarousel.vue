@@ -18,7 +18,7 @@
         <homeAdvertisement :advertisement="advertisement" :placement="placement" @activate="emit('activate', $event)" @close="closedAdvertisements.add(advertisement)" @imageError="failedImages.add(advertisement.imageUrl)" />
       </el-carousel-item>
     </el-carousel>
-    <button v-if="(placement === 'sidebar' || mode === 'carousel') && visibleAdvertisements.length > 1 && !reduceMotion" class="rotationToggle" type="button" :aria-label="paused ? '播放轮播' : '暂停轮播'" :title="paused ? '播放轮播' : '暂停轮播'" @click="paused = !paused">
+    <button v-if="(placement === 'sidebar' || mode === 'carousel') && visibleAdvertisements.length > 1 && !reduceMotion" class="rotationToggle" type="button" :aria-label="paused ? 'Play carousel' : 'Pause carousel'" :title="paused ? 'Play carousel' : 'Pause carousel'" @click="paused = !paused">
       <icon-player-play v-if="paused" :size="12" aria-hidden="true" />
       <icon-player-pause v-else :size="12" aria-hidden="true" />
     </button>
@@ -29,7 +29,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import type { CarouselInstance } from "element-plus";
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-vue";
-import type { HomeAdvertisement } from "@toonflow/server/channel";
+import type { HomeAdvertisement } from "@mymypanda/server/channel";
 import homeAdvertisement from "./homeAdvertisement.vue";
 
 const props = withDefaults(defineProps<{

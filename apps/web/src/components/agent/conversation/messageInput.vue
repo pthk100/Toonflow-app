@@ -5,7 +5,7 @@
       <span>松开添加附件</span>
       <small>图片、视频、文档或代码文件</small>
     </div>
-    <div v-if="editingId" class="editingBanner"><span>编辑消息</span><el-button text size="small" :disabled="running || submitting || voiceActive" @click="cancelEdit">取消</el-button></div>
+    <div v-if="editingId" class="editingBanner"><span>编辑消息</span><el-button text size="small" :disabled="running || submitting || voiceActive" @click="cancelEdit">Cancel</el-button></div>
     <div
       class="senderResizeHandle"
       role="separator"
@@ -41,7 +41,7 @@
       <modelPopover v-model="selectedModel" v-model:reasoningEffort="reasoningEffort" :active="active" :disabled="disabled || running || submitting || voiceActive" />
       <el-button v-if="commandsEnabled && planActive" class="planButton" text size="small" :disabled="locked || !!editingId" aria-label="退出计划模式" title="退出计划模式（/plan off）" @click="emit('exitPlan')">计划<icon-x :size="12" aria-hidden="true" /></el-button>
       <input ref="attachmentInput" type="file" :accept="attachmentAccept" multiple hidden :disabled="locked || running" @change="selectAttachments" />
-      <el-button text circle :disabled="locked || running" aria-label="添加附件" :title="running ? '生成期间仅支持发送文字' : '添加附件'" @click="attachmentInput?.click()"><icon-paperclip :size="16" /></el-button>
+      <el-button text circle :disabled="locked || running" aria-label="添加附件" :title="running ? 'Only text can be sent during generation' : 'Add attachments'" @click="attachmentInput?.click()"><icon-paperclip :size="16" /></el-button>
       <mentionMenu ref="mentionMenuRef" :directory="directory" :active="active" :disabled="locked || running || !directory" :query="mentionQuery" :editor="senderElement" :currentCanvasId="createCanvasContext?.()?.id" @open="captureMentionPosition" @select="insertMentions" @dismiss="mentionQuery = undefined" />
       <skillMenu ref="skillMenuRef" :directory="directory" :active="active" :disabled="locked || !directory || (running && (!commandsEnabled || !!editingId || multiTenantEnabled))" :commandsEnabled="commandsEnabled && !editingId" :running="running" :query="skillQuery" :editor="senderElement" @select="insertCommand" @dismiss="skillQuery = undefined" />
       <el-button class="voiceButton" :class="{ voiceActive }" text circle :disabled="!voiceSupported || (!voiceActive && locked)" :aria-label="voiceButtonLabel" :aria-pressed="voiceActive" :title="voiceButtonLabel" @click="voiceActive ? cancelVoiceInput() : startVoiceInput()"><icon-microphone :size="18" /></el-button>
@@ -53,14 +53,14 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, inject, ref, shallowRef, watch } from "vue";
 import { IconArrowUp, IconMicrophone, IconPaperclip, IconPhoto, IconPlayerStopFilled, IconX } from "@tabler/icons-vue";
 import { ElMessage } from "element-plus";
-import { getReadableFileMimeType, readableFileAccept } from "@toonflow/server/documentFormats";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import type { AgentContext, AgentMention, AgentStats } from "@toonflow/server/agent/types";
-import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
+import { getReadableFileMimeType, readableFileAccept } from "@mymypanda/server/documentFormats";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import type { AgentContext, AgentMention, AgentStats } from "@mymypanda/server/agent/types";
+import type { CanvasContext } from "@mymypanda/tool-canvas/runtime";
 import modelPopover from "@/components/modelPopover.vue";
 import { getClipboardFiles } from "@/lib/clipboard";
 import skillMenu from "../skillMenu.vue";
@@ -136,7 +136,7 @@ watch([locale, placeholder], () => {
   sender.updateConfig({ placeholder: placeholder.value });
   sender.chatElement.richText.setAttribute("aria-label", translate("消息"));
   for (const line of sender.chatEditor.NODES) for (const tag of line.children) {
-    if (tag.type === "Mention") tag.$el.setAttribute("aria-label", t`预览 ${tag.name}`);
+    if (tag.type === "Mention") tag.$el.setAttribute("aria-label", t`Preview ${tag.name}`);
   }
 });
 watch([locked, () => props.active], ([locked, active]) => {
@@ -162,7 +162,7 @@ function submitDraft(mode: "steer" | "followUp" = "followUp") {
   const automation = props.commandsEnabled && !editingId.value && draft.trim().match(/^\/(automations|timer)(?:\s+([\s\S]+))?$/);
   if (automation) {
     if (multiTenantEnabled.value) return ElMessage.warning("多租户模式下暂不支持后台自动化任务");
-    if (sender?.getTagData().mention.length) return ElMessage.warning("此命令仅支持文字");
+    if (sender?.getTagData().mention.length) return ElMessage.warning("This command only supports text");
     return emit("automations", automation[1] === "timer", draft, automation[2]);
   }
   if (running.value && (draftAttachments.value.length || sender?.getTagData().mention.length)) {
@@ -490,7 +490,7 @@ watch(senderElement, (element, _previous, onCleanup) => {
       tag.$el.dataset.agentMention = tag.id;
       tag.$el.setAttribute("role", "button");
       tag.$el.setAttribute("tabindex", "0");
-      tag.$el.setAttribute("aria-label", t`预览 ${tag.name}`);
+      tag.$el.setAttribute("aria-label", t`Preview ${tag.name}`);
       const mention = draftMentions.value.find(item => item.id === tag.id);
       if (!mention || !mentionThumbnailProps(mention).thumbnail) continue;
       const content = tag.$el.querySelector<HTMLElement>(".chat-tag-mention");

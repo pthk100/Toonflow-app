@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n";
 import { randomUUID } from "node:crypto";
 import type { Usage } from "@earendil-works/pi-ai";
-import { createTeamA2aClient, SendMessageRequest, GetTaskRequest, CancelTaskRequest, TaskState, Role, type Message, type Task, type Artifact } from "@toonflow/teams-scaffold/a2a";
+import { createTeamA2aClient, SendMessageRequest, GetTaskRequest, CancelTaskRequest, TaskState, Role, type Message, type Task, type Artifact } from "@mymypanda/teams-scaffold/a2a";
 import { emptyUsage, type SubAgentResult } from "@/agent/runtime/subAgent";
 import { getRemoteTeam } from "@/utils/teams";
 
@@ -32,8 +32,8 @@ export async function runRemoteTeam(options: {
       const content = part.content;
       if (content?.$case === "text") return content.value;
       if (content?.$case === "data") return JSON.stringify(content.value);
-      if (content?.$case === "url") return `远端文件${part.filename ? ` ${part.filename}` : ""}：${content.value}`;
-      if (content?.$case === "raw") return `远端附件${part.filename ? ` ${part.filename}` : ""}（${content.value.byteLength} 字节，未保存到工作区）`;
+      if (content?.$case === "url") return `Remote file${part.filename ? ` ${part.filename}` : ""}：${content.value}`;
+      if (content?.$case === "raw") return `Remote attachment${part.filename ? ` ${part.filename}` : ""} (${content.value.byteLength} bytes, not saved to the workspace)`;
       return "";
     }).filter(Boolean).join("\n"));
   }
@@ -76,7 +76,7 @@ export async function runRemoteTeam(options: {
     );
     if (truncated) {
       if (result.status === "completed") result.status = "limited";
-      result.result += "\n[远端结果过长，已截断；当前工具不支持补读完整结果，请通过远端服务核对，不要为读取结果重复提交任务]";
+      result.result += "\n[Remote result too long and was truncated; the current tool cannot read the full result again, so verify it through the remote service and do not resubmit the task just to read the result]";
     }
     return true;
   }
@@ -84,15 +84,15 @@ export async function runRemoteTeam(options: {
   try {
     signal?.throwIfAborted();
     const remote = getRemoteTeam(name);
-    if (!remote) throw new Error(t`远端团队 ${name} 不存在`);
-    if (!remote.enabled) throw new Error(t`远端团队 ${name} 已禁用`);
+    if (!remote) throw new Error(t`Remote team ${name} does not exist`);
+    if (!remote.enabled) throw new Error(t`Remote team ${name} is disabled`);
     client = await createTeamA2aClient({
       url: remote.cardUrl, token: remote.token,
       fetch: ((input, init) => fetch(input, { ...init, signal: init?.signal ?? signal })) as typeof fetch,
     });
     const card = await client.getAgentCard({ signal });
     signal?.throwIfAborted();
-    if (!getRemoteTeam(name)?.enabled) throw new Error(t`远端团队 ${name} 已禁用`);
+    if (!getRemoteTeam(name)?.enabled) throw new Error(t`Remote team ${name} is disabled`);
     const request = SendMessageRequest.fromJSON({ message: {
       messageId: randomUUID(), role: "ROLE_USER", parts: [{ text: task }], taskId: result.taskId, contextId: result.contextId,
     } });
@@ -131,15 +131,15 @@ export async function runRemoteTeam(options: {
           snapshot(cancelled);
           if (state !== TaskState.TASK_STATE_CANCELED) throw new Error("远端没有确认取消");
           result.status = "cancelled";
-          result.result = `${description}；远端已确认取消`;
+          result.result = `${description}; the remote side confirmed cancellation`;
         } else {
           // 断流只核对任务，不重发消息，避免重复执行有副作用的工作。
           snapshot(await client.getTask(GetTaskRequest.fromJSON({ id: result.taskId }), { signal: AbortSignal.timeout(15000) }));
-          if (!finish()) result.result = `${description}；远端任务仍未结束，未自动重试或取消`;
+          if (!finish()) result.result = `${description}; the remote task has still not finished, and it was not retried or cancelled automatically`;
         }
       } catch (checkError) {
         result.status = "error";
-        result.result = `${description}；${signal?.aborted ? "无法确认远端已取消" : "无法确认远端任务状态"}：${checkError instanceof Error ? checkError.message : String(checkError)}`;
+        result.result = `${description}; ${signal?.aborted ? "cannot confirm the remote task was cancelled" : "cannot confirm the remote task status"}: ${checkError instanceof Error ? checkError.message : String(checkError)}`;
       }
     } else if (signal?.aborted && !sent) {
       if (result.taskId) result.result += "；本次请求尚未提交，原远端任务未执行取消";

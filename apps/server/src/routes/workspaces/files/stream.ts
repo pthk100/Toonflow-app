@@ -1,4 +1,4 @@
-import { lstat } from "@toonflow/file";
+import { lstat } from "@mymypanda/file";
 import { timingSafeEqual } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";

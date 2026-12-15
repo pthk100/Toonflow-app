@@ -1,7 +1,7 @@
-import { lstatSync, mkdir, mkdtemp, rename, rm } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
-import type { updateSnapshot } from "@toonflow/server/desktop";
-import { t } from "@toonflow/server/i18n";
+import { lstatSync, mkdir, mkdtemp, rename, rm } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
+import type { updateSnapshot } from "@mymypanda/server/desktop";
+import { t } from "@mymypanda/server/i18n";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { homedir } from "node:os";

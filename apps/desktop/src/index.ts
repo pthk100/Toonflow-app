@@ -1,17 +1,17 @@
-import { setLocaleFallback, t, translateMessage } from "@toonflow/server/i18n";
-import { setRuntimeHost } from "@toonflow/server/platform";
-import { detectLocale, normalizeLocale } from "@toonflow/i18n";
+import { setLocaleFallback, t, translateMessage } from "@mymypanda/server/i18n";
+import { setRuntimeHost } from "@mymypanda/server/platform";
+import { detectLocale, normalizeLocale } from "@mymypanda/i18n";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { existsSync, writeAtomicSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { existsSync, writeAtomicSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { dlopen, ptr } from "bun:ffi";
-import type { DesktopRuntime, PluginInstallRequest } from "@toonflow/server/desktop";
-import { showNativeSplash } from "@toonflow/startup";
+import type { DesktopRuntime, PluginInstallRequest } from "@mymypanda/server/desktop";
+import { showNativeSplash } from "@mymypanda/startup";
 import Electrobun, { ApplicationMenu, BrowserWindow, PATHS, Screen, Utils, Updater } from "electrobun/main";
 import { parseInstallUrl } from "./protocol";
 import saveFile, { selectSaveFile } from "./saveFile";
@@ -153,8 +153,8 @@ async function start() {
       return;
     }
     setRuntimeHost("desktop");
-    const { createApp } = await import("@toonflow/server/app");
-    const { closeBrowsers } = await import("@toonflow/server/browser");
+    const { createApp } = await import("@mymypanda/server/app");
+    const { closeBrowsers } = await import("@mymypanda/server/browser");
     const { hash, version, identifier, channel } = await file(resolve(PATHS.RESOURCES_FOLDER, "version.json")).json();
     if (typeof hash !== "string" || !hash) throw new Error(t`应用构建标识缺失，无法同步内置插件`);
     const app = await createApp({
@@ -170,7 +170,7 @@ async function start() {
       pluginRevision: hash,
     });
     const hostSecret = randomBytes(32).toString("hex");
-    const { registerHostClient } = await import("@toonflow/server/multiTenant");
+    const { registerHostClient } = await import("@mymypanda/server/multiTenant");
     registerHostClient(app, hostSecret);
     const { default: createDesktopConnection } = await import("./connection");
     const connection = desktopConnection = await createDesktopConnection(app, dataDirectory, resolve(PATHS.VIEWS_FOLDER, "../mcp/stdio.js"), (port, remote, hostMode) => {
@@ -197,7 +197,7 @@ async function start() {
       // ACT: Windows SDK 未接管普通新窗口请求，在创建 WebView 弹窗前交给宿主。
       preload: `
         (() => {
-          window.toonflowHostReady = window !== window.top || location.protocol !== "http:" || location.hostname !== "127.0.0.1"
+          window.mymypandaHostReady = window !== window.top || location.protocol !== "http:" || location.hostname !== "127.0.0.1"
             || new URLSearchParams(location.search).get("remote") === "1" || new URLSearchParams(location.search).get("host") !== "1"
             ? Promise.resolve()
             : fetch("/api/multiTenant/hostSession", {
@@ -263,10 +263,10 @@ async function start() {
             mainWindow.activate();
             // ACT: 只限制页面接收请求的时间，不限制用户阅读弹窗；页面失去响应时仍可退出。
             quitAckTimer = setTimeout(() => request.resolve(undefined), 3000);
-            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId })} }));`);
+            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("mymypanda:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId })} }));`);
             const confirmed = await promise;
             if (confirmed !== undefined) return confirmed;
-            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, cancelled: true })} }));`);
+            mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("mymypanda:confirm-quit", { detail: ${JSON.stringify({ requestId: request.requestId, cancelled: true })} }));`);
           } catch (error) {
             console.error("应用内退出弹窗显示失败：", error);
           } finally {
@@ -336,7 +336,7 @@ async function start() {
               const bootstrapKey = "toonflow.hostWebReady";
               let bootstrapped = window.name === bootstrapKey;
               try { bootstrapped ||= sessionStorage.getItem(bootstrapKey) === "1"; } catch {}
-              window.toonflowHostReady = bootstrapped ? Promise.resolve() : fetch("/api/multiTenant/user/host", {
+              window.mymypandaHostReady = bootstrapped ? Promise.resolve() : fetch("/api/multiTenant/user/host", {
                 method: "POST",
                 headers: { "x-toonflow-host-token": ${JSON.stringify(hostSecret)}, "x-toonflow-workspace": "1" },
               }).then(async response => {
@@ -484,7 +484,7 @@ async function start() {
           mainWindow.unminimize();
           mainWindow.show();
           mainWindow.activate();
-          mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("toonflow:install-plugin", { detail: ${JSON.stringify(request)} }));`);
+          mainWindow.webview.executeJavascript(`window.dispatchEvent(new CustomEvent("mymypanda:install-plugin", { detail: ${JSON.stringify(request)} }));`);
         };
         while (pendingInstalls.length) {
           deliverInstall(pendingInstalls[0]!);

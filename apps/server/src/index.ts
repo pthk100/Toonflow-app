@@ -32,8 +32,8 @@ const server = app.listen(realPort, async (error?: Error) => {
   await initializeMcpRuntime(app, `http://127.0.0.1:${realPort}`, resolve(appDirectory, fromSource ? "packages/mcp/src/stdio.ts" : "build/mcp/stdio.js"));
   await startMobileLinkRuntime(app).catch(error => console.error("设备互联启动失败：", error));
   startAutomations();
-  console.log(`[服务启动成功]: http://localhost:${realPort}`);
-  console.log(`[启动耗时]: ${(Date.now() - startTime).toFixed(2)}ms`);
+  console.log(`[Server started]: http://localhost:${realPort}`);
+  console.log(`[Startup time]: ${(Date.now() - startTime).toFixed(2)}ms`);
 });
 
 async function shutdown() {

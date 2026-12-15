@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
-import logoUrl from "@toonflow/assets/mymypanda-logo.png";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 
 const props = defineProps<{ active: boolean }>();
 const visible = defineModel<boolean>("visible", { default: false });

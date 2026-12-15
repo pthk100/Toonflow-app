@@ -4,7 +4,7 @@
     <div class="libraryToolbar">
       <el-input v-model="searchQuery" class="searchInput" :prefixIcon="IconSearch" placeholder="搜索素材" aria-label="搜索素材" clearable @keydown.esc.stop="searchQuery = ''" />
       <el-button class="toolbarButton" text :icon="IconUpload" title="本地上传" aria-label="本地上传" :loading="uploading" :disabled="loading || newFolderParent !== undefined" @click="fileInput?.click()" />
-      <el-button class="toolbarButton" text :icon="IconFolderPlus" title="新建文件夹" aria-label="新建文件夹" :disabled="newFolderParent !== undefined" @click="startFolder" />
+      <el-button class="toolbarButton" text :icon="IconFolderPlus" title="New folder" aria-label="New folder" :disabled="newFolderParent !== undefined" @click="startFolder" />
       <el-button class="toolbarButton" text :icon="IconX" title="关闭素材库" aria-label="关闭素材库" @click="visible = false" />
     </div>
     <el-scrollbar class="libraryScroll" maxHeight="min(440px, calc(100dvh - 198px))">
@@ -18,10 +18,10 @@
               <icon-music v-if="mediaKind(data) === 'audio'" :size="18" />
               <icon-file v-else :size="18" />
             </span>
-            <el-input v-if="data.draft" ref="folderInput" v-model="newFolderName" class="folderNameInput" size="small" aria-label="文件夹名称" :disabled="folderSaving" @click.stop @keydown.stop @keydown.enter.prevent="saveFolder" @keydown.esc.prevent="cancelFolder" @blur="saveFolder" />
+            <el-input v-if="data.draft" ref="folderInput" v-model="newFolderName" class="folderNameInput" size="small" aria-label="Folder name" :disabled="folderSaving" @click.stop @keydown.stop @keydown.enter.prevent="saveFolder" @keydown.esc.prevent="cancelFolder" @blur="saveFolder" />
             <span v-else class="assetName">{{ data.name }}</span>
-            <el-button v-if="mediaKind(data)" class="moreButton" text :icon="IconEye" :aria-label="'预览 ' + data.name" title="预览（也可双击素材）" @click.stop="openPreview(data)" />
-            <el-button v-if="!data.draft" class="moreButton" text :icon="IconDots" :aria-label="'更多 ' + data.name" title="更多" @click.stop="openItemMenu($event, data)" />
+            <el-button v-if="mediaKind(data)" class="moreButton" text :icon="IconEye" :aria-label="'Preview ' + data.name" title="预览（也可双击素材）" @click.stop="openPreview(data)" />
+            <el-button v-if="!data.draft" class="moreButton" text :icon="IconDots" :aria-label="'More ' + data.name" title="More" @click.stop="openItemMenu($event, data)" />
           </div>
         </template>
       </el-tree>
@@ -60,8 +60,8 @@
 
   <el-dialog v-model="saveVisible" title="保存到素材库" width="460px" alignCenter appendToBody destroyOnClose :closeOnClickModal="false" @opened="assetNameInput?.select()">
     <el-form class="saveForm" labelPosition="top" @submit.prevent="saveAsset">
-      <el-form-item v-if="!batchOutputs.length" :label="choosingFolder ? '文件夹名称' : '素材名称'">
-        <el-input ref="assetNameInput" v-model="assetName" :aria-label="choosingFolder ? '文件夹名称' : '素材名称'" :placeholder="choosingFolder ? '' : '输入完整文件名'" :disabled="saving" @keydown.enter.prevent="saveAsset" />
+      <el-form-item v-if="!batchOutputs.length" :label="choosingFolder ? 'Folder name' : 'Asset name'">
+        <el-input ref="assetNameInput" v-model="assetName" :aria-label="choosingFolder ? 'Folder name' : 'Asset name'" :placeholder="choosingFolder ? '' : 'Enter the complete file name'" :disabled="saving" @keydown.enter.prevent="saveAsset" />
       </el-form-item>
       <el-form-item v-if="outputs.length > 1" label="节点输出">
         <el-select v-model="selectedOutput" aria-label="节点输出" :disabled="saving">
@@ -71,7 +71,7 @@
       <div class="saveLocation">
         <div class="locationHeader">
           <span>保存位置</span>
-          <el-button text :icon="IconFolderPlus" :disabled="saving || saveFolderName !== undefined" @click="startSaveFolder">新建文件夹</el-button>
+          <el-button text :icon="IconFolderPlus" :disabled="saving || saveFolderName !== undefined" @click="startSaveFolder">New folder</el-button>
         </div>
         <div class="locationPath" :title="saveLocationLabel">{{ saveLocationLabel }}</div>
         <el-scrollbar class="saveFolderScroll" maxHeight="220px">
@@ -83,14 +83,14 @@
         </el-scrollbar>
         <div v-if="saveFolderName !== undefined" class="createFolderRow">
           <el-input ref="saveFolderInput" v-model="saveFolderName" aria-label="新文件夹名称" :disabled="folderSaving" @keydown.enter.prevent="createFolder" @keydown.esc.stop="saveFolderName = undefined" />
-          <el-button :loading="folderSaving" :disabled="!saveFolderName.trim()" @click="createFolder">创建</el-button>
-          <el-button text :disabled="folderSaving" @click="saveFolderName = undefined">取消</el-button>
+          <el-button :loading="folderSaving" :disabled="!saveFolderName.trim()" @click="createFolder">Create</el-button>
+          <el-button text :disabled="folderSaving" @click="saveFolderName = undefined">Cancel</el-button>
         </div>
       </div>
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="saveVisible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" :disabled="(!batchOutputs.length && (!assetName.trim() || /[\\/]/.test(assetName))) || saveFolderName !== undefined" @click="saveAsset">保存</el-button>
+      <el-button :disabled="saving" @click="saveVisible = false">Cancel</el-button>
+      <el-button type="primary" :loading="saving" :disabled="(!batchOutputs.length && (!assetName.trim() || /[\\/]/.test(assetName))) || saveFolderName !== undefined" @click="saveAsset">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -98,19 +98,19 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import axios from "axios";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import { ElMessage, ElTree, type InputInstance, type TreeNodeData } from "element-plus";
 import { IconChevronRight, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconMusic, IconPhoto, IconSearch, IconUpload, IconVideo, IconX } from "@tabler/icons-vue";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
-import { mentionAssetType } from "@toonflow/server/agent/mentionSources";
+import type { NodeOutput } from "@mymypanda/nodes-scaffold/values";
+import { mentionAssetType } from "@mymypanda/server/agent/mentionSources";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import { startAssetDrag } from "../canvasDrop";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { generalSettings } from "@/stores/settings";
 import assetMenu from "./assetMenu.vue";
 import assetBrowser from "./assetBrowser.vue";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
 
 type AssetEntry = { name: string; path: string; type: "file" | "directory"; children?: AssetEntry[]; draft?: boolean };
 type AssetOutput = { label: string; output: NodeOutput };
@@ -130,7 +130,7 @@ const assetNameInput = ref<InputInstance>();
 const saveDirectory = ref(".");
 const saveFolderName = ref<string>();
 const saveFolderInput = ref<InputInstance>();
-const saveLocationLabel = computed(() => saveDirectory.value === "." ? "素材库" : `素材库 / ${saveDirectory.value.split("/").join(" / ")}`);
+const saveLocationLabel = computed(() => saveDirectory.value === "." ? "Asset library" : `Asset library / ${saveDirectory.value.split("/").join(" / ")}`);
 const saveExpandedKeys = computed(() => [saveDirectory.value]);
 const expandedFolders = ref<string[]>([]);
 const searchQuery = ref("");
@@ -195,7 +195,7 @@ function collapseFolder(path: string) {
 const displayEntries = computed(() => {
   function withDraft(items: AssetEntry[], parent: string): AssetEntry[] {
     const children = items.map(item => item.children ? { ...item, children: withDraft(item.children, item.path) } : item);
-    if (newFolderParent.value === parent) children.push({ name: "新建文件夹", path: `${parent}/:newFolder`, type: "directory", draft: true });
+    if (newFolderParent.value === parent) children.push({ name: "New folder", path: `${parent}/:newFolder`, type: "directory", draft: true });
     return children;
   }
   return newFolderParent.value === undefined ? entries.value : withDraft(entries.value, ".");
@@ -211,7 +211,7 @@ async function startFolder() {
   searchQuery.value = "";
   expandFolder(folder.value);
   newFolderParent.value = folder.value;
-  newFolderName.value = "新建文件夹";
+  newFolderName.value = "New folder";
   await nextTick();
   await nextTick();
   folderInput.value?.select();
@@ -313,7 +313,7 @@ async function uploadFiles(event: Event) {
       }
     }
     if (uploaded) {
-      ElMessage.success(t`已上传 ${uploaded} 个素材`);
+      ElMessage.success(t`${uploaded} assets uploaded`);
       await refreshAssets();
     }
   } finally {
@@ -337,7 +337,7 @@ function selectFolder(entry: AssetEntry) {
 }
 
 async function startSaveFolder() {
-  saveFolderName.value = "新建文件夹";
+  saveFolderName.value = "New folder";
   await nextTick();
   saveFolderInput.value?.select();
 }
@@ -438,7 +438,7 @@ async function saveAsset() {
     }
     if (!saved) return;
     saveVisible.value = false;
-    if (batch.length) ElMessage.success(t`已保存 ${saved} 个素材到素材库`);
+    if (batch.length) ElMessage.success(t`${saved} assets saved to the asset library`);
     else ElMessage.success("已保存到素材库");
     await loadEntries();
   } catch (error) {

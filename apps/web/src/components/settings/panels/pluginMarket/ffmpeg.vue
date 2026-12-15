@@ -35,14 +35,14 @@
         <el-button  type="primary" :icon="IconDownload" :loading="submitting || busy" :disabled="!canDownload" @click="submitDownload('download')">
           {{ busy ? phaseLabels[download.phase] : download.phase === 'error' ? '重试安装' : downloaded || download.phase === 'completed' ? '重新安装' : '下载并安装' }}
         </el-button>
-        <el-button v-if="busy && download.phase !== 'installing'"  :disabled="submitting" @click="submitDownload('cancel')">取消</el-button>
+        <el-button v-if="busy && download.phase !== 'installing'"  :disabled="submitting" @click="submitDownload('cancel')">Cancel</el-button>
       </div>
       <div v-if="selectedSource" class="sourceHint">
         <span>下载较慢时，可取消后切换线路。</span>
         <el-link :href="selectedSource.homepage" target="_blank" rel="noopener noreferrer" :underline="false" type="primary">来源网站<icon-external-link :size="12" aria-hidden="true" /></el-link>
       </div>
       <p class="description">{{ ready ? '已检测到可用版本，无需重复安装。' : '下载后自动完成安装，无需手动解压或配置。' }}</p>
-      <el-alert v-if="status && !status.supported" :title="isLocalMobile ? '移动端暂不提供 FFmpeg 下载，未配置 FFmpeg 时无法执行依赖它的音视频处理。' : '当前平台暂不提供下载，请在高级设置中使用系统安装版。'" type="warning" :closable="false" showIcon />
+      <el-alert v-if="status && !status.supported" :title="isLocalMobile ? 'FFmpeg downloads are not available on mobile yet. Audio and video processing that depends on FFmpeg cannot run until it is configured.' : 'The current platform does not provide downloads. Use the system installation version in advanced settings.'" type="warning" :closable="false" showIcon />
       <el-alert v-if="config.mode === 'system'" title="当前仅使用系统安装版。如需使用下载的版本，请在高级设置中切换运行方式。" type="info" :closable="false" showIcon />
       <div v-if="download.phase !== 'idle'" class="downloadProgress" aria-live="polite">
         <div class="progressHeader">
@@ -73,7 +73,7 @@
         <template v-if="status">
           <p class="description">运行环境：{{ status.platform }} / {{ status.arch }}</p>
           <p class="description">下载版本：{{ status.version }} · {{ status.target }}</p>
-          <p class="description">保存在当前 Toonflow 服务的数据目录，下载后自动复用。</p>
+          <p class="description">保存在当前 MyMyPanda 服务的数据目录，下载后自动复用。</p>
           <code class="toolPath">{{ status.directory }}</code>
           <div v-for="name in toolNames" :key="name" class="toolInfo">
             <strong>{{ name }}</strong>
@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import axios from "axios";
 import { ElMessage } from "element-plus";
@@ -109,7 +109,7 @@ type FfmpegStatus = {
 };
 
 const props = withDefaults(defineProps<{ visible?: boolean; downloadOnOpen?: boolean }>(), { visible: true, downloadOnOpen: false });
-const headers = { "x-toonflow-workspace": "1" };
+const headers = { "x-mymypanda-workspace": "1" };
 const toolNames = ["ffmpeg", "ffprobe"] as const;
 const modeDescriptions = {
   auto: "优先使用已下载的版本；未下载时，从当前 Toonflow 服务的系统 PATH 查找。",

@@ -1,6 +1,6 @@
 import { t, translateMessage } from "@/lib/i18n";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath } from "@toonflow/file";
+import { lstat, mkdir, readFile, realpath } from "@mymypanda/file";
 import { dirname, join } from "node:path";
 import conf from "@/utils/conf";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
@@ -38,9 +38,9 @@ async function readContent(path: string) {
   if (!info) return "";
   if (info.isSymbolicLink()) throw Object.assign(new Error("不能通过符号链接访问个性化文档"), { status: 403 });
   if (!info.isFile()) throw Object.assign(new Error("个性化文档必须是普通文件"), { status: 400 });
-  if (info.size > maxDocumentLength * 3 + 3) throw Object.assign(new Error(t`个性化文档不能超过 ${maxDocumentLength} 个字符`), { status: 413 });
+  if (info.size > maxDocumentLength * 3 + 3) throw Object.assign(new Error(t`The personalization document cannot exceed ${maxDocumentLength} characters`), { status: 413 });
   const content = (await readFile(path, "utf8")).replace(/^\uFEFF/, "");
-  if (content.length > maxDocumentLength) throw Object.assign(new Error(t`个性化文档不能超过 ${maxDocumentLength} 个字符`), { status: 413 });
+  if (content.length > maxDocumentLength) throw Object.assign(new Error(t`The personalization document cannot exceed ${maxDocumentLength} characters`), { status: 413 });
   return content;
 }
 
@@ -48,7 +48,7 @@ function documentError(action: "read" | "save", document: PersonalizationDocumen
   const err = cause as NodeJS.ErrnoException & { status?: number };
   const label = translateMessage(labels[document] ?? "个性化文档");
   const message = translateMessage(err?.message ?? String(cause));
-  return Object.assign(new Error(action === "read" ? t`读取${label}失败：${message}` : t`保存${label}失败：${message}`, { cause }), { status: err?.status, code: err?.code });
+  return Object.assign(new Error(action === "read" ? t`Failed to read ${label}: ${message}` : t`Failed to save ${label}: ${message}`, { cause }), { status: err?.status, code: err?.code });
 }
 
 export async function readDocument(document: PersonalizationDocument) {
@@ -60,7 +60,7 @@ export async function readDocument(document: PersonalizationDocument) {
 export async function saveDocument(document: PersonalizationDocument, content: string, revision: string) {
   try {
     content = content.replace(/^\uFEFF/, "");
-    if (content.length > maxDocumentLength) throw Object.assign(new Error(t`个性化文档不能超过 ${maxDocumentLength} 个字符`), { status: 413 });
+    if (content.length > maxDocumentLength) throw Object.assign(new Error(t`The personalization document cannot exceed ${maxDocumentLength} characters`), { status: 413 });
     const path = await documentPath(document);
     const release = lockWorkspaceFiles([path]);
     try {

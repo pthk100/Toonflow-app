@@ -4,12 +4,12 @@ import { hostname } from "node:os";
 import { posix } from "node:path";
 import type { AddressInfo, Socket } from "node:net";
 import type { Server } from "node:http";
-import { createRemoteConnection } from "@toonflow/server/remoteConnection";
-import { getMobileLinkConfig, getMobileLinkStatus, startMobileLinkRuntime, stopMobileLinkRuntime, suspendMobileLinkRuntime } from "@toonflow/server/mobileLink";
-import { initializeMcpRuntime, stopMcpRuntime } from "@toonflow/server/mcp";
-import { startAutomations, stopAutomations } from "@toonflow/server/agent/automations";
-import { languageRequest, translateError, translateMessage } from "@toonflow/server/i18n";
-import { isEnabled, startMultiTenantRuntime, stopMultiTenantRuntime } from "@toonflow/server/multiTenant";
+import { createRemoteConnection } from "@mymypanda/server/remoteConnection";
+import { getMobileLinkConfig, getMobileLinkStatus, startMobileLinkRuntime, stopMobileLinkRuntime, suspendMobileLinkRuntime } from "@mymypanda/server/mobileLink";
+import { initializeMcpRuntime, stopMcpRuntime } from "@mymypanda/server/mcp";
+import { startAutomations, stopAutomations } from "@mymypanda/server/agent/automations";
+import { languageRequest, translateError, translateMessage } from "@mymypanda/server/i18n";
+import { isEnabled, startMultiTenantRuntime, stopMultiTenantRuntime } from "@mymypanda/server/multiTenant";
 
 export default async function createDesktopConnection(app: express.Express, directory: string, mcpEntry: string,
   onNavigate: (port: number, remote: boolean, hostMode: boolean) => void, onError: (error: unknown) => void) {

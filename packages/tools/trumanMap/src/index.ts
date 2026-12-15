@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { ToolContext, ToolDefinition, ToolPlugin } from "@toonflow/tools-scaffold/runtime";
+import type { ToolContext, ToolDefinition, ToolPlugin } from "@mymypanda/tools-scaffold/runtime";
 import { evaluateKiln, getKilnRuntime, prepareKiln, type KilnHost, type KilnRenderResult } from "./kilnRuntime";
 import { validateSourcePolicy } from "./sourcePolicy";
 

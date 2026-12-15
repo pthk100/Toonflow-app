@@ -1,9 +1,9 @@
-import { t, translateMessage } from "@toonflow/server/i18n";
-import type { updateSnapshot } from "@toonflow/server/desktop";
+import { t, translateMessage } from "@mymypanda/server/i18n";
+import type { updateSnapshot } from "@mymypanda/server/desktop";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { copyFileSync, createWriteStream, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { copyFileSync, createWriteStream, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Readable, Transform } from "node:stream";

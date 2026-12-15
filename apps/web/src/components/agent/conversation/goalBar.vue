@@ -14,7 +14,7 @@
     </div>
     <form v-if="editing" class="goalEditor" @submit.prevent="save">
       <el-input v-model="objective" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }" :maxlength="8000" aria-label="目标内容" @keydown.esc="editing = undefined" />
-      <div><el-button text size="small" @click="editing = undefined">取消</el-button><el-button size="small" nativeType="submit" :disabled="disabled || !objective.trim()">保存</el-button></div>
+      <div><el-button text size="small" @click="editing = undefined">Cancel</el-button><el-button size="small" nativeType="submit" :disabled="disabled || !objective.trim()">Save</el-button></div>
     </form>
     <p v-else class="objective">{{ goal.objective }}</p>
     <p v-if="goal.reason" class="goalReason">{{ goal.reason === '目标已达自动执行轮数上限' || goal.reason === '模型回复因长度限制被截断，未能完整生成回答。' ? translate(goal.reason) : goal.reason }}</p>
@@ -23,9 +23,9 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconPencil, IconPlayerPause, IconPlayerPlay, IconTargetArrow, IconX } from "@tabler/icons-vue";
-import type { AgentCommand, AgentGoal } from "@toonflow/server/agent/types";
+import type { AgentCommand, AgentGoal } from "@mymypanda/server/agent/types";
 
 const props = defineProps<{ goal: AgentGoal; disabled: boolean; busy: boolean }>();
 const emit = defineEmits<{ command: [command: AgentCommand] }>();

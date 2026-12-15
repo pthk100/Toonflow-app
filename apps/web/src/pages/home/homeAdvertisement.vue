@@ -2,7 +2,7 @@
   <section v-if="visible" class="homePromotion" :class="[placement, { imageBanner }]" :style="appearanceStyle" :aria-label="advertisement.title">
     <template v-if="placement === 'banner'">
       <div class="bannerContent">
-        <span v-if="countdown" class="countdown" :aria-label="`距离结束 ${countdown.days} 天 ${countdown.hours} 小时 ${countdown.minutes} 分`">
+        <span v-if="countdown" class="countdown" :aria-label="`Time left ${countdown.days}d ${countdown.hours}h ${countdown.minutes}m`">
           <span>{{ countdown.days }}</span><i>:</i><span>{{ countdown.hours }}</span><i>:</i><span>{{ countdown.minutes }}</span><i>:</i><span>{{ countdown.seconds }}</span>
         </span>
         <img v-if="imageBanner" class="bannerImage" :src="advertisement.imageUrl" :alt="advertisement.title" decoding="async" referrerpolicy="no-referrer" @error="imageFailed = true" />
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { HomeAdvertisement } from "@toonflow/server/channel";
+import type { HomeAdvertisement } from "@mymypanda/server/channel";
 import { IconArrowUpRight, IconX } from "@tabler/icons-vue";
 import { marked } from "marked";
 import DOMPurify from "dompurify";

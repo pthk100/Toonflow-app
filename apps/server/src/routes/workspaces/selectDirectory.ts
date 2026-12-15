@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { realpath } from "@toonflow/file";
+import { realpath } from "@mymypanda/file";
 import u from "@/utils";
 import { error, success } from "@/lib/responseFormat";
 import { getRuntimePlatform } from "@/lib/platform";
@@ -37,7 +37,7 @@ try {
 } finally { $dialog.Dispose(); $owner.Dispose() }
 `;
   const macScript = `try
-  return POSIX path of (choose folder with prompt "选择工作目录")
+  return POSIX path of (choose folder with prompt "Select working directory")
 on error number -128
   return ""
 end try`;

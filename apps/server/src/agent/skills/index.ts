@@ -1,8 +1,8 @@
 import { t } from "@/lib/i18n";
-import { existsSync, mkdir, readFile, realpath, stat } from "@toonflow/file";
+import { existsSync, mkdir, readFile, realpath, stat } from "@mymypanda/file";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { loadSkills, parseFrontmatter } from "@earendil-works/pi-coding-agent";
-import type { SkillContext, SkillLocation, SkillScope } from "@toonflow/tools-scaffold/runtime";
+import type { SkillContext, SkillLocation, SkillScope } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { directory, isEnabled } from "@/utils/skills/files";
 import { isWithin, lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
@@ -29,7 +29,7 @@ export function createSkillContext(cwd: string): SkillContext {
   async function locate(request: SkillLocation, create = false) {
     const scope = create ? request.scope ?? "workspace" : request.scope;
     const skill = loadAgentSkills(cwd, scope).skills.find(skill => skill.name === request.name);
-    if (!skill && !create) throw new Error(t`技能不存在：${request.name}`);
+    if (!skill && !create) throw new Error(t`Skill does not exist: ${request.name}`);
     if (!skill && (request.name.length > 64 || !/^[a-z][a-zA-Z0-9]*$/.test(request.name))) throw new Error("新技能名称必须为不超过 64 字符的小驼峰");
     const targetScope = scope ?? skillScope(skill!.filePath);
     const root = await realpath(targetScope === "workspace" ? cwd : dirname(conf.path));

@@ -28,9 +28,9 @@
               </div>
             </div>
             <div class="actionButtons">
-              <el-button text size="small" :icon="IconPlayerPlay" :loading="loadingTestModel === index" :disabled="saving || loadingTestModel !== undefined || item.type === 'text'" :title="item.type === 'text' ? '此处支持图片、视频和音频模型测试' : undefined" :aria-label="`测试模型 ${item.label}`" @click="testModel(index)">测试</el-button>
-              <el-button text size="small" :icon="IconEdit" :disabled="saving" :aria-label="`编辑模型 ${item.label}`" @click="editModel(index)">编辑</el-button>
-              <el-button text size="small" type="danger" :icon="IconTrash" :disabled="saving" :aria-label="`删除模型 ${item.label}`" @click="models.splice(index, 1)">删除</el-button>
+              <el-button text size="small" :icon="IconPlayerPlay" :loading="loadingTestModel === index" :disabled="saving || loadingTestModel !== undefined || item.type === 'text'" :title="item.type === 'text' ? '此处支持图片、视频和音频模型测试' : undefined" :aria-label="`Test model ${item.label}`" @click="testModel(index)">测试</el-button>
+              <el-button text size="small" :icon="IconEdit" :disabled="saving" :aria-label="`Edit model ${item.label}`" @click="editModel(index)">编辑</el-button>
+              <el-button text size="small" type="danger" :icon="IconTrash" :disabled="saving" :aria-label="`Delete model ${item.label}`" @click="models.splice(index, 1)">Delete</el-button>
             </div>
           </div>
           <div class="modelTags">
@@ -43,8 +43,8 @@
     </div>
     <el-alert v-if="formError" class="formError" :title="formError" type="error" :closable="false" showIcon />
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" :icon="IconDeviceFloppy" :loading="saving" :disabled="!formApi" @click="saveModels">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" :icon="IconDeviceFloppy" :loading="saving" :disabled="!formApi" @click="saveModels">Save</el-button>
     </template>
     <component
       :is="modelEditorDialog"
@@ -61,17 +61,17 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 
 import axios from "axios";
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, toRaw, watch, type Component } from "vue";
 import { IconPlus, IconTrash, IconDeviceFloppy, IconEdit, IconPlayerPlay } from "@tabler/icons-vue";
-import formCreate, { copyProviderRules, type Api, type Options } from "@toonflow/provider-web/formCreate";
-import { modelIcon } from "@toonflow/model-icons";
+import formCreate, { copyProviderRules, type Api, type Options } from "@mymypanda/provider-web/formCreate";
+import { modelIcon } from "@mymypanda/model-icons";
 import messageMarkdown from "@/components/messageMarkdown.vue";
-import type { MediaProvider, MediaProviderModel } from "@toonflow/provider-web/types";
+import type { MediaProvider, MediaProviderModel } from "@mymypanda/provider-web/types";
 import { settings, saveSettings } from "@/stores/settings";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
 import providerTestPanel from "./providerTestPanel.vue";
 
 const { provider } = defineProps<{ provider?: MediaProvider }>();
@@ -132,7 +132,7 @@ async function testModel(index: number) {
     const config = structuredClone(toRaw(formApi.value?.formData() ?? formValues.value));
     const modelId = model.id;
     const { data } = await axios.get<{ code: number; data: { source: string; revision: string }; message?: string }>("/api/providers/media/source", {
-      params: { fileName: currentProvider.fileName }, headers: { "x-toonflow-workspace": "1" }, signal: controller.signal,
+      params: { fileName: currentProvider.fileName }, headers: { "x-mymypanda-workspace": "1" }, signal: controller.signal,
     });
     if (controller.signal.aborted) return;
     if (data.code !== 200 || !data.data) throw new Error(data.message || "读取供应商代码失败");
@@ -159,7 +159,7 @@ function modelTags(model: MediaProviderModel) {
 }
 
 function editModel(index?: number) {
-  modelEditorDialog.value ??= defineAsyncComponent(() => import("@toonflow/provider-web/modelEditor"));
+  modelEditorDialog.value ??= defineAsyncComponent(() => import("@mymypanda/provider-web/modelEditor"));
   editingModelIndex.value = index;
   modelEditorVisible.value = true;
 }
@@ -188,8 +188,8 @@ async function saveModels() {
     const values = models.value.map((item, index) => {
       const id = item.id.trim();
       const label = item.label.trim();
-      if (!id || !label) throw new Error(`请填写第 ${index + 1} 个模型的 ID 和显示名称`);
-      if (ids.has(id)) throw new Error(`模型 ID 重复：${id}`);
+      if (!id || !label) throw new Error(`Enter the ID and display name for model ${index + 1}`);
+      if (ids.has(id)) throw new Error(`Duplicate model ID: ${id}`);
       ids.add(id);
       return { ...item, id, label };
     });
@@ -218,8 +218,8 @@ async function saveModels() {
     visible.value = false;
   } catch (error) {
     const message = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : translate("保存失败，请重试");
-    formError.value = configSaved ? `模型与连接配置已保存，读取最新模型失败：${message}。请重新打开编辑。`
-      : modelsSaved ? `模型已保存，连接配置未保存：${message}。填写内容已保留，请重试。` : message;
+    formError.value = configSaved ? `Models and connection settings saved, but the latest models could not be read: ${message}. Reopen the editor.`
+      : modelsSaved ? `Models saved, but the connection settings were not saved: ${message}. Your entries have been kept. Try again.` : message;
   } finally {
     saving.value = false;
   }

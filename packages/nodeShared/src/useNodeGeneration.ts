@@ -1,11 +1,12 @@
 import { computed, inject, onScopeDispose, ref, watch, type Ref } from "vue";
 import { useNode, useVueFlow } from "@vue-flow/core";
-import { nodeTools, z } from "@toonflow/nodes-scaffold/nodeTools";
-import { useNodePersistence, type NodePersistenceContext } from "@toonflow/nodes-scaffold/nodeDocument";
-import { findNodeModel, type NodeAudioRequest, type NodeImageRequest, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type NodeMediaResult, type NodeMediaTaskStatus, type NodeVideoRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
-import type { NodeOutputs } from "@toonflow/nodes-scaffold/values";
+import { nodeTools, z } from "@mymypanda/nodes-scaffold/nodeTools";
+import { useNodePersistence, type NodePersistenceContext } from "@mymypanda/nodes-scaffold/nodeDocument";
+import { findNodeModel, type NodeAudioRequest, type NodeImageRequest, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type NodeMediaResult, type NodeMediaTaskStatus, type NodeVideoRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { NodeOutputs } from "@mymypanda/nodes-scaffold/values";
 import { showNodeError } from "./showNodeError";
 import { sumMediaPrices, type useMediaPrice } from "./useMediaPrice";
+import { takeStudioApproval } from "./studioApprovals";
 
 export type NodeGenerationTask = {
   taskId: string;
@@ -175,16 +176,28 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     const first = requests[0]!;
     const getQuote = (request: NodeMediaPriceRequest, quoteSignal: AbortSignal) => options.quote ? options.quote.getQuote(request, quoteSignal)
       : findNodeModel(options.models?.value ?? [], request)?.supportsPrice ? options.ai.getMediaPrice(request, quoteSignal) : Promise.resolve(null);
+    const quoteState: { value: NodeMediaPrice | null } = { value: null };
     const confirmed = await confirmMediaCost(
       { providerId: first.providerId, providerLabel: findNodeModel(options.models?.value ?? [], first)?.providerLabel || first.providerId, mediaType },
-      async quoteSignal => sumMediaPrices(await Promise.all(requests.map(request => getQuote(request, quoteSignal)))),
+      async quoteSignal => (quoteState.value = sumMediaPrices(await Promise.all(requests.map(request => getQuote(request, quoteSignal))))),
       waitingSignal,
     );
     const current = getPersistence?.();
     if (!confirmed || waitingSignal.aborted || findNode(id) !== node || current?.directory !== context.directory || current.canvasPath !== context.canvasPath) throw costCancelled;
+    // A studio quote is approved in the cost dialog. Attach the one-use
+    // approval ids to the exact requests before any provider call.
+    const studioQuotes = quoteState.value?.studio?.quotes ?? [];
+    const submittedRequests = requests.map((request, index) => {
+      const quote = studioQuotes[index];
+      const approvalId = quote ? takeStudioApproval(quote.quoteId) : undefined;
+      if (quote && !approvalId) throw new Error("AICS Studio approval was not minted for this quote");
+      return approvalId && quote
+        ? { ...request, other: { ...(request.other ?? {}), aicsQuoteId: quote.quoteId, aicsApprovalId: approvalId } }
+        : request;
+    });
     if (needsRecovery()) throw new Error("节点正在生成，请等待完成");
     status.value = "running";
-    const created = requests.map((request, index): NodeGenerationTask => ({
+    const created = submittedRequests.map((request, index): NodeGenerationTask => ({
       taskId: crypto.randomUUID(), directory: context.directory, canvasPath: context.canvasPath, nodeId: id,
       mediaType, providerId: request.providerId, modelId: request.modelId, state: "submitting",
       ...(recoveries[index] === undefined ? {} : { recoveryData: recoveries[index] }),
@@ -200,7 +213,7 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     signal.throwIfAborted();
     for (const task of tasks) checkTask(task, context);
     return waitAll(tasks, signal, async (task, index, requestSignal) => {
-      const request = requests[index]!;
+      const request = submittedRequests[index]!;
       const requestOptions = taskOptions(task, context, waitingSignal);
       try {
         const result = mediaType === "image" ? await options.ai.generateImage(request as NodeImageRequest, requestSignal, requestOptions)

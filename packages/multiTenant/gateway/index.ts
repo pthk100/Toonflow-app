@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { calculateModelPrice, createModelRouting } from "@toonflow/multi-tenant-models";
-import { getPublicModelId, modelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
-import type { ManagedModelProvider, ModelProvider, ModelRoute, ProviderConfigurationSnapshot } from "@toonflow/multi-tenant-models/config";
-import { createBilling } from "@toonflow/multi-tenant-billing";
-import { billingUsageSchema } from "@toonflow/multi-tenant-billing/config";
-import type { BillingCredit, BillingReleaseMetadata, BillingUsage } from "@toonflow/multi-tenant-billing/config";
+import { calculateModelPrice, createModelRouting } from "@mymypanda/multi-tenant-models";
+import { getPublicModelId, modelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema, publicModelIdSchema, modelProviderSchema, modelProvidersSchema } from "@mymypanda/multi-tenant-models/config";
+import type { ManagedModelProvider, ModelProvider, ModelRoute, ProviderConfigurationSnapshot } from "@mymypanda/multi-tenant-models/config";
+import { createBilling } from "@mymypanda/multi-tenant-billing";
+import { billingUsageSchema } from "@mymypanda/multi-tenant-billing/config";
+import type { BillingCredit, BillingReleaseMetadata, BillingUsage } from "@mymypanda/multi-tenant-billing/config";
 import type { AvailableModel, ModelExecution, ModelFinalization, ModelGatewayOptions, ModelMap, ModelOutcome, ModelRequestContext, ModelRunFailure, ModelRunInput, ModelType, ModelExecutionResources, PublicModel } from "./types";
 
 export type * from "./types";

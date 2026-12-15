@@ -1,4 +1,4 @@
-import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "@toonflow/file";
+import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from "@mymypanda/file";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import conf from "@/utils/conf";
@@ -49,7 +49,7 @@ export async function installTeam(fileName: string, bytes: Uint8Array, force = f
         }
         let version: unknown;
         try { version = JSON.parse(decodeText(previous.files.get("team.json")!)).version; } catch { /* 版本缺失由共用升级检查提示。 */ }
-        requireNewerVersion(version, marketVersion ?? manifest.version, t`团队“${name}”`);
+        requireNewerVersion(version, marketVersion ?? manifest.version, t`Team "${name}"`);
       }
       temporary = await mkdtemp(resolve(root, ".agentInstall"));
       const staged = resolve(temporary, "new");
@@ -68,7 +68,7 @@ export async function installTeam(fileName: string, bytes: Uint8Array, force = f
           try { await rename(backup, target); }
           catch (restoreError) {
             preserveBackup = true;
-            throw new AggregateError([error, restoreError], t`团队更新失败，旧版保留在 ${backup}，请恢复后重试`);
+            throw new AggregateError([error, restoreError], t`Team update failed; the old version was kept at ${backup}. Restore it and retry`);
           }
         }
         throw error;
@@ -81,7 +81,7 @@ export async function installTeam(fileName: string, bytes: Uint8Array, force = f
       return { name };
     } finally {
       if (temporary && !preserveBackup && temporary !== root && isWithin(root, temporary)) {
-        await rm(temporary, { recursive: true, force: true }).catch(error => console.warn(`团队安装暂存目录清理失败：${temporary}`, error));
+        await rm(temporary, { recursive: true, force: true }).catch(error => console.warn(`Failed to clean up the team install staging directory: ${temporary}`, error));
       }
     }
   });

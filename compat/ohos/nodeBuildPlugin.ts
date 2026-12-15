@@ -1,4 +1,4 @@
-import { readFile } from "@toonflow/file";
+import { readFile } from "@mymypanda/file";
 import { createRequire } from "node:module";
 import { dirname, relative, resolve } from "node:path";
 import type { BunPlugin } from "bun";
@@ -82,17 +82,17 @@ const nodeBuildPlugin: BunPlugin = {
         change('  let files: Map<string, File>;\n  try { files = await new Bun.Archive(tar).files(); }\n  catch { return invalid("技能压缩包无法读取"); }\n', "");
       }
       if (file === "apps/server/src/utils/desktop/index.ts") {
-        change('import { file } from "@toonflow/file/bun";', 'import { stat, readFile } from "@toonflow/file";');
+        change('import { file } from "@mymypanda/file/bun";', 'import { stat, readFile } from "@mymypanda/file";');
         change("const providerFile = file(selected.path);", 'const providerFile = await stat(selected.path).catch((error: NodeJS.ErrnoException) => { if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error; });');
         change("if (!(await providerFile.exists()))", "if (!providerFile)");
         change("source: await providerFile.text(), lastModified: providerFile.lastModified", 'source: await readFile(selected.path, "utf8"), lastModified: providerFile.mtimeMs');
       }
       if (file === "packages/ffmpeg/src/index.ts") {
-        change('import { file } from "@toonflow/file/bun";', 'import { existsSync } from "@toonflow/file";');
+        change('import { file } from "@mymypanda/file/bun";', 'import { existsSync } from "@mymypanda/file";');
         change("await file(downloaded).exists()", "existsSync(downloaded)");
       }
       if (file === "apps/server/src/utils/mcp/resources.ts") {
-        change('import { file } from "@toonflow/file/bun";', "");
+        change('import { file } from "@mymypanda/file/bun";', "");
         change('file(main ? skill.filePath : resolve(skill.baseDir, path)).type || "application/octet-stream"', "fileMime(main ? skill.filePath : resolve(skill.baseDir, path))");
         change('file(target).type || "application/octet-stream"', "fileMime(target)");
         imports.add("fileMime");

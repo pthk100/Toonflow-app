@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { lstat, mkdir, mkdtemp, realpath, rm } from "@toonflow/file";
+import { lstat, mkdir, mkdtemp, realpath, rm } from "@mymypanda/file";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import u from "@/utils";
@@ -39,7 +39,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
       if (path.split("/").some(part => part.toLowerCase() === "assets") || !/\.json$/i.test(path) || content.byteLength > 20 * 1024 * 1024) return false;
       try {
         const canvas = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(content));
-        if (canvas?.toonflowCanvas !== true || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
+        if (canvas?.mymypandaCanvas !== true || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
           || ![canvas.viewport.x, canvas.viewport.y, canvas.viewport.zoom].every(Number.isFinite) || canvas.viewport.zoom <= 0) return false;
         const nodeIds = new Set<string>();
         for (const node of canvas.nodes) {
@@ -53,7 +53,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
     if (!hasCanvas) throw Object.assign(new Error("项目包必须包含有效的 Toonflow 画布 JSON 文件"), { status: 400 });
     signal.throwIfAborted();
     let name = input.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/[. ]+$/, "").slice(0, 80);
-    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "Toonflow";
+    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "MyMyPanda";
     directory = await mkdtemp(join(parent, `${name}-`));
     created = await lstat(directory);
     if (!u.workspaceFile.isWithin(parent, await realpath(directory))) throw new Error("项目下载目录超出所选位置");
@@ -76,7 +76,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
           || actual !== directory || !u.workspaceFile.isWithin(parent, actual) || directory === parent) throw new Error("项目目录已变更，未自动删除");
         await rm(directory, { recursive: true });
       } catch (cleanupError) {
-        throw new Error(t`项目克隆失败，未能清理下载目录 ${directory}：${cleanupError instanceof Error ? translateError(cleanupError) : translateMessage("请检查目录权限")}`, { cause: error });
+        throw new Error(t`Project clone failed and the download directory ${directory} could not be cleaned up: ${cleanupError instanceof Error ? translateError(cleanupError) : translateMessage("check directory permissions")}`, { cause: error });
       }
     }
     if (signal.aborted && !controller.signal.aborted) throw Object.assign(new Error("项目克隆超时（5 分钟），请检查网络后重试", { cause: error }), { status: 504 });

@@ -1,9 +1,9 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <toonflowProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
-        <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
-      </toonflowProviderCard>
+      <mymypandaProviderCard scope="media" :provider="providers.find(item => item.id === 'Toonflow')">
+        <template #actions><providerCostSettings providerId="Toonflow" providerLabel="Toonflow" /></template>
+      </mymypandaProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
           <div v-if="item.icon" class="providerMark" aria-hidden="true">
@@ -25,14 +25,14 @@
           </div>
           <el-space class="itemActions" wrap>
             <providerCostSettings v-if="!item.loadError" :key="item.id" :providerId="item.id" :providerLabel="item.label" />
-            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版代码覆盖此供应商，自行修改的代码和模型不会保留，连接配置保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="取消" @confirm="upgradeProvider(item)">
+            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版代码覆盖此供应商，自行修改的代码和模型不会保留，连接配置保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="Cancel" @confirm="upgradeProvider(item)">
               <template #reference><el-button text type="warning" :icon="IconArrowUp" :loading="upgradingFile === item.fileName" :disabled="busy || !item.revision">升级</el-button></template>
             </el-popconfirm>
             <el-button v-if="item.modelsUrl" text :icon="IconDownload" :loading="fetchingFile === item.fileName" :disabled="busy || !!item.loadError || !item.revision" @click="fetchModels(item)">获取模型</el-button>
             <el-button text :icon="IconEdit" :disabled="busy || !!item.loadError" @click="editProvider(item)">编辑模型</el-button>
             <el-button text :icon="IconCode" :disabled="busy || !item.revision" @click="editProviderCode(item)">编辑代码</el-button>
-            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="删除" cancelButtonText="取消" @confirm="deleteProvider(item)">
-              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingFile === item.fileName" :disabled="busy || !item.revision">删除</el-button></template>
+            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="Delete" cancelButtonText="Cancel" @confirm="deleteProvider(item)">
+              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingFile === item.fileName" :disabled="busy || !item.revision">Delete</el-button></template>
             </el-popconfirm>
           </el-space>
         </div>
@@ -47,17 +47,17 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, type Component } from "vue";
 import { ElMessage } from "element-plus";
 import { IconPlus, IconEdit, IconTrash, IconDownload, IconCode, IconArrowUp } from "@tabler/icons-vue";
-import type { MediaProvider } from "@toonflow/provider-web/types";
+import type { MediaProvider } from "@mymypanda/provider-web/types";
 import { saveSettings } from "@/stores/settings";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
 import { getBuiltinSource, useBuiltinUpgrades } from "@/lib/builtinProviders";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
-import toonflowProviderCard from "../../toonflowProviderCard.vue";
+import mymypandaProviderCard from "../../mymypandaProviderCard.vue";
 import providerCostSettings from "./providerCostSettings.vue";
 
 defineProps<{ visible?: boolean }>();
@@ -76,16 +76,16 @@ const upgradingFile = ref("");
 const busy = computed(() => !!fetchingFile.value || !!deletingFile.value || !!upgradingFile.value);
 let loadRequest = 0;
 
-function refreshInstalled(event: WindowEventMap["toonflow:plugin-installed"]) {
+function refreshInstalled(event: WindowEventMap["mymypanda:plugin-installed"]) {
   if (event.detail.type === "provider") void loadProviders();
 }
 onMounted(() => {
   void loadProviders();
-  window.addEventListener("toonflow:plugin-installed", refreshInstalled);
+  window.addEventListener("mymypanda:plugin-installed", refreshInstalled);
 });
 onBeforeUnmount(() => {
   loadRequest++;
-  window.removeEventListener("toonflow:plugin-installed", refreshInstalled);
+  window.removeEventListener("mymypanda:plugin-installed", refreshInstalled);
 });
 
 async function loadProviders() {
@@ -141,13 +141,13 @@ async function upgradeProvider(provider: MediaProvider) {
     // ACT: 沿用「编辑代码」的保存接口，按 revision 防止覆盖其他地方的修改；连接配置在 settings 中，不受影响。
     const response = await withTerminalConfirm(allowTerminal => axios.put<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/save", {
       fileName: provider.fileName, revision: provider.revision, source, allowTerminal,
-    }, { headers: { "x-toonflow-workspace": "1" } }));
+    }, { headers: { "x-mymypanda-workspace": "1" } }));
     if (!response) return;
     const { data } = response;
     if (data.code !== 200 || !data.data) throw new Error(data.message || "升级失败，请重试");
     saveProviderItem(data.data);
     invalidateNodeModels("media");
-    ElMessage.success(`${data.data.label}已更新`);
+    ElMessage.success(`${data.data.label} updated`);
   } catch (error) {
     ElMessage.error(axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "升级失败，请重试");
   } finally { upgradingFile.value = ""; }
@@ -172,7 +172,7 @@ async function deleteProvider(provider: MediaProvider) {
     });
   } catch (error) {
     const message = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : translate("删除失败，请重试");
-    ElMessage.error(deleted ? `供应商已删除，但相关连接配置清理失败：${message}` : message);
+    ElMessage.error(deleted ? `Provider deleted, but its connection settings could not be cleaned up: ${message}` : message);
   } finally { deletingFile.value = ""; }
 }
 

@@ -1,6 +1,6 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
-import { lstatSync, withFileAccess } from "@toonflow/file";
+import { lstatSync, withFileAccess } from "@mymypanda/file";
 import { join, resolve } from "node:path";
 import { error } from "@/lib/responseFormat";
 

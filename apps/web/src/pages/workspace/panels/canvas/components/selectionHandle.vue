@@ -9,7 +9,7 @@
     class="selectionHandle nodrag nopan"
     :style="{ transform: `translate(${anchor.x}px, ${anchor.y}px) translate(-50%, -50%)` }"
     type="button"
-    :aria-label="nodes !== undefined ? '连接分组节点' : '连接选中节点'"
+    :aria-label="nodes !== undefined ? 'Connect group nodes' : 'Connect selected nodes'"
     @pointerdown.stop.prevent="startConnection"
     @pointermove="moveConnection"
     @pointerup.stop="finishConnection"
@@ -25,8 +25,8 @@
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watchEffect, type ShallowRef } from "vue";
 import { getBezierPath, getRectOfNodes, Position, useVueFlow, type GraphNode } from "@vue-flow/core";
 import { IconCircleDashed } from "@tabler/icons-vue";
-import type { NodeConnectionFeedback, NodeHandle } from "@toonflow/nodes-scaffold/connection";
-import { useNodeInputs } from "@toonflow/nodes-scaffold/nodeInputs";
+import type { NodeConnectionFeedback, NodeHandle } from "@mymypanda/nodes-scaffold/connection";
+import { useNodeInputs } from "@mymypanda/nodes-scaffold/nodeInputs";
 import { getSelectionConnections } from "../selectionConnections";
 import { getSelectionTree } from "../selectionNodes";
 

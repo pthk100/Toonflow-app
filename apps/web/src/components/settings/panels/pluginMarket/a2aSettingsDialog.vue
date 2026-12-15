@@ -15,18 +15,18 @@
     </el-form>
     <template #footer>
       <el-button :disabled="saving" @click="visible = false">关闭</el-button>
-      <el-button type="primary" :loading="saving" :disabled="loading || !loaded || (enabled && (!directory.trim() || !selectedModel))" @click="save">保存</el-button>
+      <el-button type="primary" :loading="saving" :disabled="loading || !loaded || (enabled && (!directory.trim() || !selectedModel))" @click="save">Save</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
-import type { ThinkingLevel } from "@toonflow/server/modelReasoning";
-import { useNodeModelSelection } from "@toonflow/nodes-scaffold/nodeAi";
+import type { ThinkingLevel } from "@mymypanda/server/modelReasoning";
+import { useNodeModelSelection } from "@mymypanda/nodes-scaffold/nodeAi";
 import modelPopover from "@/components/modelPopover.vue";
 import workspacePicker from "@/pages/home/workspacePicker.vue";
 import { modelChoices } from "@/stores/settings";
@@ -46,7 +46,7 @@ const loading = ref(true);
 const loaded = ref(false);
 const saving = ref(false);
 const error = ref("");
-const headers = { "x-toonflow-workspace": "1" };
+const headers = { "x-mymypanda-workspace": "1" };
 const controller = new AbortController();
 onBeforeUnmount(() => controller.abort());
 onMounted(async () => {

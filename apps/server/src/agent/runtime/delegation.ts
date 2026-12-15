@@ -1,5 +1,5 @@
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
-import type { CanvasContext } from "@toonflow/tools-scaffold/runtime";
+import type { CanvasContext } from "@mymypanda/tools-scaffold/runtime";
 import type { AgentEvent, AgentPeerMessage } from "@/agent/runtime/types";
 import { run } from "@/agent/runtime";
 import { createAgentConversation, getToolResultText, registerAgentRun, trackAgentEvent, updateSubAgent } from "@/agent/runtime/sessions";
@@ -34,7 +34,7 @@ export async function runDelegatedAgent(options: {
       trackAgentEvent(cwd, child.file, event);
       options.send({ type: "subAgentEvent", file: child.file, runId, event });
       if (event.type === "agentMessage" && event.id === message?.id) options.onReady?.();
-      if (event.type === "tool" && event.tool.status === "running") onProgress?.(`正在调用 ${event.tool.name}`);
+      if (event.type === "tool" && event.tool.status === "running") onProgress?.(`Calling ${event.tool.name}`);
     };
     const bridge = canvas ? createCanvasContext(cwd, canvas, send, reason => {
       controller.abort(reason);

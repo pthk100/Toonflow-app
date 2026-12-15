@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import { readFile, stat } from "@toonflow/file";
+import { readFile, stat } from "@mymypanda/file";
 import { parseArgs } from "node:util";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
-import { detectLocale, msg, translate } from "@toonflow/i18n";
+import { detectLocale, msg, translate } from "@mymypanda/i18n";
 
 const locale = detectLocale([Intl.DateTimeFormat().resolvedOptions().locale]);
 function t(strings: TemplateStringsArray, ...values: unknown[]) { return translate(msg(strings, ...values), undefined, locale); }

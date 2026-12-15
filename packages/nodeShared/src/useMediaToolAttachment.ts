@@ -1,7 +1,7 @@
 import { computed, ref, watch } from "vue";
 import { useVueFlow } from "@vue-flow/core";
-import { getAssetOutputs } from "@toonflow/nodes-scaffold/connection";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
+import { getAssetOutputs } from "@mymypanda/nodes-scaffold/connection";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/workspaceFiles";
 import type { MediaToolAttachment } from "./mediaTools";
 
 export function useMediaToolAttachment(getAttachment: () => MediaToolAttachment | undefined) {

@@ -1,9 +1,9 @@
 import { t } from "@/lib/i18n";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, readFile, readdir, writeAtomic } from "@mymypanda/file";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
-import { mergeLocalModelDeclarations } from "@toonflow/plugin-server/localModels";
+import { mergeLocalModelDeclarations } from "@mymypanda/plugin-server/localModels";
 import conf from "@/utils/conf";
 import { loadToolModule, parseTool, validateToolConfig } from "./tools";
 
@@ -99,10 +99,10 @@ export async function listNodeServerTools() {
 export async function loadNodeServerTool(name: string) {
   nodeNameSchema.parse(name);
   const disabled = await lstat(resolve(nodesDirectory, `${name}.disabled`)).catch((error: NodeJS.ErrnoException) => { if (error.code !== "ENOENT") throw error; });
-  if (disabled) throw Object.assign(new Error(t`节点 ${name} 未启用`), { status: 400 });
+  if (disabled) throw Object.assign(new Error(t`Node ${name} is not enabled`), { status: 400 });
   const bundle = await readNodePackage(name);
   const tool = parseNodeServerTool(bundle.source, name);
-  if (!tool) throw Object.assign(new Error(t`节点 ${name} 没有配套服务工具，请重新安装完整节点`), { status: 400 });
+  if (!tool) throw Object.assign(new Error(t`Node ${name} has no accompanying service tool; reinstall the complete node`), { status: 400 });
   const revision = createHash("sha256").update(tool.source).digest("hex");
   // ACT: 仅缓存已安装可信节点内的同名服务，源码修订使用独立文件；不写全局工具、不清理旧修订或用户作品。
   let directory = nodesDirectory;
@@ -161,7 +161,7 @@ export function validateNodeConfig(rules: ConfigRule[], config: Record<string, u
     const value = Object.hasOwn(parsed, rule.field) ? parsed[rule.field] : undefined;
     if (value == null || (typeof value === "string" && !value.trim()) || (Array.isArray(value) && !value.length)) {
       const label = typeof rule.title === "string" && rule.title.trim() ? rule.title : rule.field;
-      throw Object.assign(new Error(t`请填写${label}`), { status: 400 });
+      throw Object.assign(new Error(t`Enter ${label}`), { status: 400 });
     }
   }
   return parsed;

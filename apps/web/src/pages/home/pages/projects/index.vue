@@ -5,7 +5,7 @@
       <projectLaunchCard :disabled="disabled" :loading="loading" @create="emit('create')" />
       <projectCard v-for="project in sortedProjects" :key="project.directory" :project="project" :disabled="disabled" :actionsLoading="exportingDirectory === project.directory" @select="emit('open', project)">
         <template #actions>
-          <el-dropdown-item :icon="IconEdit" :disabled="disabled || exportingDirectory === project.directory" @click="renameProject(project)">重命名</el-dropdown-item>
+          <el-dropdown-item :icon="IconEdit" :disabled="disabled || exportingDirectory === project.directory" @click="renameProject(project)">Rename</el-dropdown-item>
           <el-dropdown-item :icon="IconFileZip" :disabled="disabled || !!exportingDirectory" @click="exportProject(project)">打包导出 ZIP</el-dropdown-item>
           <el-dropdown-item class="removeAction" :icon="IconTrash" divided :disabled="disabled || exportingDirectory === project.directory" title="从列表移除，不删除文件" @click="workspaceStore.removeProject(project.directory)">移除项目</el-dropdown-item>
         </template>
@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, onUnmounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -41,7 +41,7 @@ async function exportProject(project: Project) {
   exportingDirectory.value = directory;
   try {
     let name = project.name.replace(/[<>:"/\\|?*\x00-\x1f\x7f-\x9f]/g, "_").slice(0, 120).replace(/[. ]+$/, "");
-    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "Toonflow";
+    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "MyMyPanda";
     const files = useWorkspaceFiles(directory);
     await saveFile(() => files.exportZip(pageLifetime.signal), `${name}.zip`);
   } catch (error) {
@@ -58,7 +58,7 @@ async function exportProject(project: Project) {
 
 async function renameProject(project: Project) {
   const result = await ElMessageBox.prompt("请输入项目名称", "重命名项目", {
-    inputValue: project.name, confirmButtonText: "保存", cancelButtonText: "取消",
+    inputValue: project.name, confirmButtonText: "Save", cancelButtonText: "Cancel",
     inputValidator: value => !!value?.trim() || "项目名称不能为空",
   }).catch(() => null);
   if (result) workspaceStore.renameProject(project.directory, result.value);

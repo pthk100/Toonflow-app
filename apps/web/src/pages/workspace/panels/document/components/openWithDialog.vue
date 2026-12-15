@@ -13,7 +13,7 @@
       <el-checkbox v-model="makeDefault">对此类文件设为默认</el-checkbox>
     </div>
     <template #footer>
-      <el-button @click="cancel">取消</el-button>
+      <el-button @click="cancel">Cancel</el-button>
       <el-button type="primary" :disabled="!selectedId" @click="confirm">打开</el-button>
     </template>
   </el-dialog>

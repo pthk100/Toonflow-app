@@ -1,10 +1,10 @@
-import { copyFile, mkdir, readFile, rename, rm } from "@toonflow/file";
+import { copyFile, mkdir, readFile, rename, rm } from "@mymypanda/file";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadConfigFromFile } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { z } from "zod";
-import { localModelDefinitionsSchema } from "@toonflow/plugin-server/localModels";
+import { localModelDefinitionsSchema } from "@mymypanda/plugin-server/localModels";
 import { defineExt, type ExtDefinition } from "./src/runtime.ts";
 
 const tiptapGlobals = {
@@ -111,7 +111,7 @@ export function createExtConfig(config: ExtMetadata, configUrl: string) {
         fileName: () => fileName,
       },
       rolldownOptions: {
-        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "element-plus", "@toonflow/i18n/vue", ...Object.keys(tiptapGlobals)],
+        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "element-plus", "@mymypanda/i18n/vue", ...Object.keys(tiptapGlobals)],
         output: {
           exports: "default",
           codeSplitting: false,
@@ -121,7 +121,7 @@ export function createExtConfig(config: ExtMetadata, configUrl: string) {
             "@vue/runtime-core": "toonflowExtHost.vue",
             "@vue/runtime-dom": "toonflowExtHost.vue",
             "element-plus": "toonflowExtHost.elementPlus",
-            "@toonflow/i18n/vue": "toonflowExtHost.i18n",
+            "@mymypanda/i18n/vue": "toonflowExtHost.i18n",
           },
         },
       },

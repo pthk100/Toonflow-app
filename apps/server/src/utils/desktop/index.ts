@@ -1,10 +1,10 @@
 import { basename } from "node:path";
-import { file } from "@toonflow/file/bun";
+import { file } from "@mymypanda/file/bun";
 import type { Request } from "express";
 import conf from "@/utils/conf";
 import type { DesktopRuntime, desktopUpdateAttempt, updateSnapshot } from "@/types/desktop";
 import { msg, translateError, translateMessage } from "@/lib/i18n";
-import { messageError } from "@toonflow/i18n/errors";
+import { messageError } from "@mymypanda/i18n/errors";
 
 const updateBaseUrls = {
   official: "https://api.toonflow.net/web/version/desktopUpdates",
@@ -108,7 +108,7 @@ async function assertUpdateVersion(updater: DesktopRuntime["updater"], state: De
   const local = await updater.getLocalInfo();
   if (Bun.semver.order(version, local.version) >= 0) return;
   state.checkedBaseUrl = undefined;
-  throw messageError(msg`更新源版本 ${version} 早于当前版本 ${local.version}，已阻止降级`);
+  throw messageError(msg`Update source version ${version} is older than the current version ${local.version}; downgrade blocked`);
 }
 
 function getDesktopState(req: Request): DesktopState {

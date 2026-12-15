@@ -1,5 +1,5 @@
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
 import readMacPackageIdentity from "../src/update/macPackageIdentity";

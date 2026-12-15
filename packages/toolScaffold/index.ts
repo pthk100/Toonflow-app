@@ -1,11 +1,11 @@
-import { copyFile, mkdir, readFile } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { copyFile, mkdir, readFile } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type PluginOption } from "vite";
 import type { BunPlugin } from "bun";
 import vue from "@vitejs/plugin-vue";
-import { pluginI18n, readPluginCatalogs } from "@toonflow/i18n/plugin";
+import { pluginI18n, readPluginCatalogs } from "@mymypanda/i18n/plugin";
 import postcssConfig from "../../postcss.config.ts";
 import { toolMetadataSchema, type ToolMetadata } from "./src/runtime";
 
@@ -87,7 +87,7 @@ export async function createToolConfig(
               "element-plus": "toonflowToolHost.elementPlus",
               axios: "toonflowToolHost.axios",
               "@form-create/element-ui": "toonflowToolHost.formCreate",
-              "toonflow:i18n": "toonflowToolHost.i18n",
+              "mymypanda:i18n": "toonflowToolHost.i18n",
             },
           },
         },
@@ -110,17 +110,17 @@ export async function createToolConfig(
         // ACT: Bun 1.3 的 external 会保留原始路径，用虚拟转发模块保证产物引用宿主。
         build.onResolve({ filter: /^zod$/ }, () => ({ path: "zod", namespace: "toolHost" }));
         build.onLoad({ filter: /^zod$/, namespace: "toolHost" }, () => ({
-          contents: 'module.exports = require("toonflow:tool-zod");',
+          contents: 'module.exports = require("mymypanda:tool-zod");',
           loader: "js",
         }));
       },
     }, {
       name: "toolI18n",
       setup(build) {
-        // 服务端代码 import { t } from "@toonflow/i18n" 时，使用工具自带字典，按当前请求语言翻译。
+        // 服务端代码 import { t } from "@mymypanda/i18n" 时，使用工具自带字典，按当前请求语言翻译。
         build.onResolve({ filter: /^@toonflow\/i18n$/ }, () => ({ path: "i18n", namespace: "toolI18n" }));
         build.onLoad({ filter: /^i18n$/, namespace: "toolI18n" }, async () => ({
-          contents: `module.exports = require("toonflow:tool-i18n").createTranslator(${JSON.stringify((await readPluginCatalogs(root))?.catalogs ?? {})});`,
+          contents: `module.exports = require("mymypanda:tool-i18n").createTranslator(${JSON.stringify((await readPluginCatalogs(root))?.catalogs ?? {})});`,
           loader: "js",
         }));
       },
@@ -141,7 +141,7 @@ export async function createToolConfig(
     target: "bun",
     format: "esm",
     packages: "bundle",
-    external: ["toonflow:tool-zod", "toonflow:tool-i18n"],
+    external: ["mymypanda:tool-zod", "mymypanda:tool-i18n"],
     minify: true,
     tsconfig: options.tsconfig,
   });

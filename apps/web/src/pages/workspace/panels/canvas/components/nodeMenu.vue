@@ -47,7 +47,7 @@
             command="deleteSelection"
             :icon="IconTrash"
             :disabled="selectionBusy || deleting || !selectedNodes.some((node) => node.deletable !== false)">
-            {{ deleting ? "删除中…" : `删除选中节点（${selectedNodes.length}）` }}
+            {{ deleting ? "删除中…" : `Delete selected nodes (${selectedNodes.length})` }}
           </el-dropdown-item>
         </template>
         <template v-else-if="menuLevel === 'arrange'">
@@ -68,7 +68,7 @@
           <el-dropdown-item command="redo" :icon="IconArrowForwardUp" :disabled="!canRedo">重做</el-dropdown-item>
           <el-divider />
           <el-dropdown-item command="paste" :icon="IconClipboard" :disabled="!pasteNode || pasting">
-            {{ pasting ? "粘贴中…" : "粘贴" }}
+            {{ pasting ? "粘贴中…" : "Paste" }}
           </el-dropdown-item>
         </template>
         <template v-else>
@@ -92,14 +92,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect, type Component } from "vue";
 import { useVueFlow, type ConnectingHandle, type GraphNode, type HandleType } from "@vue-flow/core";
-import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
 import { ElMessage } from "element-plus";
 import type { DropdownInstance } from "element-plus";
 import selectionHandle from "./selectionHandle.vue";
-import cascadeMenuItems, { type CascadeMenuItem } from "@toonflow/node-shared/cascadeMenuItems";
-import { translate } from "@toonflow/i18n/vue";
+import cascadeMenuItems, { type CascadeMenuItem } from "@mymypanda/node-shared/cascadeMenuItems";
+import { translate } from "@mymypanda/i18n/vue";
 import { generalSettings } from "@/stores/settings";
-import { filterNodeMenu, resolveNodeMenu } from "@toonflow/server/nodeMenu";
+import { filterNodeMenu, resolveNodeMenu } from "@mymypanda/server/nodeMenu";
 import { getSelectionConnections } from "../selectionConnections";
 import { getSelectionRoots, getSelectionTree } from "../selectionNodes";
 import { arrangeSelection } from "../arrangeSelection";
@@ -337,7 +337,7 @@ async function handleCommand(command: unknown) {
     try {
       await batchHistory(() => runCommand(command));
     } catch (error) {
-      ElMessage.error(error instanceof Error ? error.message : "画布操作失败");
+      ElMessage.error(error instanceof Error ? error.message : "Canvas operation failed");
     }
     return;
   }

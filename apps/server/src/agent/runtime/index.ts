@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { basename } from "node:path";
-import { readFile, stat, unlink } from "@toonflow/file";
+import { readFile, stat, unlink } from "@mymypanda/file";
 import {
   createAgentSession,
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
-import type { CanvasContext, QuestionContext } from "@toonflow/tools-scaffold/runtime";
+import type { CanvasContext, QuestionContext } from "@mymypanda/tools-scaffold/runtime";
 import type { AgentAutomationSource, AgentEvent, AgentMention, AgentPeerMessage, AgentToolCall } from "@/agent/runtime/types";
 import { agentMentionsSchema, mentionPrompt, snapshotMentions, validateMentionTokens } from "@/agent/runtime/mentions";
 import { readAiReferences, referenceContent } from "@/utils/ai";
@@ -219,7 +219,7 @@ export async function run(
         } finally { active.waitingForAgent = undefined; }
       });
       for (const tool of teamTools) {
-        if (tools.some(existing => existing.name === tool.name)) throw new Error(t`工具名称 ${tool.name} 已被内置团队通讯工具占用`);
+        if (tools.some(existing => existing.name === tool.name)) throw new Error(t`The tool name ${tool.name} is already taken by the built-in team communication tool`);
         tools.push(tool);
       }
       tools.push(await createSubAgentTool({
@@ -235,13 +235,13 @@ export async function run(
           modeTools.push(createAutomationTool(cwd, { providerId, modelId, thinkingLevel }, file, timeZone, () => readAgentPlan(history).active));
         }
         for (const tool of modeTools) {
-          if (tools.some(existing => existing.name === tool.name)) throw new Error(t`工具名称 ${tool.name} 已被内置会话工具占用`);
+          if (tools.some(existing => existing.name === tool.name)) throw new Error(t`The tool name ${tool.name} is already taken by the built-in session tool`);
           tools.push(tool);
         }
       }
     }
     const instructions = child
-      ? `## 子 Agent 职责\n你正在执行委派任务：${JSON.stringify({ file, name: child.name, task: child.task })}。遵守当前工作区规则与授权，用户可以进入此子会话补充要求。需要其他 Agent 配合时使用 listAgents 与 sendAgentMessage 直接沟通。重要进展与最终结论使用 report 上报父 Agent。`
+      ? `## Sub-Agent responsibilities\nYou are executing a delegated task: ${JSON.stringify({ file, name: child.name, task: child.task })}. Follow the current workspace rules and authorization; the user can enter this sub-session to add requirements. When you need other Agents to work with you, communicate directly with listAgents and sendAgentMessage. Report important progress and final conclusions to the parent Agent with report.`
       : "";
     const resources = await createAgentResources(cwd, tools, undefined, [instructions, scheduled
       ? "本轮由定时任务在后台触发。按任务原有范围执行；需要用户确认、缺少前台画布或其他条件时，在结果中说明具体待办，供用户回到对话处理。"
@@ -259,7 +259,7 @@ export async function run(
       if (previous.model && (previous.model.provider !== providerId || previous.model.modelId !== modelId))
         history.appendModelChange(providerId, modelId);
       if (previous.messages.length && previous.thinkingLevel !== effectiveThinkingLevel) history.appendThinkingLevelChange(effectiveThinkingLevel);
-      history.appendCustomEntry("toonflowReasoning", { thinkingLevel: thinkingLevel ?? null });
+      history.appendCustomEntry("mymypandaReasoning", { thinkingLevel: thinkingLevel ?? null });
     }
     const { session } = await createAgentSession({
       cwd,
@@ -312,17 +312,17 @@ export async function run(
       const body = (await onPayload?.(payload, requestModel) ?? payload) as Record<string, unknown>;
       sendUserMessage();
       const imageReferences = new Map(history.getBranch().flatMap(entry => {
-        const reference = entry.type === "custom" && entry.customType === "toonflowImageAttachment"
-          ? getAgentImageReference({ type: "text", text: "", toonflowImage: entry.data }) : undefined;
+        const reference = entry.type === "custom" && entry.customType === "mymypandaImageAttachment"
+          ? getAgentImageReference({ type: "text", text: "", mymypandaImage: entry.data }) : undefined;
         return reference ? [[reference.id, reference] as const] : [];
       }));
       const offloadedImages = new Set(history.getBranch().flatMap(entry => {
-        const images = entry.type === "custom" && entry.customType === "toonflowImageOffload" ? (entry.data as { images?: unknown })?.images : undefined;
+        const images = entry.type === "custom" && entry.customType === "mymypandaImageOffload" ? (entry.data as { images?: unknown })?.images : undefined;
         return Array.isArray(images) ? images.filter((id): id is string => typeof id === "string") : [];
       }));
       const mediaMessages = new Map<string, { id: string; references: Parameters<typeof readAiReferences>[1] }>();
       for (const entry of history.getBranch()) {
-        if (entry.type !== "custom" || !["toonflowAttachments", "toonflowUserMessage"].includes(entry.customType)) continue;
+        if (entry.type !== "custom" || !["mymypandaAttachments", "mymypandaUserMessage"].includes(entry.customType)) continue;
         const parsed = z.object({ messageId: z.string(), attachments: agentAttachmentsSchema, mentions: agentMentionsSchema.optional() }).safeParse(entry.data);
         if (!parsed.success) continue;
         const references: Parameters<typeof readAiReferences>[1] = [
@@ -363,7 +363,7 @@ export async function run(
               ? readAgentImage(cwd, saved, signal).then(image => [{ dataType: "IMAGE", value: `data:${image.mimeType};base64,${image.data}` }])
               : readAiReferences(cwd, [media], signal, provider));
             content.push(...referenceContent(provider.protocol, "", await mediaContents.get(key)!, index).slice(1).map(content =>
-              ["image", "image_url", "input_image"].includes((content as { type: string }).type) ? { ...content, toonflowImageId: id } : content));
+              ["image", "image_url", "input_image"].includes((content as { type: string }).type) ? { ...content, mymypandaImageId: id } : content));
           }
           return content;
         }));
@@ -393,9 +393,9 @@ export async function run(
     }
     session.agent.subscribe(event => {
       if (event.type === "message_end" && event.message.role === "user") sendUserMessage();
-      if (event.type === "message_end" && event.message.role === "custom" && event.message.customType === "toonflowGoalRound") {
+      if (event.type === "message_end" && event.message.role === "custom" && event.message.customType === "mymypandaGoalRound") {
         // SDK 已把本次续轮写入历史；使用同一条记录标识流、后续插话及刷新后的回复归属。
-        const entry = history.getBranch().findLast(item => item.type === "custom_message" && item.customType === "toonflowGoalRound");
+        const entry = history.getBranch().findLast(item => item.type === "custom_message" && item.customType === "mymypandaGoalRound");
         if (entry) {
           delivery.setTaskMessageId(entry.id);
           send({ type: "goalRound", replyTo: entry.id });
@@ -415,7 +415,7 @@ export async function run(
       if (event.type === "compaction_start" || event.type === "compaction_end") {
         send({ type: "compaction", active: event.type === "compaction_start" });
         if (event.type === "compaction_end" && event.errorMessage) {
-          compactionError = t`上下文压缩失败：${event.errorMessage}`;
+          compactionError = t`Context compaction failed: ${event.errorMessage}`;
         }
       }
       if (event.type === "message_start" && event.message.role === "assistant") {
@@ -458,7 +458,7 @@ export async function run(
         const interrupted = event.type === "tool_execution_end" && event.isError
           && signal.reason instanceof DOMException && signal.reason.name === "AbortError"
           && getToolResultText(event.result.content) === signal.reason.message;
-        if (interrupted) event.result.details = { ...event.result.details, toonflowInterrupted: true };
+        if (interrupted) event.result.details = { ...event.result.details, mymypandaInterrupted: true };
         send({
           type: "tool",
           blockId: toolBlocks.get(event.toolCallId) ?? event.toolCallId,
@@ -523,7 +523,7 @@ export async function run(
         else history.resetLeaf();
         history.appendModelChange(providerId, modelId);
         history.appendThinkingLevelChange(effectiveThinkingLevel);
-        history.appendCustomEntry("toonflowReasoning", { thinkingLevel: thinkingLevel ?? null });
+        history.appendCustomEntry("mymypandaReasoning", { thinkingLevel: thinkingLevel ?? null });
         session.agent.state.messages = history.buildSessionContext().messages;
         userMessageId = history.getBranch().findLast((entry) => entry.type === "message" && entry.message.role === "user")?.id;
       }
@@ -540,7 +540,7 @@ export async function run(
           signal.throwIfAborted();
           const reason = error instanceof Error ? error.message : String(error);
           if (reason === "Already compacted" || reason === "Nothing to compact (session too small)") throw new Error("暂无可压缩的上下文");
-          throw new Error(t`上下文压缩失败：${reason}`, { cause: error });
+          throw new Error(t`Context compaction failed: ${reason}`, { cause: error });
         }
         return;
       }
@@ -566,7 +566,7 @@ export async function run(
             await session.prompt(`${content}\n\n${round}`, { expandPromptTemplates: false });
             start = undefined;
           } else {
-            await session.sendCustomMessage({ customType: "toonflowGoalRound", content: round, display: false }, { triggerTurn: true });
+            await session.sendCustomMessage({ customType: "mymypandaGoalRound", content: round, display: false }, { triggerTurn: true });
           }
           signal.throwIfAborted();
           if (compactionError || modelError) break;
@@ -598,7 +598,7 @@ export async function run(
           }
         }
         // ACT: 只记录有首个内容增量的生成耗时，旧历史和未计时输出不参与速度统计。
-        if (timing.decodeMs > 0) history.appendCustomEntry("toonflowTiming", timing);
+        if (timing.decodeMs > 0) history.appendCustomEntry("mymypandaTiming", timing);
         send({ type: "stats", stats: getAgentStats(history), contextUsage: getAgentContext(history, session.model?.contextWindow) });
         if (parentFile && child) {
           const entry = history.getBranch().findLast(entry => entry.type === "message" && entry.message.role === "assistant");

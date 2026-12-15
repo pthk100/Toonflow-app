@@ -1,4 +1,4 @@
-import { readFile, stat } from "@toonflow/file";
+import { readFile, stat } from "@mymypanda/file";
 import { basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Router } from "express";
@@ -31,9 +31,9 @@ function clipboardPaths(text: string) {
 async function readClipboardFile(path: string) {
   const info = await stat(path);
   if (!info.isFile()) return;
-  if (info.size > 100 * 1024 * 1024) throw new Error(t`剪贴板文件“${basename(path)}”超过 100 MB`);
+  if (info.size > 100 * 1024 * 1024) throw new Error(t`Clipboard file "${basename(path)}" exceeds 100 MB`);
   const mimeType = mediaTypes[extname(path).toLowerCase()];
-  if (!mimeType) throw new Error(t`剪贴板文件“${basename(path)}”不是支持的图片、视频或音频`);
+  if (!mimeType) throw new Error(t`Clipboard file "${basename(path)}" is not a supported image, video, or audio file`);
   const bytes = await readFile(path);
   return { name: basename(path), mimeType, data: bytes.toString("base64") };
 }

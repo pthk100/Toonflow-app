@@ -1,21 +1,21 @@
 import { z } from "zod";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { QuestionContext, QuestionRequest } from "@toonflow/tools-scaffold/runtime";
+import type { QuestionContext, QuestionRequest } from "@mymypanda/tools-scaffold/runtime";
 import { translateMessage } from "@/lib/i18n";
 import { searchPluginMarketSchema, installMarketPluginSchema, searchPluginMarket, resolveMarketPlugin, installMarketPlugin } from "@/lib/pluginMarket";
 
 export function createPluginMarketTools(question?: QuestionContext): ToolDefinition[] {
   return [{
-    name: "searchPluginMarket", label: "搜索插件市场",
-    description: "按关键词或类型搜索 Toonflow 插件市场，返回可用于安装的市场条目 ID。",
+    name: "searchPluginMarket", label: "Search plugin marketplace",
+    description: "Search the MyMyPanda plugin marketplace by keyword or type and return marketplace entry IDs that can be installed.",
     parameters: z.toJSONSchema(searchPluginMarketSchema, { io: "input", target: "draft-07" }),
     async execute(_id, params, signal) {
       const details = await searchPluginMarket(params, signal);
       return { content: [{ type: "text", text: JSON.stringify(details) }], details };
     },
   }, {
-    name: "installMarketPlugin", label: "安装市场插件",
-    description: "按搜索结果的 ID 请求安装单个市场插件。等待本机用户在 Toonflow 中确认后下载并安装。用户取消后不要再次申请同一插件。",
+    name: "installMarketPlugin", label: "Install marketplace plugin",
+    description: "Request installation of a single marketplace plugin by its search result ID. The plugin is downloaded and installed after the local user confirms in Toonflow. Do not request the same plugin again after the user cancels.",
     parameters: z.toJSONSchema(installMarketPluginSchema, { io: "input", target: "draft-07" }),
     executionMode: "sequential",
     async execute(toolCallId, params, signal) {
@@ -28,7 +28,7 @@ export function createPluginMarketTools(question?: QuestionContext): ToolDefinit
         question: [
           [translateMessage("插件市场"), translateMessage(types[plugin.type]), plugin.name, plugin.version].filter(Boolean).join(" · "),
           plugin.fileName,
-          plugin.supplier && `${translateMessage("供应商")} · ${plugin.supplier}`,
+          plugin.supplier && `${translateMessage("Provider")} · ${plugin.supplier}`,
           translateMessage("插件可能执行代码并访问本地文件，请仅安装信任来源的插件。"),
         ].filter(Boolean).join("\n"),
         fields: [{ field: "approved", title: translateMessage("确认安装"), type: "switch", required: true }],

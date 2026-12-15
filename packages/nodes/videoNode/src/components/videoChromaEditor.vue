@@ -34,10 +34,10 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { ElButton } from "element-plus";
 import { IconColorPicker } from "@tabler/icons-vue";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import type { MediaTool, MediaToolAttachment } from "@toonflow/node-shared/mediaTools";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { useMediaToolAttachment } from "@toonflow/node-shared/useMediaToolAttachment";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/runtime";
+import type { MediaTool, MediaToolAttachment } from "@mymypanda/node-shared/mediaTools";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
+import { useMediaToolAttachment } from "@mymypanda/node-shared/useMediaToolAttachment";
 import { useFramePreview } from "../useFramePreview";
 import videoPlayer from "./videoPlayer.vue";
 

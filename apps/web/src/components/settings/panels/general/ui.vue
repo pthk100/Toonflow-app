@@ -14,7 +14,7 @@
         :min="50"
         :max="100"
         :step="5"
-        :marks="{ 50: '50%', 75: '75%（默认）', 100: '100%' }"
+        :marks="{ 50: '50%', 75: '75% (default)', 100: '100%' }"
         showStops
         aria-label="界面缩放"
         @change="value => typeof value === 'number' && updateUiSettings({ mobileScale: value })" />
@@ -99,7 +99,7 @@
         :min="85"
         :max="125"
         :step="5"
-        :marks="{ 85: '较小', 100: '默认', 125: '较大' }"
+        :marks="{ 85: 'Smaller', 100: 'Default', 125: 'Larger' }"
         aria-label="字体大小"
         @change="(value) => typeof value === 'number' && updateUiSettings({ fontScale: value })" />
     </section>
@@ -118,7 +118,7 @@
         :min="0"
         :max="16"
         :step="2"
-        :marks="{ 0: '直角', 8: '默认', 16: '圆润' }"
+        :marks="{ 0: 'Square corners', 8: 'Default', 16: 'Rounded' }"
         aria-label="界面圆角"
         @change="(value) => typeof value === 'number' && updateUiSettings({ radius: value })" />
     </section>
@@ -126,7 +126,7 @@
     <el-card class="appearancePreview" shadow="never">
       <div class="previewIcon"><icon-sparkles :size="20" /></div>
       <div class="previewText">
-        <strong>Toonflow 每一个灵感，都值得被看见</strong>
+        <strong>MyMyPanda 每一个灵感，都值得被看见</strong>
         <p>这是当前颜色、字体与圆角的实际效果。</p>
       </div>
       <el-tag type="primary" effect="light">预览</el-tag>

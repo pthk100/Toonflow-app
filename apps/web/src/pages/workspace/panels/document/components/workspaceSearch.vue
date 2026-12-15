@@ -6,7 +6,7 @@
         <el-input ref="queryInput" v-model="query" placeholder="查找文本（字面匹配）" aria-label="查找文本" :disabled="replacing" clearable />
         <el-checkbox v-model="caseSensitive" :disabled="replacing">区分大小写</el-checkbox>
         <el-button type="primary" nativeType="submit" :disabled="!query || !active || searching || replacing">搜索</el-button>
-        <el-button v-if="searching" @click="cancelSearch">取消</el-button>
+        <el-button v-if="searching" @click="cancelSearch">Cancel</el-button>
       </form>
       <div class="replaceControls">
         <el-input v-model="replacement" placeholder="替换为（留空表示删除）" aria-label="替换文本" :disabled="replacing" />
@@ -30,7 +30,7 @@
         <section v-for="file in shownFiles" :key="file.path" class="fileResult">
           <header class="fileHeader">
             <el-checkbox v-if="!previewing" :modelValue="file.selected" :disabled="file.truncated || replacing || !!file.saved"
-              :aria-label="`选择替换 ${file.path}`" @change="value => selectFile(file.path, value === true)" />
+              :aria-label="`Select replacement for ${file.path}`" @change="value => selectFile(file.path, value === true)" />
             <span class="filePath" :title="file.path">{{ file.path }}</span>
             <span>{{ file.matches.length }} 处</span>
             <span v-if="file.saved" class="savedStatus">已替换</span>
@@ -65,7 +65,7 @@
 import axios from "axios";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { ElAlert, ElButton, ElCheckbox, ElDialog, ElInput, type InputInstance } from "element-plus";
-import { msg, t, translate, type MessageDescriptor } from "@toonflow/i18n/vue";
+import { msg, t, translate, type MessageDescriptor } from "@mymypanda/i18n/vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 
 type SearchMatch = { start: number; end: number; line: number; column: number; before: string; text: string; after: string };
@@ -143,8 +143,8 @@ function findMatches(text: string, needle: string, matchCase: boolean, limit: nu
 
 function isCanvasText(path: string, text: string) {
   if (!/\.json$/i.test(path)) return false;
-  try { return JSON.parse(text)?.toonflowCanvas === true; }
-  catch { return /^\s*\{/.test(text) && /"toonflowCanvas"\s*:\s*true\b/.test(text); }
+  try { return JSON.parse(text)?.mymypandaCanvas === true; }
+  catch { return /^\s*\{/.test(text) && /"mymypandaCanvas"\s*:\s*true\b/.test(text); }
 }
 
 function failureMessage(error: unknown) {
@@ -215,7 +215,7 @@ async function search() {
     if (revision !== searchRevision) return;
     status.value = limited ?? (readFailures.value ? msg`搜索结束，部分文件读取失败；上方显示前 5 项失败原因。` : msg`搜索完成。`);
   } catch (error) {
-    if (revision === searchRevision && !controller.signal.aborted) status.value = msg`搜索未完成：${failureMessage(error)}。以下为已找到的部分结果。`;
+    if (revision === searchRevision && !controller.signal.aborted) status.value = msg`Search did not finish: ${failureMessage(error)}. The partial results found so far are shown below.`;
   } finally {
     if (revision === searchRevision) { searching.value = false; searchController = undefined; }
   }
@@ -274,8 +274,8 @@ async function replaceSelected() {
     replacing.value = false;
     previewing.value = false;
     if (props.directory === directory && props.active) status.value = succeeded + failed < files.length
-      ? msg`替换已停止：成功 ${succeeded} 个文件，失败 ${failed} 个，未处理 ${files.length - succeeded - failed} 个。请重新搜索以刷新结果。`
-      : msg`替换结束：成功 ${succeeded} 个文件，失败 ${failed} 个，未处理 ${files.length - succeeded - failed} 个。请重新搜索以刷新结果。`;
+      ? msg`Replacement stopped: ${succeeded} files succeeded, ${failed} failed, and ${files.length - succeeded - failed} were not processed. Search again to refresh the results.`
+      : msg`Replacement finished: ${succeeded} files succeeded, ${failed} failed, and ${files.length - succeeded - failed} were not processed. Search again to refresh the results.`;
   }
 }
 

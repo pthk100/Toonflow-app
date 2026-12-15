@@ -1,7 +1,7 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <toonflowProviderCard scope="text" :provider="customProviders.find(item => item.id.toLowerCase() === 'toonflow')" />
+      <mymypandaProviderCard scope="text" :provider="customProviders.find(item => item.id.toLowerCase() === 'Toonflow')" />
       <el-card v-for="item in visibleProviders" :key="item.id" class="providerItem" shadow="never">
         <div class="providerHeader">
           <div v-if="item.icon" class="providerMark" aria-hidden="true">
@@ -21,12 +21,12 @@
             <el-text size="small" type="info">{{ item.models.length }} 个模型</el-text>
           </div>
           <el-space class="itemActions" wrap>
-            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版替换此供应商的地址、请求头和模型列表，API Key 保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="取消" @confirm="upgradeProvider(item)">
+            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版替换此供应商的地址、请求头和模型列表，API Key 保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="Cancel" @confirm="upgradeProvider(item)">
               <template #reference><el-button text type="warning" :icon="IconArrowUp" :loading="upgradingId === item.id" :disabled="busy">升级</el-button></template>
             </el-popconfirm>
             <el-button text :icon="IconEdit" :disabled="busy" @click="openProvider(item)">编辑</el-button>
-            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="删除" cancelButtonText="取消" @confirm="deleteProvider(item.id)">
-              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingId === item.id" :disabled="busy">删除</el-button></template>
+            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="Delete" cancelButtonText="Cancel" @confirm="deleteProvider(item.id)">
+              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingId === item.id" :disabled="busy">Delete</el-button></template>
             </el-popconfirm>
           </el-space>
         </div>
@@ -45,7 +45,7 @@ import { ElMessage } from "element-plus";
 import { customProviders, saveSettings, type CustomProvider } from "@/stores/settings";
 import { IconPlus, IconEdit, IconTrash, IconArrowUp } from "@tabler/icons-vue";
 import { getBuiltinSource, useBuiltinUpgrades, type BuiltinLanguageProvider } from "@/lib/builtinProviders";
-import toonflowProviderCard from "../../toonflowProviderCard.vue";
+import mymypandaProviderCard from "../../mymypandaProviderCard.vue";
 
 defineProps<{ visible?: boolean }>();
 const upgradeVersion = useBuiltinUpgrades("language");
@@ -86,7 +86,7 @@ async function upgradeProvider(provider: CustomProvider) {
       if (!current.some(item => item?.id === provider.id)) throw new Error("供应商已不存在");
       return { customProviders: current.map(item => item?.id === provider.id ? { ...item, ...upgraded } : item) };
     });
-    ElMessage.success(`${latest.label}已更新`);
+    ElMessage.success(`${latest.label} updated`);
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "升级失败，请重试");
   } finally { upgradingId.value = ""; }

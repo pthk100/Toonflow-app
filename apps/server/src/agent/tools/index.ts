@@ -2,18 +2,18 @@ import { t, translateError } from "@/lib/i18n";
 import { listMediaModels, generateMedia } from "@/utils/media/generation";
 import { createWorkspaceFfmpeg, executeWorkspaceFfmpeg } from "@/utils/ffmpeg";
 import { createBrowserContext } from "@/utils/browser";
-import { createSandboxContext } from "@toonflow/tool-sandbox/host";
-import { canvasSchemas, isNodeToolAllowed, nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
+import { createSandboxContext } from "@mymypanda/tool-sandbox/host";
+import { canvasSchemas, isNodeToolAllowed, nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
 import { getRuntimePlatform } from "@/lib/platform";
 import { importImage } from "@/utils/workspace/chatImages";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { access, constants, copyFile, createReadStream, mkdir, readFile, readdir, stat, withFileAccess } from "@toonflow/file";
+import { access, constants, copyFile, createReadStream, mkdir, readFile, readdir, stat, withFileAccess } from "@mymypanda/file";
 import {
   defineTool, createReadToolDefinition, createWriteToolDefinition, createEditToolDefinition, createLsToolDefinition,
   detectSupportedImageMimeTypeFromFile, type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { CanvasContext, QuestionContext, ToolContext, ToolFiles, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
-import { asrRequestSchema } from "@toonflow/tools-scaffold/runtime";
+import type { CanvasContext, QuestionContext, ToolContext, ToolFiles, MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
+import { asrRequestSchema } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { isWithin, resolveWorkspacePath, writeWorkspaceFile, renameWorkspaceFile, removeWorkspaceFile, lockWorkspaceFiles, protectWorkspaceRoot } from "@/utils/workspace/files";
 import { listTools, loadTool, validateToolConfig } from "@/utils/plugins/tools";
@@ -41,7 +41,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
           const { name } = canvasSchemas.nodeTools.parse(request.args);
           const permissions = nodeToolPermissionsSchema.parse(conf.get("settings", {}).agentNodeTools ?? {});
           if (!isNodeToolAllowed(name, permissions)) {
-            throw new Error(t`Agent 已禁用节点函数 ${name}，请在顶部节点工具控制中开启后再调用`);
+            throw new Error(t`The Agent has disabled node function ${name}; enable it in the node tool controls at the top before calling it`);
           }
         }
         return sourceCanvas.call(request, signal);
@@ -163,7 +163,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
           ...operations,
           readFile: async path => readDocument(path, await operations.readFile(path)),
         } });
-        return { ...tool, description: `${tool.description}\nHTML、Markdown、JSON、XML、配置和代码文件读取原文；Office、OpenDocument、RTF、EPUB、CSV、PDF 在本地解析为 Markdown。offset/limit 对应读取后的行。扫描 PDF 需要先做 OCR。` };
+        return { ...tool, description: `${tool.description}\nHTML, Markdown, JSON, XML, configuration, and code files are read verbatim; Office, OpenDocument, RTF, EPUB, CSV, and PDF files are parsed locally into Markdown. offset/limit refer to lines after conversion. Scanned PDFs require OCR first.` };
       },
       detectSupportedImageMimeTypeFromFile: path => files.detectImageMimeType(path, true),
     },
@@ -177,10 +177,10 @@ export async function createAgentTools(cwd: string, canvas?: CanvasContext, ques
   const context = createAgentToolContext(cwd, {}, canvas, question);
   function appendTools(definitions: ToolDefinition[], prompt: string, label: string) {
     for (const tool of definitions) {
-      if (!tool.name || typeof tool.execute !== "function") throw new Error(t`${label} 返回了无效的工具`);
+      if (!tool.name || typeof tool.execute !== "function") throw new Error(t`${label} returned an invalid tool`);
       const owner = names.get(tool.name);
       const duplicate = `${tool.name} ("${owner}", "${label}")`;
-      if (owner) throw new Error(t`工具名称重复：${duplicate}`);
+      if (owner) throw new Error(t`Duplicate tool name: ${duplicate}`);
       names.set(tool.name, label);
       tools.push({ ...tool, promptGuidelines: [...(prompt ? [prompt] : []), ...(tool.promptGuidelines ?? [])] });
     }

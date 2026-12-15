@@ -1,10 +1,10 @@
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 import { compressNode } from "./nodeCompression.ts";
 import { compactAnimationData } from "./animationDataCompaction.ts";
 
 const config = createNodeConfig({
   name: "trumanMap",
-  displayName: "白模预演TrumanMap",
+  displayName: "Blockout Previs",
   author: "Toonflow",
   github: "https://github.com/HBAI-Ltd/Toonflow-app",
 }, import.meta.url);

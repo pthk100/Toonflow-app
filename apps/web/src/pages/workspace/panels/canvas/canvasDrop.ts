@@ -1,10 +1,10 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import type { useVueFlow } from "@vue-flow/core";
-import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
+import { uploadNodeFile } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import type { NodeOutput } from "@mymypanda/nodes-scaffold/values";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
-import { getMediaMimeType, mediaMimeTypes } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType, mediaMimeTypes } from "@mymypanda/node-shared/mediaTypes";
 
 const assetDragType = "application/toonflow-asset";
 const fileMimeTypes: Record<string, string> = {
@@ -109,8 +109,8 @@ export async function importCanvasFiles(droppedFiles: File[], position: { x: num
     let copiedPath: string | undefined;
     try {
       const { mimeType, kind, type } = getCanvasFileType(file);
-      if (!kind || !type) throw new Error(`${file.name}：该文件类型暂不支持导入画布`);
-      if (!availableNodes.some(node => node.type === type)) throw new Error(`${file.name}：请先安装并启用对应的基础节点`);
+      if (!kind || !type) throw new Error(`${file.name}: this file type cannot be imported into the canvas yet`);
+      if (!availableNodes.some(node => node.type === type)) throw new Error(`${file.name}: install and enable the corresponding base node first`);
       let output: NodeOutput | undefined;
       let textSnapshot: string | undefined;
       if (kind === "text") {
@@ -132,5 +132,5 @@ export async function importCanvasFiles(droppedFiles: File[], position: { x: num
 }
 
 function showError(error: unknown) {
-  ElMessage.error(axios.isAxiosError<{ message: string }>(error) ? error.response?.data.message || error.message : error instanceof Error ? error.message : "文件导入失败");
+  ElMessage.error(axios.isAxiosError<{ message: string }>(error) ? error.response?.data.message || error.message : error instanceof Error ? error.message : "File import failed");
 }

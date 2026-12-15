@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="exploreProcessDialog"
-    :title="title || '制作过程'"
+    :title="title || 'Creation process'"
     width="min(1440px, 96vw)"
     alignCenter
     appendToBody
@@ -15,7 +15,7 @@
       <div class="processHeader">
         <el-button class="headerButton" text :icon="IconArrowLeft" :disabled="busy" aria-label="返回作品详情" title="返回作品详情" @click="visible = false" />
         <div class="processTitle">
-          <h2 :id="titleId" :title="title || '制作过程'">{{ title || "制作过程" }}</h2>
+          <h2 :id="titleId" :title="title || 'Creation process'">{{ title || "制作过程" }}</h2>
           <span class="readOnlyLabel"><icon-lock :size="12" aria-hidden="true" />只读</span>
         </div>
         <div class="processHeaderActions"><slot name="footer" /></div>
@@ -116,12 +116,12 @@ import { computed, ref, shallowRef, watch } from "vue";
 import { VueFlow, Panel, type Node, type Edge, type VueFlowStore } from "@vue-flow/core";
 import { Background } from "@vue-flow/background";
 import { IconArrowLeft, IconFileText, IconFocusCentered, IconLayersIntersect, IconLock, IconMinus, IconMusic, IconPhoto, IconPlus, IconVideo, IconX } from "@tabler/icons-vue";
-import nodeSkeleton from "@toonflow/nodes-scaffold/nodeSkeleton";
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
-import videoPlayer from "@toonflow/node-video/videoPlayer";
-import markdownPreview from "@toonflow/node-text/markdownPreview";
+import nodeSkeleton from "@mymypanda/nodes-scaffold/nodeSkeleton";
+import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
+import videoPlayer from "@mymypanda/node-video/videoPlayer";
+import markdownPreview from "@mymypanda/node-text/markdownPreview";
 import groupNode from "@/pages/workspace/panels/canvas/components/groupNode.vue";
-import type { ExploreProcess } from "@toonflow/server/channel";
+import type { ExploreProcess } from "@mymypanda/server/channel";
 import "@vue-flow/core/dist/style.css";
 import "@vue-flow/core/dist/theme-default.css";
 

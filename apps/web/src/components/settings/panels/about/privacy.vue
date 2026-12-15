@@ -24,13 +24,13 @@
 
     <section class="settingSection" aria-labelledby="anonymousIdTitle">
       <h3 id="anonymousIdTitle">匿名 ID</h3>
-      <code class="anonymousId">{{ privacySettings.anonymousId || "开启后自动生成" }}</code>
+      <code class="anonymousId">{{ privacySettings.anonymousId || "Auto-generated when enabled" }}</code>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 
 import { privacySettings, settings } from "@/stores/settings";
 

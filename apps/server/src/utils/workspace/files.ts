@@ -1,4 +1,4 @@
-import { constants, copyFile, cp, lstat, mkdir, open, readdir, rename, rm, rmdir, unlink, realpath, writeAtomic } from "@toonflow/file";
+import { constants, copyFile, cp, lstat, mkdir, open, readdir, rename, rm, rmdir, unlink, realpath, writeAtomic } from "@mymypanda/file";
 import { createHmac, randomBytes } from "node:crypto";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import type { Request } from "express";
@@ -31,7 +31,7 @@ export async function copyWorkspaceFile(source: string, target: string) {
     });
   } catch (cause) {
     // ACT: 失败保留已复制内容，不递归回滚删除可能被外部加入文件的目标目录。
-    throw Object.assign(new Error(t`复制未完成，已复制的内容保留在 ${target}。${cause instanceof Error ? translateError(cause) : translateMessage("请检查文件权限后重试")}`, { cause }), { code: "ECOPYINCOMPLETE" });
+    throw Object.assign(new Error(t`Copy did not finish; the copied content was kept at ${target}. ${cause instanceof Error ? translateError(cause) : translateMessage("check file permissions and retry")}`, { cause }), { code: "ECOPYINCOMPLETE" });
   }
 }
 
@@ -51,7 +51,7 @@ export async function renameWorkspaceFile(source: string, target: string) {
   // ACT: 目标完整写入后才移除源文件；移除失败只回滚本次目标。
   try { await unlink(source); }
   catch (err) {
-    await unlink(target).catch(error => console.warn(`重命名回滚失败：${target}`, error));
+    await unlink(target).catch(error => console.warn(`Failed to roll back the rename: ${target}`, error));
     throw err;
   }
 }
@@ -75,8 +75,8 @@ async function hasCanvasFile(path: string, excludedPath?: string): Promise<boole
     const header = buffer.toString("utf8", 0, bytesRead);
     if (!/^\s*\{/.test(header)) return false;
     // ACT: 与前端一致，只快速识别根对象首字段；其他顺序完整解析，避免嵌套标记误判。
-    if (/^\s*\{\s*"toonflowCanvas"\s*:\s*true\s*[,}]/.test(header)) return true;
-    return JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart())?.toonflowCanvas === true;
+    if (/^\s*\{\s*"mymypandaCanvas"\s*:\s*true\s*[,}]/.test(header)) return true;
+    return JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart())?.mymypandaCanvas === true;
   } catch (error) {
     if (error instanceof SyntaxError) return false;
     throw error;

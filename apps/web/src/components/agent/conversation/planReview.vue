@@ -14,7 +14,7 @@
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { IconListCheck } from "@tabler/icons-vue";
-import type { AgentToolCall } from "@toonflow/server/agent/types";
+import type { AgentToolCall } from "@mymypanda/server/agent/types";
 import messageMarkdown from "@/components/messageMarkdown.vue";
 import http from "@/lib/http";
 
@@ -30,7 +30,7 @@ async function answer(decision: "approve" | "reject" | "discuss") {
     emit("answered", props.question.callId);
   } catch (error) {
     submitted.value = false;
-    ElMessage.error(error instanceof Error ? error.message : "请求失败");
+    ElMessage.error(error instanceof Error ? error.message : "Request failed");
   }
 }
 </script>

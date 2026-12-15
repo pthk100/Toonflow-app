@@ -8,7 +8,7 @@
       </span>
     </button>
     <el-dropdown v-if="$slots.actions" class="projectActions" :class="{ actionsVisible: menuVisible || actionsLoading }" trigger="click" placement="bottom-end" :showArrow="false" :disabled="disabled" @visibleChange="menuVisible = $event">
-      <el-button class="projectMenuButton" text :icon="IconDotsVertical" :loading="actionsLoading" :disabled="disabled" aria-label="更多操作" title="更多操作" />
+      <el-button class="projectMenuButton" text :icon="IconDotsVertical" :loading="actionsLoading" :disabled="disabled" aria-label="More actions" title="More actions" />
       <template #dropdown>
         <el-dropdown-menu class="projectActionMenu" :aria-label="project.name">
           <el-dropdown-item :icon="IconFolderOpen" :disabled="disabled" @click="emit('select')">打开</el-dropdown-item>
@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { IconDotsVertical, IconFolderOpen } from "@tabler/icons-vue";
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import type { Project } from "@/stores/workspace";
 import projectCover from "./projectCover.vue";
 
@@ -31,7 +31,7 @@ withDefaults(defineProps<{
   disabled?: boolean;
   actionLabel?: string;
   actionsLoading?: boolean;
-}>(), { actionLabel: "打开项目" });
+}>(), { actionLabel: "Open project" });
 const emit = defineEmits<{ select: [] }>();
 const menuVisible = ref(false);
 </script>

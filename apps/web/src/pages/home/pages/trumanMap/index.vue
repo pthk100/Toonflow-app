@@ -42,7 +42,7 @@
         </button>
         <projectCard v-for="scene in workspaceStore.sceneList" :key="scene.directory" :project="scene" :disabled="!!projectDirectory || picker?.selecting" @select="projectDirectory = scene.directory">
           <template #actions>
-            <el-dropdown-item :icon="IconEdit" @click="renameScene(scene)">重命名</el-dropdown-item>
+            <el-dropdown-item :icon="IconEdit" @click="renameScene(scene)">Rename</el-dropdown-item>
             <el-dropdown-item class="removeAction" :icon="IconTrash" divided title="从列表移除，不删除文件" @click="workspaceStore.removeScene(scene.directory)">移除场景</el-dropdown-item>
           </template>
         </projectCard>
@@ -54,9 +54,9 @@
 </template>
 
 <script setup lang="ts">
-import { markMessages, translate } from "@toonflow/i18n/vue";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import { imageTypes, validatePromptImages } from "@toonflow/node-truman-map/promptImages";
+import { markMessages, translate } from "@mymypanda/i18n/vue";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import { imageTypes, validatePromptImages } from "@mymypanda/node-truman-map/promptImages";
 import axios from "axios";
 import { computed, defineAsyncComponent, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -88,8 +88,8 @@ async function createScene() {
 
 // 只改列表里显示的名称，不改文件夹名。
 async function renameScene(scene: Project) {
-  const result = await ElMessageBox.prompt("请输入名称", "重命名场景", {
-    inputValue: scene.name, confirmButtonText: "保存", cancelButtonText: "取消",
+  const result = await ElMessageBox.prompt("Enter a name", "重命名场景", {
+    inputValue: scene.name, confirmButtonText: "Save", cancelButtonText: "Cancel",
     inputValidator: value => !!value?.trim() || "场景名称不能为空",
   }).catch(() => null);
   if (result) workspaceStore.renameScene(scene.directory, result.value);
@@ -149,11 +149,11 @@ async function generate() {
   generating.value = true;
   try {
     const { empty, directory } = await useWorkspaceFiles(sceneDirectory.value).list();
-    if (!empty) return void ElMessage.warning("该文件夹不为空，请重新选择空文件夹；已有场景请在“我的白模场景”里打开。");
+    if (!empty) return void ElMessage.warning("That folder isn't empty. Choose an empty folder; to open an existing scene use “My blockout scenes”.");
     const seconds = durationOptions.find(option => option.value === duration.value && option.value !== "auto");
-    const description = prompt.value.trim() || "请参考附图搭建白模场景。";
+    const description = prompt.value.trim() || "Please build the white-model scene with reference to the attached image.";
     sceneRequest.value = {
-      prompt: seconds ? `${description}\n\n预演时长：约${seconds.value}秒。` : description,
+      prompt: seconds ? `${description}\n\nPrevis duration: about ${seconds.value} seconds.` : description,
       images: [...images.value],
       model: selectedModel.value, reasoningEffort: reasoningEffort.value, format: aspectRatio.value,
     };

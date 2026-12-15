@@ -1,7 +1,7 @@
 <template>
   <div class="menuPreview" role="img" :aria-label="translate(slideshow.label)">
     <div class="menuPath" aria-hidden="true">
-      <span>图片</span><icon-chevron-right :size="12" /><span>更多</span>
+      <span>图片</span><icon-chevron-right :size="12" /><span>More</span>
       <icon-chevron-right :size="12" /><span>{{ translate(slideshow.group) }}</span>
     </div>
     <div class="toolWorkspace" inert>
@@ -17,10 +17,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import "element-plus/es/components/input-number/style/css";
-import { translate } from "@toonflow/i18n/vue";
-import { imageSequenceTools } from "@toonflow/node-image/imageSequenceTools";
-import imageSequenceOptions from "@toonflow/node-image/imageSequenceOptions";
-import cascadeMenuItems from "@toonflow/node-shared/cascadeMenuItems";
+import { translate } from "@mymypanda/i18n/vue";
+import { imageSequenceTools } from "@mymypanda/node-image/imageSequenceTools";
+import imageSequenceOptions from "@mymypanda/node-image/imageSequenceOptions";
+import cascadeMenuItems from "@mymypanda/node-shared/cascadeMenuItems";
 
 const slideshow = imageSequenceTools.find(tool => tool.id === "image-slideshow")!;
 const still = imageSequenceTools.find(tool => tool.id === "image-to-video")!;

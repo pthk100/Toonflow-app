@@ -32,13 +32,13 @@
           <div class="directoryTitle">
             <div class="titleLine">
               <h2>{{ currentDirectory?.name ?? '全部素材' }}</h2>
-              <el-button v-if="currentDirectory && !canSelect" class="directoryMore" text :icon="IconDots" :aria-label="'更多 ' + currentDirectory.name" title="目录操作" @click="emit('menu', $event, currentDirectory)" />
+              <el-button v-if="currentDirectory && !canSelect" class="directoryMore" text :icon="IconDots" :aria-label="'More ' + currentDirectory.name" title="目录操作" @click="emit('menu', $event, currentDirectory)" />
             </div>
             <p>{{ scopeFiles.length }} 个素材<span v-if="scopeDirectories.length"> · {{ scopeDirectories.length }} 个文件夹</span></p>
           </div>
           <div class="headerActions">
             <el-input v-model="searchQuery" class="searchInput" :prefixIcon="IconSearch" :placeholder="folder === '.' ? '搜索全部素材' : '搜索当前文件夹'" aria-label="搜索素材" clearable @keydown.esc="clearSearch" />
-            <el-button v-if="!canSelect" class="createButton" :icon="IconFolderPlus" :disabled="newFolderParent !== undefined || loading" @click="emit('startFolder')">新建文件夹</el-button>
+            <el-button v-if="!canSelect" class="createButton" :icon="IconFolderPlus" :disabled="newFolderParent !== undefined || loading" @click="emit('startFolder')">New folder</el-button>
             <el-button v-if="!canSelect" class="uploadButton" type="primary" :icon="IconUpload" :loading="uploading" :disabled="newFolderParent !== undefined || loading || selecting" @click="emit('upload')">本地上传</el-button>
           </div>
         </div>
@@ -52,8 +52,8 @@
       <form v-if="newFolderParent !== undefined" class="newFolderRow" @submit.prevent="emit('saveFolder')">
         <icon-folder-plus :size="20" aria-hidden="true" />
         <el-input ref="folderInput" v-model="newFolderName" class="folderNameInput" aria-label="新文件夹名称" :disabled="folderSaving" @keydown.esc.prevent.stop="emit('cancelFolder')" />
-        <el-button type="primary" nativeType="submit" :loading="folderSaving" :disabled="!newFolderName.trim()">创建</el-button>
-        <el-button text :disabled="folderSaving" @click="emit('cancelFolder')">取消</el-button>
+        <el-button type="primary" nativeType="submit" :loading="folderSaving" :disabled="!newFolderName.trim()">Create</el-button>
+        <el-button text :disabled="folderSaving" @click="emit('cancelFolder')">Cancel</el-button>
       </form>
 
       <el-scrollbar v-loading="loading" class="assetScroll" aria-label="素材列表">
@@ -72,9 +72,9 @@
               <span class="assetName" :title="entry.name">{{ entry.name }}</span>
             </component>
             <div class="cardFooter">
-              <span class="assetDetails" :title="entry.path">{{ entry.type === 'directory' ? `${entry.children?.length ?? 0} 个项目` : folder === '.' && entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : typeLabel(entry) }}</span>
+              <span class="assetDetails" :title="entry.path">{{ entry.type === 'directory' ? `${entry.children?.length ?? 0} items` : folder === '.' && entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : typeLabel(entry) }}</span>
               <el-button v-if="canSelect && mediaKind(entry)" class="moreButton" text :icon="IconEye" :disabled="selecting" aria-label="预览" title="预览" @click="emit('preview', entry)" />
-              <el-button v-if="!canSelect" class="moreButton" text :icon="IconDots" :aria-label="'更多 ' + entry.name" title="更多操作" @click="emit('menu', $event, entry)" />
+              <el-button v-if="!canSelect" class="moreButton" text :icon="IconDots" :aria-label="'More ' + entry.name" title="More actions" @click="emit('menu', $event, entry)" />
             </div>
           </article>
         </div>
@@ -89,12 +89,12 @@
 </template>
 
 <script setup lang="ts">
-import { acceptsMediaFile, getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { acceptsMediaFile, getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
 import { computed, nextTick, ref, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import type { InputInstance } from "element-plus";
 import { IconChevronRight, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconLayoutGrid, IconMusic, IconPhoto, IconPlayerPlay, IconSearch, IconUpload, IconVideo } from "@tabler/icons-vue";
-import { mentionAssetType } from "@toonflow/server/agent/mentionSources";
+import { mentionAssetType } from "@mymypanda/server/agent/mentionSources";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import { generalSettings } from "@/stores/settings";
 
@@ -206,7 +206,7 @@ function clearSearch(event: Event) {
 function typeLabel(entry: AssetEntry) {
   if (entry.type === "directory") return translate("文件夹");
   const kind = props.mediaKind(entry);
-  return kind === "image" ? translate("图片") : kind === "video" ? translate("视频") : kind === "audio" ? translate("音频") : entry.name.split(".").length > 1 ? t`${entry.name.split(".").at(-1)?.toLocaleUpperCase()} 文件` : translate("文件");
+  return kind === "image" ? translate("图片") : kind === "video" ? translate("视频") : kind === "audio" ? translate("音频") : entry.name.split(".").length > 1 ? t`${entry.name.split(".").at(-1)?.toLocaleUpperCase()} file` : translate("文件");
 }
 
 watch(() => props.newFolderParent, async parent => {

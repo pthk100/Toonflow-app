@@ -1,6 +1,6 @@
 import { IconLayersIntersect } from "@tabler/icons-vue";
-import { packLocalTensor, unpackLocalTensor, type LocalModelTensor } from "@toonflow/nodes-scaffold/nodeModel";
-import type { MediaTool, MediaToolContext } from "@toonflow/node-shared/mediaTools";
+import { packLocalTensor, unpackLocalTensor, type LocalModelTensor } from "@mymypanda/nodes-scaffold/nodeModel";
+import type { MediaTool, MediaToolContext } from "@mymypanda/node-shared/mediaTools";
 import { readImageBitmap } from "./imageCanvas";
 import { imageTypes } from "./imageSequenceTools";
 

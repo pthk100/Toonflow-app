@@ -7,7 +7,7 @@
             <div class="welcomeHeader">
               <span class="welcomeIcon" aria-hidden="true"><span class="welcomeLogo" :style="{ maskImage: `url(${logoUrl})` }" /></span>
               <div>
-                <p class="welcomeLabel">Hello, I am Toonflow Assistant</p>
+                <p class="welcomeLabel">Hello, I am MyMyPanda Assistant</p>
                 <h3>Start with an idea</h3>
               </div>
             </div>
@@ -90,10 +90,10 @@
 import { computed, nextTick, onUpdated, ref, watch, type ComponentPublicInstance } from "vue";
 import { defaultRangeExtractor, observeElementRect, useVirtualizer } from "@tanstack/vue-virtual";
 import { IconArrowDown, IconArrowFork, IconArrowUpRight, IconAtom, IconCalendarClock, IconChevronDown, IconChevronRight, IconCopy, IconCornerDownRight, IconMovie, IconPencil, IconPhoto, IconTrash, IconUsersGroup, IconVector, IconX } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/mymypanda-logo.png";
-import browserPanel from "@toonflow/tool-browser/panel";
-import { isBrowserTool } from "@toonflow/tool-browser/client";
-import type { AgentToolCall } from "@toonflow/server/agent/types";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
+import browserPanel from "@mymypanda/tool-browser/panel";
+import { isBrowserTool } from "@mymypanda/tool-browser/client";
+import type { AgentToolCall } from "@mymypanda/server/agent/types";
 import chatItem from "@tdesign-vue-next/chat/es/chat-item";
 import chatReasoning from "@tdesign-vue-next/chat/es/chat-reasoning";
 import messageMarkdown from "@/components/messageMarkdown.vue";

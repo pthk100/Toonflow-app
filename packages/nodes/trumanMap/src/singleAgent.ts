@@ -1,4 +1,4 @@
-import type { NodeAiTool } from "@toonflow/nodes-scaffold/runtime";
+import type { NodeAiTool } from "@mymypanda/nodes-scaffold/runtime";
 
 export type AgentContent = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 export type AgentToolResult = { content: AgentContent[]; details: unknown };

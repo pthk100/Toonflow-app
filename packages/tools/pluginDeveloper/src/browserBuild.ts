@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { createRequire, isBuiltin } from "node:module";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readFile, readFileSync, realpath, realpathSync, statSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { readFile, readFileSync, realpath, realpathSync, statSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { babelParse, compileScript, compileStyle, compileTemplate, parse, registerTS } from "vue/compiler-sfc";
 import pxtorem from "postcss-pxtorem";
 import type { Loader } from "bun";
@@ -95,13 +95,13 @@ export async function buildBrowser(root: string, sdkModules: string, manifest: P
   }
   const packageName = (source: string) => source.startsWith("@") ? source.split("/").slice(0, 2).join("/") : source.split("/")[0]!;
   const supportedPackages = new Set([
-    "@toonflow/nodes-scaffold", "@toonflow/tools-scaffold", "@toonflow/node-shared", "@toonflow/asr", "@toonflow/ffmpeg", "@toonflow/file", "@toonflow/plugin-server",
+    "@mymypanda/nodes-scaffold", "@mymypanda/tools-scaffold", "@mymypanda/node-shared", "@mymypanda/asr", "@mymypanda/ffmpeg", "@mymypanda/file", "@mymypanda/plugin-server",
     "@tabler/icons-vue", "@form-create/element-ui", "vue-draggable-plus", "x-sender", "eventsource-parser", "zod",
     ...Object.keys(registry.node).map(packageName), ...Object.keys(registry.tool).map(packageName),
   ]);
   const styles = new Map<string, string>();
   const failures: Error[] = [];
-  const entryId = "toonflow:browserEntry";
+  const entryId = "mymypanda:browserEntry";
 
   function missingDependency(source: string) {
     return Object.assign(new Error(`SDK_DEPENDENCY_MISSING: 内置 SDK 未包含依赖：${source}`), { code: "SDK_DEPENDENCY_MISSING" });

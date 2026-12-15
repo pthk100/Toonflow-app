@@ -1,5 +1,5 @@
 import { z } from "zod";
-export type { CanvasToolCall, CanvasInfo, CanvasContext } from "@toonflow/tools-scaffold/runtime";
+export type { CanvasToolCall, CanvasInfo, CanvasContext } from "@mymypanda/tools-scaffold/runtime";
 
 const additionalNodeToolNames = z.array(z.string().regex(/^[a-z][a-zA-Z0-9]{0,63}$/, "名称需以小写字母开头，只能包含字母和数字，最多 64 个字符")).max(100, "每类最多追加 100 个工具名称").default([]);
 export const nodeToolPermissionsSchema = z.strictObject({
@@ -21,7 +21,7 @@ export function isNodeToolAllowed(name: string, permissions: NodeToolPermissions
 
 const nodeId = z.string().min(1).max(256);
 const position = z.strictObject({ x: z.number().finite(), y: z.number().finite() });
-const canvasId = nodeId.optional().describe("目标画布的工作区相对路径，例如画布1.json。指定后操作该画布，不切换界面；省略时使用本轮绑定的画布。");
+const canvasId = nodeId.optional().describe("Workspace-relative path of the target canvas, e.g. Canvas 1.json. When set, operates that canvas without switching the UI; when omitted, the canvas bound to this turn is used.");
 const cursor = z.string().min(1).max(4096).optional()
   .describe("首次查询请省略 cursor。续页时保持其他参数不变，将上一次返回的 nextCursor 原样传入 cursor。");
 const nodeIds = z.array(nodeId).min(1).max(20);

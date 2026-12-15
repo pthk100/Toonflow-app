@@ -1,6 +1,6 @@
 import { $ } from "bun";
-import { chmod, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeAtomic } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { chmod, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeAtomic } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { dirname, join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
 import prepareRuntime from "./prepareRuntime";

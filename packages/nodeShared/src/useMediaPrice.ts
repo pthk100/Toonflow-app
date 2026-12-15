@@ -1,6 +1,6 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { getQuoteTotal } from "@toonflow/providers";
-import { getMediaPriceKey, subscribeNodeModels, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
+import { getQuoteTotal } from "@mymypanda/providers";
+import { getMediaPriceKey, isAicsMediaRequest, subscribeNodeModels, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
 
 type MediaPriceState = { supported: boolean; loading: boolean; price: NodeMediaPrice | null; error: string };
 type MediaPriceInput = Omit<NodeMediaPriceRequest, "directory" | "mediaType">;
@@ -13,11 +13,16 @@ export function sumMediaPrices(prices: readonly (NodeMediaPrice | null)[]): Node
   if (!totals.length || totals.some(total => total === undefined)) return null;
   const digits = Math.max(...totals.map(total => String(total).split(".")[1]?.length ?? 0));
   const totalAmount = Number(totals.reduce((sum, total) => sum! + total!, 0)!.toFixed(digits));
+  const quotes = prices.flatMap(price => price?.studio?.quotes ?? []);
+  const credits = prices.some(price => price?.credits !== undefined)
+    ? prices.reduce((sum, price) => sum + (price?.credits ?? 0), 0) : undefined;
   // ACT: 合计沿用第一项的币种和前缀写法，只替换金额；各项明细放进提示。
   return {
     price: prices[0]!.price.replace(/\d[\d,]*(?:\.\d+)?/, String(totalAmount)),
     tips: prices.map((price, index) => `任务 ${index + 1}：${price!.price}`).join("\n"),
     totalAmount,
+    ...(credits === undefined ? {} : { credits }),
+    ...(quotes.length ? { studio: { quotes } } : {}),
   };
 }
 
@@ -72,6 +77,9 @@ export function useMediaPrice(
 
   async function getQuote(request: NodeMediaPriceRequest, signal: AbortSignal) {
     signal.throwIfAborted();
+    // A studio approval is single-use, so every confirmation needs a new quote
+    // and a fresh one-time token.
+    if (isAicsMediaRequest(request)) return ai.getMediaPrice(request, signal, true);
     const input = getInputs()[0];
     if (input?.providerId === request.providerId && input.modelId === request.modelId && !isSupported()) return null;
     if (current?.keys.length === 1 && current.keys[0] === getMediaPriceKey(request)) {

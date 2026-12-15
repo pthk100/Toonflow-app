@@ -1,9 +1,9 @@
 <template>
-  <el-card class="balanceCard toonflowBalance" shadow="never" :bodyStyle="{ padding: '0' }">
+  <el-card class="balanceCard mymypandaBalance" shadow="never" :bodyStyle="{ padding: '0' }">
     <el-popover v-model:visible="balanceVisible" trigger="click" placement="bottom-end" :width="360" :popperStyle="{ maxWidth: 'calc(100vw - 32px)' }" :showArrow="false" @show="refreshPreview">
       <template #reference>
-        <el-button class="balanceTrigger" text :aria-busy="loading" :aria-expanded="balanceVisible" :title="error || '账户余额'" aria-label="账号与余额">
-          <span class="balanceRow"><span class="providerLabel">Toonflow</span><span class="balanceAmount">{{ balanceText }}</span></span>
+        <el-button class="balanceTrigger" text :aria-busy="loading" :aria-expanded="balanceVisible" :title="error || 'Account balance'" aria-label="账号与余额">
+          <span class="balanceRow"><span class="providerLabel">MyMyPanda</span><span class="balanceAmount">{{ balanceText }}</span></span>
           <span v-if="preview && preview.bonusBalance > 0" class="bonusRow"><span>可用赠送金</span><span>{{ formatMoney(preview.bonusBalance) }}</span></span>
         </el-button>
       </template>
@@ -32,8 +32,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { IconCreditCard, IconRefresh } from "@tabler/icons-vue";
-import { locale, translate } from "@toonflow/i18n/vue";
-import type { PreviewData } from "@toonflow/server/channel";
+import { locale, translate } from "@mymypanda/i18n/vue";
+import type { PreviewData } from "@mymypanda/server/channel";
 import http from "@/lib/http";
 import { providerBalances, refreshProviderBalance } from "@/lib/providerBilling";
 import { settings } from "@/stores/settings";
@@ -56,7 +56,7 @@ const balanceText = computed(() => {
   const balance = sharedBalance.value?.balance;
   if (!balance) return formatMoney(preview.value?.totalPoints);
   const amount = Math.min(balance.balance, balance.keyBalance ?? Infinity);
-  return ["元", "CNY", "人民币", "¥", "￥"].includes(balance.unit.trim()) ? formatMoney(amount) : `${numberFormat.value.format(amount)} ${balance.unit}`;
+  return ["CNY", "CNY", "Chinese Yuan", "¥", "￥"].includes(balance.unit.trim()) ? formatMoney(amount) : `${numberFormat.value.format(amount)} ${balance.unit}`;
 });
 let controller: AbortController | undefined;
 
@@ -87,7 +87,7 @@ async function refreshPreview() {
 
 function refreshBalance() {
   void refreshPreview();
-  void refreshProviderBalance("toonflow");
+  void refreshProviderBalance("Toonflow");
 }
 
 function openRecharge() {
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-.toonflowBalance {
+.mymypandaBalance {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 

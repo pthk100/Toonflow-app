@@ -49,7 +49,7 @@
           </template>
         </el-table-column>
         <el-table-column label="详情" width="65" align="right">
-          <template #default="{ row }"><el-button link type="primary" :aria-label="`查看任务 ${row.taskId} 的详情`" @click="openDetails(row as TaskRecord)">查看</el-button></template>
+          <template #default="{ row }"><el-button link type="primary" :aria-label="`View details for task ${row.taskId}`" @click="openDetails(row as TaskRecord)">查看</el-button></template>
         </el-table-column>
       </el-table>
     </div>
@@ -77,7 +77,7 @@
           <div class="fullWidth"><dt>任务 ID</dt><dd>{{ selectedRecord.taskId }}</dd></div>
           <div v-if="selectedRecord.keyName"><dt>凭证名称</dt><dd>{{ selectedRecord.keyName }}</dd></div>
           <div><dt>消费金额</dt><dd>{{ formatAmount(selectedRecord.amount) }}</dd></div>
-          <div><dt>耗时</dt><dd>{{ selectedRecord.duration === null ? "" : `${numberFormat.format(selectedRecord.duration)} 秒` }}</dd></div>
+          <div><dt>耗时</dt><dd>{{ selectedRecord.duration === null ? "" : `${numberFormat.format(selectedRecord.duration)} seconds` }}</dd></div>
           <div><dt>创建时间</dt><dd>{{ formatTime(selectedRecord.createdAt) }}</dd></div>
           <div><dt>完成时间</dt><dd>{{ formatTime(selectedRecord.completedAt) }}</dd></div>
           <div v-if="selectedRecord.errorReason" class="fullWidth failureReason"><dt>失败原因</dt><dd>{{ selectedRecord.errorReason }}</dd></div>
@@ -117,10 +117,10 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconChartBar, IconExternalLink, IconSearch } from "@tabler/icons-vue";
-import { modelIcon } from "@toonflow/model-icons";
-import type { PointsConsumption, TaskRecord, TaskRecordsPage } from "@toonflow/server/channel";
+import { modelIcon } from "@mymypanda/model-icons";
+import type { PointsConsumption, TaskRecord, TaskRecordsPage } from "@mymypanda/server/channel";
 import http from "@/lib/http";
 
 const props = defineProps<{ visible: boolean; token: string }>();
@@ -165,7 +165,7 @@ let recordsRequest: AbortController | undefined;
 let consumptionRequest: AbortController | undefined;
 
 function statusLabel(status: number) {
-  return ({ [-1]: translate("失败"), 1: translate("进行中"), 2: translate("已完成") } as Record<number, string>)[status] ?? t`状态 ${status}`;
+  return ({ [-1]: translate("失败"), 1: translate("进行中"), 2: translate("已完成") } as Record<number, string>)[status] ?? t`Status ${status}`;
 }
 
 function statusType(status: number) {

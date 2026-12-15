@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { DEFAULT_MAX_BYTES, formatSize, type ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { connectMcpServer, getMcpError, mcpServerSchema } from "@toonflow/mcp/client";
-import type { McpServerConfig, SavedMcpServer } from "@toonflow/mcp/client";
+import { connectMcpServer, getMcpError, mcpServerSchema } from "@mymypanda/mcp/client";
+import type { McpServerConfig, SavedMcpServer } from "@mymypanda/mcp/client";
 import conf from "@/utils/conf";
 import { getRuntimePlatform } from "@/lib/platform";
 import { removeMcpBundle } from "@/utils/mcp/dxt";
@@ -91,15 +91,15 @@ export function importMcpServers(source: string) {
   if (!entries.length || entries.length > 128) return invalid("一次可导入 1 至 128 个 MCP 服务");
   const fields = new Set(["id", "name", "type", "transport", "enabled", "disabled", "command", "args", "env", "cwd", "url", "headers"]);
   const servers = entries.map(([key, value], index) => {
-    const label = t`第 ${index + 1} 个 MCP 配置`;
-    if (!isRecord(value)) return invalid(t`${label}必须是 JSON 对象`);
-    if (Object.keys(value).some(field => !fields.has(field))) return invalid(t`${label}包含不支持的字段，请保留名称、连接方式和连接参数`);
+    const label = t`MCP configuration ${index + 1}`;
+    if (!isRecord(value)) return invalid(t`${label} must be a JSON object`);
+    if (Object.keys(value).some(field => !fields.has(field))) return invalid(t`${label} contains unsupported fields; keep the name, connection method and connection parameters`);
     const normalizeTransport = (transport: unknown) => transport === "streamable-http" ? "http" : transport;
     if (value.type !== undefined && value.transport !== undefined && normalizeTransport(value.type) !== normalizeTransport(value.transport)) {
-      return invalid(t`${label}的 type 与 transport 不一致`);
+      return invalid(t`The type of ${label} does not match its transport`);
     }
-    if (value.disabled !== undefined && typeof value.disabled !== "boolean") return invalid(t`${label}的 disabled 必须是布尔值`);
-    if (value.enabled !== undefined && value.disabled !== undefined && value.enabled === value.disabled) return invalid(t`${label}的 enabled 与 disabled 冲突`);
+    if (value.disabled !== undefined && typeof value.disabled !== "boolean") return invalid(t`The disabled field of ${label} must be a boolean`);
+    if (value.enabled !== undefined && value.disabled !== undefined && value.enabled === value.disabled) return invalid(t`In ${label}, enabled conflicts with disabled`);
     const { id: _id, type: _type, disabled, ...config } = value;
     const result = mcpServerSchema.safeParse({
       ...config,
@@ -109,7 +109,7 @@ export function importMcpServers(source: string) {
     });
     if (!result.success) {
       const field = result.error.issues[0]?.path.join(".") || translateMessage("配置");
-      return invalid(t`${label}的 ${field} 格式无效，请检查必填项和字段类型`);
+      return invalid(t`${label} has an invalid ${field}; check the required fields and field types`);
     }
     return result.data;
   });
@@ -209,7 +209,7 @@ function limitResultText(parts: ResultContent[]) {
     remaining = 0;
     return text ? [{ type: "text", text }] : [];
   });
-  if (omitted) content.push({ type: "text", text: `[MCP 结果超过 ${formatSize(DEFAULT_MAX_BYTES)}，已截断 ${formatSize(omitted)}；请缩小查询范围或分页获取]` });
+  if (omitted) content.push({ type: "text", text: `[MCP result exceeded ${formatSize(DEFAULT_MAX_BYTES)}; truncated ${formatSize(omitted)}. Narrow the query or paginate the results]` });
   return content;
 }
 
@@ -229,8 +229,8 @@ export async function createMcpAgentTools(): Promise<ToolDefinition[]> {
         async execute(_id, args, signal) {
           signal?.throwIfAborted();
           const current = conf.get("mcpServers", []).find(item => item.id === server.id);
-          if (!current?.enabled) throw new Error(`MCP ${server.name} 已停用或删除`);
-          if (JSON.stringify(current) !== JSON.stringify(server)) throw new Error(`MCP ${server.name} 配置已修改，请重新发送消息以加载工具`);
+          if (!current?.enabled) throw new Error(`MCP ${server.name} has been disabled or deleted`);
+          if (JSON.stringify(current) !== JSON.stringify(server)) throw new Error(`The MCP ${server.name} configuration changed; send the message again to load the tools`);
           const active = await getConnection(current);
           const result = await active.client.callTool({ name: definition.name, arguments: args as Record<string, unknown> }, { signal, timeout: 30 * 60_000 });
           const content = limitResultText(result.content.map(part => {
@@ -239,7 +239,7 @@ export async function createMcpAgentTools(): Promise<ToolDefinition[]> {
             return { type: "text" as const, text: JSON.stringify(part) };
           }));
           // ACT: Pi 只把抛出的错误记为工具失败；MCP isError 不能作为普通成功结果返回。
-          if (result.isError) throw new Error(content.filter(part => part.type === "text").map(part => part.text).join("\n") || `MCP ${server.name} 工具执行失败`);
+          if (result.isError) throw new Error(content.filter(part => part.type === "text").map(part => part.text).join("\n") || `MCP ${server.name} tool execution failed`);
           if (!content.length && result.structuredContent !== undefined) content.push(...limitResultText([{ type: "text", text: JSON.stringify(result.structuredContent) }]));
           return { content, details: { serverId: server.id, toolName: definition.name, structuredContent: result.structuredContent } };
         },
@@ -249,8 +249,8 @@ export async function createMcpAgentTools(): Promise<ToolDefinition[]> {
       serverStates.set(server.id, { status: "error", loadError });
       // ACT: 单个外部服务离线时保留其他工具，并向 Agent 明确提供故障原因。
       return [{
-        name: toolName(server.id, "connectionError"), label: `${server.name} · 连接失败`,
-        description: `MCP ${server.name} 当前无法连接：${loadError}。请告知用户在设置的插件市场中检查此 MCP。`,
+        name: toolName(server.id, "connectionError"), label: `${server.name} · Connection failed`,
+        description: `MCP ${server.name} cannot connect right now: ${loadError}. Tell the user to check this MCP in the plugin marketplace in settings.`,
         parameters: { type: "object", properties: {}, additionalProperties: false },
         async execute() { throw new Error(`MCP ${server.name}：${loadError}`); },
       } satisfies ToolDefinition];

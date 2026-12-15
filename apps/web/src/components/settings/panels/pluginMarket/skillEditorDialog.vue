@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="`编辑技能 · ${skill.displayName}`" width="min(1080px, calc(100vw - 32px))" alignCenter appendToBody :beforeClose="close" @closed="emit('closed')">
+  <el-dialog v-model="visible" :title="`Edit skill · ${skill.displayName}`" width="min(1080px, calc(100vw - 32px))" alignCenter appendToBody :beforeClose="close" @closed="emit('closed')">
     <div class="skillEditor" :aria-busy="filesLoading || fileLoading">
       <el-alert v-if="filesError" :title="filesError" type="error" :closable="false" showIcon />
       <template v-else>
@@ -12,7 +12,7 @@
             :loading="creating"
             :disabled="saving || moving"
             @click="createFile">
-            新建文件
+            New file
           </el-button>
           <el-tree
             :key="treeVersion"
@@ -52,7 +52,7 @@
               :rows="20"
               resize="none"
               :disabled="saving"
-              :aria-label="`${selectedPath} 源码`"
+              :aria-label="`${selectedPath} source code`"
               :spellcheck="false" />
           </template>
         </div>
@@ -60,7 +60,7 @@
     </div>
     <template #footer>
       <el-button :disabled="saving || moving || confirming" @click="close()">关闭</el-button>
-      <el-button type="primary" :loading="saving" :disabled="fileLoading || !!fileError || draft === original || confirming" @click="save">保存</el-button>
+      <el-button type="primary" :loading="saving" :disabled="fileLoading || !!fileError || draft === original || confirming" @click="save">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -70,7 +70,7 @@ import axios from "axios";
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { IconChevronRight, IconFile, IconFilePlus, IconFolder, IconFolderOpen } from "@tabler/icons-vue";
-import markdownExtension, { type MarkdownEditorContext } from "@toonflow/ext-md";
+import markdownExtension, { type MarkdownEditorContext } from "@mymypanda/ext-md";
 import { writeClipboardText } from "@/lib/clipboard";
 import type { Plugin } from "./types";
 
@@ -100,7 +100,7 @@ const moving = ref(false);
 const confirming = ref(false);
 const drafts = new Map<string, string>();
 const dirtyPaths = ref(new Set<string>());
-const headers = { "x-toonflow-workspace": "1" };
+const headers = { "x-mymypanda-workspace": "1" };
 let controller = new AbortController();
 
 const markdownEditor = defineAsyncComponent(markdownExtension.load);
@@ -273,12 +273,12 @@ async function createFile() {
   const directory = selectedPath.value.includes("/") ? selectedPath.value.slice(0, selectedPath.value.lastIndexOf("/")) : "";
   let fileName: string;
   try {
-    const { value } = await ElMessageBox.prompt(directory ? `新文件将创建在“${directory}”目录` : "新文件将创建在技能根目录", "新建文件", {
+    const { value } = await ElMessageBox.prompt(directory ? `New files will be created in the “${directory}” directory` : "新文件将创建在技能根目录", "New file", {
       inputPattern: /^[^\\/]+$/,
       inputValidator: value => !!value?.trim() || "请输入文件名称",
-      inputErrorMessage: "名称不能包含斜杠",
-      confirmButtonText: "创建",
-      cancelButtonText: "取消",
+      inputErrorMessage: "The name cannot contain slashes",
+      confirmButtonText: "Create",
+      cancelButtonText: "Cancel",
     });
     fileName = value.trim();
   } catch { return; }
@@ -286,7 +286,7 @@ async function createFile() {
   creating.value = true;
   try {
     const { data } = await axios.post("/api/skills/create", { name: skill.name, path }, { headers });
-    if (data.code !== 200) throw new Error(data.message || "创建文件失败");
+    if (data.code !== 200) throw new Error(data.message || "Could not create the file");
     await loadFiles();
     await selectFile(path);
   } catch (error) {

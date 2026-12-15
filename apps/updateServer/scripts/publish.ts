@@ -1,5 +1,5 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { dirname, join, resolve } from "node:path";
 
 const args = process.argv.slice(2);

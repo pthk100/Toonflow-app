@@ -1,13 +1,13 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, extname, join } from "node:path";
-import { createReadStream, lstat, mkdir, open, rename, unlink } from "@toonflow/file";
+import { createReadStream, lstat, mkdir, open, rename, unlink } from "@mymypanda/file";
 import { t, translateMessage } from "@/lib/i18n";
 import { getRuntimePlatform } from "@/lib/platform";
 import conf from "@/utils/conf";
 import { modelAssets, type ModelAsset } from "@/utils/localModel/catalog";
 import type { LocalModelItem, LocalModelsStatus } from "@/types/localModels";
-import { localModelId, localModelOwnerSchema } from "@toonflow/plugin-server/localModels";
+import { localModelId, localModelOwnerSchema } from "@mymypanda/plugin-server/localModels";
 import { getPluginModelOwner, listPluginModelOwners } from "@/utils/localModel/pluginCatalog";
 import { applyPluginModelChanges, readPluginModelChanges } from "@/utils/localModel/pluginChanges";
 import { streamPublicFile } from "@/utils/workspace/download";
@@ -53,7 +53,7 @@ const verification = new Map<string, { fingerprint: string; matches: Promise<boo
 async function ensureDirectory(path = directory) {
   await mkdir(path, { recursive: true });
   if (!(await lstat(path)).isDirectory()) {
-    throw Object.assign(new Error(t`安装目录必须是普通文件夹：${path}`), { status: 403 });
+    throw Object.assign(new Error(t`The install directory must be a regular folder: ${path}`), { status: 403 });
   }
 }
 
@@ -212,7 +212,7 @@ async function* downloadFile(asset: ModelAsset, sourceId: string) {
 export async function installModel(id: string | undefined, input: string | AsyncIterable<Uint8Array>, contentLength?: number) {
   const asset = await findAsset(id ?? runtimeAsset.id);
   if (!asset) throw Object.assign(new Error("未知的本地模型"), { status: 400 });
-  if (!asset.fileName) throw Object.assign(new Error(t`暂不支持自动下载 ${target} 版本`), { status: 400 });
+  if (!asset.fileName) throw Object.assign(new Error(t`Automatic download of the ${target} version is not supported yet`), { status: 400 });
   if (installing.has(asset.id)) throw Object.assign(new Error("正在安装此文件，请稍后再试"), { status: 409 });
   const mismatch = () => Object.assign(new Error(asset === runtimeAsset ? "运行库校验失败，请使用当前平台和版本的文件" : "模型校验失败，请使用对应版本的文件"), { status: 422 });
   if (contentLength !== undefined && contentLength !== asset.size) throw mismatch();

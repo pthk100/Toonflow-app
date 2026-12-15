@@ -1,6 +1,7 @@
 import { createApp, h, nextTick, ref, type App } from "vue";
+import { migrateBrandStorage } from "@/lib/brandStorage";
 import { ElButton, ElResult } from "element-plus";
-import { isRtlLocale } from "@toonflow/i18n";
+import { isRtlLocale } from "@mymypanda/i18n";
 import "@/assets/main.scss";
 import "element-plus/es/components/message-box/style/css";
 import "element-plus/es/components/button/style/css";
@@ -12,8 +13,9 @@ import { createCreationApp } from "@/bootstrap/creation";
 import { actualPlatform } from "@/lib/platform";
 import { getMissingBrowserFeatures } from "@/lib/browserCapabilities";
 import { publicWeb } from "@/stores/multiTenant";
-import { detectLocale, locale, setLocale, translate } from "@toonflow/i18n/vue";
+import { detectLocale, locale, setLocale, translate } from "@mymypanda/i18n/vue";
 
+migrateBrandStorage();
 setLocale(detectLocale(navigator.languages));
 document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.lang = locale.value;
@@ -28,10 +30,10 @@ async function notifyDesktopReady(failed = false) {
   if (!actualPlatform.isDesktop || publicWeb.value) return;
   const response = await fetch("/api/desktop/ready", {
     method: "POST",
-    headers: { "x-toonflow-desktop": "1", "Content-Type": "application/json", "Accept-Language": locale.value },
+    headers: { "x-mymypanda-desktop": "1", "Content-Type": "application/json", "Accept-Language": locale.value },
     body: JSON.stringify({ failed }),
   });
-  if (!response.ok) throw new Error((await response.json()).message || `通知桌面就绪失败（${response.status}）`);
+  if (!response.ok) throw new Error((await response.json()).message || `Failed to notify the desktop that the app is ready (${response.status})`);
 }
 
 // ACT: 已安装客户端的自动更新不经过 NSIS；启动时阻止缺少所需 API 的旧 WebView2 进入业务页面。
@@ -52,7 +54,7 @@ async function initialize() {
 }
 
 void initialize().catch(async (error) => {
-  console.error("页面初始化失败：", error);
+  console.error("Page initialization failed:", error);
   if (isMounted) app?.unmount();
   const disconnecting = ref(false);
   const recoveryError = ref("");
@@ -61,9 +63,9 @@ void initialize().catch(async (error) => {
     disconnecting.value = true;
     recoveryError.value = "";
     try {
-      const response = await fetch("/api/connection/disconnect", { method: "POST", headers: { "x-toonflow-workspace": "1" } });
+      const response = await fetch("/api/connection/disconnect", { method: "POST", headers: { "x-mymypanda-workspace": "1" } });
       if (!response.ok) throw new Error((await response.json()).message || "切回本机失败，请重试");
-      if ((await response.json()).restart === "mobile") window.location.href = "toonflow://restart";
+      if ((await response.json()).restart === "mobile") window.location.href = "mymypanda://restart";
     } catch (cause) {
       recoveryError.value = cause instanceof Error ? cause.message : "切回本机失败，请重试";
       disconnecting.value = false;
@@ -88,5 +90,5 @@ void initialize().catch(async (error) => {
   }).mount("#app");
   await nextTick();
   // ACT: 错误页也要结束启动动画，但不能消费尚未注册监听的安装请求。
-  await notifyDesktopReady(true).catch((error) => console.error("显示启动错误页失败：", error));
+  await notifyDesktopReady(true).catch((error) => console.error("Failed to show startup error page:", error));
 });

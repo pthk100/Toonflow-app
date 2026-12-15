@@ -1,5 +1,5 @@
-import { modelProviderSchema, modelProvidersSchema } from "@toonflow/multi-tenant-models/config";
-import type { ManagedModelProvider, ModelProvider } from "@toonflow/multi-tenant-models/config";
+import { modelProviderSchema, modelProvidersSchema } from "@mymypanda/multi-tenant-models/config";
+import type { ManagedModelProvider, ModelProvider } from "@mymypanda/multi-tenant-models/config";
 import conf from "@/utils/conf";
 import { getConfiguredProviders, providerSchema } from "@/utils/ai/provider";
 import { getMediaProvider, listMediaProviders, mediaModelsSchema, replaceMediaProviderModels, validateMediaProviderSource, validateTextProviderSource } from "@/utils/media/provider";

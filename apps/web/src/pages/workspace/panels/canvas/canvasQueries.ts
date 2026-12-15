@@ -1,5 +1,5 @@
-import { canvasSchemas, isNodeToolAllowed, type CanvasToolCall, type NodeToolPermissions } from "@toonflow/tool-canvas/runtime";
-import type { NodeToolsContext } from "@toonflow/tools-scaffold/runtime";
+import { canvasSchemas, isNodeToolAllowed, type CanvasToolCall, type NodeToolPermissions } from "@mymypanda/tool-canvas/runtime";
+import type { NodeToolsContext } from "@mymypanda/tools-scaffold/runtime";
 
 type CanvasNode = { id: string; type?: string; label?: unknown; position: { x: number; y: number }; selected?: boolean; data: Record<string, unknown> };
 type CanvasEdge = { id: string; source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null };
@@ -147,7 +147,7 @@ export function createCanvasQueries(source: {
   const sessionId = crypto.randomUUID();
   function findNode(id: string) {
     const node = source.findNode(id);
-    if (!node) throw new Error(`节点不存在：${id}`);
+    if (!node) throw new Error(`Node does not exist: ${id}`);
     return node;
   }
 
@@ -255,7 +255,7 @@ export function createCanvasQueries(source: {
             path = args.path;
             projected = fields;
             for (const part of path) {
-              if (!projected || typeof projected !== "object" || !Object.hasOwn(projected, part)) throw new Error(`节点 ${node.id} 不存在路径 ${path.join(".")}`);
+              if (!projected || typeof projected !== "object" || !Object.hasOwn(projected, part)) throw new Error(`Node ${node.id} has no path ${path.join(".")}`);
               projected = Reflect.get(projected, part);
             }
             if (args.textOffset > 0 && typeof projected !== "string") throw new Error("textOffset 仅用于字符串路径");

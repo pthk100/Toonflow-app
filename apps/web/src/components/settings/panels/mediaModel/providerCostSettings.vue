@@ -7,8 +7,8 @@
       <el-alert v-if="saveError" :title="saveError" type="error" :closable="false" showIcon />
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" nativeType="submit" :form="formId" :disabled="!changed || showError" :loading="saving">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" nativeType="submit" :form="formId" :disabled="!changed || showError" :loading="saving">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -18,12 +18,12 @@ import { computed, ref, useId } from "vue";
 import axios from "axios";
 import { ElAlert, ElButton, ElDialog, ElForm, ElMessage } from "element-plus";
 import { IconBell } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { getMediaCostReminder, saveMediaCostReminder } from "@/stores/settings";
 import providerCostFields from "./providerCostFields.vue";
 
 const props = defineProps<{ providerId: string; providerLabel: string }>();
-const dialogTitle = computed(() => t`${props.providerLabel} 费用提醒`);
+const dialogTitle = computed(() => t`Cost warning for ${props.providerLabel}`);
 const saved = computed(() => getMediaCostReminder(props.providerId));
 const formId = useId();
 const visible = ref(false);

@@ -1,27 +1,29 @@
 <template>
-  <el-dialog v-model="visible" :title="`${providerLabel} 费用提醒`" class="generationCostDialog" width="min(400px, calc(100vw - 32px))"
+  <el-dialog v-model="visible" :title="approvalRequired ? 'AICS Studio render approval' : `${providerLabel} cost alert`" class="generationCostDialog" width="min(400px, calc(100vw - 32px))"
     alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!editingAmount" :showClose="!savingAmount"
     @opened="!editingAmount && cancelButton?.ref?.focus()">
     <div class="costBody">
       <div class="costSummary">
         <div class="costLabel">
           <icon-alert-triangle :size="17" aria-hidden="true" />
-          <span v-if="mediaType === 'image'">本次图片生成预计费用</span>
+          <span v-if="approvalRequired">本次工作室渲染费用</span>
+          <span v-else-if="mediaType === 'image'">本次图片生成预计费用</span>
           <span v-else-if="mediaType === 'audio'">本次音频生成预计费用</span>
           <span v-else>本次视频生成预计费用</span>
         </div>
-        <strong class="costValue" dir="auto">{{ estimatedPrice }}</strong>
+        <strong class="costValue" dir="auto">{{ credits ? `${credits} credits · ` : "" }}{{ estimatedPrice }}</strong>
       </div>
-      <p v-if="skipReminder" class="reminderNote">可在此供应商的配置中重新开启提醒。</p>
+      <p v-if="approvalRequired" class="reminderNote">确认后会在工作室创建一次性授权并预占额度；未确认不会发起渲染。</p>
+      <p v-else-if="skipReminder" class="reminderNote">可在此供应商的配置中重新开启提醒。</p>
       <form v-else-if="editingAmount" class="reminderRow amountEditor" aria-label="修改提醒值" novalidate @submit.prevent="saveEdit" @keydown.esc.stop.prevent="closeEditor">
         <label :for="amountId">提醒值</label>
         <el-input :id="amountId" ref="amountInput" v-model="amountText" class="reminderInput" type="number" min="0" step="any" inputmode="decimal" size="small"
           :disabled="savingAmount" :aria-invalid="!validAmount" :aria-describedby="!validAmount || saveFailed ? errorId : undefined" @input="saveFailed = false" />
-        <el-button link type="primary" nativeType="submit" :disabled="!validAmount" :loading="savingAmount">确定</el-button>
-        <el-button link :disabled="savingAmount" @click="closeEditor">取消</el-button>
+        <el-button link type="primary" nativeType="submit" :disabled="!validAmount" :loading="savingAmount">OK</el-button>
+        <el-button link :disabled="savingAmount" @click="closeEditor">Cancel</el-button>
       </form>
       <div v-else class="reminderRow">
-        <span>{{ `单次报价超过 ${currentAmount} 时提醒` }}</span>
+        <span>{{ `Warn when a single quote exceeds ${currentAmount}` }}</span>
         <el-button ref="editButton" link type="primary" aria-label="修改提醒值" @click="editAmount">编辑</el-button>
       </div>
       <p v-if="editingAmount && !validAmount" :id="errorId" class="amountError" role="alert">请输入大于或等于 0 的数值。</p>
@@ -29,10 +31,10 @@
     </div>
     <template #footer>
       <div class="costActions">
-        <el-checkbox v-model="skipReminder" :disabled="editingAmount">不再提醒此供应商</el-checkbox>
+        <el-checkbox v-if="!approvalRequired" v-model="skipReminder" :disabled="editingAmount">不再提醒此供应商</el-checkbox>
         <div class="actionButtons">
-          <el-button ref="cancelButton" :disabled="savingAmount" @click="visible = false">取消</el-button>
-          <el-button type="primary" :disabled="editingAmount" @click="emit('confirm', skipReminder)">继续生成</el-button>
+          <el-button ref="cancelButton" :disabled="savingAmount" @click="visible = false">Cancel</el-button>
+          <el-button type="primary" :disabled="editingAmount" @click="emit('confirm', skipReminder)">{{ approvalRequired ? "Approve & render" : "继续生成" }}</el-button>
         </div>
       </div>
     </template>
@@ -43,14 +45,16 @@
 import { computed, nextTick, ref, useId, watch } from "vue";
 import { ElButton, ElCheckbox, ElDialog, ElInput, type ButtonInstance, type InputInstance } from "element-plus";
 import { IconAlertTriangle } from "@tabler/icons-vue";
-import type { NodeMediaPriceRequest } from "@toonflow/nodes-scaffold/nodeAi";
+import type { NodeMediaPriceRequest } from "@mymypanda/nodes-scaffold/nodeAi";
 
 const props = defineProps<{
   providerId: string;
   providerLabel: string;
   mediaType: NodeMediaPriceRequest["mediaType"];
   estimatedPrice: string;
+  credits?: number;
   reminderAmount: number;
+  approvalRequired?: boolean;
   saveAmount: (amount: number) => Promise<void>;
 }>();
 const visible = defineModel<boolean>({ required: true });

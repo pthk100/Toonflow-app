@@ -1,16 +1,16 @@
 import type { ImageContent, TextContent } from "@earendil-works/pi-ai";
 import { formatDimensionNote, resizeImage } from "@earendil-works/pi-coding-agent";
-import { mkdir, readFile, realpath, stat, writeAtomic } from "@toonflow/file";
+import { mkdir, readFile, realpath, stat, writeAtomic } from "@mymypanda/file";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { resolveWorkspacePath } from "@/utils/workspace/files";
 import { t } from "@/lib/i18n";
 
 export type AgentImageReference = { id: string; path: string; sourcePath: string; mimeType: string; bytes: number; note?: string };
-export type AgentImagePart = TextContent & { toonflowImage: AgentImageReference };
+export type AgentImagePart = TextContent & { mymypandaImage: AgentImageReference };
 
 export function getOffloadedImageText(reference: AgentImageReference) {
-  return `图片已移出本次模型上下文，附件保留在 ${reference.sourcePath}；需要查看时可用 read 重新读取。`;
+  return `The image was removed from this model context; the attachment remains at ${reference.sourcePath}. Use read to load it again when you need to view it.`;
 }
 
 const imagePathPattern = /^\.agent\/attachments\/([a-f0-9]{64})\.[a-z0-9][a-z0-9.+-]{0,127}$/;
@@ -23,7 +23,7 @@ const referenceSchema = z.strictObject({
   note: z.string().max(2048).optional(),
 });
 const imagePartSchema = z.strictObject({
-  type: z.literal("text"), text: z.string(), textSignature: z.string().optional(), toonflowImage: referenceSchema,
+  type: z.literal("text"), text: z.string(), textSignature: z.string().optional(), mymypandaImage: referenceSchema,
 });
 const cacheSchema = referenceSchema.omit({ id: true });
 
@@ -37,8 +37,8 @@ function imageExtension(mimeType: string) {
 
 export function getAgentImageReference(part: unknown): AgentImageReference | undefined {
   const parsed = imagePartSchema.safeParse(part);
-  if (!parsed.success || !parsed.data.toonflowImage.path.endsWith(`.${imageExtension(parsed.data.toonflowImage.mimeType)}`)) return;
-  return parsed.data.toonflowImage;
+  if (!parsed.success || !parsed.data.mymypandaImage.path.endsWith(`.${imageExtension(parsed.data.mymypandaImage.mimeType)}`)) return;
+  return parsed.data.mymypandaImage;
 }
 
 async function saveImageBytes(cwd: string, bytes: Uint8Array, mimeType: string, signal?: AbortSignal) {
@@ -51,7 +51,7 @@ async function saveImageBytes(cwd: string, bytes: Uint8Array, mimeType: string, 
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     const saved = await readFile((await resolveWorkspacePath(cwd, relativePath)).path, { signal });
-    if (imageHash(saved) !== hash) throw new Error(t`图片附件内容校验失败：${relativePath}`);
+    if (imageHash(saved) !== hash) throw new Error(t`Image attachment content validation failed: ${relativePath}`);
   }
   signal?.throwIfAborted();
   return relativePath;
@@ -59,13 +59,13 @@ async function saveImageBytes(cwd: string, bytes: Uint8Array, mimeType: string, 
 
 export async function readAgentImage(cwd: string, reference: AgentImageReference, signal?: AbortSignal): Promise<ImageContent> {
   signal?.throwIfAborted();
-  const checked = getAgentImageReference({ type: "text", text: "", toonflowImage: reference });
+  const checked = getAgentImageReference({ type: "text", text: "", mymypandaImage: reference });
   if (!checked) throw new Error("图片附件引用无效");
   const target = await resolveWorkspacePath(await realpath(cwd), checked.path);
   const bytes = await readFile(target.path, { signal });
   signal?.throwIfAborted();
   if (bytes.byteLength !== checked.bytes || imageHash(bytes) !== imagePathPattern.exec(checked.path)![1]) {
-    throw new Error(t`图片附件内容校验失败：${checked.path}`);
+    throw new Error(t`Image attachment content validation failed: ${checked.path}`);
   }
   return { type: "image", mimeType: checked.mimeType, data: bytes.toString("base64") };
 }
@@ -111,7 +111,7 @@ export async function saveAgentImage(cwd: string, image: ImageContent, id: strin
   signal?.throwIfAborted();
   return {
     type: "text",
-    text: `[图片附件已保存；需要时可 read 原图：${sourcePath}]${cached.note ? `\n${cached.note}` : ""}`,
-    toonflowImage: { id, ...cached },
+    text: `[Image attachment saved; use read to load the original when needed: ${sourcePath}]${cached.note ? `\n${cached.note}` : ""}`,
+    mymypandaImage: { id, ...cached },
   };
 }

@@ -1,10 +1,10 @@
 <template>
-  <el-dialog v-model="visible" :title="`${plugin.displayName}配置`" width="min(520px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!saving" :showClose="!saving" @closed="formApi = undefined">
+  <el-dialog v-model="visible" :title="`${plugin.displayName} settings`" width="min(520px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!saving" :showClose="!saving" @closed="formApi = undefined">
     <form-create v-model="formValues" v-model:api="formApi" :rule="formRules" :option="formOptions" />
     <el-alert v-if="configError" :title="configError" type="error" :closable="false" showIcon />
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" :disabled="!canManage || !formApi" @click="saveConfig">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" :loading="saving" :disabled="!canManage || !formApi" @click="saveConfig">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import axios from "axios";
 import { computed, ref, shallowRef, toRaw, watch } from "vue";
-import formCreate, { type Api, type Options } from "@toonflow/provider-web/formCreate";
+import formCreate, { type Api, type Options } from "@mymypanda/provider-web/formCreate";
 import { ElMessage } from "element-plus";
 import type { Plugin } from "./types";
 import { extensionConfig, saveExtensionConfig } from "@/pages/workspace/panels/document/extensions";
@@ -45,11 +45,11 @@ async function saveConfig() {
       await saveExtensionConfig(plugin.name, formApi.value.formData());
       plugin.config = extensionConfig(plugin.name);
     } else {
-      const { data } = await axios.put(`/api/${path}/save`, { name: plugin.name, config: formApi.value.formData() }, { headers: { "x-toonflow-workspace": "1" } });
+      const { data } = await axios.put(`/api/${path}/save`, { name: plugin.name, config: formApi.value.formData() }, { headers: { "x-mymypanda-workspace": "1" } });
       if (data.code !== 200) throw new Error(data.message || "保存插件配置失败");
       plugin.config = data.data;
     }
-    if (plugin.type === "node") window.dispatchEvent(new Event("toonflow:node-config-updated"));
+    if (plugin.type === "node") window.dispatchEvent(new Event("mymypanda:node-config-updated"));
     visible.value = false;
     ElMessage.success("插件配置已保存");
   } catch (error) {

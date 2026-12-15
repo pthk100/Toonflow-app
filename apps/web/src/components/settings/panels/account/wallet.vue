@@ -110,7 +110,7 @@
       <div class="paymentActions">
         <el-segmented v-model="payType" :options="paymentOptions" :disabled="mutationBusy" aria-label="支付方式" />
         <el-button type="primary" :loading="paying" :disabled="!rechargeReady || !agreementAccepted || mutationBusy" @click="createPayment">
-          {{ rechargeReady ? `支付 ${formatMoney(rechargeAmount)}` : '生成支付订单' }}
+          {{ rechargeReady ? `Pay ${formatMoney(rechargeAmount)}` : '生成支付订单' }}
         </el-button>
       </div>
       <el-alert v-if="paymentError" :title="paymentError" type="error" :closable="false" showIcon />
@@ -204,11 +204,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconGift, IconReceipt } from "@tabler/icons-vue";
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
-import type { WalletActivity, WalletBonus, WalletOrder, WalletOrdersPage, WalletPayment, WalletPaymentParams, WalletPaymentStatus, WalletPlan, WalletPresentation } from "@toonflow/server/channel";
+import type { WalletActivity, WalletBonus, WalletOrder, WalletOrdersPage, WalletPayment, WalletPaymentParams, WalletPaymentStatus, WalletPlan, WalletPresentation } from "@mymypanda/server/channel";
 import http from "@/lib/http";
 import walletBonus from "./walletBonus.vue";
 
@@ -360,8 +360,8 @@ function multiplyMoney(amount: number, rate: number) {
 }
 
 function bonusExpiry(bonus: Partial<WalletBonus>) {
-  if (bonus.bonusExpireMode === "days" && bonus.bonusValidDays != null) return t`到账后 ${bonus.bonusValidDays} 天有效`;
-  if (bonus.bonusExpireMode === "fixed" && bonus.bonusExpiresAt != null) return t`有效期至 ${formatTime(bonus.bonusExpiresAt)}`;
+  if (bonus.bonusExpireMode === "days" && bonus.bonusValidDays != null) return t`Valid for ${bonus.bonusValidDays} days after it is credited`;
+  if (bonus.bonusExpireMode === "fixed" && bonus.bonusExpiresAt != null) return t`Valid until ${formatTime(bonus.bonusExpiresAt)}`;
   return "";
 }
 
@@ -392,7 +392,7 @@ function requestError(error: unknown, fallback: string) {
 }
 
 function statusLabel(status: number) {
-  return ({ [-1]: translate("订单创建失败"), 0: translate("订单生成"), 1: translate("支付中"), 2: translate("成功"), 3: translate("支付失败"), 4: translate("已撤销"), 5: translate("已退款"), 6: translate("订单关闭") } as Record<number, string>)[status] ?? t`状态 ${status}`;
+  return ({ [-1]: translate("订单创建失败"), 0: translate("订单生成"), 1: translate("支付中"), 2: translate("成功"), 3: translate("支付失败"), 4: translate("已撤销"), 5: translate("已退款"), 6: translate("订单关闭") } as Record<number, string>)[status] ?? t`Status ${status}`;
 }
 
 function statusType(status: number) {
@@ -400,7 +400,7 @@ function statusType(status: number) {
 }
 
 function orderTypeLabel(type: number) {
-  return ({ 1: translate("充值"), 2: translate("消费充值"), 3: translate("兑换码兑换") } as Record<number, string>)[type] ?? t`类型 ${type}`;
+  return ({ 1: translate("充值"), 2: translate("消费充值"), 3: translate("兑换码兑换") } as Record<number, string>)[type] ?? t`Type ${type}`;
 }
 
 function paymentLabel(method: string) {
@@ -597,7 +597,7 @@ async function checkPayment(automatic = false) {
     if (request.signal.aborted || props.token !== token || payment.value !== currentPayment) return;
     pending = result.status === 0 || result.status === 1;
     if (result.status !== 2) {
-      if (!automatic || !pending) paymentNotice.value = pending ? t`当前订单${statusLabel(result.status)}，正在等待支付结果` : statusLabel(result.status);
+      if (!automatic || !pending) paymentNotice.value = pending ? t`Current order: ${statusLabel(result.status)}. Waiting for the payment result.` : statusLabel(result.status);
       return;
     }
     paymentConfirmed.value = true;

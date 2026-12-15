@@ -14,7 +14,7 @@
       @keydown.enter="confirmLabel"
       @keydown.esc.prevent="editingLabel = false"
       @blur="saveLabel" />
-    <span v-else class="groupLabel" :tabindex="readOnly ? undefined : 0" :title="readOnly ? data.label || '分组' : `${data.label || '分组'}（双击编辑名称）`" @dblclick.stop="editLabel" @keydown.enter.stop.prevent="editLabel">
+    <span v-else class="groupLabel" :tabindex="readOnly ? undefined : 0" :title="readOnly ? data.label || 'Group' : `${data.label || 'Group'} (double-click to edit name)`" @dblclick.stop="editLabel" @keydown.enter.stop.prevent="editLabel">
       {{ data.label || "分组" }}
     </span>
     <button
@@ -23,7 +23,7 @@
       class="resizeCorner nodrag nopan"
       :class="corner.name"
       type="button"
-      :aria-label="`调整分组${corner.label}`"
+      :aria-label="`Adjust group ${corner.label}`"
       @pointerdown.stop.prevent="startResize($event, corner)"
       @pointermove.stop="moveResize"
       @pointerup.stop="finishResize"
