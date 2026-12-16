@@ -99,6 +99,15 @@ export async function createApp({
     // The fork's own login/session/wallet routes are not mounted in SaaS mode: a request naming
     // one gets 404 before the token check or any storage is touched. Then every /api request must
     // present the workspace token; missing/expired/forged → 401 before a route handler runs.
+    //
+    // The web bundle learns the control-plane origin from this same-origin config route: the
+    // canvas exchanges its one-time handoff ticket with it at boot and refreshes its workspace
+    // token from the host-scoped aics_sess cookie (OPERATOR-DECISIONS.v1 H1). No secret rides in
+    // it — the ticket and the cookie are the credentials.
+    app.get("/aics/config.json", (_req: Request, res: Response) => {
+      res.setHeader("cache-control", "no-store");
+      res.json({ apiUrl: saas.apiUrl });
+    });
     const saasAuth = createSaasAuth({ apiUrl: saas.apiUrl! });
     app.use((req: Request, res: Response, next: NextFunction) => {
       if (isSaasDisabledRoute(req.path)) return res.status(404).json({ code: 404, message: "not found" });
