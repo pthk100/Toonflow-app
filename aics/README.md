@@ -19,6 +19,8 @@ This fork is used as the creation client of AI Content Studio. Four boundaries a
 | `workspace-token.ts` | Read the workspace token off the incoming request and forward it unchanged; decode claims for display only (no local verification) |
 | `api-client.ts` | Typed calls to the control plane: project → episode → scene → shot → render |
 | `documents.ts` | The one legal key shape for a canvas document, with traversal refused |
+| `platform.ts` | `GET /v1/platform` → the shell's title, logo mark and theme CSS variables (`brand.palette`) |
+| `canvas-i18n.ts` | The B1 locale order (`?lang` → `aics_lang` cookie → account locale → platform default) and the declared canvas surface key list |
 
 ## Standalone mode
 

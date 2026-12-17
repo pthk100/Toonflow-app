@@ -16,8 +16,11 @@
  * node tests import this same file.
  */
 
+import { ACCOUNT_LOCALE_STORAGE_KEY } from "./canvas-i18n.ts";
+
 export const WORKSPACE_TOKEN_STORAGE_KEY = "aics_workspace_token";
 export const WORKSPACE_ID_STORAGE_KEY = "aics_workspace_id";
+export { ACCOUNT_LOCALE_STORAGE_KEY };
 /** The one route fragment that carries a handoff ticket. */
 export const WORKSPACE_ROUTE_HASH = "#/workspace";
 export const TICKET_EXCHANGE_PATH = "/v1/auth/canvas-ticket/exchange";
@@ -33,6 +36,8 @@ export interface TicketExchangeResult {
   workspaceToken: string;
   expiresAt: string;
   workspaceId: string;
+  /** The signed-in account's locale as the exchange answered it (B1 locale order step 3). */
+  locale?: string;
 }
 
 export class CanvasHandoffError extends Error {
@@ -137,6 +142,9 @@ export async function bootCanvasHandoff(options: CanvasHandoffOptions): Promise<
     const result = await exchangeCanvasTicket(ticket, apiUrl, options.fetchImpl ?? fetch);
     options.localStorage.setItem(WORKSPACE_TOKEN_STORAGE_KEY, result.workspaceToken);
     options.sessionStorage.setItem(WORKSPACE_ID_STORAGE_KEY, result.workspaceId);
+    if (typeof result.locale === "string" && result.locale.length > 0) {
+      options.localStorage.setItem(ACCOUNT_LOCALE_STORAGE_KEY, result.locale);
+    }
     return { exchanged: true, workspaceId: result.workspaceId, hash: stripped };
   } catch (error) {
     const code = error instanceof CanvasHandoffError ? error.code : "exchange_failed";
@@ -183,10 +191,13 @@ export async function refreshWorkspaceToken(
   }
   if (!response.ok) return null;
   const body = (await response.json().catch(() => null)) as
-    | { token?: unknown; expiresAt?: unknown; workspace?: { id?: unknown } }
+    | { token?: unknown; expiresAt?: unknown; locale?: unknown; workspace?: { id?: unknown } }
     | null;
   if (typeof body?.token !== "string" || body.token.length === 0) return null;
   options.localStorage.setItem(WORKSPACE_TOKEN_STORAGE_KEY, body.token);
+  if (typeof body.locale === "string" && body.locale.length > 0) {
+    options.localStorage.setItem(ACCOUNT_LOCALE_STORAGE_KEY, body.locale);
+  }
   const refreshedWorkspaceId =
     typeof body.workspace?.id === "string" && body.workspace.id.length > 0 ? body.workspace.id : workspaceId;
   options.sessionStorage.setItem(WORKSPACE_ID_STORAGE_KEY, refreshedWorkspaceId);

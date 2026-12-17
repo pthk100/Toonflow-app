@@ -16,20 +16,20 @@
           :step="0.5"
           :controls="false"
           :disabled="busy"
-          aria-label="Shot seconds"
+          :aria-label="translate('Shot seconds')"
           @change="emitChange" />
         <el-input
           v-model="row.narration"
           class="shotNarration"
           size="small"
           :disabled="busy"
-          placeholder="narration"
-          aria-label="Shot narration"
+          :placeholder="translate('Shot narration')"
+          :aria-label="translate('Shot narration')"
           @change="emitChange" />
-        <el-button class="shotRemove" text size="small" :disabled="busy" aria-label="Remove shot" @click="removeShot(index)">×</el-button>
+        <el-button class="shotRemove" text size="small" :disabled="busy" :aria-label="translate('Remove shot')" @click="removeShot(index)">×</el-button>
       </div>
       <div class="shotAdd">
-        <el-input v-model="newSceneId" class="shotScene" size="small" :disabled="busy" placeholder="scene id" aria-label="Scene id" />
+        <el-input v-model="newSceneId" class="shotScene" size="small" :disabled="busy" :placeholder="translate('Scene id')" :aria-label="translate('Scene id')" />
         <el-button class="shotAddButton" size="small" :disabled="busy || !canAdd" @click="addShot">{{ translate("Add shot") }}</el-button>
       </div>
       <div v-if="error" class="shotListError" role="alert">{{ error }}</div>

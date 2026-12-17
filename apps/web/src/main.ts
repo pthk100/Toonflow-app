@@ -3,6 +3,7 @@ import axios from "axios";
 import { migrateBrandStorage } from "@/lib/brandStorage";
 import { installAicsFetchAuth, installAicsWorkspaceAuth } from "@/lib/aicsWorkspaceToken";
 import { bootCanvasSession } from "@/lib/aicsWorkspaceToken";
+import { bootAicsPlatform } from "@/lib/aicsPlatform";
 import { ElButton, ElResult } from "element-plus";
 import { isRtlLocale } from "@mymypanda/i18n";
 import "@/assets/main.scss";
@@ -55,6 +56,11 @@ async function initialize() {
   if (requiresMobileWebViewUpdate) throw new Error("当前移动端浏览器内核缺少 Toonflow 所需能力。请更新 Toonflow 和系统浏览器内核；部分系统需要通过系统更新升级。更新完成后，请完全退出并重新打开 Toonflow。");
   const { session, app: tenantApp } = await initializeMultiTenant();
   app = tenantApp ?? await createCreationApp(session);
+  // Platform brand + locale (B1): one read of GET /v1/platform drives the shell's title, logo mark
+  // and theme CSS variables, and picks the locale in the B1 order (?lang → aics_lang cookie →
+  // account locale from the handoff → platform default_locale). Runs after createCreationApp so
+  // registerLanguage's browser-language default cannot overwrite the cell's choice. Fail-soft.
+  await bootAicsPlatform();
   app.mount("#app");
   isMounted = true;
   if (!actualPlatform.isDesktop || session.publicWeb) return;

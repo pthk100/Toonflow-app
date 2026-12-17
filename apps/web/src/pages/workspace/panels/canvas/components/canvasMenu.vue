@@ -2,6 +2,8 @@
   <panel class="canvasMenuPanel" position="top-left">
     <el-card class="canvasMenu" shadow="never" :bodyStyle="{ padding: '2px 4px' }">
       <div class="menuContent">
+        <aicsBrandMark class="brandMark" />
+        <el-divider direction="vertical" />
         <el-input v-model="projectNameDraft" class="workspaceNameInput" :style="{ '--workspaceName': JSON.stringify(projectNameDraft || ' ') }" size="small" :title="directory" :disabled="!workspaceStore.project" aria-label="Project name"
           @keydown.stop @keydown.enter="saveProjectName" @keydown.esc.prevent="projectNameDraft = workspaceName" @blur="saveProjectName" />
         <el-divider direction="vertical" />
@@ -35,6 +37,8 @@
             <el-text v-if="renameError" type="danger" role="alert">{{ renameError }}</el-text>
           </div>
         </el-popover>
+        <el-divider direction="vertical" />
+        <aicsLanguageChooser />
       </div>
     </el-card>
     <div class="menuExtension"><slot /></div>
@@ -86,6 +90,8 @@ import { findRemainingCanvas } from "../canvasFiles";
 import { providerBalances, refreshProviderBalance } from "@/lib/providerBilling";
 import { multiTenantEnabled, mymypandaAccountToken } from "@/stores/settings";
 import mymypandaBalance from "./mymypandaBalance.vue";
+import aicsBrandMark from "@/components/aicsBrandMark.vue";
+import aicsLanguageChooser from "@/components/aicsLanguageChooser.vue";
 
 const props = defineProps<{
   directory?: string;
