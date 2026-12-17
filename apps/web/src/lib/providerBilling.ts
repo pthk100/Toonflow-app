@@ -4,6 +4,8 @@ import { onScopeDispose, ref, watch } from "vue";
 import type { ProviderBalance } from "@mymypanda/providers";
 import { multiTenantEnabled, settings, mymypandaAccountToken } from "@/stores/settings";
 import { useWorkspaceStore } from "@/stores/workspace";
+import { openAicsEventStream, type AicsEventStream } from "../../../../aics/event-stream.ts";
+import { aicsAuthorizationHeader } from "@/lib/aicsWorkspaceToken";
 
 type BalanceSnapshot = { accountId: string; balance: ProviderBalance | null; revision: number };
 
@@ -68,7 +70,7 @@ export function useProviderBalances() {
   const workspaceStore = useWorkspaceStore();
   let providers: BalanceProvider[] = [];
   let request: AbortController | undefined;
-  const connections = new Map<string, EventSource>();
+  const connections = new Map<string, AicsEventStream>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let subscriptionTimer: ReturnType<typeof setTimeout> | undefined;
   let reconnectDelay = 1000;
@@ -101,7 +103,10 @@ export function useProviderBalances() {
     for (const [group, connection] of connections) if (!groups.includes(group)) { connection.close(); connections.delete(group); }
     for (const group of groups) {
       if (connections.has(group)) continue;
-      const connection = new EventSource(`/api/ai/media/balanceEvents?accountIds=${encodeURIComponent(group)}`);
+      const connection = openAicsEventStream(`/api/ai/media/balanceEvents?accountIds=${encodeURIComponent(group)}`, {
+        getAuthorization: aicsAuthorizationHeader,
+        pageOrigin: location.origin,
+      });
       connections.set(group, connection);
       connection.onopen = () => { if (connections.get(group) === connection) reconnectDelay = 1000; };
       connection.onmessage = event => {

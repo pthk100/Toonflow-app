@@ -6,6 +6,10 @@ import {
   type CanvasHandoffOutcome,
   type KeyValueStorage,
 } from "../../../../aics/handoff.ts";
+import {
+  authorizationFromStorage,
+  installWorkspaceFetchAuth,
+} from "../../../../aics/browser-auth.ts";
 
 /**
  * The browser's workspace token for the fork's `/api` (SaaS mode, TOONFLOW_AUTH=disabled).
@@ -26,13 +30,7 @@ export const workspaceTokenStorageKey = WORKSPACE_TOKEN_STORAGE_KEY;
 
 /** Full `Authorization` header value (`Bearer <token>`), or "" when the browser holds no token. */
 export function aicsAuthorizationHeader(): string {
-  try {
-    const raw = localStorage.getItem(workspaceTokenStorageKey)?.trim() ?? "";
-    if (!raw) return "";
-    return /^Bearer\s+/i.test(raw) ? raw : `Bearer ${raw}`;
-  } catch {
-    return "";
-  }
+  return authorizationFromStorage(browserStorage("localStorage"));
 }
 
 let apiBaseUrlPromise: Promise<string | null> | undefined;
@@ -98,6 +96,27 @@ export async function refreshAicsWorkspaceToken(): Promise<string | null> {
 
 interface RetriableConfig extends AxiosRequestConfig {
   __aicsRefreshTried?: boolean;
+}
+
+/**
+ * Wrap the global fetch once at boot so every same-origin `/api` request carries the workspace
+ * bearer, including raw fetch sites that never see the axios interceptor (modelCatalog's
+ * `/api/ai/models`, provider installs, etc.). Cross-origin requests, non-`/api` paths, a caller's
+ * own Authorization header and standalone mode (no token) all pass through untouched.
+ */
+export function installAicsFetchAuth(): void {
+  installWorkspaceFetchAuth({
+    getAuthorization: aicsAuthorizationHeader,
+    pageOrigin: typeof location !== "undefined" ? location.origin : "",
+  });
+}
+
+/**
+ * True when the fork server runs in SaaS mode: it publishes `/aics/config.json` with the control
+ * plane URL; standalone answers 404 and the canvas keeps its own welcome page.
+ */
+export async function aicsIsSaasCanvas(): Promise<boolean> {
+  return (await aicsApiBaseUrl()) !== null;
 }
 
 /**

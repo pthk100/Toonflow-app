@@ -3,16 +3,30 @@ import { useHelloStore } from "@/stores/hello";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { publicWeb } from "@/stores/multiTenant";
 import { adminRoute } from "@/pages/multiTenant/router";
+import { aicsIsSaasCanvas } from "@/lib/aicsWorkspaceToken";
+import { saasCanvasRoute } from "../../../../aics/browser-auth.ts";
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
       path: "/",
-      redirect: () => publicWeb.value ? "/home" : "/hello",
+      // SaaS mode (the operator came from Studio with a workspace ticket): straight to /workspace.
+      // Standalone keeps upstream's /hello welcome page.
+      beforeEnter: async () => ({
+        path: saasCanvasRoute({ saas: await aicsIsSaasCanvas(), publicWeb: publicWeb.value }),
+        replace: true,
+      }),
+      // Never rendered: beforeEnter always redirects to /workspace (SaaS) or the welcome page.
+      component: { render: () => null },
     },
     {
       path: "/hello",
-      beforeEnter: async () => publicWeb.value || await useHelloStore().load() ? { path: "/home", replace: true } : true,
+      beforeEnter: async () => {
+        const saas = await aicsIsSaasCanvas();
+        const helloCompleted = saas ? false : await useHelloStore().load();
+        const next = saasCanvasRoute({ saas, publicWeb: publicWeb.value, helloCompleted });
+        return next === "/hello" ? true : { path: next, replace: true };
+      },
       component: () => import("@/pages/hello/index.vue"),
     },
     {
