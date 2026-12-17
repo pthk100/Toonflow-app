@@ -99,6 +99,20 @@ interface RetriableConfig extends AxiosRequestConfig {
 }
 
 /**
+ * The request's full path with the instance baseURL applied ("/api/workspaces/files" + "/list" →
+ * "/api/workspaces/files/list"), or null when the call does not target this origin's `/api`.
+ * BaseURL-relative instances (useWorkspaceFiles) never see an absolute config.url, so checking
+ * `config.url` alone silently drops their Authorization header and the SaaS middleware answers
+ * 401 "missing authorization header" — the folder picker then shows that error instead of a list.
+ */
+function aicsApiPath(config: AxiosRequestConfig): string | null {
+  const url = config.url ?? "";
+  const base = (config.baseURL ?? "").replace(/\/+$/, "");
+  const joined = base ? `${base}/${url.replace(/^\/+/, "")}` : url;
+  return joined.startsWith("/api") ? joined : null;
+}
+
+/**
  * Wrap the global fetch once at boot so every same-origin `/api` request carries the workspace
  * bearer, including raw fetch sites that never see the axios interceptor (modelCatalog's
  * `/api/ai/models`, provider installs, etc.). Cross-origin requests, non-`/api` paths, a caller's
@@ -125,8 +139,7 @@ export async function aicsIsSaasCanvas(): Promise<boolean> {
  */
 export function installAicsWorkspaceAuth(client: AxiosInstance): void {
   client.interceptors.request.use((config) => {
-    const url = config.url ?? "";
-    if (!url.startsWith("/api")) return config;
+    if (aicsApiPath(config) === null) return config;
     const authorization = aicsAuthorizationHeader();
     if (!authorization) return config;
     config.headers = config.headers ?? {};
@@ -138,8 +151,7 @@ export function installAicsWorkspaceAuth(client: AxiosInstance): void {
     const failure = error as { config?: RetriableConfig; response?: { status?: number } };
     const config = failure?.config;
     if (failure?.response?.status !== 401 || !config || config.__aicsRefreshTried) throw error;
-    const url = config.url ?? "";
-    if (!url.startsWith("/api")) throw error;
+    if (aicsApiPath(config) === null) throw error;
     // One attempt per request: the flag rides on the config into any retry, so a second 401
     // surfaces instead of starting another refresh.
     config.__aicsRefreshTried = true;

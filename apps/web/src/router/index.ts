@@ -39,7 +39,14 @@ const router = createRouter({
     },
     {
       path: "/workspace",
-      beforeEnter: () => publicWeb.value && !useWorkspaceStore().project ? { path: "/home", replace: true } : true,
+      // A workspace page without a project is inert (the whole page is `inert` while the project
+      // loading flag never settles — measured: SaaS handoff landed at #/workspace with no working
+      // directory, the composer and canvas picker were disabled and nothing explained why). Send
+      // the operator to /home instead, where "Choose working directory" / "New project" live.
+      beforeEnter: async () => {
+        if (useWorkspaceStore().project) return true;
+        return publicWeb.value || (await aicsIsSaasCanvas()) ? { path: "/home", replace: true } : true;
+      },
       component: () => import("@/pages/workspace/index.vue"),
     },
     adminRoute,
