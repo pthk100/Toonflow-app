@@ -38,6 +38,7 @@ import routeAicsApprove from "./routes/ai/aics/approve";
 import routeAicsRender from "./routes/ai/aics/render";
 import routeAicsCanvas from "./routes/ai/aics/canvas";
 import routeAicsCanvasShots from "./routes/ai/aics/canvasShots";
+import routeAicsWorkspace from "./routes/ai/aics/workspace";
 import route33 from "./routes/ai/media/tasks/cancel";
 import route34 from "./routes/ai/media/tasks/status";
 import route35 from "./routes/ai/models";
@@ -289,6 +290,7 @@ export default (app: Express) => {
     mount("/api/ai/aics/render", routeAicsRender);
     mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
     mount("/api/ai/aics/canvas", routeAicsCanvas);
+    mount("/api/ai/aics/workspace", routeAicsWorkspace);
   }
   mount("/api/ai/media/tasks/cancel", route33);
   mount("/api/ai/media/tasks/status", route34);

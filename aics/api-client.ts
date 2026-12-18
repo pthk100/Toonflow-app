@@ -84,6 +84,31 @@ export interface CanvasShotRow {
   narration?: string;
 }
 
+/** A per-capability row of GET /v1/workspaces/usage (the studio's ForensicsStore usageReport). */
+export interface WorkspaceUsageTotals {
+  capability: string;
+  events: number;
+  cost_micros: number;
+  priced_tokens: number;
+  settled_tokens: number;
+  unsettled_tokens: number;
+}
+
+/** GET /v1/workspaces/usage — the workspace token wallet + usage report from the studio. */
+export interface WorkspaceUsageReport {
+  workspace_id: string;
+  from: string;
+  to: string;
+  totals: WorkspaceUsageTotals[];
+  total_priced_tokens: number;
+  total_settled_tokens: number;
+  total_unsettled_tokens: number;
+  total_cost_micros: number;
+  ledger_spend_tokens: number;
+  token_balance: { balance_tokens: number; reserved_tokens: number };
+  [key: string]: unknown;
+}
+
 export class AicsClient {
   private readonly baseUrl: string;
   private readonly authorization: string;
@@ -118,6 +143,11 @@ export class AicsClient {
   /** Who this workspace token is — answered by the only authority for it. */
   whoami(): Promise<{ workspace_id: string; ws: string; sub: string; role: string }> {
     return this.call("GET", "/v1/whoami");
+  }
+
+  /** The workspace's token wallet + usage report (the studio's ForensicsStore usageReport). */
+  getWorkspaceUsage(): Promise<WorkspaceUsageReport> {
+    return this.call("GET", "/v1/workspaces/usage");
   }
 
   createProject(input: { title: string; aspect?: string; targetSeconds?: number }): Promise<Project> {

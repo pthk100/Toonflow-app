@@ -29,7 +29,7 @@
               v-else
               :is="activePanel.component"
               v-bind="
-                ['account', 'pluginMarket', 'languageModel', 'mediaModel', 'personalization', 'deviceLink'].includes(activePanel.id) ? { visible } : {}
+                ['account', 'workspace', 'pluginMarket', 'languageModel', 'mediaModel', 'personalization', 'deviceLink'].includes(activePanel.id) ? { visible } : {}
               " />
           </keep-alive>
         </div>
@@ -65,6 +65,7 @@ import {
 
 const allSettingsPanels = [
   { id: "account", label: "账号与余额", icon: IconUserCircle, component: defineAsyncComponent(() => import("./panels/account/index.vue")) },
+  { id: "workspace", label: "Workspace", icon: IconUserCircle, component: defineAsyncComponent(() => import("./panels/workspace/index.vue")) },
   { id: "general", label: "通用设置", icon: IconSettings, component: defineAsyncComponent(() => import("./panels/general/index.vue")) },
   {
     id: "languageModel",
@@ -104,6 +105,7 @@ const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return tran
 const saasCanvas = ref(false);
 void aicsIsSaasCanvas().then(value => { saasCanvas.value = value; });
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
+  if (item.id === "workspace") return saasCanvas.value;
   if (saasCanvas.value && item.id === "account") return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;
