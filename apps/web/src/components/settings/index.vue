@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { translate } from "@mymypanda/i18n/vue";
-import { computed, defineAsyncComponent, shallowRef, watch } from "vue";
+import { computed, defineAsyncComponent, ref, shallowRef, watch } from "vue";
 import userAccount from "@mymypanda/multi-tenant-user-web/account";
 import providerCostSettings from "./panels/mediaModel/providerCostSettings.vue";
 import { hasDesktopUpdate } from "@/stores/desktopUpdate";
@@ -48,6 +48,7 @@ import { multiTenantEnabled } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
 import { isMobile } from "@/lib/platform";
+import { aicsIsSaasCanvas } from "@/lib/aicsWorkspaceToken";
 import {
   IconSettings,
   IconPhotoVideo,
@@ -96,7 +97,14 @@ const allSettingsPanels = [
   { id: "about", label: "关于", icon: IconInfoCircle, component: defineAsyncComponent(() => import("./panels/about/index.vue")) },
 ];
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("账号"); } };
+// SaaS mode has no ToonFlow cloud account: aics/saas.ts unmounts /api/channel/user|wallet|account
+// (every call 404s), and the studio is the only identity authority (aics/README.md boundary 2).
+// Hide the upstream "Account and balance" login panel instead of offering a form that can never
+// succeed; "Text models" already lists the workspace's configured provider.
+const saasCanvas = ref(false);
+void aicsIsSaasCanvas().then(value => { saasCanvas.value = value; });
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
+  if (saasCanvas.value && item.id === "account") return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;
   return !multiTenantEnabled.value || !["languageModel", "mediaModel", "developer"].includes(item.id);
