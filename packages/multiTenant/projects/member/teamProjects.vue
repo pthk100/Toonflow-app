@@ -44,7 +44,7 @@
 import { computed, ref } from "vue";
 import { ElButton, ElDialog, ElOption, ElSelect } from "element-plus";
 import { IconArrowUpRight, IconFolderShare, IconPlus } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import type { TeamProject } from "../teamAdmin/contract";
 import "element-plus/es/components/dialog/style/css";
 import "element-plus/es/components/select/style/css";

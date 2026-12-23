@@ -14,5 +14,5 @@ port.onMessage.addListener(message => {
   window.dispatchEvent(new CustomEvent("toonflow:mobile-save", { detail: cloneInto(message.detail, window) }));
 });
 
-const probe = document.querySelector<HTMLMetaElement>('meta[name="toonflowBrowserProbe"]');
+const probe = document.querySelector<HTMLMetaElement>('meta[name="mymypandaBrowserProbe"]');
 if (probe?.content) port.postMessage({ type: "probe", result: JSON.parse(probe.content) });

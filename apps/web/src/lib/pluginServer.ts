@@ -1,7 +1,7 @@
-import { createPluginServer } from "@toonflow/plugin-server";
-import { pluginServerLimits, type PluginServerTransport, type ToHostMessage, type ToPluginMessage } from "@toonflow/plugin-server/protocol";
-import { reactivePluginServer } from "@toonflow/plugin-server/vue";
-import { locale, t } from "@toonflow/i18n/vue";
+import { createPluginServer } from "@mymypanda/plugin-server";
+import { pluginServerLimits, type PluginServerTransport, type ToHostMessage, type ToPluginMessage } from "@mymypanda/plugin-server/protocol";
+import { reactivePluginServer } from "@mymypanda/plugin-server/vue";
+import { locale, t } from "@mymypanda/i18n/vue";
 import http, { adminPath } from "@/lib/http";
 
 type OwnerConnection = {
@@ -59,7 +59,7 @@ export function createPluginServerHost() {
       const stream = async () => {
         try {
           const response = await fetch(`${adminPath}/api/pluginServer/events?connectionId=${encodeURIComponent(current.connectionId)}`, {
-            headers: { Authorization: `Bearer ${current.token}`, "x-toonflow-workspace": "1", "Accept-Language": locale.value }, signal,
+            headers: { Authorization: `Bearer ${current.token}`, "x-mymypanda-workspace": "1", "Accept-Language": locale.value }, signal,
           });
           if (!response.ok || !response.body) throw new Error(t`插件服务连接失败（${response.status}）`);
           const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

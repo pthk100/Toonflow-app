@@ -148,9 +148,9 @@
 
 <script setup lang="ts">
 import { ElMessageBox } from "element-plus";
-import { supportedLocales } from "@toonflow/i18n";
-import { translate } from "@toonflow/i18n/vue";
-import type { SiteDefaults } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { supportedLocales } from "@mymypanda/i18n";
+import { translate } from "@mymypanda/i18n/vue";
+import type { SiteDefaults } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { computed, nextTick, ref, watchEffect } from "vue";
 import {
   IconSun,

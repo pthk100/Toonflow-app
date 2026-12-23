@@ -1,5 +1,5 @@
-import { t, translate } from "@toonflow/i18n/vue";
-import type { UserModule } from "@toonflow/multi-tenant-scaffold/member/types";
+import { t, translate } from "@mymypanda/i18n/vue";
+import type { UserModule } from "@mymypanda/multi-tenant-scaffold/member/types";
 
 function formatBytes(value: number) {
   const units = ["B", "KB", "MB", "GB", "TB"];

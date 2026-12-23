@@ -1,7 +1,7 @@
-import { createReadStream, lstat, readFile } from "@toonflow/file";
+import { createReadStream, lstat, readFile } from "@mymypanda/file";
 import { basename } from "node:path";
 import { buffer } from "node:stream/consumers";
-import { isThumbnailName, thumbnailKind, thumbnailPath, thumbnailSizes } from "@toonflow/node-shared/mediaTypes";
+import { isThumbnailName, thumbnailKind, thumbnailPath, thumbnailSizes } from "@mymypanda/node-shared/mediaTypes";
 import { writeWorkspaceFile } from "@/utils/workspace/files";
 import { withWorkspaceWrite } from "@/utils/workspace/projects";
 

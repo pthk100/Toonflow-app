@@ -1,4 +1,4 @@
-import { eventName } from "@toonflow/multi-tenant-scaffold/extension";
+import { eventName } from "@mymypanda/multi-tenant-scaffold/extension";
 import type { HostModule } from "./control";
 
 // 总线只执行当前请求绑定的模块。业务的预占、验证和释放均由挂载者持有。

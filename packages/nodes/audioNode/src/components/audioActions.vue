@@ -5,14 +5,14 @@
 <script setup lang="ts">
 import { computed, provide, ref } from "vue";
 import { IconAdjustments, IconArrowsJoin, IconPlayerTrackPrev, IconChartBar, IconEar, IconFilter, IconGauge, IconMicrophone, IconMusic, IconRepeat, IconScissors, IconVolume, IconWaveSine } from "@tabler/icons-vue";
-import { t } from "@toonflow/i18n/vue";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import type { MediaTool, MediaToolResult, MediaToolRunner, MediaToolSelection } from "@toonflow/node-shared/mediaTools";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
-import { runMediaJob } from "@toonflow/node-shared/mediaModelJob";
-import mediaToolDialog from "@toonflow/node-shared/mediaToolDialog";
-import { getPcmOptions, isPcmMimeType, pcmToWav, type PcmOptions } from "@toonflow/node-shared/pcmPreview";
-import { audioSourceTools, runAudioSourceTool } from "@toonflow/node-video/soundTools";
+import { t } from "@mymypanda/i18n/vue";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/runtime";
+import type { MediaTool, MediaToolResult, MediaToolRunner, MediaToolSelection } from "@mymypanda/node-shared/mediaTools";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
+import { runMediaJob } from "@mymypanda/node-shared/mediaModelJob";
+import mediaToolDialog from "@mymypanda/node-shared/mediaToolDialog";
+import { getPcmOptions, isPcmMimeType, pcmToWav, type PcmOptions } from "@mymypanda/node-shared/pcmPreview";
+import { audioSourceTools, runAudioSourceTool } from "@mymypanda/node-video/soundTools";
 import { audioEffects, audioGroups, clipTool, runAudioTool, speedTool, splitTool } from "../audioEffects";
 import { audioPresets } from "../audioPresets";
 import { readAudioCuts } from "../audioProcessing";

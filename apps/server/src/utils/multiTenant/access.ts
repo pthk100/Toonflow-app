@@ -1,5 +1,5 @@
-import { createAccessPolicy } from "@toonflow/multi-tenant-scaffold";
-import type { HostAccess } from "@toonflow/multi-tenant-scaffold";
+import { createAccessPolicy } from "@mymypanda/multi-tenant-scaffold";
+import type { HostAccess } from "@mymypanda/multi-tenant-scaffold";
 import type { HostModule } from "./control";
 
 // 仅保留运行模式、就绪状态、站点会话及分发协议；业务接口的访问规则与模块在同一份快照内切换。

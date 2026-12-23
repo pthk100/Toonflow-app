@@ -1,5 +1,5 @@
 import conf from "conf";
-import { lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "@toonflow/file";
+import { lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "@mymypanda/file";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import type { RemoteTeam } from "@/utils/teams";
@@ -7,7 +7,7 @@ import type { A2aSettings } from "@/agent/a2a/settings";
 import type { desktopUpdateAttempt } from "@/types/desktop";
 import type { MobileLinkConfig } from "@/utils/mobileLink";
 import { normalizeNodeMenu, serializeNodeMenu } from "@/lib/nodeMenu";
-import type { SavedMcpServer } from "@toonflow/mcp/client";
+import type { SavedMcpServer } from "@mymypanda/mcp/client";
 import type { AssetRemote } from "@/utils/assets";
 
 const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? resolve(import.meta.dirname, "../../../../../data");
@@ -30,7 +30,7 @@ export function settingsRevision(settings: Record<string, unknown>) {
 export function removeLegacySettings(settings: Record<string, unknown>) {
   let changed = false;
   // ACT: 只清理已废弃字段，保留其他设置和插件配置。
-  for (const [record, key] of [[settings, "developerConfirmed"], [settings, "network"],[settings.general, "systemPrompt"], [settings.stores, "toonflow.developer"]] as const) {
+  for (const [record, key] of [[settings, "developerConfirmed"], [settings, "network"],[settings.general, "systemPrompt"], [settings.stores, "mymypanda.developer"]] as const) {
     if (record && typeof record === "object" && !Array.isArray(record) && Object.hasOwn(record, key)) {
       Reflect.deleteProperty(record, key);
       changed = true;

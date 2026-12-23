@@ -1,4 +1,4 @@
-import { readdir } from "@toonflow/file";
+import { readdir } from "@mymypanda/file";
 import { Router } from "express";
 import u from "@/utils";
 import { errorFromCause, success } from "@/lib/responseFormat";

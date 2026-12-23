@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/multi-tenant-database",
+  "name": "@mymypanda/multi-tenant-database",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@tabler/icons-vue": "^3.46.0",
-    "@toonflow/forms": "workspace:*",
-    "@toonflow/i18n": "workspace:*",
-    "@toonflow/multi-tenant-scaffold": "workspace:*"
+    "@mymypanda/forms": "workspace:*",
+    "@mymypanda/i18n": "workspace:*",
+    "@mymypanda/multi-tenant-scaffold": "workspace:*"
   },
   "peerDependencies": {
     "element-plus": "^2.14.5",

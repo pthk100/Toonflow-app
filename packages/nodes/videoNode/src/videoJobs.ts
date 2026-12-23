@@ -1,4 +1,4 @@
-import type { MediaTool } from "@toonflow/node-shared/mediaToolTypes";
+import type { MediaTool } from "@mymypanda/node-shared/mediaToolTypes";
 import { pictureTools, runPicture } from "./videoPicture";
 import { runSound, soundTools } from "./videoSound";
 import { runTimeline, timelineTools } from "./videoTimeline";

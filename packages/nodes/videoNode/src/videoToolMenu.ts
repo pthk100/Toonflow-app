@@ -1,4 +1,4 @@
-import type { MediaTool } from "@toonflow/node-shared/mediaTools";
+import type { MediaTool } from "@mymypanda/node-shared/mediaTools";
 import { IconArrowsDiagonal, IconArrowsExchange, IconArrowsJoin, IconBlur, IconBrightnessHalf, IconCameraCheck, IconClockEdit, IconColorFilter, IconColorPicker, IconCrop, IconEraser, IconFocus2, IconGauge, IconLayoutColumns, IconMicrophone, IconMovie, IconMusicPlus, IconPhoto, IconPhotoPlus, IconPictureInPicture, IconPlayerPause, IconPlayerTrackPrev, IconRepeat, IconRotateClockwise2, IconScissors, IconSubtitles, IconTypography, IconVolume, IconVolumeOff, IconWand, IconWaveSine } from "@tabler/icons-vue";
 import videoTimeEditor from "./components/videoTimeEditor.vue";
 import videoCadenceEditor from "./components/videoCadenceEditor.vue";

@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch } from "vue";
 import { IconBox, IconPlayerPlay, IconVector } from "@tabler/icons-vue";
-import { thumbnailKind } from "@toonflow/node-shared/mediaTypes";
+import { thumbnailKind } from "@mymypanda/node-shared/mediaTypes";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { documentError } from "../documentSession";

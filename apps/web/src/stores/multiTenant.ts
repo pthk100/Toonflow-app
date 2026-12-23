@@ -1,8 +1,8 @@
 import { computed, ref, shallowRef, type Ref } from "vue";
-import { platformNameKey } from "@toonflow/node-shared/groupNodeModels";
-import type { UserIdentity, UserSession } from "@toonflow/multi-tenant-scaffold/member/types";
-import type { SiteInfo } from "@toonflow/multi-tenant-scaffold/admin/types";
-import defaultLogo from "@toonflow/assets/logo.svg";
+import { platformNameKey } from "@mymypanda/node-shared/groupNodeModels";
+import type { UserIdentity, UserSession } from "@mymypanda/multi-tenant-scaffold/member/types";
+import type { SiteInfo } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import defaultLogo from "@mymypanda/assets/logo.svg";
 
 // 会话接口的内容：账号与运行模式由基座给出，其余由各模块各出各的，哪个模块没装就没有对应的那一项
 // （例如站点信息、维护状态与内容来源）。单机模式下都没有。

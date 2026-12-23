@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { markMessages, translate } from "@toonflow/i18n/vue";
+import { markMessages, translate } from "@mymypanda/i18n/vue";
 import { computed, ref, watch } from "vue";
 import { IconPointer, IconHandStop, IconMarquee2, IconPlus, IconSearch, IconLibraryPhoto, IconHelp, IconBook, IconBug, IconBrandWechat, IconBriefcase } from "@tabler/icons-vue";
 import { QRCode } from "tdesign-vue-next";

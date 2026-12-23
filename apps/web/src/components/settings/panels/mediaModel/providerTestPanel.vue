@@ -107,15 +107,15 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import axios from "axios";
 import { IconPlus, IconX, IconMusic, IconPlayerPlay, IconPlayerStopFilled } from "@tabler/icons-vue";
-import { getVideoRatios, type Provider } from "@toonflow/providers";
+import { getVideoRatios, type Provider } from "@mymypanda/providers";
 import videoPlayer from "@/components/videoPlayer.vue";
-import formCreate, { readValidatedForm, type Api, type Options } from "@toonflow/forms";
-import { copyProviderRules } from "@toonflow/provider-web/providerRules";
-import type { MediaProvider, MediaProviderModel } from "@toonflow/provider-web/types";
+import formCreate, { readValidatedForm, type Api, type Options } from "@mymypanda/forms";
+import { copyProviderRules } from "@mymypanda/provider-web/providerRules";
+import type { MediaProvider, MediaProviderModel } from "@mymypanda/provider-web/types";
 
 type DebugLog = { id: number; method: string; url: string; state: string; status?: number; duration?: number; request?: string; response?: string; error?: string };
 const props = defineProps<{
@@ -319,7 +319,7 @@ async function run() {
     const request = await buildRequest(signal);
     signal.throwIfAborted();
     lastRequest = request;
-    const response = await fetch("/api/providers/debug/run", { method: "POST", headers: { "x-toonflow-workspace": "1", "Accept-Language": locale.value, "Content-Type": "application/json" }, body: JSON.stringify({ source, config, request, models }), signal });
+    const response = await fetch("/api/providers/debug/run", { method: "POST", headers: { "x-mymypanda-workspace": "1", "Accept-Language": locale.value, "Content-Type": "application/json" }, body: JSON.stringify({ source, config, request, models }), signal });
     if (!response.ok) throw new Error((await response.json()).message || "测试请求失败");
     if (!response.body) throw new Error("未收到运行结果");
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

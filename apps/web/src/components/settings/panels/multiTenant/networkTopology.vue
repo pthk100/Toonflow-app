@@ -68,9 +68,9 @@
 import { computed } from "vue";
 import { IconBrandApple, IconBrandChrome, IconBrandDocker, IconBrandEdge, IconBrandMysql, IconBrandSafari, IconBrandWindows,
   IconCloud, IconDatabase, IconDeviceDesktop, IconFolder, IconRouter, IconServer, IconTerminal2, IconWorld } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
-import { getServiceIcon } from "@toonflow/model-icons";
-import logo from "@toonflow/assets/logo.svg";
+import { translate } from "@mymypanda/i18n/vue";
+import { getServiceIcon } from "@mymypanda/model-icons";
+import logo from "@mymypanda/assets/logo.svg";
 import type { Deployment } from "./launchScript";
 import type { ServiceNode } from "./driverStep.vue";
 

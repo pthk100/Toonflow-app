@@ -123,7 +123,7 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { msg, translate, type MessageDescriptor } from "@toonflow/i18n/vue";
+import { msg, translate, type MessageDescriptor } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { QRCode } from "tdesign-vue-next";
@@ -140,7 +140,7 @@ type ApiResponse<T> = { code: number; data: T; message?: string };
 
 const props = withDefaults(defineProps<{ visible?: boolean }>(), { visible: true });
 const workspaceStore = useWorkspaceStore();
-const headers = { "x-toonflow-mobile-link": "1" };
+const headers = { "x-mymypanda-mobile-link": "1" };
 const status = ref<LinkStatus>();
 const form = reactive({ enabled: false, port: 43123, publicUrl: "", directories: [] as string[] });
 const directoryPicker = ref<InstanceType<typeof workspacePicker>>();

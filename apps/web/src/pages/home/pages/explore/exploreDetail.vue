@@ -55,11 +55,11 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconArrowLeft, IconShare, IconTopologyStar3, IconCopy, IconX } from "@tabler/icons-vue";
-import type { ExploreDetail, ExploreProcess } from "@toonflow/contracts/channel";
+import type { ExploreDetail, ExploreProcess } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import { writeClipboardText } from "@/lib/clipboard";
 import useWorkspaceFiles, { cloneAsProject } from "@/lib/workspaceFiles";

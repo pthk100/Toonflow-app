@@ -1,4 +1,4 @@
-import { packLocalTensor, type LocalModelRunRequest } from "@toonflow/plugin-server/localModelClient";
+import { packLocalTensor, type LocalModelRunRequest } from "@mymypanda/plugin-server/localModelClient";
 
 // 成员的直接推理只用于单帧预览，连续帧状态由服务端处理视频时维护。
 export function validateVideoInference({ id, device, inputs, outputs }: LocalModelRunRequest): void {

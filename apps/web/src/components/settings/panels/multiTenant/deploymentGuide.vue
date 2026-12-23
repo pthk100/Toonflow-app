@@ -9,10 +9,10 @@
         <el-option label="提前上传站点包" value="local" />
       </el-select>
     </div>
-    <p v-if="source === 'local'">把官方发布页中以 <code>-site-linux-x64.tar.gz</code> 结尾的站点包和同名的 <code>.sha256</code> 文件放到服务器的 <code>~/toonflowSite/</code>。ARM64 主机请选择 <code>arm64</code>。同一架构只放一套，保留原文件名。</p>
+    <p v-if="source === 'local'">把官方发布页中以 <code>-site-linux-x64.tar.gz</code> 结尾的站点包和同名的 <code>.sha256</code> 文件放到服务器的 <code>~/mymypandaSite/</code>。ARM64 主机请选择 <code>arm64</code>。同一架构只放一套，保留原文件名。</p>
     <template v-else>
       <p>每次运行都会获取最新正式版，自动匹配服务器架构。新版本会使用原来的站点数据。</p>
-      <p v-if="source !== 'github'">站点包从所选镜像下载，校验文件从其他来源获取。也可提前把官方的 <code>.sha256</code> 文件放到 <code>~/toonflowSite/</code>。</p>
+      <p v-if="source !== 'github'">站点包从所选镜像下载，校验文件从其他来源获取。也可提前把官方的 <code>.sha256</code> 文件放到 <code>~/mymypandaSite/</code>。</p>
     </template>
     <template v-if="docker">
       <div class="sourceRow">
@@ -37,8 +37,8 @@
     <p v-if="database.external || storage.external">{{ driverHint }}</p>
     <div class="afterLaunch">
       <strong>启动后怎么登录？</strong>
-      <p v-if="docker">启动后，管理员登录文件会自动保存到主机的 <code>~/toonflowSite/info.txt</code>。如果已有不同内容的同名文件，请查看终端显示的新文件路径。</p>
-      <p v-else>打开主机用户目录下的 <code>toonflowSite/data/teamSite/info.txt</code> 查看管理员账号、初始密码和后台地址。</p>
+      <p v-if="docker">启动后，管理员登录文件会自动保存到主机的 <code>~/mymypandaSite/info.txt</code>。如果已有不同内容的同名文件，请查看终端显示的新文件路径。</p>
+      <p v-else>打开主机用户目录下的 <code>mymypandaSite/data/teamSite/info.txt</code> 查看管理员账号、初始密码和后台地址。</p>
       <p v-if="!docker">新站优先使用 10888 端口。如果端口被占用，会自动分配一个空闲端口，实际地址以登录文件为准。</p>
       <p v-if="network === 'internet'">服务只在主机本地开放。将域名的 HTTPS 请求转发到登录文件中的创作入口，保留后台路径。开放前请核对自助注册设置，只向小伙伴分享站点根网址。</p>
       <p v-else>请将站点端口的访问范围限制在局域网，只把创作入口发给小伙伴。请勿转发登录文件。</p>
@@ -50,7 +50,7 @@
 import { computed, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { IconCopy, IconDownload } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { writeClipboardText } from "@/lib/clipboard";
 import saveFile from "@/lib/saveFile";
 import { launchScript, type LaunchOptions, type SiteSource } from "./launchScript";

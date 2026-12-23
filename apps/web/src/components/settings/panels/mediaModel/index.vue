@@ -1,9 +1,9 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <toonflowProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
+      <mymypandaProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
         <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
-      </toonflowProviderCard>
+      </mymypandaProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
           <div v-if="item.icon" class="providerMark" aria-hidden="true">
@@ -49,17 +49,17 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, type Component } from "vue";
 import { ElMessage } from "element-plus";
 import { IconPlus, IconPencil, IconTrash, IconDownload, IconCode, IconArrowUp } from "@tabler/icons-vue";
-import type { MediaProvider } from "@toonflow/provider-web/types";
+import type { MediaProvider } from "@mymypanda/provider-web/types";
 import { saveSettings } from "@/stores/settings";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
 import { getBuiltinSource, useBuiltinUpgrades } from "@/lib/builtinProviders";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
-import toonflowProviderCard from "../../toonflowProviderCard.vue";
+import mymypandaProviderCard from "../../mymypandaProviderCard.vue";
 import providerCostSettings from "./providerCostSettings.vue";
 import providerSwitch from "../../providerSwitch.vue";
 
@@ -144,7 +144,7 @@ async function upgradeProvider(provider: MediaProvider) {
     // ACT: 沿用「编辑代码」的保存接口，按 revision 防止覆盖其他地方的修改；连接配置在 settings 中，不受影响。
     const response = await withTerminalConfirm(allowTerminal => axios.put<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/save", {
       fileName: provider.fileName, revision: provider.revision, source, allowTerminal,
-    }, { headers: { "x-toonflow-workspace": "1" } }));
+    }, { headers: { "x-mymypanda-workspace": "1" } }));
     if (!response) return;
     const { data } = response;
     if (data.code !== 200 || !data.data) throw new Error(data.message || "升级失败，请重试");
@@ -187,4 +187,4 @@ function saveProviderItem(provider: MediaProvider) {
 }
 </script>
 
-<style lang="scss" scoped src="@toonflow/provider-web/providerList.scss"></style>
+<style lang="scss" scoped src="@mymypanda/provider-web/providerList.scss"></style>

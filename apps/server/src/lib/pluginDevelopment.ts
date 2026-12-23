@@ -1,4 +1,4 @@
-export * from "@toonflow/contracts/pluginDevelopment";
+export * from "@mymypanda/contracts/pluginDevelopment";
 
 export interface PluginDevelopmentHost {
   resolveWorkspacePath(directory: string, path: string, allowMissing?: boolean): Promise<{ path: string }>;

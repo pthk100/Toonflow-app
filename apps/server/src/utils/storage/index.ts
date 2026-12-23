@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { mountStorage, type StorageBackend, type StorageDriver } from "@toonflow/file";
+import { mountStorage, type StorageBackend, type StorageDriver } from "@mymypanda/file";
 import { environmentConfig, loadDriverFiles, secretDigest, secretFields } from "@/utils/drivers";
 import type { DriverSetting } from "./config";
 import aliyunOss from "./drivers/aliyunOss";

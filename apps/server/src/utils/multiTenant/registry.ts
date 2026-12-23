@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Response } from "express";
-import type { AccessPolicy } from "@toonflow/multi-tenant-scaffold";
+import type { AccessPolicy } from "@mymypanda/multi-tenant-scaffold";
 import type { HostModule } from "./control";
 import type { IsolatedPanel } from "./isolated";
 import { moduleMissing } from "./context";
@@ -31,7 +31,7 @@ export type Entry = {
   web?: string;
   integrity?: string;
   features?: readonly string[];
-  memberUi?: import("@toonflow/multi-tenant-scaffold/member/ui").MemberApproval;
+  memberUi?: import("@mymypanda/multi-tenant-scaffold/member/ui").MemberApproval;
   approval?: { scope: string; digest: string; web?: string; roles: ("guest" | "user" | "admin")[]; mode?: "isolated" };
   panel?: IsolatedPanel;
 };

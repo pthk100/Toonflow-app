@@ -3,8 +3,8 @@
  * 画布 Agent 的系统提示词带回复风格、工作区 AGENTS.md、全局 AGENTS.md 和全局长期记忆，还能用 /skill:名字 点名技能。
  * 插件走 /api/singleAgent，宿主不会替它拼这些，这里按宿主同样的来源读出来附在插件自己的提示词后面。
  */
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
 
 /** 宿主画布 Agent“回复风格”“推进创作”的要点，压短后给内置 Agent（弱模型也要守得住）。 */
 export const hostReplyStyle = `## 回复风格（与 Toonflow 画布 Agent 一致）
@@ -17,7 +17,7 @@ const blockCharacters = 6000;
 type HostResponse<T> = { code?: number; data?: T; message?: string };
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
-  const response = await nodeFetch(url, { headers: { "x-toonflow-workspace": "1" }, cache: "no-store", signal });
+  const response = await nodeFetch(url, { headers: { "x-mymypanda-workspace": "1" }, cache: "no-store", signal });
   const result = await response.json().catch(() => null) as HostResponse<T> | null;
   if (!response.ok || result?.code !== 200) throw new Error(result?.message || `HTTP ${response.status}`);
   return result.data as T;

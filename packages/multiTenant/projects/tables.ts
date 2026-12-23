@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
-import { changed, columnTypes, count, createIndex, engine, like, openModule, sql } from "@toonflow/multi-tenant-scaffold";
-import type { Kysely, Selectable, SqlBool } from "@toonflow/multi-tenant-scaffold";
-import type { ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, count, createIndex, engine, like, openModule, sql } from "@mymypanda/multi-tenant-scaffold";
+import type { Kysely, Selectable, SqlBool } from "@mymypanda/multi-tenant-scaffold";
+import type { ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 
 // 项目模块自己的表、迁移和查询。
 type Tables = {

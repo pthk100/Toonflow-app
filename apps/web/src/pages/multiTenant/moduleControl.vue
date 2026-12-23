@@ -210,16 +210,16 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { ElAlert, ElButton, ElDialog, ElInput, ElMessage, ElSkeleton } from "element-plus";
 import { IconPackage, IconRefresh, IconSearch, IconUpload } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { currentUser } from "@/stores/multiTenant";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
 import { installedAdminModules } from "./router";
 import moduleInstaller from "./moduleInstaller.vue";
 import type { PackageItem, Upload } from "./modulePackage";
 import http from "@/lib/http";
 
-type MemberScope = import("@toonflow/multi-tenant-scaffold/member/ui").MemberApproval;
+type MemberScope = import("@mymypanda/multi-tenant-scaffold/member/ui").MemberApproval;
 type ModuleItem = PackageItem & {
   kind: "module" | "node" | "system";
   memberUi?: MemberScope;

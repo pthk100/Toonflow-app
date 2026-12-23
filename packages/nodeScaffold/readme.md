@@ -1,6 +1,6 @@
 # 节点脚手架
 
-`@toonflow/nodes-scaffold` 提供共享 Vite 配置、节点骨架与宿主接口。节点插件在 `packages/nodes/*` 中各自维护依赖、Vue 子组件和构建入口；跨插件共享源码位于 `packages/nodeShared`，作为独立包 `@toonflow/node-shared`，不单独构建节点。
+`@mymypanda/nodes-scaffold` 提供共享 Vite 配置、节点骨架与宿主接口。节点插件在 `packages/nodes/*` 中各自维护依赖、Vue 子组件和构建入口；跨插件共享源码位于 `packages/nodeShared`，作为独立包 `@mymypanda/node-shared`，不单独构建节点。
 
 ```text
 packages/nodeScaffold/
@@ -12,7 +12,7 @@ packages/nodeScaffold/
   src/nodeInputs.ts        按目标节点、输入端口读取上游值
   src/nodeEvent.ts         统一注册节点输入、输出、删除和连接校验事件
   src/workspaceFiles.ts    使用宿主文件能力、上传节点文件
-packages/nodeShared/       跨插件共享组件与业务逻辑，独立包 @toonflow/node-shared
+packages/nodeShared/       跨插件共享组件与业务逻辑，独立包 @mymypanda/node-shared
 packages/nodes/imageNode/
   package.json             当前节点自己的依赖
   vite.config.ts           引用共享配置
@@ -26,7 +26,7 @@ data/nodes/
 
 在节点自身的 `src/components/` 中封装子组件、在其它目录放工具函数，正常 import 即可；它们不会单独生成节点入口。
 
-`packages/nodeScaffold` 仅提供通用节点基础能力、构建配置与宿主接口，运行时能力从 `@toonflow/nodes-scaffold/runtime` 导入。插件专属组件、交互、提示词、预设与业务逻辑放在所属插件中，通过其公开导出复用；跨插件共享组件与业务逻辑统一放在 `packages/nodeShared`，通过独立包 `@toonflow/node-shared` 的公开子路径导入，不混入脚手架。根入口 `@toonflow/nodes-scaffold` 仅供 Vite 配置导入 `createNodeConfig`，不要在浏览器组件中引用。
+`packages/nodeScaffold` 仅提供通用节点基础能力、构建配置与宿主接口，运行时能力从 `@mymypanda/nodes-scaffold/runtime` 导入。插件专属组件、交互、提示词、预设与业务逻辑放在所属插件中，通过其公开导出复用；跨插件共享组件与业务逻辑统一放在 `packages/nodeShared`，通过独立包 `@mymypanda/node-shared` 的公开子路径导入，不混入脚手架。根入口 `@mymypanda/nodes-scaffold` 仅供 Vite 配置导入 `createNodeConfig`，不要在浏览器组件中引用。
 
 节点可在自身目录的 `i18n/` 维护多语言字典（`en.json`、`ja.json` 等），构建时并入 `.umd.js`，界面写法与宿主 Web 相同，语言随宿主切换；详见 [插件多语言](../i18n/readme.md#插件多语言)。
 
@@ -48,25 +48,25 @@ const editor = new Editor({
 });
 ```
 
-共享模块包括 `@tiptap/core`、`@tiptap/vue-3`、`@tiptap/starter-kit`、`@tiptap/markdown`，以及 `extension-find-and-replace`、`extension-highlight`、`extension-image`、`extension-list`、`extension-subscript`、`extension-superscript`、`extension-table`、`extension-text-align`（均为 `@tiptap/` 前缀）；还包括 `@tiptap/pm/model`、`@tiptap/pm/state`、`@tiptap/pm/view`、`marked` 和 `dompurify`。构建产物引用 `window.toonflowTiptapHost` 中对应的依赖，不重复打包这些实现。
+共享模块包括 `@tiptap/core`、`@tiptap/vue-3`、`@tiptap/starter-kit`、`@tiptap/markdown`，以及 `extension-find-and-replace`、`extension-highlight`、`extension-image`、`extension-list`、`extension-subscript`、`extension-superscript`、`extension-table`、`extension-text-align`（均为 `@tiptap/` 前缀）；还包括 `@tiptap/pm/model`、`@tiptap/pm/state`、`@tiptap/pm/view`、`marked` 和 `dompurify`。构建产物引用 `window.mymypandaTiptapHost` 中对应的依赖，不重复打包这些实现。
 
 Tiptap 统一使用具名导入，例如 `{ StarterKit }`、`{ Image }`、`{ Highlight }`、`{ Superscript }`、`{ Subscript }`、`{ TextAlign }`、`{ FindAndReplace }`。当前 Vite 8 UMD 的默认导入会取整个外部模块对象，不能用于这些共享模块；DOMPurify 单独共享默认函数，继续使用 `import DOMPurify from "dompurify"`。无需启用影响所有依赖的旧版 CJS 兼容开关。
 
-宿主先检查 UMD 是否引用 `toonflowTiptapHost`，仅在需要时动态加载共享依赖，后续复用同一个 ES 模块；普通图片、视频或纯文本插件不会因此预载 Tiptap。组件的挂载、销毁、隐藏状态、正文更新和文件保存仍由各包管理。使用共享依赖的产物需要配套宿主版本。
+宿主先检查 UMD 是否引用 `mymypandaTiptapHost`，仅在需要时动态加载共享依赖，后续复用同一个 ES 模块；普通图片、视频或纯文本插件不会因此预载 Tiptap。组件的挂载、销毁、隐藏状态、正文更新和文件保存仍由各包管理。使用共享依赖的产物需要配套宿主版本。
 
 ## 插件侧业务复用
 
-提示词输入、参考列表、生成历史、生成状态和错误解释放在 `packages/nodeShared`。调用节点声明 `@toonflow/node-shared` workspace 依赖并按子路径导入：
+提示词输入、参考列表、生成历史、生成状态和错误解释放在 `packages/nodeShared`。调用节点声明 `@mymypanda/node-shared` workspace 依赖并按子路径导入：
 
 ```ts
-import promptInput from "@toonflow/node-shared/promptInput";
-import referenceItem from "@toonflow/node-shared/referenceItem";
-import { useNodeReferences } from "@toonflow/node-shared/useNodeReferences";
+import promptInput from "@mymypanda/node-shared/promptInput";
+import referenceItem from "@mymypanda/node-shared/referenceItem";
+import { useNodeReferences } from "@mymypanda/node-shared/useNodeReferences";
 
 const { refList, referenceMentions, setReferencePreview, removeReference } = useNodeReferences("in");
 ```
 
-图片编辑、宫格切分、局部重绘和打光从 `@toonflow/node-image` 的对应子路径导入；视频播放器从 `@toonflow/node-video/videoPlayer` 导入。共享源码随使用方节点打包，Vue、VueFlow 和 Element Plus 继续复用宿主实例。
+图片编辑、宫格切分、局部重绘和打光从 `@mymypanda/node-image` 的对应子路径导入；视频播放器从 `@mymypanda/node-video/videoPlayer` 导入。共享源码随使用方节点打包，Vue、VueFlow 和 Element Plus 继续复用宿主实例。
 
 ## 本地模型
 
@@ -76,10 +76,10 @@ const { refList, referenceMentions, setReferencePreview, removeReference } = use
 
 调用 `model.run(request, signal?)` 时，传入目录返回的完整模型 ID 和输入张量，由宿主后端选择执行方式。也可以用 `localModelId({ kind: "node", name: 插件名 }, 短ID)` 构造 ID。内置模型沿用原 ID。模型定义决定输入名、张量类型、尺寸与预处理。组件卸载会取消等待中的请求。
 
-浏览器的 `model.run` 用于单次推理，例如用户点击一次局部预览。宿主对同一客户端、同一模型在一秒窗口内最多接受 4 次单次推理请求，超出返回 HTTP 429。整图超分、整段视频增强和人声分离使用 `@toonflow/node-shared/mediaModelJob` 的 `runMediaModelJob` 一次提交素材，分块或分帧推理在后端执行，进度通过同一响应推送。
+浏览器的 `model.run` 用于单次推理，例如用户点击一次局部预览。宿主对同一客户端、同一模型在一秒窗口内最多接受 4 次单次推理请求，超出返回 HTTP 429。整图超分、整段视频增强和人声分离使用 `@mymypanda/node-shared/mediaModelJob` 的 `runMediaModelJob` 一次提交素材，分块或分帧推理在后端执行，进度通过同一响应推送。
 
 ```ts
-import { useNodeModel, packLocalTensor, unpackLocalTensor } from "@toonflow/nodes-scaffold/nodeModel";
+import { useNodeModel, packLocalTensor, unpackLocalTensor } from "@mymypanda/nodes-scaffold/nodeModel";
 
 const model = useNodeModel();
 async function infer(id: string, inputName: string, pixels: Float32Array, dims: number[], outputName: string) {
@@ -95,7 +95,7 @@ async function infer(id: string, inputName: string, pixels: Float32Array, dims: 
 
 ## 节点骨架
 
-从 `@toonflow/nodes-scaffold/runtime` 导入 `nodeSkeleton` 和 `useNode`，在节点入口用 `<nodeSkeleton v-bind="nodeProps">` 包裹内容。`label` 默认是“未命名节点”，上方标题栏无边框，下方内容使用 Element Plus Card，默认插槽用于节点内容。节点入口保留 `defineOptions({ inheritAttrs: false })`，避免 VueFlow 传入的顶层属性覆盖骨架的 `label` 等参数。
+从 `@mymypanda/nodes-scaffold/runtime` 导入 `nodeSkeleton` 和 `useNode`，在节点入口用 `<nodeSkeleton v-bind="nodeProps">` 包裹内容。`label` 默认是“未命名节点”，上方标题栏无边框，下方内容使用 Element Plus Card，默认插槽用于节点内容。节点入口保留 `defineOptions({ inheritAttrs: false })`，避免 VueFlow 传入的顶层属性覆盖骨架的 `label` 等参数。
 
 标题左侧显示 16px 图标，默认使用 `IconBox`；节点入口在 `defineOptions({ icon: IconPhoto })` 声明图标，`useNode()` 和画布节点列表复用同一个组件。单个实例仍可通过 `useNode({ icon })` 或骨架的 `:icon` 覆盖，图标无需写入节点的 `data`。
 
@@ -112,7 +112,7 @@ async function infer(id: string, inputName: string, pixels: Float32Array, dims: 
 
 <script setup lang="ts">
 import { ElInput } from "element-plus";
-import { nodeSkeleton, useNode, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, useNode, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
 
 defineOptions({
   inheritAttrs: false,
@@ -143,7 +143,7 @@ const { nodeProps, outputs } = useNode({
 
 ### FFmpeg 媒体处理
 
-`await useNode().ffmpeg(signal?)` 获取绑定当前工作区的工厂；在组件 setup 中获取 `ffmpeg`，事件处理函数中再调用。也可以单独使用 `useNodeFfmpeg()`（从 runtime 或 `@toonflow/nodes-scaffold/nodeFfmpeg` 导入）。调用方式与 tools 的 fluent 链一致，支持多输入、多输出、复杂滤镜、截图、拼接、`clone()`、`ffprobe` 和编码器等能力查询。
+`await useNode().ffmpeg(signal?)` 获取绑定当前工作区的工厂；在组件 setup 中获取 `ffmpeg`，事件处理函数中再调用。也可以单独使用 `useNodeFfmpeg()`（从 runtime 或 `@mymypanda/nodes-scaffold/nodeFfmpeg` 导入）。调用方式与 tools 的 fluent 链一致，支持多输入、多输出、复杂滤镜、截图、拼接、`clone()`、`ffprobe` 和编码器等能力查询。
 
 ```ts
 const { ffmpeg: loadFfmpeg, id } = useNode();
@@ -167,7 +167,7 @@ async function compose(signal?: AbortSignal) {
 }
 ```
 
-链式调用通过 `/api/ffmpeg/execute` 交给宿主的 `@toonflow/ffmpeg` 执行，节点 UMD 不包含 Node.js 执行库。支持 `start`、`progress`、`stderr`、`codecData`、`filenames`、`end`、`error` 事件及 `on/once/off`；配置在执行前完成，并行使用独立命令或 `clone()`。目录在获取工厂时固定，切换工作区后不会写入新项目。
+链式调用通过 `/api/ffmpeg/execute` 交给宿主的 `@mymypanda/ffmpeg` 执行，节点 UMD 不包含 Node.js 执行库。支持 `start`、`progress`、`stderr`、`codecData`、`filenames`、`end`、`error` 事件及 `on/once/off`；配置在执行前完成，并行使用独立命令或 `clone()`。目录在获取工厂时固定，切换工作区后不会写入新项目。
 
 输入输出使用工作区文件路径，上传和读取二进制复用 `files`。浏览器不能传递 Node.js Stream、logger 或子进程，不提供 `.pipe()`、执行程序路径 setter 和服务器预设文件加载；`preset(command => ...)` 可在节点内复用配置。类型使用 `BrowserFfmpegFactory` / `BrowserFfmpegCommand`，不冒充原生 Node.js 对象。
 
@@ -177,9 +177,9 @@ async function compose(signal?: AbortSignal) {
 
 ### 音频转文本
 
-在组件 setup 中取得 `const { asr } = useNode()`，再调用 `await asr.transcribe("assets/audio.wav", { lang: "zh-CN", signal })`，返回识别全文。也可以单独从 runtime 或 `@toonflow/nodes-scaffold/nodeAsr` 导入 `useNodeAsr()`；麦克风 API `createBrowserAsr` 及支持检测同时公开导出。
+在组件 setup 中取得 `const { asr } = useNode()`，再调用 `await asr.transcribe("assets/audio.wav", { lang: "zh-CN", signal })`，返回识别全文。也可以单独从 runtime 或 `@mymypanda/nodes-scaffold/nodeAsr` 导入 `useNodeAsr()`；麦克风 API `createBrowserAsr` 及支持检测同时公开导出。
 
-输入为当前工作区内的音频路径，非空且不超过 100 MB；读取时固定本次工作区，节点卸载或传入的 signal 取消会终止识别并释放音频资源。底层复用 `@toonflow/asr` 的浏览器音轨识别，按音频原速处理；不支持的宿主或识别服务错误直接抛出，不回退到麦克风。API 存在不代表实际 WebView 的识别服务可用，需要目标安装包验证。
+输入为当前工作区内的音频路径，非空且不超过 100 MB；读取时固定本次工作区，节点卸载或传入的 signal 取消会终止识别并释放音频资源。底层复用 `@mymypanda/asr` 的浏览器音轨识别，按音频原速处理；不支持的宿主或识别服务错误直接抛出，不回退到麦克风。API 存在不代表实际 WebView 的识别服务可用，需要目标安装包验证。
 
 ### AI 模型调用
 
@@ -214,7 +214,7 @@ await ai.generate({
 - `onEvent` 接收正文或思考增量 `{ type: "text" | "reasoning", delta }`，以及工具开始 `{ type: "toolStart", id, name, args }`、工具完成 `{ type: "toolEnd", id, name, result, isError }`。不传回调也使用相同执行流程，等待最终结果即可。
 - `references` 按列表顺序传入 `STRING`、`IMAGE`、`VIDEO` 的 `{ dataType, value }`，对应 `{{ref 1}}` 等编号；文本携带原文，媒体携带工作区相对路径与 MIME 类型，后端校验目录并读取为附件。媒体参考必须传入工作区绝对路径 `directory`。节点不预判模型附件能力，接口错误原样回传；视频使用 Chat Completions 的 `video_url`，Responses/Anthropic 按文件提交，是否接受取决于供应商。
 - 组件卸载会中止浏览器请求；Bun 1.3.14 在部分静默 SSE 场景下不能及时感知断连，上游生成可能继续到结束。需要提前中止时传入 `signal: controller.signal`。HTTP 错误、流内错误和缺少完成事件的断流都会抛错，调用方负责显示错误；客户端不自动重试。
-- 节点和 `nodeShared` 里自己请求本应用接口时，用 `@toonflow/nodes-scaffold/nodeFetch` 的 `nodeFetch` 代替 `fetch`，参数和返回值相同：没有收到响应，或读响应体（流式输出、大文件）时连接断开，都抛出与宿主一致的“请求失败，请检查网络连接”“请求超时，请重试”，不把浏览器的英文原文（Failed to fetch、network error 等）显示给用户；主动取消原样抛出。返回的响应不带 `url`、`redirected`。
+- 节点和 `nodeShared` 里自己请求本应用接口时，用 `@mymypanda/nodes-scaffold/nodeFetch` 的 `nodeFetch` 代替 `fetch`，参数和返回值相同：没有收到响应，或读响应体（流式输出、大文件）时连接断开，都抛出与宿主一致的“请求失败，请检查网络连接”“请求超时，请重试”，不把浏览器的英文原文（Failed to fetch、network error 等）显示给用户；主动取消原样抛出。返回的响应不带 `url`、`redirected`。
 - 文本节点保留上次输出，直到收到新文本；流中断时保留已生成部分。
 
 需要工具调用时向同一个入口传入 `tools: localTools`，类型为 `NodeAiTool[]`，从运行时入口导出。每个工具包含 `{ name, description, parameters, execute }`；`parameters` 是 JSON Schema，`execute(args, signal)` 在节点侧执行并校验参数。工具循环复用 SDK，本次上下文由浏览器维护，每次请求携带模型所需的上下文；服务端仅代理单次模型请求、读取密钥和处理附件，不创建会话、不执行工具。私有工具不注册到 `nodeTools`，后者仅用于外部总 Agent 操作节点。
@@ -224,14 +224,14 @@ await ai.generate({
 文本 AI 只提供 `generate({ ...input, onEvent, signal })`；服务端只接收 `Context` 请求并返回 SSE，不保留旧调用格式。
 
 
-- `useNodeModelMemory(type)`：读写该类型节点上次手动选择的模型及参数，返回 `{ get(), set(value) }`，值为 `{ model, ...参数 }` 对象；旧版只存模型键的字符串读取为 `{ model }`。宿主通过 `provide("nodeModelMemory", { get(type), set(type, value) })` 提供；图片、视频、音频生成节点分别使用 `image`、`video`、`audio`，经 `@toonflow/node-shared/useModelForm` 的 `useModelMemory` 在手动改模型或参数时记住，仅在模型为空且记住的模型仍可用时套用记忆参数。未提供宿主能力时读取为空、写入忽略。
+- `useNodeModelMemory(type)`：读写该类型节点上次手动选择的模型及参数，返回 `{ get(), set(value) }`，值为 `{ model, ...参数 }` 对象；旧版只存模型键的字符串读取为 `{ model }`。宿主通过 `provide("nodeModelMemory", { get(type), set(type, value) })` 提供；图片、视频、音频生成节点分别使用 `image`、`video`、`audio`，经 `@mymypanda/node-shared/useModelForm` 的 `useModelMemory` 在手动改模型或参数时记住，仅在模型为空且记住的模型仍可用时套用记忆参数。未提供宿主能力时读取为空、写入忽略。
 - `ai.getMediaModels(signal?)` 返回可用的图片、视频和音频模型及其能力。图片从 `imageSizes`、`imageRatios` 读取选项。视频按所选时长和分辨率匹配 `durationResolutionMap`，合并匹配行的 `ratio` 数组并去重。旧模型未声明映射，或匹配行省略 `ratio`、传空数组时，视频节点沿用 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`。生成时通过 `ratio` 传入单个选中值。
 - `ai.generateImage(input, signal?)`：非流式生成并落盘，返回 `{ path, mimeType, mediaType: "image" }[]`。`input` 包含工作区绝对路径 `directory`、`providerId`、`modelId`、`prompt`、工作区相对目录 `outputDirectory`；可传 `images: { path, mimeType }[]`、`ratio`、`size`。图片参考只传工作区相对路径，由后端读取。
 - `ai.generateVideo(input, signal?)`：视频生成并落盘，返回 `{ path, mimeType, mediaType: "video" }[]`。基础字段同图片生成；使用 `duration`、`resolution`、`ratio`、`generateAudio`、`mode` 配置视频，可传 `images`、`videos`、`audios` 和 `firstFrame`、`lastFrame`，素材均为工作区内 `{ path, mimeType }` 引用。
 
 三个媒体 `generate*` 方法保留原返回值，并接受可选第三参数 `{ taskId, nodeId, canvasPath, onStatus }`。`ai.resumeMedia(directory, taskId, signal?, options?)` 只复查已有任务；`ai.cancelMedia(directory, taskId)` 显式取消服务端任务。传入已持久化 `taskId` 时，节点卸载和查询断线仅停止本地等待；旧的两参调用保留卸载或显式 abort 时取消任务的行为。状态查询没有响应或返回 5xx 时按临时断线最多等 90 秒；返回 4xx（例如项目已移入回收站的 404）时立即失败并带服务端的说明。408、429，一批里按单个任务抛出的 402、409，以及带系统错误码（响应 `data.code`，如 EPERM、EACCES）的 4xx 仍按临时故障等待。
 
-生成节点复用 `@toonflow/node-shared/useNodeGeneration`，在 `node.data.mediaTask` 保存任务身份和非敏感恢复数据，先通过宿主保存画布再提交；重开画布只查询已有 ID，完成后保存输出。宿主的 `useNodePersistence()` 位于 `@toonflow/nodes-scaffold/nodeDocument`，返回的上下文绑定当前目录和画布，`save()` 可等待保存完成。节点在 `defineOptions` 中声明 `nodeProject: true` 才会被宿主作为独立项目全屏打开（如白模预演），挂载后须自行打开编辑界面；此时同一模块的 `useNodeProject()` 返回 `{ close, chooseAssetFolder?, saveAssets? }`：`close(error?)` 退出项目，`chooseAssetFolder(defaultName)` 让用户在素材库里选位置并命名（取消返回 `undefined`），`saveAssets(folder, files)` 把一组文件存进全局素材库的该文件夹（重名自动编号）；在画布中返回 `undefined`。供应商未提供可恢复任务凭据时，服务进程中断后的同步生成不能自动重做；生成或恢复失败保留原输出并结束任务，节点回到可发送状态，不需手动复查或放弃。
+生成节点复用 `@mymypanda/node-shared/useNodeGeneration`，在 `node.data.mediaTask` 保存任务身份和非敏感恢复数据，先通过宿主保存画布再提交；重开画布只查询已有 ID，完成后保存输出。宿主的 `useNodePersistence()` 位于 `@mymypanda/nodes-scaffold/nodeDocument`，返回的上下文绑定当前目录和画布，`save()` 可等待保存完成。节点在 `defineOptions` 中声明 `nodeProject: true` 才会被宿主作为独立项目全屏打开（如白模预演），挂载后须自行打开编辑界面；此时同一模块的 `useNodeProject()` 返回 `{ close, chooseAssetFolder?, saveAssets? }`：`close(error?)` 退出项目，`chooseAssetFolder(defaultName)` 让用户在素材库里选位置并命名（取消返回 `undefined`），`saveAssets(folder, files)` 把一组文件存进全局素材库的该文件夹（重名自动编号）；在画布中返回 `undefined`。供应商未提供可恢复任务凭据时，服务进程中断后的同步生成不能自动重做；生成或恢复失败保留原输出并结束任务，节点回到可发送状态，不需手动复查或放弃。
 
 `directory` 在生成前通过 `files.getWorkspaceFiles().list()` 取得快照，`outputDirectory` 使用 `assets/${id}`。结果可直接赋给 `outputs.value.image = { dataType: "IMAGE", value: { url: result.path, mimeType: result.mimeType } }`；使用 `files.useFileUrl` 预览。图片生成节点会合并文本参考、传入图片参考，成功后替换输出，失败或停止时保留上次图片；删除节点前取消请求。当前画布为支持撤销而保留节点素材，不随节点删除物理文件。
 
@@ -240,7 +240,7 @@ await ai.generate({
 在节点的同步 `setup` 中调用 `nodeTools.register`。可以直接从运行时入口导入 `nodeTools`，也可以从 `useNode()` 返回值取得。方法自动绑定当前节点 ID，返回注销函数，并在组件卸载时自动注销。
 
 ```ts
-import { useNode, z } from "@toonflow/nodes-scaffold/runtime";
+import { useNode, z } from "@mymypanda/nodes-scaffold/runtime";
 
 const { outputs, nodeTools } = useNode({
   handles: [{ id: "text", type: "source", dataType: "STRING" }],
@@ -298,7 +298,7 @@ nodeTools.register({
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { nodeSkeleton } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton } from "@mymypanda/nodes-scaffold/runtime";
 
 defineOptions({ inheritAttrs: false });
 const topVisible = ref(true);
@@ -320,7 +320,7 @@ const bottomVisible = ref(false);
 </template>
 
 <script setup lang="ts">
-import { nodeSkeleton, useNode } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, useNode } from "@mymypanda/nodes-scaffold/runtime";
 
 defineOptions({ inheritAttrs: false });
 const { nodeProps, nodeEvent } = useNode({
@@ -339,14 +339,14 @@ nodeEvent.on("canConnect", (connection, { edges }) => {
 
 公共校验先检查端口方向、存在性和类型兼容，通过后才调用 target 的附加回调。未注册回调时允许连接；已注册的回调必须全部同步、严格返回 `true`，返回其它值或抛出异常会拒绝连接，不支持异步校验。node 内无需重复调用 `isTypeCompatible`，也不能通过返回 `true` 绕过类型限制。回调会在拖动过程中重复执行，应保持无副作用。
 
-骨架将端口定义放在 `node.data.handles`，事件按当前 VueFlow 实例和节点 ID 共享，支持独立 UMD 节点互相连接。所有端口使用共享校验入口，以保证从 source 起拖也能调用 target 的回调。`NodeData`、`NodeHandle`、`NodeDataType` 类型以及 `isTypeCompatible`、`validateConnection` 均从 `@toonflow/nodes-scaffold/runtime` 导出；手动调用 `addEdges` 时需要自行调用校验函数，不能绕过拖线流程后仍假定已完成校验。
+骨架将端口定义放在 `node.data.handles`，事件按当前 VueFlow 实例和节点 ID 共享，支持独立 UMD 节点互相连接。所有端口使用共享校验入口，以保证从 source 起拖也能调用 target 的回调。`NodeData`、`NodeHandle`、`NodeDataType` 类型以及 `isTypeCompatible`、`validateConnection` 均从 `@mymypanda/nodes-scaffold/runtime` 导出；手动调用 `addEdges` 时需要自行调用校验函数，不能绕过拖线流程后仍假定已完成校验。
 
 ## 节点删除
 
 节点通过 `nodeEvent.on("delete", callback)` 注册删除处理，可以使用异步回调。骨架按注册顺序逐个等待，全部成功后才移除节点及连线；没有处理函数则直接移除，任一处理抛错则停止、提示并保留节点。删除按钮和右键菜单共用此入口，不要在组件卸载时清理文件，否则切换画布或刷新节点也会误删资源。
 
 ```ts
-import { useNode } from "@toonflow/nodes-scaffold/runtime";
+import { useNode } from "@mymypanda/nodes-scaffold/runtime";
 
 const { nodeEvent, files } = useNode();
 nodeEvent.on("delete", async () => {
@@ -361,7 +361,7 @@ nodeEvent.on("delete", async () => {
 输出由 `useNode` 返回的 `outputs` ref 维护，随 `nodeProps` 传给骨架。对象的 key 是 source handle ID，每个值固定为 `{ dataType, value }`，例如图片节点准备好资源后：
 
 ```ts
-import { useNode } from "@toonflow/nodes-scaffold/runtime";
+import { useNode } from "@mymypanda/nodes-scaffold/runtime";
 
 const { outputs } = useNode({
   handles: [{ id: "image", type: "source", dataType: "IMAGE" }],
@@ -391,7 +391,7 @@ outputs.value.image = { dataType: "IMAGE", value: { url: "assets/example.png", m
 在节点 `setup` 中取得 `useNode()` 返回的 `files`，无需自行注入或请求接口：
 
 ```ts
-import { useNode } from "@toonflow/nodes-scaffold/runtime";
+import { useNode } from "@mymypanda/nodes-scaffold/runtime";
 
 const { files } = useNode();
 const path = await files.uploadFile(file); // 以唯一文件名仅新建写入当前节点目录，目录随写入创建
@@ -405,13 +405,13 @@ const bytes = await workspaceFiles.read(path);
 
 `files.useFileUrl(media, onError)` 在 `setup` 中接收 `{ url, mimeType }` 的 ref、computed 或 getter，返回可绑定到图片、音视频 `src` 的 URL ref。它在节点首次靠近视口后读取文件，忽略过期请求，并在替换或卸载时释放资源引用；旧宿主未提供 `acquireUrl` 时仍使用普通读取。错误交给 `onError` 处理。图片节点只需 `const previewUrl = files.useFileUrl(image, error => showError(error, "图片读取失败"))`。
 
-画布上的媒体按需读取：宿主可选提供 `thumbnailUrl(path, size)`，返回最长边不超过 `size` 的缩略图地址（视频为封面帧），缩略图由宿主保存在原文件所在目录；可选提供 `imageSize(path)`，返回图片的像素尺寸。`useZoomLevel()` 返回 `{ level, nearby, zooming }`：`level` 是画布停下来时的缩放（已乘设备像素比），`nearby` 是那时视口附近的节点数，`zooming` 表示画布正在缩放；同一画布的所有节点（包括不同插件的）共用一个监听，视口停下约 0.2 秒后才更新（设备像素比变了也一样，例如窗口拖到另一块屏幕、改了系统或浏览器的缩放），连续放大缩小的过程中节点不换缩略图、不读文件，由已有的画面拉伸显示。节点骨架通过 `provide("nodeVisible")` 告诉节点内容自己是否在视口附近，缩放过程中这个值同样不变，停下后和 `level` 一起更新。显示图片、视频的节点用 `@toonflow/node-shared/mediaThumbnail`：`useMediaThumbnail(file)` 按节点在屏幕上的大小取刚好够用的一档缩略图，放大到最大一档也不够时仍用最大一档；视口附近的节点很多时整体少用高档位（几百张高档位的图同时显示会超出浏览器的图片解码缓存，画面会停住），视口外的节点不换档；返回的 `coarse` 表示现在用的这一档不够清晰；`useMediaSize(file)` 把媒体的像素尺寸记在 `node.data.mediaSize`（随画布保存），节点一挂载就按最终大小排版并显示分辨率，图片的尺寸向宿主查询，视频的尺寸在第一次加载后由 `mediaNodePreview` 的 `size` 事件报告给 `remember`。原图和视频本身只在需要时读取：节点在视口附近且没有缩略图可用（读不到、宿主不提供）、缩略图不够清晰而指针移到了这个节点上、选中、编辑、指针移到视频上或挂到文档时，不再需要就放掉；缩略图不够清晰时不为视口里的每个节点都读一份原文件；只为读尺寸、截封面而加载视频要经 `acquireMediaLoad()` 排队，同时最多两个；视频用完就放掉、回到封面，用户亲手播放、暂停、定位或全屏过的才保留，指针悬停自动播放的不算。节点里可滚动的内容在画布上平时不要可滚动：像素比达到 1.5 时浏览器给每个可滚动区域单独建合成层，同屏的可滚动区域一多，平移缩放每帧光安排图层就要几十毫秒。文本节点的做法：正文预览只在指针停在节点上、选中或节点里有焦点时 `overflow: auto`，其余时候 `overflow: hidden`，并用 `scrollbar-gutter: stable` 预留滚动条的位置，切换时排版不变。
+画布上的媒体按需读取：宿主可选提供 `thumbnailUrl(path, size)`，返回最长边不超过 `size` 的缩略图地址（视频为封面帧），缩略图由宿主保存在原文件所在目录；可选提供 `imageSize(path)`，返回图片的像素尺寸。`useZoomLevel()` 返回 `{ level, nearby, zooming }`：`level` 是画布停下来时的缩放（已乘设备像素比），`nearby` 是那时视口附近的节点数，`zooming` 表示画布正在缩放；同一画布的所有节点（包括不同插件的）共用一个监听，视口停下约 0.2 秒后才更新（设备像素比变了也一样，例如窗口拖到另一块屏幕、改了系统或浏览器的缩放），连续放大缩小的过程中节点不换缩略图、不读文件，由已有的画面拉伸显示。节点骨架通过 `provide("nodeVisible")` 告诉节点内容自己是否在视口附近，缩放过程中这个值同样不变，停下后和 `level` 一起更新。显示图片、视频的节点用 `@mymypanda/node-shared/mediaThumbnail`：`useMediaThumbnail(file)` 按节点在屏幕上的大小取刚好够用的一档缩略图，放大到最大一档也不够时仍用最大一档；视口附近的节点很多时整体少用高档位（几百张高档位的图同时显示会超出浏览器的图片解码缓存，画面会停住），视口外的节点不换档；返回的 `coarse` 表示现在用的这一档不够清晰；`useMediaSize(file)` 把媒体的像素尺寸记在 `node.data.mediaSize`（随画布保存），节点一挂载就按最终大小排版并显示分辨率，图片的尺寸向宿主查询，视频的尺寸在第一次加载后由 `mediaNodePreview` 的 `size` 事件报告给 `remember`。原图和视频本身只在需要时读取：节点在视口附近且没有缩略图可用（读不到、宿主不提供）、缩略图不够清晰而指针移到了这个节点上、选中、编辑、指针移到视频上或挂到文档时，不再需要就放掉；缩略图不够清晰时不为视口里的每个节点都读一份原文件；只为读尺寸、截封面而加载视频要经 `acquireMediaLoad()` 排队，同时最多两个；视频用完就放掉、回到封面，用户亲手播放、暂停、定位或全屏过的才保留，指针悬停自动播放的不算。节点里可滚动的内容在画布上平时不要可滚动：像素比达到 1.5 时浏览器给每个可滚动区域单独建合成层，同屏的可滚动区域一多，平移缩放每帧光安排图层就要几十毫秒。文本节点的做法：正文预览只在指针停在节点上、选中或节点里有焦点时 `overflow: auto`，其余时候 `overflow: hidden`，并用 `scrollbar-gutter: stable` 预留滚动条的位置，切换时排版不变。
 
 在节点 `setup` 中使用工具集读取指定 target：
 
 ```ts
 import { computed } from "vue";
-import { useNode, useNodeInputs } from "@toonflow/nodes-scaffold/runtime";
+import { useNode, useNodeInputs } from "@mymypanda/nodes-scaffold/runtime";
 
 const { id } = useNode();
 const { getTargetSources, getTargetValues } = useNodeInputs();
@@ -426,7 +426,7 @@ const inputValues = computed(() => getTargetValues(id, "in"));
 
 `getTargetSources` 按连线顺序返回该 target handle 的来源，不要求上游已有输出。缺失节点、端口、方向错误或端口类型不兼容的连接不会返回；同一上游不同端口分别保留。只查询连接时使用它，需要实际输出值时使用 `getTargetValues`。
 
-纯函数 `getTargetSources(targetId, targetHandleId, nodes, edges)` 和 `getTargetValues(targetId, targetHandleId, nodes, edges)` 也从 `@toonflow/nodes-scaffold/runtime` 导出，可在已有画布数据的逻辑中直接使用。
+纯函数 `getTargetSources(targetId, targetHandleId, nodes, edges)` 和 `getTargetValues(targetId, targetHandleId, nodes, edges)` 也从 `@mymypanda/nodes-scaffold/runtime` 导出，可在已有画布数据的逻辑中直接使用。
 
 ### 节点事件
 
@@ -435,7 +435,7 @@ const inputValues = computed(() => getTargetValues(id, "in"));
 `save` 回调应等待节点文件写入完成；抛错会阻止当前切换或刷新。普通保存不传参数，强制刷新时传入 `"reload"`，生成或导出尚未结束的节点可据此拒绝卸载，避免新实例读到未完成的内容。
 
 ```ts
-import { useNode, useNodeEvent } from "@toonflow/nodes-scaffold/runtime";
+import { useNode, useNodeEvent } from "@mymypanda/nodes-scaffold/runtime";
 
 const { nodeEvent } = useNode();
 const stopInput = nodeEvent.on("input:in", values => {
@@ -468,28 +468,28 @@ bun run dev
 只构建或监听一个节点：
 
 ```powershell
-bun run --filter '@toonflow/node-image' build
-bun run --filter '@toonflow/node-image' dev
+bun run --filter '@mymypanda/node-image' build
+bun run --filter '@mymypanda/node-image' dev
 ```
 
 节点监听命令与根目录 `bun run dev` 分别在两个终端运行；修改源码后刷新宿主页面。默认构建只输出到根目录 `build/nodes`；`dev:plugins` 设置 `NODE_ENV=dev`，节点监听或 Vite `--mode development` 也会同步当前节点到 `data/nodes`。同步先写临时文件，再替换正式文件，避免服务读取到未写完的脚本；同步失败会报告构建错误。
 
 单包构建不清空这两个目录，避免删掉其它节点的产物。根目录 `bun run build:nodes` 先清空 `build/nodes` 再构建全部节点，不改动 `data/nodes`。已安装但不再需要的节点通过设置页卸载。
 
-server 从 `data/nodes` 提供节点列表 `/api/nodes/get`，并通过 `/api/nodes/files?name=<节点名>` 提供脚本。首页自动读取列表，加载对应 `window.toonflowNodes[节点名]` 并注册到 VueFlow，右键菜单中可添加已加载的节点；无需配置 `VITE_NODES_URL` 或单独启动产物服务。
+server 从 `data/nodes` 提供节点列表 `/api/nodes/get`，并通过 `/api/nodes/files?name=<节点名>` 提供脚本。首页自动读取列表，加载对应 `window.mymypandaNodes[节点名]` 并注册到 VueFlow，右键菜单中可添加已加载的节点；无需配置 `VITE_NODES_URL` 或单独启动产物服务。
 
 已安装列表支持启用、禁用和卸载。禁用状态存为 `data/nodes/<节点名>.disabled` 标记，开发同步不会重置；禁用包仍显示在已安装列表，后端停止提供它的脚本。卸载只删除 `data/nodes` 中对应的 UMD 和状态标记，保留源码及 `build/nodes` 产物；重新安装或开发同步会再次添加该节点。操作后画布添加菜单立即同步，当前画布已有实例和连线保留，刷新页面后仅加载已启用包。
 
 ## 新增节点
 
-1. 参考 `packages/nodes/imageNode`，在尚不存在的目录（例如 `packages/nodes/exampleNode`）创建源码与配置，按新节点需求编写内容，修改 `package.json` 的包名，例如 `@toonflow/node-example`，并把 `vite.config.ts` 的节点名改为 `exampleNode`。
+1. 参考 `packages/nodes/imageNode`，在尚不存在的目录（例如 `packages/nodes/exampleNode`）创建源码与配置，按新节点需求编写内容，修改 `package.json` 的包名，例如 `@mymypanda/node-example`，并把 `vite.config.ts` 的节点名改为 `exampleNode`。
 2. 修改 `src/index.vue`，在这个子包的 `dependencies` 中声明自己使用的 UI 框架和第三方库。需要 Sass 或其它构建插件时，加入该子包的 `devDependencies`。
-3. 根目录运行 `bun install` 和 `bun run dev:plugins`，得到 `build/nodes/exampleNode.umd.js` 并同步到 `data/nodes/exampleNode.umd.js`；启动 `bun run dev` 或刷新已打开的首页即可加载，浏览器导出为 `window.toonflowNodes.exampleNode`。仅生成发布产物使用 `bun run build:nodes`。
+3. 根目录运行 `bun install` 和 `bun run dev:plugins`，得到 `build/nodes/exampleNode.umd.js` 并同步到 `data/nodes/exampleNode.umd.js`；启动 `bun run dev` 或刷新已打开的首页即可加载，浏览器导出为 `window.mymypandaNodes.exampleNode`。仅生成发布产物使用 `bun run build:nodes`。
 
 节点名必须唯一且使用小驼峰；显式指定名字可避免 Windows 工具链路径大小写变化影响导出名。各包的 Vite 配置只需：
 
 ```ts
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 
 export default createNodeConfig({
   name: "exampleNode",
@@ -503,7 +503,7 @@ export default createNodeConfig({
 
 版本由每个节点子包的 `package.json.version` 维护，例如 `"version": "2.0.0"`，发布新版本时修改该字段，无需在 Vite 配置重复填写。构建要求版本为非空字符串，并监听 `package.json` 的变化。
 
-构建会把三个展示字段、`version`、`readme` 和 `configRules` 写入 UMD 第一行的 `/*! toonflowNode:{JSON} */` 注释，无需额外清单文件。server 只解析这段 JSON，不执行节点代码，并通过 `/api/nodes/get` 返回元数据。设置中的已安装列表显示插件名称、版本和作者，名称末尾的小图标用于打开 GitHub；没有元数据的旧 UMD 继续显示节点标识，缺少版本时接口返回空字符串。修改配置或版本并开发同步后，重新打开市场即可刷新。
+构建会把三个展示字段、`version`、`readme` 和 `configRules` 写入 UMD 第一行的 `/*! mymypandaNode:{JSON} */` 注释，无需额外清单文件。server 只解析这段 JSON，不执行节点代码，并通过 `/api/nodes/get` 返回元数据。设置中的已安装列表显示插件名称、版本和作者，名称末尾的小图标用于打开 GitHub；没有元数据的旧 UMD 继续显示节点标识，缺少版本时接口返回空字符串。修改配置或版本并开发同步后，重新打开市场即可刷新。
 
 需要额外 alias、插件等配置时，在该节点的 `vite.config.ts` 中用 Vite 的 `mergeConfig` 合并。保持共享配置中的 UMD 格式、输出目录和所有共享依赖的 external/globals 设置。
 
@@ -541,7 +541,7 @@ const apiKey = computed(() => String(config.value.apiKey ?? ""));
 
 ## HTTP 与 WebSocket 服务
 
-在节点同步 setup 中取得 `const { server } = useNode()`，也可从 `@toonflow/nodes-scaffold/nodeServer` 导入 `useNodeServer()`。`server.get/post/put/patch/delete/head/options(path, handler)` 注册当前实例的 HTTP 路由，`server.ws(path, handler)` 注册 WebSocket；注册本身不联网，在用户操作中调用 `await server.start()` 后取得访问地址。
+在节点同步 setup 中取得 `const { server } = useNode()`，也可从 `@mymypanda/nodes-scaffold/nodeServer` 导入 `useNodeServer()`。`server.get/post/put/patch/delete/head/options(path, handler)` 注册当前实例的 HTTP 路由，`server.ws(path, handler)` 注册 WebSocket；注册本身不联网，在用户操作中调用 `await server.start()` 后取得访问地址。
 
 HTTP 回调接收 `{ request, params, query, signal }`：`request` 为重建的 Web Request，读取 JSON 使用 `await request.json()`，业务参数仍须由插件校验；`params` 包含 `:id` 等路径参数，`query` 为 `URLSearchParams`。返回对象或数组会转为 JSON，字符串为纯文本，`server.html(content)` 为 HTML；也可返回 `Response` 明确设置状态、响应头和内容。无需声明页面或静态文件清单。
 
@@ -551,14 +551,14 @@ WebSocket 回调收到桥接 socket，提供 `id`、`request`、`params`、`quer
 
 服务通过宿主共享连接转发，回调仍在当前节点前端实例执行。关闭创作页面、服务断线或节点卸载后不能继续处理请求；断线不重放业务请求，重新启动取得新地址。请求和响应正文有 8 MB 上限，WS 单条消息为 1 MB，HTTP 处理超时为 30 秒，不支持无限流式响应。
 
-访问端从 `@toonflow/nodes-scaffold/serverClient` 导入 `createServerClient(serviceUrl)`，也可使用独立的 `@toonflow/plugin-server/client`。客户端绑定完整服务地址，提供 `get/post/put/patch/delete`、`request` 和 `ws`，自动保持路径、凭据与 WS 地址在当前服务范围内。完整通用契约见 `packages/pluginServer/readme.md`。
+访问端从 `@mymypanda/nodes-scaffold/serverClient` 导入 `createServerClient(serviceUrl)`，也可使用独立的 `@mymypanda/plugin-server/client`。客户端绑定完整服务地址，提供 `get/post/put/patch/delete`、`request` 和 `ws`，自动保持路径、凭据与 WS 地址在当前服务范围内。完整通用契约见 `packages/pluginServer/readme.md`。
 
 ## 依赖和样式边界
 
-- `vue` 和 `@vue-flow/core` 是节点的 peer dependency，UMD 直接使用宿主提供的 `window.toonflowNodeHost.vue`、`.vueFlow`；节点内不创建 Vue app，`useVueFlow()` 继承所在画布。
-- `element-plus` 同样声明为 peer dependency，复用 `window.toonflowNodeHost.elementPlus`。组件从根入口按需导入，例如 `import { ElButton } from "element-plus"`，模板使用 `<el-button>`；不要导入 `element-plus/es/...` 或其 CSS。宿主统一加载 Element Plus 组件与样式，节点产物不重复打包。
-- `three` 核心通过 external 复用 `window.toonflowNodeHost.three`，宿主提供完整 API。节点继续声明与宿主一致的 `three` 版本（当前 `0.184.0`），正常使用 `import { WebGLRenderer, Vector3 } from "three"`，无需直接访问全局对象。`three/addons/*`、`three/examples/jsm/*` 扩展仍按需打入节点，扩展内部的 `three` 引用同样复用宿主核心；不要从 `three/src/*` 深层导入核心。节点 UMD 与宿主需要使用配套版本。
-- 文本 AI 使用的 Pi SDK 同样通过现有 external 机制复用 `window.toonflowNodeHost.ai`，包含 `runAgentLoop` 和 `createAssistantMessageEventStream`；不在各节点 UMD 中重复打包，不新增运行时或服务。节点 UMD、宿主与后端需要使用配套版本。
+- `vue` 和 `@vue-flow/core` 是节点的 peer dependency，UMD 直接使用宿主提供的 `window.mymypandaNodeHost.vue`、`.vueFlow`；节点内不创建 Vue app，`useVueFlow()` 继承所在画布。
+- `element-plus` 同样声明为 peer dependency，复用 `window.mymypandaNodeHost.elementPlus`。组件从根入口按需导入，例如 `import { ElButton } from "element-plus"`，模板使用 `<el-button>`；不要导入 `element-plus/es/...` 或其 CSS。宿主统一加载 Element Plus 组件与样式，节点产物不重复打包。
+- `three` 核心通过 external 复用 `window.mymypandaNodeHost.three`，宿主提供完整 API。节点继续声明与宿主一致的 `three` 版本（当前 `0.184.0`），正常使用 `import { WebGLRenderer, Vector3 } from "three"`，无需直接访问全局对象。`three/addons/*`、`three/examples/jsm/*` 扩展仍按需打入节点，扩展内部的 `three` 引用同样复用宿主核心；不要从 `three/src/*` 深层导入核心。节点 UMD 与宿主需要使用配套版本。
+- 文本 AI 使用的 Pi SDK 同样通过现有 external 机制复用 `window.mymypandaNodeHost.ai`，包含 `runAgentLoop` 和 `createAssistantMessageEventStream`；不在各节点 UMD 中重复打包，不新增运行时或服务。节点 UMD、宿主与后端需要使用配套版本。
 - 第三方库直接引用 `@vue/runtime-core` 或 `@vue/runtime-dom` 时，也使用宿主的 Vue 导出。各节点的 Vue/VueFlow 版本必须与宿主兼容；不要引入自行内嵌 Vue 的库或直接导入 Vue 的 `dist` 产物。
 - 其它依赖随各节点独立打包；不同节点可以使用不同 UI 框架和第三方库版本，同一个库也可能重复出现在不同 UMD 中。
 - 其它 UI 库的组件优先局部 import，所需 CSS 也在节点源码中 import。Vite 的 UMD 模式配合 `cssCodeSplit: true` 将 CSS 注入同一个 JS。需要 provider 的组件库，在节点根组件内包裹它自己的 provider。

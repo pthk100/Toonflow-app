@@ -1,4 +1,4 @@
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 import { compressNode } from "./nodeCompression.ts";
 import { compactAnimationData } from "./animationDataCompaction.ts";
 

@@ -1,8 +1,8 @@
 import { createAuth } from "../index";
-import { registrationEnabled, registerUser } from "@toonflow/multi-tenant-scaffold/host/accounts";
+import { registrationEnabled, registerUser } from "@mymypanda/multi-tenant-scaffold/host/accounts";
 import type { Request } from "express";
-import { accessControl, dataDirectory, requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import { accessControl, dataDirectory, requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 
 export { registerUser };
 const auth = createAuth(dataDirectory);

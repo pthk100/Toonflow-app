@@ -1,5 +1,5 @@
 import { msg, translateError, translateMessage } from "./i18n";
-import type { MessageDescriptor } from "@toonflow/i18n";
+import type { MessageDescriptor } from "@mymypanda/i18n";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { sep } from "node:path";
 import { z } from "zod";

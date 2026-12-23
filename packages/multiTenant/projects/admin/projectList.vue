@@ -63,13 +63,13 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
 import { IconRefresh, IconSearch, IconUpload } from "@tabler/icons-vue";
 import importDialog from "./importDialog.vue";
 import { ElAlert, ElButton, ElInput, ElMessage, ElMessageBox, ElPagination, ElTable, ElTableColumn, ElTag, vLoading } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/input/style/css";

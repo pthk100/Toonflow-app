@@ -1,4 +1,4 @@
-import type { ProviderModelFields } from "@toonflow/providers/model";
+import type { ProviderModelFields } from "@mymypanda/providers/model";
 
 export type MediaProviderModel = ProviderModelFields & Record<string, unknown>;
 

@@ -4,8 +4,8 @@ import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Request } from "express";
-import { readFile } from "@toonflow/file";
-import { createSecret, databaseTarget, openModule, sql, type Kysely, type ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { readFile } from "@mymypanda/file";
+import { createSecret, databaseTarget, openModule, sql, type Kysely, type ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 import { readStartupFile, startupSchema, updateStartupFile, type StartupFile } from "./startup";
 import { hasPendingWrites } from "./transfer";
 

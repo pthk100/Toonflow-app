@@ -63,10 +63,10 @@
 import axios from "axios";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import http from "@/lib/http";
 import videoPlayer from "@/components/videoPlayer.vue";
-import type { PluginUploadSignature } from "@toonflow/contracts/channel";
+import type { PluginUploadSignature } from "@mymypanda/contracts/channel";
 import type { Plugin, PluginType } from "./types";
 
 const props = defineProps<{ plugin?: Plugin; pluginFile?: File; marketPlugin?: Plugin; token: string }>();
@@ -138,7 +138,7 @@ async function loadFile() {
     // 部分 WebView2 环境下 blob 响应读 10 MB 以上的文件会失败，读成 ArrayBuffer 再建 Blob。
     const { data, headers } = await axios.get<ArrayBuffer>("/api/plugins/export", {
       params: { type: plugin.type, name: plugin.name }, responseType: "arraybuffer", signal: request.signal,
-      headers: { "x-toonflow-workspace": "1", "Cache-Control": "no-cache" },
+      headers: { "x-mymypanda-workspace": "1", "Cache-Control": "no-cache" },
     });
     if (request.signal.aborted) return;
     const content = new Blob([data], { type: String(headers["content-type"] || "") });

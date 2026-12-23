@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { lstat, mkdir, realpath, realpathAfterStat, stat } from "@toonflow/file";
+import { lstat, mkdir, realpath, realpathAfterStat, stat } from "@mymypanda/file";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import conf from "@/utils/conf";
 import { getMobileLinkConfig, isMobileLinkRequest } from "@/utils/mobileLink";
@@ -14,7 +14,7 @@ export { assertStorageAvailable, beginWorkspaceWrite, withWorkspaceWrite, withPr
 export function isLocalHostRequest(req: Request) {
   // 多租户模式下所有人都经网址访问，没有本机特权请求。
   if (isEnabled() || isMobileLinkRequest(req)) return false;
-  const localAddress = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") && req.get("x-toonflow-local-client") !== "0";
+  const localAddress = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") && req.get("x-mymypanda-local-client") !== "0";
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(req.hostname);
   return localAddress && localHost;
 }
@@ -69,7 +69,7 @@ const cloudReadyRoutes = new Set([...["check", "clone", "processvideo", "process
   "files/export", "files/importimage"].map(name => `/api/workspaces/${name}`),
   ...["generate", "media/generate", "media/price", "media/tasks/status", "media/tasks/cancel"].map(name => `/api/ai/${name}`),
   // 对话：会话记录经 agent/runtime/sessionStore.ts 写进存储；定时任务不在此列。
-  // ffmpeg：@toonflow/ffmpeg 经本机临时目录执行再写回存储。
+  // ffmpeg：@mymypanda/ffmpeg 经本机临时目录执行再写回存储。
   "/api/ffmpeg/execute",
   ...(isEnabled() ? ["processaudio", "processimage", "processvideo", "previewsubtitles"].map(name => `/api/localmodels/${name}`) : []),
   "/api/agent", ...["answer", "branch", "canvasresult", "command", "create", "get", "list", "mentionsource", "message", "queue", "queue/steer", "rename", "skills", "stop"]

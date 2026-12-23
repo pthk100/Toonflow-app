@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n/vue";
+import { markMessages } from "@mymypanda/i18n/vue";
 import type { SceneDocument, SceneLighting, SceneObject, SceneTime, SceneWeather } from "./sceneDocument";
 import { type WeatherLayerKey, weatherLayerKeys } from "./weatherModel";
 import { coveragePrefix, scriptHeading } from "./shotCoverage";

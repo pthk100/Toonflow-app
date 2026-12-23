@@ -1,7 +1,7 @@
 import { Zip, ZipPassThrough } from "fflate";
-import { isCanvasCandidate, isChatAsset, isPrivateProjectPath, isProjectCanvas } from "@toonflow/contracts/projectArchive";
-import { isAtomicTemporary } from "@toonflow/file/atomicTemporary";
-import { translate } from "@toonflow/i18n/vue";
+import { isCanvasCandidate, isChatAsset, isPrivateProjectPath, isProjectCanvas } from "@mymypanda/contracts/projectArchive";
+import { isAtomicTemporary } from "@mymypanda/file/atomicTemporary";
+import { translate } from "@mymypanda/i18n/vue";
 
 type FolderFile = { path: string; file: File };
 export type ProjectSource = { title: string; data: File | FolderFile[] };

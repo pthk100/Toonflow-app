@@ -1,6 +1,6 @@
 # Toonflow Android
 
-优先使用系统 Android WebView；系统内核缺少所需能力时，切换到 APK 内置的 ARM64 GeckoView，无需联网下载备用内核。两种内核均加载同一 APK 内 Bun 启动的真实 Toonflow 前端和后端。页面复用 `apps/web`，后端通过 `@toonflow/server/app` 接入，内置节点、工具、扩展、供应商和技能沿用现有构建产物。
+优先使用系统 Android WebView；系统内核缺少所需能力时，切换到 APK 内置的 ARM64 GeckoView，无需联网下载备用内核。两种内核均加载同一 APK 内 Bun 启动的真实 Toonflow 前端和后端。页面复用 `apps/web`，后端通过 `@mymypanda/server/app` 接入，内置节点、工具、扩展、供应商和技能沿用现有构建产物。
 
 ## 设备互联与手动连接
 
@@ -24,7 +24,7 @@
 
 使用官方 **Bun 1.4.5 Android** 运行时，仅构建 `arm64-v8a`。打包参考社区 [minapk](https://github.com/jjtseng93/minapk) 的原生库目录启动方式；通过 Gradle 与 Android SDK 构建，不依赖其终端环境。Bun 运行时随 APK 安装到原生库目录，JS、WASM 和页面以 zstd 整包随 APK 分发，首次启动或升级时由内置 Bun 解压到应用程序目录，设置与工作区保存在独立的数据目录。来源和许可证见 [thirdParty.md](thirdParty.md)。
 
-启动时先用系统 WebView 加载独立的本地预检页面。兼容目标为 Chromium 111，实际按内核能力选择。预检与网页入口共用 `@toonflow/web/browserCapabilities`，先检查 CSS `color-mix()` 等原生能力和补丁所需的接口。预检通过后直接进入 Toonflow，不初始化 GeckoView。网页入口按需补齐 `Map.groupBy`、`URL.canParse`、`Promise.withResolvers` 和 `AbortSignal.any`，再检查完整的能力列表。
+启动时先用系统 WebView 加载独立的本地预检页面。兼容目标为 Chromium 111，实际按内核能力选择。预检与网页入口共用 `@mymypanda/web/browserCapabilities`，先检查 CSS `color-mix()` 等原生能力和补丁所需的接口。预检通过后直接进入 Toonflow，不初始化 GeckoView。网页入口按需补齐 `Map.groupBy`、`URL.canParse`、`Promise.withResolvers` 和 `AbortSignal.any`，再检查完整的能力列表。
 
 系统 WebView 预检失败时，初始化 APK 内置的 `org.mozilla.geckoview:geckoview-arm64-v8a:157.0.20261005135250`，对 GeckoView 执行同样的预检，通过后进入 Toonflow。备用内核随 APK 更新，不依赖腾讯服务、`config.tbs` 或首次启动联网下载；本机页面和后端可在离线时启动，在线供应商仍需网络。GeckoView 初始化或预检失败时显示启动错误，不继续进入业务页面。安装了新版 Chrome 或另一份 WebView APK，也不代表系统已切换到该版本。
 
@@ -51,7 +51,7 @@ bun run --cwd apps/mobile build
 
 `build` 先调用根目录的 `build:server`，构建节点、工具、扩展、前端、后端及 MCP，再将移动端服务与 MCP stdio 入口一起构建，共享重复依赖。APK 的 payload 包含 `server.js`、`stdio.js`、共享代码块、`web`、`nodes`、`tools`、`ext`、`skills` 和 Photon 的 JS/WASM 包；anydoc 只带包本体与 WASM 回退，不携带构建机的原生平台包（如 `win32-x64`）；内置供应商列表与源码在线获取，团队保持当前仓库未内置打包的状态。payload 内容生成 `revision.txt`，用于随构建更新内置插件；整个 payload 打成 tar 后以 zstd 19 级压缩为 `assets/payload.tar.zst`（APK 内不再二次压缩），版本标识另存为 `assets/payloadRevision.txt`，版本未变时启动不解压。发行包启用 R8 代码优化与资源裁剪，保留 Gecko 官方消费者规则及完整 ARM64 内核。
 
-输出：`build/mobile/toonflowMobile.apk`。包名为 `com.toonflow.mobile`，最低 Android 8 / API 26，目标 API 34。本地和 CI 共用仓库内公开的默认签名 `native/defaultSigning.keystore`，别名为 `androiddebugkey`，密码均为 `android`。沿用此前本地默认签名，不再每次生成密钥，后续版本可直接覆盖安装并保留应用数据。
+输出：`build/mobile/mymypandaMobile.apk`。包名为 `com.toonflow.mobile`，最低 Android 8 / API 26，目标 API 34。本地和 CI 共用仓库内公开的默认签名 `native/defaultSigning.keystore`，别名为 `androiddebugkey`，密码均为 `android`。沿用此前本地默认签名，不再每次生成密钥，后续版本可直接覆盖安装并保留应用数据。
 
 版本默认沿用 `electrobun.config.ts` 的 `app.version`，可通过 `appVersion` 指定 `X.Y.Z`。Android `versionCode` 按 `X × 1000000 + Y × 1000 + Z` 生成，Y、Z 不超过 999，结果须在 1–2100000000 内；更新时使用更高版本号。
 
@@ -70,7 +70,7 @@ CI 使用 Windows 2025 自带 JDK 17 和已接受许可的 Android SDK 目录；
 ```powershell
 $adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
 & $adb devices -l
-& $adb -s <设备序列号> install --no-incremental -r build/mobile/toonflowMobile.apk
+& $adb -s <设备序列号> install --no-incremental -r build/mobile/mymypandaMobile.apk
 & $adb -s <设备序列号> shell am start -W -n com.toonflow.mobile/.mobileActivity
 ```
 

@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { paymentDriverNameSchema } from "../../../../config";
 import { uninstallPaymentDriver } from "../../../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 // 卸载支付驱动；启用中的、还有待支付订单的不能卸载。
 export default Router().delete("/", validateFields({ name: paymentDriverNameSchema }), async (req, res) => {

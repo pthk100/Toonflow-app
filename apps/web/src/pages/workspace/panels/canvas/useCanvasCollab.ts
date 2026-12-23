@@ -1,7 +1,7 @@
 import { inject, onScopeDispose, provide, watch } from "vue";
 import { throttle } from "lodash-es";
 import { isNode, type Edge, type Node, type useVueFlow } from "@vue-flow/core";
-import type { NodeCollabContext } from "@toonflow/nodes-scaffold/nodeDocument";
+import type { NodeCollabContext } from "@mymypanda/nodes-scaffold/nodeDocument";
 import type { CollabEvent, CollabPayload, CollabRoom } from "@/lib/collab";
 import { pageStream, pageStreamError } from "@/lib/pageEvents";
 

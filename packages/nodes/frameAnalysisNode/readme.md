@@ -45,11 +45,11 @@
 
 ```powershell
 bun install
-bun run --filter '@toonflow/node-frame-analysis' typecheck
-bun run --filter '@toonflow/node-frame-analysis' build
+bun run --filter '@mymypanda/node-frame-analysis' typecheck
+bun run --filter '@mymypanda/node-frame-analysis' build
 ```
 
-产物为 `build/nodes/frameAnalysisNode.umd.js`；根目录 `build:nodes` 会包含本节点。开发时使用 `bun run --filter '@toonflow/node-frame-analysis' build --mode development` 同步到 `data/nodes`。视频与视频生成节点的入口分别随对应节点包构建。
+产物为 `build/nodes/frameAnalysisNode.umd.js`；根目录 `build:nodes` 会包含本节点。开发时使用 `bun run --filter '@mymypanda/node-frame-analysis' build --mode development` 同步到 `data/nodes`。视频与视频生成节点的入口分别随对应节点包构建。
 
 运行产物保存在工作区 `assets/节点ID/analysis…`。本地处理取消或失败时清理尚未提交的本次文件；成功产物保留供画布撤销和素材节点使用，再次分析生成新分组。AI 临时参考图会在处理完成、取消或失败后清理。
 

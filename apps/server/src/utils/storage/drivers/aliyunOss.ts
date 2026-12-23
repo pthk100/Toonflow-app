@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import type { StorageDriver } from "@toonflow/file";
-import { createObjectStore, decodeXml, objectStoreError, percentEncode, xmlElements, type ObjectRequest } from "@toonflow/file/objectStore";
+import type { StorageDriver } from "@mymypanda/file";
+import { createObjectStore, decodeXml, objectStoreError, percentEncode, xmlElements, type ObjectRequest } from "@mymypanda/file/objectStore";
 
 // 地域与访问域名照 https://help.aliyun.com/zh/oss/user-guide/regions-and-endpoints（2026-11-06 版）逐条录入：
 // 名称、地域 ID、外网、内网、双栈访问域名，文档写“不支持”的留空。金融云的外网与双栈取文档“外网环境”表，内网取“内网环境”表（华东1 金融云列了 a、b 两个，用 a）。

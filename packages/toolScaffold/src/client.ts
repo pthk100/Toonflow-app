@@ -2,27 +2,27 @@ import * as vueRuntime from "vue";
 import * as elementPlusRuntime from "element-plus";
 import axios from "axios";
 import formCreate from "@form-create/element-ui";
-import { createTranslator } from "@toonflow/i18n/vue";
+import { createTranslator } from "@mymypanda/i18n/vue";
 import type { Component } from "vue";
 
-export { createBrowserAsr, isBrowserAsrSupported, isBrowserAudioAsrSupported, transcribeBrowserAudio } from "@toonflow/asr";
-export * from "@toonflow/plugin-server/localModelClient";
-export type { BrowserAsrState, BrowserAsrResult, BrowserAsrError, BrowserAsrOptions, BrowserAudioAsrOptions } from "@toonflow/asr";
+export { createBrowserAsr, isBrowserAsrSupported, isBrowserAudioAsrSupported, transcribeBrowserAudio } from "@mymypanda/asr";
+export * from "@mymypanda/plugin-server/localModelClient";
+export type { BrowserAsrState, BrowserAsrResult, BrowserAsrError, BrowserAsrOptions, BrowserAudioAsrOptions } from "@mymypanda/asr";
 
 type ToolRenderer = { name: string; tools: string[]; url: string };
 const toolWindow = window as typeof window & {
-  toonflowToolHost?: { vue: typeof vueRuntime; elementPlus: typeof elementPlusRuntime; axios: typeof axios; formCreate: typeof formCreate; i18n: { createTranslator: typeof createTranslator } };
-  toonflowToolViews?: Record<string, Record<string, Component>>;
+  mymypandaToolHost?: { vue: typeof vueRuntime; elementPlus: typeof elementPlusRuntime; axios: typeof axios; formCreate: typeof formCreate; i18n: { createTranslator: typeof createTranslator } };
+  mymypandaToolViews?: Record<string, Record<string, Component>>;
 };
-toolWindow.toonflowToolHost = { vue: vueRuntime, elementPlus: elementPlusRuntime, axios, formCreate, i18n: { createTranslator } };
+toolWindow.mymypandaToolHost = { vue: vueRuntime, elementPlus: elementPlusRuntime, axios, formCreate, i18n: { createTranslator } };
 const componentLoads = new Map<string, { name: string; pending: Promise<Record<string, Component>>; components: Map<string, Component> }>();
 let rendererRequest: Promise<ToolRenderer[]> | undefined;
 const queues = new Map<string, Promise<void>>();
 let generation = 0;
 
 function removeViews(name: string) {
-  delete toolWindow.toonflowToolViews?.[name];
-  document.getElementById("toonflowToolStyle:" + name)?.remove();
+  delete toolWindow.mymypandaToolViews?.[name];
+  document.getElementById("mymypandaToolStyle:" + name)?.remove();
 }
 
 function discard(url: string) {
@@ -86,7 +86,7 @@ export async function loadToolComponent(toolName: string): Promise<Component | u
           removeViews(renderer.name);
           return resolve({});
         }
-        const components = toolWindow.toonflowToolViews?.[renderer.name];
+        const components = toolWindow.mymypandaToolViews?.[renderer.name];
         if (!components || typeof components !== "object") reject(new Error(`工具包未导出界面：${renderer.name}`));
         else resolve(components);
       };

@@ -1,9 +1,9 @@
 import { IconBackground, IconCube, IconEraser, IconFocus2, IconZoomScan } from "@tabler/icons-vue";
-import { markMessages } from "@toonflow/i18n/vue";
-import type { MediaTool, MediaToolContext, MediaToolResult } from "@toonflow/node-shared/mediaTools";
-import { runCommand } from "@toonflow/node-shared/mediaCommands";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
-import { runMediaJob, runMediaModelJob } from "@toonflow/node-shared/mediaModelJob";
+import { markMessages } from "@mymypanda/i18n/vue";
+import type { MediaTool, MediaToolContext, MediaToolResult } from "@mymypanda/node-shared/mediaTools";
+import { runCommand } from "@mymypanda/node-shared/mediaCommands";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
+import { runMediaJob, runMediaModelJob } from "@mymypanda/node-shared/mediaModelJob";
 import { readImageBitmap } from "./imageCanvas";
 import imageSequenceEditor from "./components/imageSequenceEditor.vue";
 import imageRepairMask from "./components/imageRepairMask.vue";

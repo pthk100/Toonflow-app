@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute } from "node:path";
-import { mcpServerSchema, type McpServerConfig } from "@toonflow/mcp/client";
+import { mcpServerSchema, type McpServerConfig } from "@mymypanda/mcp/client";
 import { getRuntimePlatform } from "@/lib/platform";
 import conf from "@/utils/conf";
 

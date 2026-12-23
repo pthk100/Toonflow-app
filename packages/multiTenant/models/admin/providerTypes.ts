@@ -1,4 +1,4 @@
-import type { MediaProviderModel } from "@toonflow/provider-web/types";
+import type { MediaProviderModel } from "@mymypanda/provider-web/types";
 import type { ModelProvider } from "../config";
 
 export type ProviderKind = ModelProvider["kind"];

@@ -1,5 +1,5 @@
 import { computed, type Ref } from "vue";
-import type { SiteDefaults } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { SiteDefaults } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { resolveUiSettings } from "@/lib/appearance";
 import { generalSettings, resolveGeneralSettings, uiSettings, updateGeneralSettings, updateUiSettings } from "@/stores/settings";
 

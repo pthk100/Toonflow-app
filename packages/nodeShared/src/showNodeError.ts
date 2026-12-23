@@ -6,7 +6,7 @@ import nodeErrorStack from "./components/nodeErrorStack.vue";
 export interface NodeErrorItem { id: symbol; title: string; message: string; controller: AbortController }
 
 // ACT: 每个节点插件各自打包一份本模块，打开中的错误列表挂在 window 上，所有节点的常驻错误才能叠进同一条通知。
-const sharedWindow = window as Window & { toonflowNodeErrors?: NodeErrorItem[] };
+const sharedWindow = window as Window & { mymypandaNodeErrors?: NodeErrorItem[] };
 // 没人动过的错误通知在最后一条错误出现后多久自动关闭。
 const errorLifetime = 10000;
 
@@ -31,9 +31,9 @@ export function showNodeError(error: unknown, title: string) {
     });
     return;
   }
-  if (sharedWindow.toonflowNodeErrors) return void sharedWindow.toonflowNodeErrors.push(item);
+  if (sharedWindow.mymypandaNodeErrors) return void sharedWindow.mymypandaNodeErrors.push(item);
   const items = shallowReactive([item]);
-  sharedWindow.toonflowNodeErrors = items;
+  sharedWindow.mymypandaNodeErrors = items;
   // ACT: 每秒检查一次，通知关掉就停：离开当前页面（例如从项目回到首页）时关闭；没人动过的在最后一条错误出现后
   // errorLifetime 关闭，鼠标停在上面时不关；点过、按过键的（例如正在用 AI 解释）留到手动关闭或离开页面。
   // 新错误由别的节点插件的同一段代码叠进 items，这里按数量变化判断有没有新错误。
@@ -74,7 +74,7 @@ export function showNodeError(error: unknown, title: string) {
     }),
     onClose: () => {
       clearInterval(timer);
-      if (sharedWindow.toonflowNodeErrors === items) delete sharedWindow.toonflowNodeErrors;
+      if (sharedWindow.mymypandaNodeErrors === items) delete sharedWindow.mymypandaNodeErrors;
       for (const entry of items) entry.controller.abort();
     },
   });

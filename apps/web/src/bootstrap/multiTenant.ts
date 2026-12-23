@@ -1,7 +1,7 @@
 import { computed, createApp, defineAsyncComponent, h, shallowRef, type App } from "vue";
 import { ElConfigProvider } from "element-plus";
-import { elementLocales } from "@toonflow/i18n/elementPlus";
-import { locale, translate } from "@toonflow/i18n/vue";
+import { elementLocales } from "@mymypanda/i18n/elementPlus";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import http, { adminPath, sessionExpiredKey, watchFetchResponses } from "@/lib/http";
 import { registerAppearance, resolveUiSettings } from "@/lib/appearance";
 import { registerLanguage } from "@/lib/i18n";

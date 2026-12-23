@@ -1,7 +1,7 @@
-import { packLocalTensor, unpackLocalTensor, type LocalModelTensor } from "@toonflow/nodes-scaffold/nodeModel";
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
-import { runMediaModelJob } from "@toonflow/node-shared/mediaModelJob";
-import type { MediaToolContext } from "@toonflow/node-shared/mediaTools";
+import { packLocalTensor, unpackLocalTensor, type LocalModelTensor } from "@mymypanda/nodes-scaffold/nodeModel";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
+import { runMediaModelJob } from "@mymypanda/node-shared/mediaModelJob";
+import type { MediaToolContext } from "@mymypanda/node-shared/mediaTools";
 import { fallbackImageFormat, readImageBitmap } from "./imageCanvas";
 import { fitsUpscaleSize, getUpscaleSample, upscaleScales, upscaleTiles } from "./upscaleTiles";
 

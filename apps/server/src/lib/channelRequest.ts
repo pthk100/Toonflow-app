@@ -5,7 +5,7 @@ import { success } from "@/lib/responseFormat";
 
 type PublicAction = (channel: Channel, options: RequestOptions) => Promise<unknown>;
 type AccountAction = (channel: Channel, options: AuthenticatedOptions) => Promise<unknown>;
-type MemberAction = (channel: import("@toonflow/multi-tenant-scaffold/host/utils/channel/types").Channel, options: RequestOptions) => Promise<unknown>;
+type MemberAction = (channel: import("@mymypanda/multi-tenant-scaffold/host/utils/channel/types").Channel, options: RequestOptions) => Promise<unknown>;
 
 function channelRequest(req: Request, res: Response, action: PublicAction): Promise<void>;
 function channelRequest(req: Request, res: Response, action: AccountAction, authenticated: true, member?: MemberAction): Promise<void>;

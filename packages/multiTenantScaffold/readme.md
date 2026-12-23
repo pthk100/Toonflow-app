@@ -1,6 +1,6 @@
 # 多租户模块脚手架
 
-`packages/multiTenantScaffold` 和 `packages/multiTenant` 是同级目录。前者提供生成器、构建工具和公共运行时，后者只放独立业务模块。公共包名为 `@toonflow/multi-tenant-scaffold`。
+`packages/multiTenantScaffold` 和 `packages/multiTenant` 是同级目录。前者提供生成器、构建工具和公共运行时，后者只放独立业务模块。公共包名为 `@mymypanda/multi-tenant-scaffold`。
 
 在仓库根目录用 Bun 创建独立工作区。下例的 `tenantSample` 是模块名。
 
@@ -27,8 +27,8 @@ bun run package:multiTenant tenantSample
 
 ## 轻量扩展入口
 
-- `multiTenantConfig.ts` 用 `@toonflow/multi-tenant-scaffold/build` 的 `createMultiTenantConfig(config, import.meta.url)` 声明模块名、包名、入口、角色、接口、总线事件和成员端权限。新功能默认用目录名作为 `name`，替换已有功能时可以保持原槽位名，入口可使用独立的 `version`，省略时使用 `package.json` 中的版本。独立包默认使用 `custom.<name>`。
-- `src/server/index.ts` 从 `@toonflow/multi-tenant-scaffold/runtime` 导入 `defineTenantServer`，默认导出工厂。状态留在工厂内。按需返回 `handle`、`onEvent`、`prepare`、`probe`、`beforeUnload` 和 `dispose`。服务端构建为自包含 CommonJS，宿主不提供 `require`。不要引用 Node 内置模块、宿主源码、数据库入口或兄弟模块。
+- `multiTenantConfig.ts` 用 `@mymypanda/multi-tenant-scaffold/build` 的 `createMultiTenantConfig(config, import.meta.url)` 声明模块名、包名、入口、角色、接口、总线事件和成员端权限。新功能默认用目录名作为 `name`，替换已有功能时可以保持原槽位名，入口可使用独立的 `version`，省略时使用 `package.json` 中的版本。独立包默认使用 `custom.<name>`。
+- `src/server/index.ts` 从 `@mymypanda/multi-tenant-scaffold/runtime` 导入 `defineTenantServer`，默认导出工厂。状态留在工厂内。按需返回 `handle`、`onEvent`、`prepare`、`probe`、`beforeUnload` 和 `dispose`。服务端构建为自包含 CommonJS，宿主不提供 `require`。不要引用 Node 内置模块、宿主源码、数据库入口或兄弟模块。
 - `src/admin/index.ts` 默认导出 `AdminModule`。路由、菜单与组件在包内登记，默认路径使用 `tenantExt` 前缀，避免与已有后台页面重名。
 - `src/member/index.ts` 默认导出 `UserModule`。在 `memberUi.points` 与 `memberUi.actions` 声明需要的挂载点和操作检查，公开枚举为 `memberPoints` 与 `memberActions`。可通过 `entries.activate` 提供 `TenantActivate` 入口，使用 `signal` 和 `onDispose` 释放资源。
 - 页面复用宿主的 Vue、Vue Router 与 Element Plus。页面和样式合在一个 UMD 中，请使用作用域样式并内联额外资源。可选插件字典放在模块自己的 `i18n/`，按需在仓库根目录执行 `bun packages/i18n/src/extract.ts packages/multiTenant/tenantSample`，构建不会自行抽取或翻译文案。
@@ -58,9 +58,9 @@ memberUi: { points: ["home.menu", "settings.panel"], actions: [] },
 - `routes: [{ directory: "server/routes", prefix: "example" }]` 把包内默认导出的 Express 路由编入该版本的 Router。`index.ts` 挂在当前目录，`[id].ts` 对应 `:id`，上例统一挂在 `/api/multiTenant/example` 下。权限和兼容路径随当前包维护。
 - `provides` 列出能力名。提供者通过服务端具名导出实现能力，调用方通过 `getCapability` 或 `requireCapability` 按当前请求的版本查找。同一能力只能有一个活动提供者。成员端若需定位服务，可由服务适配器声明 `memberBase`。菜单分组由 Admin 入口的 `groups` 提供。可用 `shortTitle()` 指定侧栏收起时的简称。相同 `group` 的可见菜单合并展示，只有一项时点击分组直接进入。分组信息和排序由各包声明。
 - 一个页面有多个分区时，在菜单项的 `searchLinks()` 返回 `{ label, query, keywords? }` 列表。搜索命中后，后台打开该菜单的命名路由并传入 `query`。由模块读取查询参数并切换分区，隐藏或停用后入口会随菜单消失。
-- 可从 `@toonflow/multi-tenant-scaffold/admin/routes` 引入 `useAdminSection`。例如 `const { section, selectSection } = useAdminSection(["list", "settings"])`，首项是默认分区。按钮放在 `.adminPage .adminTabs` 内，选中状态用 `aria-pressed` 表示。需要保留未保存输入的面板可用 `v-show` 切换，写操作仍由模块独立处理。
+- 可从 `@mymypanda/multi-tenant-scaffold/admin/routes` 引入 `useAdminSection`。例如 `const { section, selectSection } = useAdminSection(["list", "settings"])`，首项是默认分区。按钮放在 `.adminPage .adminTabs` 内，选中状态用 `aria-pressed` 表示。需要保留未保存输入的面板可用 `v-show` 切换，写操作仍由模块独立处理。
 - 总览数字可用 `OverviewStat.to` 指向本模块当前可见的命名路由。账号列表可通过 `#summary="{ account }"` 提供窄屏摘要，沿用 `#actions`，省略摘要则保留原表格。
-- SDK 类型通过 `@toonflow/multi-tenant-scaffold/host/*` 引入，运行时由宿主提供相同的数据库连接、请求上下文和总线。不要导入 `apps` 源码或其他业务工作区。完整模块有宿主权限，不能将 SDK 当作沙箱。
+- SDK 类型通过 `@mymypanda/multi-tenant-scaffold/host/*` 引入，运行时由宿主提供相同的数据库连接、请求上下文和总线。不要导入 `apps` 源码或其他业务工作区。完整模块有宿主权限，不能将 SDK 当作沙箱。
 - `multiTenantConfig.ts` 可以默认导出一个配置或一个配置数组。`name` 是运行时槽位，`packageId` 和版本标识一种实现，目录名是构建时选中的工作区。`bundle: true` 表示纳入可信的默认部署，同一槽位只允许一个默认实现。`required: true` 在默认清单中禁止停用，仍可换到已批版本。`priority` 控制准备顺序。`displayName`、`description`、`disableNotice` 随包下发到 Admin。
 - `bun run build:multiTenant` 构建基础服务、两个页面壳并发现所有包。默认安装清单写入 `build/multiTenant/installed.json`，所引用的各版本位于 `bundled/<清单摘要>/`。请用 `bun run stage:multiTenant` 生成独立交付目录，禁止将整个开发目录直接打包。旧版平铺的业务 UMD 不能替代新清单。请只从可信工作区生成默认清单。
 - 使用 `bun run build:multiTenant "projects:*"` 构建工作区所有入口，或用 `bun run build:multiTenant projects:team` 精确构建。开发监听、构建和打包采用相同的选择规则。短名称须能唯一确定工作区或槽位，打包一次选一个入口。
@@ -87,7 +87,7 @@ memberUi: { points: ["home.menu", "settings.panel"], actions: [] },
 
 多进程共用同一 MySQL、文件存储、站点标识和主密钥。只需上传一次。各进程按数据库修订更新可选版本，启用前校验清单与入口摘要。单独打开的页面可能要等下一次刷新。首次从旧版升级时，先启动保有全部手装文件的实例，由它将已登记且校验通过的旧包补到共享存储，再启动其余实例。旧包分散在多台机器时，先按站点和摘要归集到该实例，遇到文件冲突先核对安装记录。
 
-安装包首行是 `toonflowTenantPackage` 注释，包含清单、摘要和可选的服务端代码。正文为前端 UMD，纯服务端模块的正文为空。Admin 预览和服务端安装分别校验文件，启用时才加载。服务端按清单拆分保存，只向浏览器发送页面入口。请勿将完整安装包放在公开静态资源目录。旧版组合模块的页面文件缺少服务端代码，需要用新版脚手架重新打包。已安装版本仍按原有运行格式加载。
+安装包首行是 `mymypandaTenantPackage` 注释，包含清单、摘要和可选的服务端代码。正文为前端 UMD，纯服务端模块的正文为空。Admin 预览和服务端安装分别校验文件，启用时才加载。服务端按清单拆分保存，只向浏览器发送页面入口。请勿将完整安装包放在公开静态资源目录。旧版组合模块的页面文件缺少服务端代码，需要用新版脚手架重新打包。已安装版本仍按原有运行格式加载。
 
 若需在构建阶段预置指定站点的版本，仍可使用 `--scope <site>` 和 `stage:multiTenant --site`。这种部署方式使用 `TOONFLOW_MODULES_SCOPE` 与 `TOONFLOW_MODULES_APPROVALS`。部署清单 `modules.json` 显式锁定的槽位继续由部署方维护。
 

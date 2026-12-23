@@ -1,7 +1,7 @@
-import { lstat, readFile } from "@toonflow/file";
+import { lstat, readFile } from "@mymypanda/file";
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
-import { mediaMimeTypes, thumbnailSizes } from "@toonflow/node-shared/mediaTypes";
+import { mediaMimeTypes, thumbnailSizes } from "@mymypanda/node-shared/mediaTypes";
 import { sendFile } from "@/utils/fileHttp";
 import { Router } from "express";
 import { z } from "zod";

@@ -43,7 +43,7 @@ const claudeCode: CliAdapter = {
   loginHint: "在终端运行 claude auth login",
   toolName: name => toolPrefix + name,
   // tool_call 的标题是“toonflow: 工具名”这样给人看的写法，真实工具名在 _meta.claudeCode.toolName。
-  toonflowTool(update) {
+  mymypandaTool(update) {
     const meta = update._meta as { claudeCode?: { toolName?: unknown } } | undefined;
     const name = meta?.claudeCode?.toolName;
     return typeof name === "string" && name.startsWith(toolPrefix) ? name.slice(toolPrefix.length) : undefined;

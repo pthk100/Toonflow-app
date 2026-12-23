@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { IconRestore } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { followSiteDefaults, settings } from "@/stores/settings";
 
 const options = {

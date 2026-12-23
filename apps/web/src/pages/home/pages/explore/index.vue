@@ -34,7 +34,7 @@
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useVirtualizer } from "@tanstack/vue-virtual";
 import { IconPlus, IconSearch } from "@tabler/icons-vue";
-import type { ExploreCategory, ExplorePage, ExploreProject } from "@toonflow/contracts/channel";
+import type { ExploreCategory, ExplorePage, ExploreProject } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import { useTenantPolicy } from "@/pages/multiTenant/tenantUi";
 import { usePublication } from "./publication";

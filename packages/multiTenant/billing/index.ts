@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { createSecret, useAccounts } from "@toonflow/multi-tenant-scaffold";
-import { t, translateMessage } from "@toonflow/multi-tenant-scaffold/host/lib/i18n";
+import { createSecret, useAccounts } from "@mymypanda/multi-tenant-scaffold";
+import { t, translateMessage } from "@mymypanda/multi-tenant-scaffold/host/lib/i18n";
 import { openBillingStore, paymentScope } from "./tables";
 import type { BillingRecord, BillingStore, PaymentRecord, RechargeOrderRecord, RedeemCodeRecord, Sponsor, WalletRecord } from "./tables";
 import { balanceListSchema, billingChargeListSchema, billingCreditSchema, billingUnit, chargeReserveSchema, chargeSettleSchema, overviewSchema, paymentSaveSchema, paymentTestSchema, rechargeOrderCreateSchema, rechargeOrderListSchema, rechargeSettingsSchema, redeemCodeCreateSchema, redeemCodeDisableSchema, redeemCodeListSchema, redeemSchema } from "./config";

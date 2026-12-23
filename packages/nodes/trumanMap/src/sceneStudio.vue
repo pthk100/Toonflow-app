@@ -339,7 +339,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCheckbox, ElIcon, ElInputNumber, ElPopover, ElProgress, ElSlider, ElSwitch } from "element-plus";
-import { markMessages, t, translate } from "@toonflow/i18n/vue";
+import { markMessages, t, translate } from "@mymypanda/i18n/vue";
 import { IconDownload, IconX, IconSparkles, IconPackage, IconArrowUp, IconArrowBackUp, IconArrowForwardUp, IconPlayerPause, IconCopy, IconTrash, IconLoader2, IconFocusCentered, IconChevronUp, IconChevronDown, IconChevronLeft, IconChevronRight, IconRotate, IconTiltShift, IconArrowsDiagonal, IconArrowBarDown, IconFeather, IconEye, IconEyeOff } from "@tabler/icons-vue";
 import { IconMountain, IconRipple, IconSun, IconDiamond, IconSnowflake, IconBrush, IconCloud, IconCloudRain, IconMist, IconWind, IconWorld, IconClock, IconBolt, IconRainbow, IconMeteor } from "@tabler/icons-vue";
 import { IconPaperclip, IconPencil, IconCornerDownRight, IconListDetails, IconPlayerStopFilled } from "@tabler/icons-vue";
@@ -357,8 +357,8 @@ import { summarizeScene, type StudioEventFile, type StudioEventInput, type Studi
 import { createOccupancy, faceRotation, measureAssetFootprint, rectFor, rectsOverlap, replaceObjectsAsset } from "./setDressing";
 import { buildSetTemplate, findSetTemplateSpot, getWorldHalf, matchSetTemplate, setTemplates, stageScriptSets, type SetTemplate } from "./setTemplates";
 import { defaultWeather, moodFromHeading, moodPatch, moodPresets, type MoodPreset } from "./sceneMood";
-import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState, type NodeAiModel } from "@toonflow/nodes-scaffold/runtime";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
+import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState, type NodeAiModel } from "@mymypanda/nodes-scaffold/runtime";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
 import { answerAgentQuestion, type AgentSteering, type CreationImage, type CreationProgress, type ThinkingLevel } from "./singleAgent";
 import agentModelPicker from "./agentConversation/agentModelPicker.vue";
 import agentPromptMenu, { type PromptMenuItem } from "./agentConversation/agentPromptMenu.vue";

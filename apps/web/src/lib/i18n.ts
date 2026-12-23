@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance } from "axios";
 import { computed, watch, type Ref } from "vue";
-import { detectLocale, isRtlLocale } from "@toonflow/i18n";
-import { locale, setLocale, translate } from "@toonflow/i18n/vue";
+import { detectLocale, isRtlLocale } from "@mymypanda/i18n";
+import { locale, setLocale, translate } from "@mymypanda/i18n/vue";
 import type { UiSettings } from "./appearance";
 import type { LocaleConfig } from "vue-stream-markdown";
 import "dayjs/locale/zh-cn";

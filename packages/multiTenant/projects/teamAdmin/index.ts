@@ -1,6 +1,6 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconUsers } from "@tabler/icons-vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 export default {
   name: "team",

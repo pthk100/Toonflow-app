@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconCloud, IconDeviceDesktop, IconUpload } from "@tabler/icons-vue";

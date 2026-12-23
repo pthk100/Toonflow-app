@@ -2,7 +2,7 @@ import axios from "axios";
 import http from "./http";
 import { actualPlatform } from "./platform";
 
-const headers = { "x-toonflow-desktop": "1" };
+const headers = { "x-mymypanda-desktop": "1" };
 // 能否把文件放进剪贴板：浏览器的剪贴板接口只收文字和图片，只有连着本机的桌面端（Windows、macOS）能调系统的“复制文件”。
 export const clipboardFilesSupported = actualPlatform.isLocalDesktop && (actualPlatform.isWindows || actualPlatform.isMac);
 

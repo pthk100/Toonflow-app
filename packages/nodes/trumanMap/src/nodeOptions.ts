@@ -1,5 +1,5 @@
 import { IconCube3dSphere } from "@tabler/icons-vue";
-import type { NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import type { NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
 
 // 宿主读取的节点静态选项：压缩包的外壳也引用这份，画布菜单、文件树不解包即可拿到图标与端口。
 export default {

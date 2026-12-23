@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { createRequire, isBuiltin } from "node:module";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readFile, readFileSync, realpath, realpathSync, statSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { readFile, readFileSync, realpath, realpathSync, statSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { babelParse, compileScript, compileStyle, compileTemplate, parse, registerTS } from "vue/compiler-sfc";
 import pxtorem from "postcss-pxtorem";
 import type { Loader } from "bun";
@@ -95,7 +95,7 @@ export async function buildBrowser(root: string, sdkModules: string, manifest: P
   }
   const packageName = (source: string) => source.startsWith("@") ? source.split("/").slice(0, 2).join("/") : source.split("/")[0]!;
   const supportedPackages = new Set([
-    "@toonflow/nodes-scaffold", "@toonflow/tools-scaffold", "@toonflow/node-shared", "@toonflow/asr", "@toonflow/ffmpeg", "@toonflow/file", "@toonflow/plugin-server",
+    "@mymypanda/nodes-scaffold", "@mymypanda/tools-scaffold", "@mymypanda/node-shared", "@mymypanda/asr", "@mymypanda/ffmpeg", "@mymypanda/file", "@mymypanda/plugin-server",
     "@tabler/icons-vue", "@form-create/element-ui", "vue-draggable-plus", "x-sender", "eventsource-parser", "zod",
     ...Object.keys(registry.node).map(packageName), ...Object.keys(registry.tool).map(packageName),
   ]);
@@ -268,11 +268,11 @@ export async function buildBrowser(root: string, sdkModules: string, manifest: P
   if (result.outputs.length !== 1) throw new Error("插件浏览器构建必须生成单个脚本，资源须内联");
   const source = await result.outputs[0]!.text();
   const style = [...styles.values()].join("\n");
-  const target = manifest.type === "node" ? "toonflowNodes" : "toonflowToolViews";
-  const host = manifest.type === "node" ? 'if(!globalThis.toonflowNodeHost)throw new Error("缺少节点宿主");' : "";
+  const target = manifest.type === "node" ? "mymypandaNodes" : "mymypandaToolViews";
+  const host = manifest.type === "node" ? 'if(!globalThis.mymypandaNodeHost)throw new Error("缺少节点宿主");' : "";
   let code = `;(() => {${host}const module={exports:{}};const exports=module.exports;${source}\nglobalThis.${target} ??= {};globalThis.${target}.${manifest.name}=module.exports.default;})();`;
   if (manifest.type === "node" && style) {
-    code += `\n;(() => {const id=${JSON.stringify(`toonflowNodeStyle:${manifest.name}`)};let style=document.getElementById(id);if(!style){style=document.createElement("style");style.id=id;document.head.append(style);}style.textContent=${JSON.stringify(style)};})();`;
+    code += `\n;(() => {const id=${JSON.stringify(`mymypandaNodeStyle:${manifest.name}`)};let style=document.getElementById(id);if(!style){style=document.createElement("style");style.id=id;document.head.append(style);}style.textContent=${JSON.stringify(style)};})();`;
   }
   return { code, css: style };
 }

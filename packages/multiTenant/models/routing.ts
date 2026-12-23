@@ -1,4 +1,4 @@
-import { cipherSchema, createSecret } from "@toonflow/multi-tenant-scaffold";
+import { cipherSchema, createSecret } from "@mymypanda/multi-tenant-scaffold";
 import { z } from "zod";
 import { modelProvidersSchema, modelRouteSchema, modelRoutesSchema, modelRoutingRevisionSchema } from "./config";
 import type { ModelProvider, ModelRoute, ModelRoutingSnapshot } from "./config";

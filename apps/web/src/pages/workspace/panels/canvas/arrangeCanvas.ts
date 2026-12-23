@@ -1,7 +1,7 @@
 import { nextTick } from "vue";
 import type { GraphNode, useVueFlow } from "@vue-flow/core";
 import { graphlib, layout } from "@dagrejs/dagre";
-import { mountPendingNodes } from "@toonflow/nodes-scaffold/nodeEvent";
+import { mountPendingNodes } from "@mymypanda/nodes-scaffold/nodeEvent";
 import { getSelectionTree } from "./selectionNodes";
 import { nodeMounts } from "./useDeferredNodes";
 

@@ -4,14 +4,14 @@ import { billingUnit } from "../config";
 import type { Sponsor } from "../tables";
 import type { BillingChargeList, BillingCredit, PaymentSave, PaymentSnapshot, PaymentTest, RechargeOrderCreate, RechargeOrderList, RechargeSettings, RedeemCodeCreate, RedeemCodeList } from "../config";
 import { createBilling, createModelBilling, type PaymentNotice, type Product, type SavePrice } from "../index";
-import conf from "@toonflow/multi-tenant-scaffold/host/utils/conf";
-import { t, translateMessage } from "@toonflow/multi-tenant-scaffold/host/lib/i18n";
-import { describeDriver, installDriverFile, removeDriverFile } from "@toonflow/multi-tenant-scaffold/host/utils/drivers";
-import { assertAppRequest } from "@toonflow/multi-tenant-scaffold/host/utils/mcp/control";
-import { accessControl, requestIdentity, requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
-import { isEnabled } from "@toonflow/multi-tenant-scaffold/host/mode";
-import { getCapability, notifyEvent } from "@toonflow/multi-tenant-scaffold/host/registry";
+import conf from "@mymypanda/multi-tenant-scaffold/host/utils/conf";
+import { t, translateMessage } from "@mymypanda/multi-tenant-scaffold/host/lib/i18n";
+import { describeDriver, installDriverFile, removeDriverFile } from "@mymypanda/multi-tenant-scaffold/host/utils/drivers";
+import { assertAppRequest } from "@mymypanda/multi-tenant-scaffold/host/utils/mcp/control";
+import { accessControl, requestIdentity, requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { isEnabled } from "@mymypanda/multi-tenant-scaffold/host/mode";
+import { getCapability, notifyEvent } from "@mymypanda/multi-tenant-scaffold/host/registry";
 import { listPaymentDrivers, loadPaymentDriverFile, paymentDriversDirectory } from "./paymentDrivers";
 
 // 账务模块的 HTTP 适配：后台的账号余额、任务记录、充值、支付方式与兑换码，成员本人的余额、充值下单、查单与兑换，以及支付通知。业务规则在 billing 子包。

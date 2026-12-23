@@ -1,7 +1,7 @@
 import { loadSkillsFromDir } from "@earendil-works/pi-coding-agent";
-import type { McpOptions } from "@toonflow/mcp";
-import { readFile } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import type { McpOptions } from "@mymypanda/mcp";
+import { readFile } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { resolve } from "node:path";
 import * as skillFile from "@/utils/skills/files";
 

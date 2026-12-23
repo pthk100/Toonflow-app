@@ -1,4 +1,4 @@
-import type { DriverDescription, ShownDriver } from "@toonflow/forms";
+import type { DriverDescription, ShownDriver } from "@mymypanda/forms";
 
 export type DatabaseDriver = DriverDescription;
 export type ShownDatabase = ShownDriver;

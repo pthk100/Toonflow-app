@@ -34,8 +34,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, shallowRef, useId } from "vue";
 import { IconPhotoPlus } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
-import { imageMatches, type SetupField, type SetupValues } from "@toonflow/multi-tenant-scaffold/extension";
+import { translate } from "@mymypanda/i18n/vue";
+import { imageMatches, type SetupField, type SetupValues } from "@mymypanda/multi-tenant-scaffold/extension";
 
 export type { SetupField, SetupValues };
 type ImageField = Extract<SetupField, { type: "image" }>;

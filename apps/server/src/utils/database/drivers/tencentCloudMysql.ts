@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 // 照腾讯云文档录入（2026-12-11 读）：
 // - 内网连接 https://cloud.tencent.com/document/product/236/102005：内网地址是 IP，默认端口 3306，只给同地域同 VPC 的服务器用。

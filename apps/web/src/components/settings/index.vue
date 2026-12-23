@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch, type Component } from "vue";
 import { memberModules, tenantWeb } from "@/pages/multiTenant/modules";
 import { useTenantFeature, useTenantItems } from "@/pages/multiTenant/tenantUi";

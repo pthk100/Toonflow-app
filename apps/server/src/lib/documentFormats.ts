@@ -1,1 +1,1 @@
-export * from "@toonflow/contracts/documentFormats";
+export * from "@mymypanda/contracts/documentFormats";

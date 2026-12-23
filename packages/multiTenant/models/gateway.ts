@@ -14,7 +14,7 @@ type ModelRouting = ReturnType<typeof createModelRouting>;
 const accessRules = { public: [], shared: [], user: [], unaudited: ["/providers/inspect"] };
 
 const modelTypes = ["text", "image", "video", "audio"] as const;
-const modelTargets = ["backend", "toonflowCloud"] as const;
+const modelTargets = ["backend", "mymypandaCloud"] as const;
 const revisionSchema = z.number().int().min(1).max(2147483647);
 const providerConfigurationSchema = z.strictObject({ providers: modelProvidersSchema });
 const managedProviderSchema = modelProviderSchema.extend({

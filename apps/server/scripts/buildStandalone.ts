@@ -1,5 +1,5 @@
 import { $ } from "bun";
-import { existsSync, readdir, rm } from "@toonflow/file";
+import { existsSync, readdir, rm } from "@mymypanda/file";
 import { resolve } from "node:path";
 
 const projectDir = resolve(import.meta.dirname, "../../..");

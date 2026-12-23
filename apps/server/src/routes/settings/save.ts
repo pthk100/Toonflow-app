@@ -6,7 +6,7 @@ import { success } from "@/lib/responseFormat";
 import { maxSystemPromptLength } from "@/agent/runtime/prompt";
 import { t } from "@/lib/i18n";
 import { accountProviderSchema, localProviderSchema } from "@/utils/ai";
-import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
+import { nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
 
 const router = Router();
 let saveQueue = Promise.resolve();
@@ -19,7 +19,7 @@ const standaloneFields = validateFields({ expectedRevision: revision.optional(),
   customProviders: z.array(localProviderSchema.and(z.object({
     id: z.string().min(1).refine(value => value.toLowerCase() !== "toonflow", "toonflow 为账号供应商保留 ID"), label: z.string(),
   }))).optional(),
-  toonflowProvider: accountProviderSchema.nullable().optional(),
+  mymypandaProvider: accountProviderSchema.nullable().optional(),
   disabledProviders: z.object({ text: z.array(z.string()).optional(), media: z.array(z.string()).optional() }).optional(),
   desktopAutoUpdate: z.boolean().optional(),
   desktopUpdateSource: z.enum(["official", "github", "custom"]).optional(),
@@ -50,13 +50,13 @@ export default router.put("/", (req, res, next) => (u.multiTenant.isEnabled() ? 
     if (req.body.expectedRevision !== undefined && req.body.expectedRevision !== u.settingsRevision(previousSettings)) {
       throw Object.assign(new Error("设置已更新，请重新读取后保存"), { status: 409 });
     }
-    const previousAccount = previousSettings.toonflowAccount as { token?: unknown } | null | undefined;
-    const nextAccount = settings.toonflowAccount as { token?: unknown } | null | undefined;
-    if (!nextAccount?.token || nextAccount.token !== previousAccount?.token) settings.toonflowProvider = null;
+    const previousAccount = previousSettings.mymypandaAccount as { token?: unknown } | null | undefined;
+    const nextAccount = settings.mymypandaAccount as { token?: unknown } | null | undefined;
+    if (!nextAccount?.token || nextAccount.token !== previousAccount?.token) settings.mymypandaProvider = null;
     u.conf.set("settings", settings);
     res.set("X-Toonflow-Settings-Revision", String(u.settingsRevision(u.conf.get("settings", {}))));
     await u.mcpRuntime.reloadMcpRuntime();
-    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, toonflowProvider: settings.toonflowProvider ?? null,
+    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, mymypandaProvider: settings.mymypandaProvider ?? null,
       aiModels: await u.ai.listAiModels(), nodeMenu: u.conf.get("settings.general.nodeMenu") ?? null };
   });
   saveQueue = saving.then(() => {}, () => {});

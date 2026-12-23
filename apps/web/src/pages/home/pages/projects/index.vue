@@ -25,8 +25,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { IconFolderOpen } from "@tabler/icons-vue";
-import { locale } from "@toonflow/i18n/vue";
-import type { MemberIndicator } from "@toonflow/multi-tenant-scaffold/member/types";
+import { locale } from "@mymypanda/i18n/vue";
+import type { MemberIndicator } from "@mymypanda/multi-tenant-scaffold/member/types";
 import { publicWeb } from "@/stores/multiTenant";
 import { useTenantIndicator } from "@/pages/multiTenant/tenantUi";
 import tenantOutlet from "@/pages/multiTenant/tenantOutlet.vue";

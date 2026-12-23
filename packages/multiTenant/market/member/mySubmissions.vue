@@ -34,11 +34,11 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { IconRefresh } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElMessage, ElMessageBox, ElPagination, ElTable, ElTableColumn, ElTag } from "element-plus";
-import type { AccountSectionProps } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { AccountSectionProps } from "@mymypanda/multi-tenant-scaffold/member/types";
 import type { MarketItemState, OwnWork, OwnWorkPage } from "../config";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";

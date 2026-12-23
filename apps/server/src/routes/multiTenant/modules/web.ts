@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validateFields } from "@/lib/middleware";
-import { tenantWebFile } from "@toonflow/multi-tenant-scaffold/extension";
+import { tenantWebFile } from "@mymypanda/multi-tenant-scaffold/extension";
 import { webAsset } from "@/utils/multiTenant/release";
 
 export default Router().get("/", validateFields({

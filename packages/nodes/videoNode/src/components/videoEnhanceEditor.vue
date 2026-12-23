@@ -25,15 +25,15 @@
 <script setup lang="ts">
 import { computed, inject, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import { useNodeFfmpeg, useNodeFiles, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
-import { requestMediaModel, runMediaJob } from "@toonflow/node-shared/mediaModelJob";
-import { probeMedia, runCommand } from "@toonflow/node-shared/mediaCommands";
-import { showNodeError } from "@toonflow/node-shared/showNodeError";
-import type { MediaTool } from "@toonflow/node-shared/mediaTools";
-import { fitsUpscaleSize, upscaleScales } from "@toonflow/node-image/upscaleTiles";
-import imageUpscaleEditor from "@toonflow/node-image/imageUpscaleEditor";
+import { translate } from "@mymypanda/i18n/vue";
+import { useNodeFfmpeg, useNodeFiles, type NodeMediaValue } from "@mymypanda/nodes-scaffold/runtime";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
+import { requestMediaModel, runMediaJob } from "@mymypanda/node-shared/mediaModelJob";
+import { probeMedia, runCommand } from "@mymypanda/node-shared/mediaCommands";
+import { showNodeError } from "@mymypanda/node-shared/showNodeError";
+import type { MediaTool } from "@mymypanda/node-shared/mediaTools";
+import { fitsUpscaleSize, upscaleScales } from "@mymypanda/node-image/upscaleTiles";
+import imageUpscaleEditor from "@mymypanda/node-image/imageUpscaleEditor";
 import videoPlayer from "./videoPlayer.vue";
 import videoScaleOptions, { interpolationFactors } from "./videoScaleOptions.vue";
 import { videoFrameRate } from "../videoToolJob";

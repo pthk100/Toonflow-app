@@ -1,6 +1,6 @@
 import { provide, shallowReactive, toRaw } from "vue";
 import { isNode, type Edge, type Node, type useVueFlow } from "@vue-flow/core";
-import type { MediaToolResults, MediaToolResultState } from "@toonflow/node-shared/mediaTools";
+import type { MediaToolResults, MediaToolResultState } from "@mymypanda/node-shared/mediaTools";
 
 // 与 Vue Flow 的 toObject 去掉的运行态字段一致。
 const nodeRuntimeFields = new Set(["computedPosition", "handleBounds", "selected", "dimensions", "isParent", "resizing", "dragging", "events"]);
@@ -26,7 +26,7 @@ export function useMediaToolResults(flow: ReturnType<typeof useVueFlow>) {
   function serialize() {
     const nodes = toRaw(flow.nodes.value).filter(isPersistent).map(node => persistentFields(node, nodeRuntimeFields));
     const edges = toRaw(flow.edges.value).filter(isPersistent).map(edge => persistentFields(edge, edgeRuntimeFields));
-    return `${JSON.stringify({ toonflowCanvas: true, nodes, edges, viewport: toRaw(flow.viewport.value) }, null, 2)}\n`;
+    return `${JSON.stringify({ mymypandaCanvas: true, nodes, edges, viewport: toRaw(flow.viewport.value) }, null, 2)}\n`;
   }
 
   const results: MediaToolResults = {

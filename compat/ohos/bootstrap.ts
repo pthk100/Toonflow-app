@@ -21,7 +21,7 @@ const { getResponseState } = require("toonflow:webResponse") as {
 
 const native = (process as NodeJS.Process & {
   _linkedBinding(name: string): { log(message: string): void };
-})._linkedBinding("toonflowNative");
+})._linkedBinding("mymypandaNative");
 const nodeFetch = (require("toonflow:nodeFetch") as {
   default(url: string, options: { method: string; headers: Record<string, string>; body?: Readable | Blob; signal: AbortSignal; redirect: Request["redirect"] }):
     Promise<{ body: Readable; status: number; statusText: string; headers: { raw(): Record<string, string[]> }; url: string; redirected: boolean }>;

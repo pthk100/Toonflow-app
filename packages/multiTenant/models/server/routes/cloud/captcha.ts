@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
-import { getChannel } from "@toonflow/multi-tenant-scaffold/host/utils/channel";
+import { requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
+import { getChannel } from "@mymypanda/multi-tenant-scaffold/host/utils/channel";
 
 export default Router().get("/", async (req, res) => {
   requireAdmin(req);

@@ -1,4 +1,4 @@
-import { readFile } from "@toonflow/file";
+import { readFile } from "@mymypanda/file";
 import { spawn, type SpawnOptions } from "node:child_process";
 import { registerHooks } from "node:module";
 import { text } from "node:stream/consumers";
@@ -18,7 +18,7 @@ type NativeBinding = {
 };
 
 function nativeBinding(): NativeBinding {
-  return (process as NodeJS.Process & { _linkedBinding(name: string): NativeBinding })._linkedBinding("toonflowNative");
+  return (process as NodeJS.Process & { _linkedBinding(name: string): NativeBinding })._linkedBinding("mymypandaNative");
 }
 
 export const ready = (url: string) => nativeBinding().ready(url);
@@ -88,14 +88,14 @@ export function createTranspiler(options: { loader: "js" | "ts"; target?: string
 }
 
 export function registerToolZod(zod: Record<string, unknown>) {
-  const key = Symbol.for("toonflow.ohos.toolZod");
+  const key = Symbol.for("mymypanda.ohos.toolZod");
   const registry = globalThis as typeof globalThis & { [key: symbol]: unknown };
   if (registry[key]) {
     if (registry[key] !== zod) throw new Error("工具 Zod 已绑定到另一个宿主实例");
     return;
   }
   registry[key] = zod;
-  const source = 'const host = globalThis[Symbol.for("toonflow.ohos.toolZod")];\n' + Object.keys(zod)
+  const source = 'const host = globalThis[Symbol.for("mymypanda.ohos.toolZod")];\n' + Object.keys(zod)
     .map((name, index) => "const value" + index + " = host[" + JSON.stringify(name) + "]; export { value" + index + " as " + JSON.stringify(name) + " };").join("\n");
   registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -136,7 +136,7 @@ function processImage(bytes: Uint8Array, options: ImageOptions): Promise<ImageRe
   const worker = new Worker(`
     const { parentPort, workerData } = require('node:worker_threads');
     try {
-      const native = process._linkedBinding('toonflowNative');
+      const native = process._linkedBinding('mymypandaNative');
       const { bytes, options } = workerData;
       if (options.format === 'source') options.format = native.processImage(bytes, 0, 0, '', 80).format;
       const result = native.processImage(bytes, options.width, options.height, options.format, options.quality);

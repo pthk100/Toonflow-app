@@ -26,9 +26,9 @@
 
 ## 开发
 
-`bun run --filter @toonflow/tool-browser typecheck`
+`bun run --filter @mymypanda/tool-browser typecheck`
 
-`NODE_ENV=dev bun run --filter @toonflow/tool-browser build`
+`NODE_ENV=dev bun run --filter @mymypanda/tool-browser build`
 
 浏览器运行时与输入协议分别通过 `./host`、`./protocol` 导出。宿主持有运行时，并通过工具上下文注入调用入口，确保工具和画面接口共享同一会话。
 

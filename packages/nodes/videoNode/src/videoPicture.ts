@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import { choice, field, fitSize, imageAttachment, numeric, tool, videoAttachment, videoFrameRate, type VideoJob } from "./videoToolJob";
 import { cropSize, maskRegion } from "./videoRegion";
 import { overlayPosition, subtitleFileName } from "./videoOverlay";

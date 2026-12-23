@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { IconAdjustments, IconPuzzle } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { useTenantItems } from "@/pages/multiTenant/tenantUi";
 import type { WorkspaceTarget } from "../tenantTarget";
 

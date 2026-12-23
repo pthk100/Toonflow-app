@@ -212,7 +212,7 @@ export function createWriteStream(path: native.PathLike, options?: BufferEncodin
  */
 export async function localCopy(path: string): Promise<{ path: string; release(): Promise<void> }> {
   if (!isStoragePath(path)) return { path, release: async () => {} };
-  const directory = await promises.mkdtemp(join(tmpdir(), "toonflowStorage"));
+  const directory = await promises.mkdtemp(join(tmpdir(), "mymypandaStorage"));
   const release = () => promises.rm(directory, { recursive: true, force: true });
   const target = join(directory, basename(path));
   async function copyTree(source: string, destination: string) {

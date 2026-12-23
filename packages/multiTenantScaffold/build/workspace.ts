@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { existsSync, mkdir, readdir, writeAtomic } from "@toonflow/file";
+import { existsSync, mkdir, readdir, writeAtomic } from "@mymypanda/file";
 import { inventorySchema, tenantWebFile } from "../extension";
 import { moduleName, type TenantBuild } from "./config";
 import { buildTenantModule } from "./index";

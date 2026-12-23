@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, readdir, rename, unlink, writeAtomic, writeFile } from "@toonflow/file";
+import { copyFile, cp, mkdir, readFile, readdir, rename, unlink, writeAtomic, writeFile } from "@mymypanda/file";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 

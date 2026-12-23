@@ -1,5 +1,5 @@
-import { translate } from "@toonflow/i18n/vue";
-import type { UserModule, UserSession } from "@toonflow/multi-tenant-scaffold/member/types";
+import { translate } from "@mymypanda/i18n/vue";
+import type { UserModule, UserSession } from "@mymypanda/multi-tenant-scaffold/member/types";
 import type { SourceMapping } from "../config";
 import mySubmissions from "./mySubmissions.vue";
 

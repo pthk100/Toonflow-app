@@ -1,8 +1,8 @@
 import { dirname } from "node:path";
 import { z } from "zod";
 import type { Request } from "express";
-import { useAccounts } from "@toonflow/multi-tenant-scaffold";
-export type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import { useAccounts } from "@mymypanda/multi-tenant-scaffold";
+export type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 import conf from "@/utils/conf";
 import { assertAppRequest } from "@/utils/mcp/control";
 import { requestIdentity } from "./context";

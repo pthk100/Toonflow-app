@@ -90,9 +90,9 @@
 import { computed, markRaw, onBeforeUnmount, ref, shallowRef } from "vue";
 import { ElAlert, ElButton, ElCheckbox, ElDialog, ElDropdown, ElDropdownItem, ElDropdownMenu, ElInput, ElMessage } from "element-plus";
 import { IconChevronDown, IconFileZip, IconFolderOpen, IconPencil, IconUpload, IconUserPlus, IconX } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
-import accountList from "@toonflow/multi-tenant-scaffold/admin/accountList";
-import type { AdminAccount, AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { t, translate } from "@mymypanda/i18n/vue";
+import accountList from "@mymypanda/multi-tenant-scaffold/admin/accountList";
+import type { AdminAccount, AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { projectZip, readSource, type ProjectSource } from "./projectSource";
 import "element-plus/es/components/checkbox/style/css";
 import "element-plus/es/components/dialog/style/css";

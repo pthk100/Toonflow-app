@@ -1,9 +1,9 @@
 import { isIPv4 } from "node:net";
 import { resolve } from "node:path";
-import { getToolStatus, installFfmpeg, target, type SourceId } from "@toonflow/ffmpeg";
-import { lstat, mkdir, writeAtomic } from "@toonflow/file";
-import { assertDatabaseSecret, testDatabase, useAccounts } from "@toonflow/multi-tenant-scaffold";
-import { createSetupPassword } from "@toonflow/multi-tenant-scaffold/extension";
+import { getToolStatus, installFfmpeg, target, type SourceId } from "@mymypanda/ffmpeg";
+import { lstat, mkdir, writeAtomic } from "@mymypanda/file";
+import { assertDatabaseSecret, testDatabase, useAccounts } from "@mymypanda/multi-tenant-scaffold";
+import { createSetupPassword } from "@mymypanda/multi-tenant-scaffold/extension";
 import { defaultDatabase } from "@/utils/database";
 import { readDeployConfig } from "./deployConfig";
 import { readSetupPrompts } from "./inventory";

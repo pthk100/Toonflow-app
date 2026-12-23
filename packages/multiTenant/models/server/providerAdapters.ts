@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { modelProviderSchema, modelProvidersSchema } from "../config";
 import type { ManagedModelProvider, ModelProvider } from "../config";
-import { translateMessage, validationOptions } from "@toonflow/multi-tenant-scaffold/host/lib/i18n";
-import conf from "@toonflow/multi-tenant-scaffold/host/utils/conf";
-import { getConfiguredProviders, providerSchema } from "@toonflow/multi-tenant-scaffold/host/utils/ai/provider";
-import { getMediaProvider, listMediaProviders, mediaModelsSchema, replaceMediaProviderModels, validateMediaProviderSource, validateTextProviderSource } from "@toonflow/multi-tenant-scaffold/host/utils/media/provider";
+import { translateMessage, validationOptions } from "@mymypanda/multi-tenant-scaffold/host/lib/i18n";
+import conf from "@mymypanda/multi-tenant-scaffold/host/utils/conf";
+import { getConfiguredProviders, providerSchema } from "@mymypanda/multi-tenant-scaffold/host/utils/ai/provider";
+import { getMediaProvider, listMediaProviders, mediaModelsSchema, replaceMediaProviderModels, validateMediaProviderSource, validateTextProviderSource } from "@mymypanda/multi-tenant-scaffold/host/utils/media/provider";
 
 // 仅在一次目录读取或路由保存中复用同一份源码的解析结果。保存供应商时的严格校验仍单独执行。
 const mediaMetadata = new AsyncLocalStorage<Map<string, ReturnType<typeof validateMediaProviderSource>>>();

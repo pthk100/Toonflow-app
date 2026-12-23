@@ -1,15 +1,15 @@
 import axios from "axios";
 import { defaultUiSettings, resolveUiSettings } from "@/lib/appearance";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { emptyModelHint, getNodeModelKey, invalidateNodeModels, readNodeModels, refreshIdleNodeModels, subscribeNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
+import { emptyModelHint, getNodeModelKey, invalidateNodeModels, readNodeModels, refreshIdleNodeModels, subscribeNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
 import { canvasShortcutFields, defaultCanvasShortcuts, getShortcutBindings, isShortcutAllowed, normalizeShortcut, type CanvasShortcuts } from "@/lib/canvasShortcuts";
 import { resolveCanvasLayout } from "@/lib/canvasLayouts";
-import { normalizeNodeMenu, type StoredNodeMenuItem } from "@toonflow/contracts/nodeMenu";
-import { nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
-import type { ReasoningEfforts, ThinkingLevel } from "@toonflow/contracts/modelReasoning";
-import type { ProviderSources } from "@toonflow/contracts/channel";
+import { normalizeNodeMenu, type StoredNodeMenuItem } from "@mymypanda/contracts/nodeMenu";
+import { nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
+import type { ReasoningEfforts, ThinkingLevel } from "@mymypanda/contracts/modelReasoning";
+import type { ProviderSources } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import { currentUser, publicWeb, site } from "@/stores/multiTenant";
 import "element-plus/es/components/message/style/css";
@@ -175,31 +175,31 @@ export const privacySettings = computed(() => {
 
 export type CustomProviderModel = { id: string; label: string; contextWindow?: number; maxOutputTokens?: number; reasoningEfforts?: ReasoningEfforts };
 export type CustomProvider = { id: string; label: string; icon?: string; version?: string; apiUrl: string; apiKey: string; headers?: Record<string, string>; protocol: string; cli?: string; models: CustomProviderModel[] };
-export const toonflowAccountToken = computed(() => {
-  const account = settings.value.toonflowAccount as { token?: unknown } | null | undefined;
+export const mymypandaAccountToken = computed(() => {
+  const account = settings.value.mymypandaAccount as { token?: unknown } | null | undefined;
   return typeof account?.token === "string" ? account.token.trim() : "";
 });
 export const customProviders = computed<CustomProvider[]>(() => {
   const providers = Array.isArray(settings.value.customProviders) ? [...settings.value.customProviders] : [];
-  const accountProvider = settings.value.toonflowProvider as CustomProvider | null | undefined;
-  if (toonflowAccountToken.value && (accountProvider?.id === "Toonflow" || accountProvider?.id === "toonflow")) providers.unshift(accountProvider);
+  const accountProvider = settings.value.mymypandaProvider as CustomProvider | null | undefined;
+  if (mymypandaAccountToken.value && (accountProvider?.id === "Toonflow" || accountProvider?.id === "toonflow")) providers.unshift(accountProvider);
   return providers.filter((item): item is CustomProvider => !!item && typeof item.id === "string" && typeof item.label === "string" && Array.isArray(item.models)
     && item.models.every((model: CustomProviderModel) => !!model && typeof model.id === "string" && typeof model.label === "string"));
 });
 
-export const toonflowProviderLoading = ref(false);
-export const toonflowProviderError = ref("");
+export const mymypandaProviderLoading = ref(false);
+export const mymypandaProviderError = ref("");
 let providerRequest: AbortController | undefined;
 
 export async function refreshToonflowProvider() {
   providerRequest?.abort();
-  toonflowProviderError.value = "";
-  toonflowProviderLoading.value = false;
-  const token = toonflowAccountToken.value;
+  mymypandaProviderError.value = "";
+  mymypandaProviderLoading.value = false;
+  const token = mymypandaAccountToken.value;
   if (publicWeb.value || !token) { providerRequest = undefined; return; }
   const request = new AbortController();
   providerRequest = request;
-  toonflowProviderLoading.value = true;
+  mymypandaProviderLoading.value = true;
   try {
     const sources = await http<ProviderSources>({
       method: "GET", url: "/api/channel/provider/getSource", signal: request.signal,
@@ -208,19 +208,19 @@ export async function refreshToonflowProvider() {
     request.signal.throwIfAborted();
     const { data } = await axios.post<{ code: number; data: { provider: CustomProvider }; message?: string }>(
       "/api/providers/account/install", { sources, token },
-      { signal: request.signal, headers: { "x-toonflow-workspace": "1", Authorization: `Bearer ${token}` }, timeout: 45000 },
+      { signal: request.signal, headers: { "x-mymypanda-workspace": "1", Authorization: `Bearer ${token}` }, timeout: 45000 },
     );
     if (data.code !== 200 || data.data?.provider?.id !== "Toonflow") throw new Error(data.message || "安装账号供应商失败");
-    await saveSettings(() => request.signal.aborted || publicWeb.value || toonflowAccountToken.value !== token
-      ? undefined : { toonflowProvider: data.data.provider }, request.signal);
+    await saveSettings(() => request.signal.aborted || publicWeb.value || mymypandaAccountToken.value !== token
+      ? undefined : { mymypandaProvider: data.data.provider }, request.signal);
   } catch (error) {
-    if (!request.signal.aborted && !publicWeb.value && toonflowAccountToken.value === token) {
-      toonflowProviderError.value = axios.isAxiosError<{ message?: string }>(error)
+    if (!request.signal.aborted && !publicWeb.value && mymypandaAccountToken.value === token) {
+      mymypandaProviderError.value = axios.isAxiosError<{ message?: string }>(error)
         ? error.response?.data?.message || "安装账号供应商失败，请刷新重试"
         : error instanceof Error ? error.message : "安装账号供应商失败，请刷新重试";
     }
   } finally {
-    if (providerRequest === request) { providerRequest = undefined; toonflowProviderLoading.value = false; }
+    if (providerRequest === request) { providerRequest = undefined; mymypandaProviderLoading.value = false; }
   }
 }
 
@@ -262,9 +262,9 @@ subscribeNodeModels(type => {
 });
 
 async function readSettings(signal?: AbortSignal) {
-  const { data, headers } = await axios.get("/api/settings/get", { signal, headers: { "Cache-Control": "no-cache", "x-toonflow-workspace": "1" } });
+  const { data, headers } = await axios.get("/api/settings/get", { signal, headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" } });
   if (data.code !== 200 || !isSettingsRecord(data.data)) throw new Error("读取设置失败");
-  const revision = headers["x-toonflow-settings-revision"];
+  const revision = headers["x-mymypanda-settings-revision"];
   return { latest: data.data, revision: revision === undefined ? undefined : Number(revision) };
 }
 
@@ -281,7 +281,7 @@ export async function loadSettings() {
   settingsReady = true;
   // 并排显示的单机窗口不一定重新获得焦点。只通知对方重读，不广播名称或账号配置。
   if (!publicWeb.value && typeof BroadcastChannel !== "undefined") {
-    collabNameChannel = new BroadcastChannel("toonflow.collabName");
+    collabNameChannel = new BroadcastChannel("mymypanda.collabName");
     collabNameChannel.onmessage = syncSettings;
   }
   // 模型选择器显示读取进度和失败状态，首页只需等待用户设置。
@@ -311,7 +311,7 @@ function notifyProviderChanges(previous: Record<string, unknown>, accountProvide
   // 首次保存时服务端补齐的空列表、空配置和 null 不算供应商变更。
   const changed = (field: string, empty: unknown = null) => previous[field] !== current[field]
     && stableText(previous[field] ?? empty) !== stableText(current[field] ?? empty);
-  if (accountProviderInstalled || changed("toonflowProvider") || changed("toonflowAccount") || changed("mediaProviderConfigs", {})) {
+  if (accountProviderInstalled || changed("mymypandaProvider") || changed("mymypandaAccount") || changed("mediaProviderConfigs", {})) {
     // 共享模型目录已监听此事件，同时刷新文本和媒体模型。
     window.dispatchEvent(new Event("toonflow:provider-config-changed"));
     return;
@@ -399,11 +399,11 @@ export function saveSettings(update?: (current: Record<string, unknown>) => Reco
     const requestedText = stableText(requestedSettings);
     // 自动保存的内容和上次同步的相同时不发请求：打开项目等操作会连着写入几次相同的内容。
     if (!update && !syncedUnsure && requestedText === syncedText) return false;
-    const providerFields = ["customProviders", "mediaProviderConfigs", "toonflowProvider"] as const;
+    const providerFields = ["customProviders", "mediaProviderConfigs", "mymypandaProvider"] as const;
     const requestedProviders = providerFields.map(field => JSON.stringify(requestedSettings[field]));
     const requestedNodeMenu = JSON.stringify(((patch?.general ?? settings.value.general) as { nodeMenu?: unknown } | undefined)?.nodeMenu);
-    const { data, headers } = await axios.put<{ code: number; data: { customProviders?: CustomProvider[]; mediaProviderConfigs?: Record<string, unknown>; toonflowProvider?: CustomProvider | null; nodeMenu?: StoredNodeMenuItem[] | null; aiModels?: ResolvedAiModel[] } | null }>(
-      "/api/settings/save", { settings: requestedSettings, ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-toonflow-workspace": "1" } },
+    const { data, headers } = await axios.put<{ code: number; data: { customProviders?: CustomProvider[]; mediaProviderConfigs?: Record<string, unknown>; mymypandaProvider?: CustomProvider | null; nodeMenu?: StoredNodeMenuItem[] | null; aiModels?: ResolvedAiModel[] } | null }>(
+      "/api/settings/save", { settings: requestedSettings, ...(settingsRevision === undefined ? {} : { expectedRevision: settingsRevision }) }, { signal, headers: { "x-mymypanda-workspace": "1" } },
     ).catch((error: unknown) => {
       // 409 表示没有写入；其余失败（断网、超时、服务端出错）不确定服务端有没有写入。
       if (!axios.isAxiosError(error) || error.response?.status !== 409) syncedUnsure = true;
@@ -411,7 +411,7 @@ export function saveSettings(update?: (current: Record<string, unknown>) => Reco
     });
     signal?.throwIfAborted();
     if (data.code !== 200) throw new Error("保存设置失败");
-    if (headers["x-toonflow-settings-revision"] !== undefined) settingsRevision = Number(headers["x-toonflow-settings-revision"]);
+    if (headers["x-mymypanda-settings-revision"] !== undefined) settingsRevision = Number(headers["x-mymypanda-settings-revision"]);
     if (collabNameChannel && JSON.parse(syncedText).general?.collabName !== (requestedSettings.general as { collabName?: string } | undefined)?.collabName) {
       collabNameChannel.postMessage(null);
     }
@@ -443,7 +443,7 @@ export function saveSettings(update?: (current: Record<string, unknown>) => Reco
       } finally { applyingSettings = false; }
     }
     // 官方安装会替换媒体脚本，返回的文本配置可能没变。只看主动提交的字段，忽略普通保存时服务端回填的配置。
-    notifyProviderChanges(previous, !!patch?.toonflowProvider);
+    notifyProviderChanges(previous, !!patch?.mymypandaProvider);
     return true;
   };
   const saving = saveQueue.then(async () => {
@@ -471,6 +471,6 @@ watch(settings, () => {
   });
 }, { deep: true, flush: "sync" });
 
-watch(() => settings.value.toonflowAccount, () => {
+watch(() => settings.value.mymypandaAccount, () => {
   if (settingsReady) void refreshToonflowProvider();
 }, { flush: "sync" });

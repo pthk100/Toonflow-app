@@ -3,8 +3,8 @@ import { connect, createServer } from "node:net";
 import { networkInterfaces } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import { z } from "zod";
-import { setupValuesSchema } from "@toonflow/multi-tenant-scaffold/extension";
-import { lstat, mkdir, readFile, realpath, withFileAccess, writeAtomic } from "@toonflow/file";
+import { setupValuesSchema } from "@mymypanda/multi-tenant-scaffold/extension";
+import { lstat, mkdir, readFile, realpath, withFileAccess, writeAtomic } from "@mymypanda/file";
 
 // 本机启动配置（数据目录下的 startup.json）：运行模式、多租户端口、项目存储位置或云端文件存储、多租户数据库。每台主机一份，单机与多租户都读，
 // 属于宿主，不属于任何一个多租户模块。本文件在确定数据目录之前就会被加载，不能引用 conf 或其他依赖数据目录的模块。

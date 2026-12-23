@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { pluginI18n } from "@toonflow/i18n/plugin";
+import { pluginI18n } from "@mymypanda/i18n/plugin";
 import vue from "@vitejs/plugin-vue";
 import { build, normalizePath } from "vite";
 import { tenantWebFile } from "../extension";
@@ -18,7 +18,7 @@ function checkWebImport(id: string, root: string) {
     || path.startsWith(normalizePath(resolve(import.meta.dirname, "../../../apps")).toLowerCase() + "/")) {
     throw new Error(`企业页面不能引用宿主内部文件：${id}`);
   }
-  if (path.startsWith("@toonflow/multi-tenant-") && !/^@toonflow\/multi-tenant-scaffold\/(?:runtime|admin|member)(?:\/|$)/.test(path)
+  if (path.startsWith("@mymypanda/multi-tenant-") && !/^@toonflow\/multi-tenant-scaffold\/(?:runtime|admin|member)(?:\/|$)/.test(path)
     || path.startsWith(modulesRoot) && !path.startsWith(normalizePath(root).toLowerCase() + "/")
     || path.startsWith(scaffoldRoot) && !/^(?:runtime\.ts$|admin\/|member\/)/.test(path.slice(scaffoldRoot.length))) {
     throw new Error("企业页面只能引用本模块和脚手架的 runtime、admin、member 页面接口：" + id);
@@ -34,13 +34,13 @@ export async function buildTenantWeb(slot: string, root: string, fields: WebFiel
   });
   if (!imports.length) throw new Error(`缺少页面入口：${slot}`);
   const globals = {
-    vue: "toonflowTenantHost.vue",
-    "@vue/runtime-core": "toonflowTenantHost.vue",
-    "@vue/runtime-dom": "toonflowTenantHost.vue",
-    "vue-router": "toonflowTenantHost.router",
-    "element-plus": "toonflowTenantHost.elementPlus",
-    // 企业包由 pluginI18n 将 @toonflow/i18n/vue 转成自带字典的翻译器。
-    [options.plugin ? "toonflow:i18n" : "@toonflow/i18n/vue"]: "toonflowTenantHost.i18n",
+    vue: "mymypandaTenantHost.vue",
+    "@vue/runtime-core": "mymypandaTenantHost.vue",
+    "@vue/runtime-dom": "mymypandaTenantHost.vue",
+    "vue-router": "mymypandaTenantHost.router",
+    "element-plus": "mymypandaTenantHost.elementPlus",
+    // 企业包由 pluginI18n 将 @mymypanda/i18n/vue 转成自带字典的翻译器。
+    [options.plugin ? "toonflow:i18n" : "@mymypanda/i18n/vue"]: "mymypandaTenantHost.i18n",
   };
   const buildRoot = options.plugin ? resolve(root) : resolve(import.meta.dirname, "../../../apps/web");
   const entry = resolve(buildRoot, "tenantWebEntry.js");
@@ -52,7 +52,7 @@ export async function buildTenantWeb(slot: string, root: string, fields: WebFiel
     logLevel: "warn",
     plugins: [
       {
-        name: "toonflowTenantEntry",
+        name: "mymypandaTenantEntry",
         enforce: "pre",
         resolveId(id, importer) {
           if (normalizePath(id) === normalizePath(entry)) return "\0tenantWebEntry";
@@ -74,7 +74,7 @@ export async function buildTenantWeb(slot: string, root: string, fields: WebFiel
       write: false,
       emptyOutDir: false,
       cssCodeSplit: false,
-      lib: { entry, name: `toonflowTenantModules.${slot}`, formats: ["umd"], fileName: () => name },
+      lib: { entry, name: `mymypandaTenantModules.${slot}`, formats: ["umd"], fileName: () => name },
       rolldownOptions: {
         external: Object.keys(globals),
         output: { exports: "default", globals, codeSplitting: false },
@@ -87,5 +87,5 @@ export async function buildTenantWeb(slot: string, root: string, fields: WebFiel
   const extra = files.filter(item => item !== chunk && !(item.type === "asset" && item.fileName.endsWith(".css")));
   if (extra.length) throw new Error(`多租户页面 ${slot} 必须为单文件，请内联额外资源：${extra.map(item => item.fileName).join(", ")}`);
   const css = files.flatMap(item => item.type === "asset" && item.fileName.endsWith(".css") ? [String(item.source)] : []).join("\n");
-  return `${chunk.code}\n;window.toonflowTenantModules.${slot}.css = ${JSON.stringify(css)};\n`;
+  return `${chunk.code}\n;window.mymypandaTenantModules.${slot}.css = ${JSON.stringify(css)};\n`;
 }

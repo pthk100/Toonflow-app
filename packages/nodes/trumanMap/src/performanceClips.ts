@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { skeletalMotionSchema } from "./skeletalMotion";
 import type { PerformanceEvent, PerformanceTrack } from "./performanceDocument";

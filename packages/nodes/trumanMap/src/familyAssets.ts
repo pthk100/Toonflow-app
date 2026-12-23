@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n/vue";
+import { markMessages } from "@mymypanda/i18n/vue";
 import { asset, beam, part, ring, type ModelPart, type Triple } from "./assetModelParts";
 import type { SetTemplate } from "./setTemplates";
 

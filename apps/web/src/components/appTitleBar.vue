@@ -79,7 +79,7 @@ import axios from "axios";
 import { ElMessage, type DropdownInstance } from "element-plus";
 import { QRCode } from "tdesign-vue-next";
 import { IconDots, IconFolder, IconFolderShare, IconHome, IconKeyboard, IconSettings, IconX } from "@tabler/icons-vue";
-import titleBar from "@toonflow/title-bar/titleBar";
+import titleBar from "@mymypanda/title-bar/titleBar";
 import { brandLogo, brandName, customLogo, publicWeb } from "@/stores/multiTenant";
 import { hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { settingsOpener } from "@/stores/settings";

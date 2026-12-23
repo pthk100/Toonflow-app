@@ -61,11 +61,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
 import { ElButton, ElInputNumber, ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff } from "@tabler/icons-vue";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
-import { getPcmOptions, isPcmMimeType, pcmFormats, pcmToWav, type PcmOptions } from "@toonflow/node-shared/pcmPreview";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
+import { getPcmOptions, isPcmMimeType, pcmFormats, pcmToWav, type PcmOptions } from "@mymypanda/node-shared/pcmPreview";
 import { getWaveformPeaks } from "../audioWaveform";
 
 const { src, mimeType, label = "节点音频", seekOnWaveform = false } = defineProps<{ src: string; mimeType?: string; label?: string; seekOnWaveform?: boolean }>();

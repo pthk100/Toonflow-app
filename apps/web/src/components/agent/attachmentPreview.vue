@@ -49,7 +49,7 @@ import type { ImageInstance } from "element-plus";
 import { IconFileText, IconPhoto, IconVideo, IconX } from "@tabler/icons-vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import videoPlayer from "@/components/videoPlayer.vue";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
 import type { AgentAttachment } from "./types";
 import { readTextAttachment } from "./textAttachments";
 

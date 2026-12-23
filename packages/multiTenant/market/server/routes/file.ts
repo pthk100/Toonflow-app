@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { marketFilePath } from "../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { sendFile } from "@toonflow/multi-tenant-scaffold/host/utils/fileHttp";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { sendFile } from "@mymypanda/multi-tenant-scaffold/host/utils/fileHttp";
 
 // 本站社区作品的文件（封面、演示视频、项目包），登录后可读；键里带随机编号，内容不会变。
 export default Router().get("/", validateFields({ key: z.string().min(1).max(512) }, "query"), async (req, res, next) => {

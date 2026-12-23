@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { open, writeFile } from "@toonflow/file";
+import { open, writeFile } from "@mymypanda/file";
 import { canDetectSpeech } from "@/utils/localModel";
 import { runLocalModel } from "@/utils/localModel/inference";
 import { isEnabled } from "@/utils/multiTenant/mode";

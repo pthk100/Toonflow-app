@@ -1,9 +1,9 @@
 import { notifyPluginChange } from "@/lib/pluginChanges";
 import axios from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { ElMessage } from "element-plus";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
-import type { PluginInstallRequest } from "@toonflow/contracts/desktop";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { PluginInstallRequest } from "@mymypanda/contracts/desktop";
 import { confirmPluginInstall, pluginTypeLabels, withTerminalConfirm } from "./pluginInstallConfirmation";
 
 declare global {
@@ -40,7 +40,7 @@ export function registerDesktopProtocol() {
     const loading = ElMessage({ message: "正在安装插件…", duration: 0 });
     try {
       const response = await withTerminalConfirm(allowTerminal => axios.post("/api/desktop/plugins/install", { type: request.type, url: request.url, allowTerminal }, {
-        headers: { "x-toonflow-desktop": "1" },
+        headers: { "x-mymypanda-desktop": "1" },
         timeout: 60000,
       }));
       if (!response) return;

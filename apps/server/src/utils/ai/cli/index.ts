@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { delimiter, dirname, join } from "node:path";
 import { createAssistantMessageEventStream, type Api, type AssistantMessage, type Context, type Model, type SimpleStreamOptions, type Tool } from "@earendil-works/pi-ai";
-import { mkdir } from "@toonflow/file";
+import { mkdir } from "@mymypanda/file";
 import { t, translateMessage } from "@/lib/i18n";
 import { thinkingLevels, type ReasoningEfforts, type ThinkingLevel } from "@/lib/modelReasoning";
 import { getRuntimePlatform } from "@/lib/platform";
@@ -241,7 +241,7 @@ async function startProcess(adapter: CliAdapter, key: string, model: string, for
   const pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
   const updates = new Map<string, (update: SessionUpdate) => void>();
   // 已公布、尚未结束的 Toonflow 工具调用；权限请求只带调用 ID，据此判断。
-  const toonflowCalls = new Set<string>();
+  const mymypandaCalls = new Set<string>();
   let nextId = 1;
   let diagnostics = "";
   let closed = false;
@@ -287,17 +287,17 @@ async function startProcess(adapter: CliAdapter, key: string, model: string, for
         if (message.method === "session/update") {
           const update = message.params?.update ?? {};
           // CLI 自带工具可能不经权限请求就执行；一旦出现 Toonflow 以外的工具调用就立即结束整个进程，不让后续步骤继续。
-          if (update.sessionUpdate === "tool_call" && adapter.toonflowTool(update) === undefined) {
+          if (update.sessionUpdate === "tool_call" && adapter.mymypandaTool(update) === undefined) {
             stop(foreignTool(update.title ?? ""));
             return;
           }
-          if (update.sessionUpdate === "tool_call" && update.toolCallId) toonflowCalls.add(update.toolCallId);
-          else if (update.sessionUpdate === "tool_call_update" && update.toolCallId && ["completed", "failed"].includes(update.status ?? "")) toonflowCalls.delete(update.toolCallId);
+          if (update.sessionUpdate === "tool_call" && update.toolCallId) mymypandaCalls.add(update.toolCallId);
+          else if (update.sessionUpdate === "tool_call_update" && update.toolCallId && ["completed", "failed"].includes(update.status ?? "")) mymypandaCalls.delete(update.toolCallId);
           updates.get(message.params?.sessionId ?? "")?.(update);
         } else if (message.method === "session/request_permission") {
           // 只批准 Toonflow 经 MCP 桥提供的工具；CLI 自带或用户另装的工具一律拒绝，避免关闭与核查失效时被自动放行。
           const callId = message.params?.toolCall?.toolCallId ?? "";
-          const allowed = toonflowCalls.delete(callId);
+          const allowed = mymypandaCalls.delete(callId);
           const option = message.params?.options?.find(item => item.kind?.startsWith(allowed ? "allow" : "reject"));
           send({ id: message.id, result: { outcome: option ? { outcome: "selected", optionId: option.optionId } : { outcome: "cancelled" } } });
         } else if (message.method === "auth/status_update") {
@@ -461,7 +461,7 @@ export function streamCli(model: Model<Api>, context: Context, options?: SimpleS
       owner.updates.set(sessionId, update => {
         // 适配器只凭 CLI 的报告认定 Toonflow 工具；每个执行完成的调用都要按工具名对上一次 MCP 桥实际收到的调用，
         // 对不上说明有别的工具冒用了名字，立即结束进程。
-        if (update.sessionUpdate === "tool_call" && update.toolCallId) announcedTools.set(update.toolCallId, owner.adapter.toonflowTool(update) ?? "");
+        if (update.sessionUpdate === "tool_call" && update.toolCallId) announcedTools.set(update.toolCallId, owner.adapter.mymypandaTool(update) ?? "");
         if (update.sessionUpdate === "tool_call_update" && update.status === "completed" && announcedTools.has(update.toolCallId ?? "")) {
           const name = announcedTools.get(update.toolCallId!)!;
           announcedTools.delete(update.toolCallId!);

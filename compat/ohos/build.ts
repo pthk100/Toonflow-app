@@ -1,4 +1,4 @@
-import { copyFile, cp, existsSync, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@toonflow/file";
+import { copyFile, cp, existsSync, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@mymypanda/file";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { appVersion } from "../../appVersion";
 import { installAbortSignalAny } from "../abortSignal";
@@ -49,7 +49,7 @@ async function write(path: string, content: string | object) {
 
 await mkdir(buildRoot, { recursive: true });
 // ACT: SDK 强制使用的文件名只生成到 build，compat 内自有源码保持小驼峰。
-await write("oh-package.json5", { modelVersion: "6.0.0", name: "toonflowOhos", version, dependencies: {} });
+await write("oh-package.json5", { modelVersion: "6.0.0", name: "mymypandaOhos", version, dependencies: {} });
 await write("hvigor/hvigor-config.json5", { modelVersion: "6.0.0", dependencies: {}, execution: { daemon: false } });
 await write("hvigorfile.ts", 'import { appTasks } from "@ohos/hvigor-ohos-plugin";\nexport default { system: appTasks };\n');
 const signingConfig = process.env.ohosSigningConfig ? JSON.parse(await readFile(resolve(process.env.ohosSigningConfig), "utf8")) : undefined;
@@ -78,21 +78,21 @@ await write("entry/src/main/module.json5", { module: {
 await write("entry/src/main/resources/base/profile/mainPages.json", { src: ["pages/index"] });
 await write("entry/src/main/resources/base/element/color.json", { color: [{ name: "startBackground", value: "#18181b" }] });
 await write("entry/src/main/cpp/CMakeLists.txt", `cmake_minimum_required(VERSION 3.5.0)
-project(toonflowRuntime)
+project(mymypandaRuntime)
 add_library(nodeRuntime SHARED IMPORTED)
 set_target_properties(nodeRuntime PROPERTIES IMPORTED_LOCATION "\${CMAKE_CURRENT_SOURCE_DIR}/../../../libs/${abi}/libnode.so")
-add_library(toonflowNodeHost SHARED nodeHost.cpp imageNative.cpp)
-target_compile_features(toonflowNodeHost PRIVATE cxx_std_20)
-target_compile_options(toonflowNodeHost PRIVATE -fvisibility=hidden)
+add_library(mymypandaNodeHost SHARED nodeHost.cpp imageNative.cpp)
+target_compile_features(mymypandaNodeHost PRIVATE cxx_std_20)
+target_compile_options(mymypandaNodeHost PRIVATE -fvisibility=hidden)
 set_source_files_properties(nodeHost.cpp PROPERTIES INCLUDE_DIRECTORIES "${nodeHeaders.replaceAll("\\", "/")}")
-target_link_libraries(toonflowNodeHost PRIVATE nodeRuntime image_source image_packer pixelmap)
-target_link_options(toonflowNodeHost PRIVATE -Wl,-z,defs)
-set_target_properties(toonflowNodeHost PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
-add_library(toonflowRuntime SHARED runtime.cpp)
-target_compile_features(toonflowRuntime PRIVATE cxx_std_17)
-target_compile_options(toonflowRuntime PRIVATE -fvisibility=hidden)
-target_link_libraries(toonflowRuntime PUBLIC libace_napi.z.so libhilog_ndk.z.so)
-target_link_options(toonflowRuntime PRIVATE -Wl,-z,defs)
+target_link_libraries(mymypandaNodeHost PRIVATE nodeRuntime image_source image_packer pixelmap)
+target_link_options(mymypandaNodeHost PRIVATE -Wl,-z,defs)
+set_target_properties(mymypandaNodeHost PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+add_library(mymypandaRuntime SHARED runtime.cpp)
+target_compile_features(mymypandaRuntime PRIVATE cxx_std_17)
+target_compile_options(mymypandaRuntime PRIVATE -fvisibility=hidden)
+target_link_libraries(mymypandaRuntime PUBLIC libace_napi.z.so libhilog_ndk.z.so)
+target_link_options(mymypandaRuntime PRIVATE -Wl,-z,defs)
 `);
 await copyFile(join(import.meta.dir, "native/runtime.cpp"), join(staging, "entry/src/main/cpp/runtime.cpp"));
 await copyFile(join(import.meta.dir, "native/nodeHost.cpp"), join(staging, "entry/src/main/cpp/nodeHost.cpp"));

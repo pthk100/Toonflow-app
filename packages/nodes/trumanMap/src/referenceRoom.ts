@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { asset, part, type ModelPart, type Triple } from "./assetModelParts";
 import { filmFormats, getCameraFocalLength, getCameraFov } from "./cameraDocument";

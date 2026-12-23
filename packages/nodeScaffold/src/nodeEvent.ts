@@ -17,9 +17,9 @@ type NodeEventListeners = {
 };
 
 // 挂在共享画布实例上，让独立 UMD 共用注册表；不会进入画布 JSON。
-const nodeEventsKey = Symbol.for("toonflow.nodeEvents");
+const nodeEventsKey = Symbol.for("mymypanda.nodeEvents");
 // 画布延后挂载视口外的节点时，宿主在共享画布实例上登记立即挂载的方法：传节点 ID 只挂这一个，不传挂上全部，没有要挂的返回 undefined。
-export const mountPendingNodesKey = Symbol.for("toonflow.mountPendingNodes");
+export const mountPendingNodesKey = Symbol.for("mymypanda.mountPendingNodes");
 
 // 复制、删除、调用节点函数要用节点组件自己注册的处理函数：还没挂载的节点先挂上，等它注册好再继续。
 export function mountPendingNodes(canvas: ReturnType<typeof useVueFlow>, nodeId?: string) {

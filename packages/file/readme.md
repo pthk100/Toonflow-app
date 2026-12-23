@@ -1,9 +1,9 @@
 # 文件基础能力
 
-`@toonflow/file` 是 Node/Bun 共用的文件操作入口，管理原子提交、进程内文件队列，以及文件存储的挂载（见文末“文件存储”）。全局文件由所属模块决定路径；工作区文件仍先经过 server 的 `resolveWorkspacePath`、业务锁和接口权限校验。模块保留安装事务、回滚、数据格式及错误提示。
+`@mymypanda/file` 是 Node/Bun 共用的文件操作入口，管理原子提交、进程内文件队列，以及文件存储的挂载（见文末“文件存储”）。全局文件由所属模块决定路径；工作区文件仍先经过 server 的 `resolveWorkspacePath`、业务锁和接口权限校验。模块保留安装事务、回滚、数据格式及错误提示。
 
 ```ts
-import { readFile, writeAtomic } from "@toonflow/file";
+import { readFile, writeAtomic } from "@mymypanda/file";
 
 await writeAtomic(absolutePath, JSON.stringify(snapshot));
 const content = await readFile(absolutePath, "utf8");
@@ -17,7 +17,7 @@ const content = await readFile(absolutePath, "utf8");
 - `rename` 和原子提交使用 `stubborn-fs` 有限重试，最多约 5 秒；持续占用仍抛出原始错误。不要重试整个多步安装事务，也不要重试已经消费的输入流。原子写入只清理本次创建的临时文件，关闭或清理失败不能掩盖原始写入错误；提交成功后的临时文件清理失败仅记录警告，不将已保存内容报告为失败。
 - `withFileAccess(paths, kind, action, signal?)` 供 HTTP/SDK 等模块适配原生 I/O；回调必须等操作真正完成。它不是可重入锁，不在相同路径的回调里再次调用本包的受管 I/O；需要组合操作时由业务模块决定事务范围。
 
-Bun 文件方法从 `@toonflow/file/bun` 导入 `file`、`write`。返回值保持真实 Blob 身份，`text/json/arrayBuffer/bytes/formData/stream/write/delete/unlink` 接入队列；字符串、URL 和字节路径共用同一文件队列。`file` 不接受外部 fd；同步 `FileSink.writer` 不暴露，流式写入使用 `createWriteStream`。把 Blob 交给 `Response` 等原生消费者后，消费生命周期由调用模块负责；需要与修改协调时在模块中使用 `withFileAccess`。
+Bun 文件方法从 `@mymypanda/file/bun` 导入 `file`、`write`。返回值保持真实 Blob 身份，`text/json/arrayBuffer/bytes/formData/stream/write/delete/unlink` 接入队列；字符串、URL 和字节路径共用同一文件队列。`file` 不接受外部 fd；同步 `FileSink.writer` 不暴露，流式写入使用 `createWriteStream`。把 Blob 交给 `Response` 等原生消费者后，消费生命周期由调用模块负责；需要与修改协调时在模块中使用 `withFileAccess`。
 
 `write` 和 `file(...).write` 只接受非流数据；`Response`、`Request`、`ReadableStream` 使用标准 `pipeline` 配合 `createWriteStream`，并向流和 `pipeline` 同时传入取消信号。Bun 1.3.14 的部分异常输入流会使原生 `Bun.write` 永不结束，本包直接拒绝这些输入，避免占住文件队列。
 
@@ -28,18 +28,18 @@ Bun 文件方法从 `@toonflow/file/bun` 导入 `file`、`write`。返回值保�
 `mountStorage(root, backend)` 把 `root` 下面的路径交给存储后端，其余路径仍是本机磁盘；进程内只挂载一次，没有挂载时所有接口的行为与以前完全一样。调用方的写法不变，仍然是 `readFile`、`writeAtomic`、`readdir` 等，由路径决定去向；`isStoragePath(path)` 可以判断一个路径是否在存储里。
 
 ```ts
-import { mountStorage, readFile, writeAtomic } from "@toonflow/file";
-import { createS3Storage } from "@toonflow/file/s3";
+import { mountStorage, readFile, writeAtomic } from "@mymypanda/file";
+import { createS3Storage } from "@mymypanda/file/s3";
 
 mountStorage(storageRoot, createS3Storage({ endpoint, region, bucket, accessKeyId, secretAccessKey }));
 await writeAtomic(join(storageRoot, "projects", id, "画布1.json"), content, { exclusive: true });
 ```
 
-- 后端只需实现对象级的六个操作（`head`、`read`、`stream`、`write`、`list`、`remove`），目录、改名、复制等文件语义由 `storage.ts` 在其上实现。现成的后端：`@toonflow/file/objectStore` 是对象存储的六个操作，只认 HTTP 语义，签名和列举接口由调用方按那家服务的文档提供（`createObjectStore({ label, prefix, send, listPage, exclusiveHeaders })`，另导出 `percentEncode`、`xmlElements`、`decodeXml`、`objectStoreError`）；`@toonflow/file/s3` 在它之上实现 S3 协议，自己在请求头里签第 4 版签名；`@toonflow/file/webdav` 是 WebDAV 后端，给 NAS 用。后端报告“对象不存在”“对象已存在”用 `storage.ts` 的 `objectError`，其余错误直接抛出。
+- 后端只需实现对象级的六个操作（`head`、`read`、`stream`、`write`、`list`、`remove`），目录、改名、复制等文件语义由 `storage.ts` 在其上实现。现成的后端：`@mymypanda/file/objectStore` 是对象存储的六个操作，只认 HTTP 语义，签名和列举接口由调用方按那家服务的文档提供（`createObjectStore({ label, prefix, send, listPage, exclusiveHeaders })`，另导出 `percentEncode`、`xmlElements`、`decodeXml`、`objectStoreError`）；`@mymypanda/file/s3` 在它之上实现 S3 协议，自己在请求头里签第 4 版签名；`@mymypanda/file/webdav` 是 WebDAV 后端，给 NAS 用。后端报告“对象不存在”“对象已存在”用 `storage.ts` 的 `objectError`，其余错误直接抛出。
 - 宿主不直接认识某一家云，而是通过驱动（`StorageDriver`）取得后端。驱动是一个独立模块，写法与工具插件一致：声明配置项（form-create 规则，密码输入项视为密钥）、校验配置、创建后端。接入一家新的云只需要写一个驱动：
 
 ```ts
-import type { StorageDriver } from "@toonflow/file";
+import type { StorageDriver } from "@mymypanda/file";
 
 const driver: StorageDriver = {
   name: "exampleCloud",                       // 小驼峰；外部驱动的文件名须为 exampleCloud.storage.ts
@@ -62,5 +62,5 @@ export default driver;
 - S3 协议后端的选项：`endpoint`（只有协议和主机）、`region`、桶和密钥都由驱动给出，不读进程的 `AWS_*` 环境变量；`virtualHostedStyle` 为真时桶名放进域名。不用预签名链接（AWS 中国区没有 ICP 备案的账号不能用）。只允许新建用 `If-None-Match: *`。
 - WebDAV 后端：目录在服务上是真实存在的，写入时逐级建好；删光文件后留下的空目录不算存在（列举时跳过，也不会被删掉）；删除前先确认是文件，不会对目录发删除请求；服务不支持范围读取时整份读出再截取。
 - 存储路径上可用：`access`、`stat`、`lstat`、`realpath`、`readFile`、`writeFile`、`appendFile`、`writeAtomic`、`readdir`、`mkdir`、`rmdir`、`unlink`、`rm`、`rename`、`copyFile`、`cp`、只读的 `open`、`createReadStream`。`copyFile` 可以在本机磁盘与存储之间互相复制；`rename` 和 `cp` 要求两边都在存储里。
-- 存储路径上不可用，会报 `ENOTSUP`：全部同步接口、`symlink`、`link`、`opendir`、可写的 `open`、`createWriteStream`，以及 `@toonflow/file/bun` 的 `file` 和 `write`。
-- 与本机磁盘不同的地方：没有符号链接，`lstat` 等同 `stat`，`realpath` 只核对存在并返回原路径；空目录靠目录内的 `.toonflowDirectory` 标记对象存在；写文件不要求父目录先存在；`appendFile` 是读出、接上、整份写回；改名是复制后删除，目录改名和递归复制逐个对象处理，都不是原子的；只允许新建靠条件写入实现，不认该请求头的服务上是先查再写：同一进程里对同一路径的写入是排队的，多个进程同时新建同一个文件时有很小的并发窗口。
+- 存储路径上不可用，会报 `ENOTSUP`：全部同步接口、`symlink`、`link`、`opendir`、可写的 `open`、`createWriteStream`，以及 `@mymypanda/file/bun` 的 `file` 和 `write`。
+- 与本机磁盘不同的地方：没有符号链接，`lstat` 等同 `stat`，`realpath` 只核对存在并返回原路径；空目录靠目录内的 `.mymypandaDirectory` 标记对象存在；写文件不要求父目录先存在；`appendFile` 是读出、接上、整份写回；改名是复制后删除，目录改名和递归复制逐个对象处理，都不是原子的；只允许新建靠条件写入实现，不认该请求头的服务上是先查再写：同一进程里对同一路径的写入是排队的，多个进程同时新建同一个文件时有很小的并发窗口。

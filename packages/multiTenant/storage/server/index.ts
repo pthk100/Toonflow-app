@@ -1,4 +1,4 @@
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 
 export default {
   name: "storage",

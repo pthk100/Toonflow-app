@@ -1,1 +1,1 @@
-export * from "@toonflow/contracts/singleAgent/types";
+export * from "@mymypanda/contracts/singleAgent/types";

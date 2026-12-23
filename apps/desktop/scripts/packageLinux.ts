@@ -1,6 +1,6 @@
 import { $ } from "bun";
-import { chmod, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeAtomic } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { chmod, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeAtomic } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { dirname, join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
 import prepareRuntime from "./prepareRuntime";
@@ -93,7 +93,7 @@ try {
     'exec /opt/toonflow/bin/bun /opt/toonflow/Resources/app/linuxLauncher.js "$@"',
     "",
   ].join("\n"), { mode: 0o755 });
-  await writeAtomic(join(desktopDir, "toonflow.desktop"), [
+  await writeAtomic(join(desktopDir, "mymypanda.desktop"), [
     "[Desktop Entry]", "Version=1.0", "Type=Application", "Name=Toonflow",
     "Exec=/usr/bin/toonflow %u", "Icon=toonflow", "Terminal=false", "StartupNotify=true",
     "Categories=AudioVideo;Graphics;", "MimeType=x-scheme-handler/toonflow;", "",

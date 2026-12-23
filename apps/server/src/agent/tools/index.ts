@@ -3,19 +3,19 @@ import { recordToolIssue } from "@/utils/plugins/diagnostics";
 import { listMediaModels, generateMedia } from "@/utils/media/generation";
 import { createWorkspaceFfmpeg, executeWorkspaceFfmpeg } from "@/utils/ffmpeg";
 import { createBrowserContext } from "@/utils/browser";
-import { createSandboxContext } from "@toonflow/tool-sandbox/host";
-import { canvasSchemas, isNodeToolAllowed, nodeToolPermissionsSchema } from "@toonflow/tool-canvas/runtime";
+import { createSandboxContext } from "@mymypanda/tool-sandbox/host";
+import { canvasSchemas, isNodeToolAllowed, nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
 import { getRuntimePlatform } from "@/lib/platform";
 import { importImage } from "@/utils/workspace/chatImages";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { access, constants, copyFile, createReadStream, isStoragePath, mkdir, mkdtemp, open, readFile, readdir, rm, stat, withFileAccess, writeFile } from "@toonflow/file";
+import { access, constants, copyFile, createReadStream, isStoragePath, mkdir, mkdtemp, open, readFile, readdir, rm, stat, withFileAccess, writeFile } from "@mymypanda/file";
 import {
   defineTool, createReadToolDefinition, createWriteToolDefinition, createEditToolDefinition, createLsToolDefinition,
   detectSupportedImageMimeTypeFromFile, type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { CanvasContext, QuestionContext, ToolContext, ToolFiles, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
-import { asrRequestSchema } from "@toonflow/tools-scaffold/runtime";
+import type { CanvasContext, QuestionContext, ToolContext, ToolFiles, MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
+import { asrRequestSchema } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { isWithin, resolveWorkspacePath, writeProjectFile, renameWorkspaceFile, removeWorkspaceFile, lockWorkspaceFiles, protectWorkspaceRoot, workspaceRelativePath } from "@/utils/workspace/files";
 import { projectScope, withProjectMutation, withWorkspaceWrite, invalidateWorkspaceUsage } from "@/utils/workspace/projects";
@@ -107,7 +107,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
         let bytesRead: number;
         try { ({ bytesRead } = await handle.read(header, 0, header.length, 0)); }
         finally { await handle.close(); }
-        const directory = await mkdtemp(join(tmpdir(), "toonflowImage"));
+        const directory = await mkdtemp(join(tmpdir(), "mymypandaImage"));
         try {
           await writeFile(join(directory, "header"), header.subarray(0, bytesRead));
           return await detectSupportedImageMimeTypeFromFile(join(directory, "header"));

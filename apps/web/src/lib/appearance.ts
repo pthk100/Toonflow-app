@@ -1,5 +1,5 @@
 import { ref, watchEffect, type Ref } from "vue";
-import { normalizeLocale } from "@toonflow/i18n";
+import { normalizeLocale } from "@mymypanda/i18n";
 
 export const defaultUiSettings = { theme: "dark", language: "system", primaryColor: "#409eff", fontScale: 100, mobileScale: 75, radius: 8, startupAnimation: true };
 

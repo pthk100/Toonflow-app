@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/multi-tenant-platform",
+  "name": "@mymypanda/multi-tenant-platform",
   "version": "1.0.1",
   "private": true,
   "type": "module",
@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@tabler/icons-vue": "^3.46.0",
-    "@toonflow/i18n": "workspace:*",
-    "@toonflow/multi-tenant-scaffold": "workspace:*",
+    "@mymypanda/i18n": "workspace:*",
+    "@mymypanda/multi-tenant-scaffold": "workspace:*",
     "zod": "^4.6.2",
     "express": "^5.2.1"
   },

@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/model-icons",
+  "name": "@mymypanda/model-icons",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@lobehub/icons-static-svg": "^1.107.0",
-    "@toonflow/i18n": "workspace:*"
+    "@mymypanda/i18n": "workspace:*"
   },
   "scripts": {
     "typecheck": "vue-tsc"

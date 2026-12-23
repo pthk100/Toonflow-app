@@ -92,7 +92,7 @@ internal static class protocolLauncher
         request.Method = "POST";
         request.ContentType = "application/json";
         request.Headers["Origin"] = origin;
-        request.Headers["x-toonflow-desktop"] = "1";
+        request.Headers["x-mymypanda-desktop"] = "1";
         request.ContentLength = body.Length;
         request.Proxy = null;
         request.AllowAutoRedirect = false;

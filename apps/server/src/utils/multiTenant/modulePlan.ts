@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { changed, columnTypes, engine, fromJson, isDuplicate, openModule, toJson, type Json, type ModuleSchema } from "@toonflow/multi-tenant-scaffold";
-import { approvalSchema } from "@toonflow/multi-tenant-scaffold/extension";
+import { changed, columnTypes, engine, fromJson, isDuplicate, openModule, toJson, type Json, type ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
+import { approvalSchema } from "@mymypanda/multi-tenant-scaffold/extension";
 import { z } from "zod";
 
 type InstalledPackage = z.infer<typeof approvalSchema>;

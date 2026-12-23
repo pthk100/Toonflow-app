@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import type { ModelAsset } from "@/utils/localModel/catalog";
 import { huggingFaceSources } from "@/utils/localModel/assets/sources";
 import { sttnAsset } from "@/utils/localModel/assets/sttn";

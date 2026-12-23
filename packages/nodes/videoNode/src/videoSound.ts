@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import { choice, field, imageAttachment, numeric, tempo, tool, type VideoJob } from "./videoToolJob";
 
 const audioVideo = { sourceMimeTypes: ["video/*", "audio/*"] };

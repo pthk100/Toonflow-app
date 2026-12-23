@@ -1,4 +1,4 @@
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { shallowReactive, watch } from "vue";
 import { nodeFetch } from "./nodeFetch";
 
@@ -13,7 +13,7 @@ type CatalogState = {
   emptyReasons?: Partial<Record<ModelKind, string | null>>;
 };
 
-const catalogKey = Symbol.for("toonflow.modelCatalog.v2");
+const catalogKey = Symbol.for("mymypanda.modelCatalog.v2");
 const catalogHost = globalThis as typeof globalThis & { [catalogKey]?: CatalogState };
 // ACT: 宿主和独立节点 UMD 只共享进行中的同类请求，不保留模型列表。
 const catalog = catalogHost[catalogKey] ??= createCatalog();
@@ -75,7 +75,7 @@ function requestModels(type: ModelType) {
   const controller = new AbortController();
   const kinds: ModelKind[] = type === "language" ? ["text"] : ["image", "video", "audio"];
   const pending = nodeFetch(type === "language" ? "/api/ai/models" : "/api/ai/media/models", {
-    cache: "no-store", headers: { "x-toonflow-workspace": "1" }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    cache: "no-store", headers: { "x-mymypanda-workspace": "1" }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
   }).then(async response => {
     const result = await response.json();
     if (!response.ok || result.code !== 200 || !Array.isArray(result.data)) throw new Error(result.message || translate("读取模型失败，请稍后重试"));

@@ -17,7 +17,7 @@
       :activateCanvas="activateCanvas"
       :resolveCanvasContext="resolveCanvasContext"
       :flushCanvases="flushSave" />
-    <uploadPluginDialog v-if="pendingUpload" :plugin="pendingUpload.plugin" :pluginFile="pendingUpload.file" :token="toonflowAccountToken" @closed="pendingUpload = undefined" />
+    <uploadPluginDialog v-if="pendingUpload" :plugin="pendingUpload.plugin" :pluginFile="pendingUpload.file" :token="mymypandaAccountToken" @closed="pendingUpload = undefined" />
   </div>
 </template>
 
@@ -25,19 +25,19 @@
 import { computed, nextTick, onScopeDispose, provide, shallowReactive, shallowRef, ref, watch, type ComponentPublicInstance } from "vue";
 import { throttle } from "lodash-es";
 import { ElMessageBox } from "element-plus";
-import { t, translate } from "@toonflow/i18n/vue";
-import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
+import { t, translate } from "@mymypanda/i18n/vue";
+import type { CanvasContext } from "@mymypanda/tool-canvas/runtime";
 import { waitForControlValue } from "@/lib/mcpControl";
 import { connectCollab } from "@/lib/collab";
 import canvasPanel from "./index.vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { useWorkspaceProject } from "@/stores/workspace";
-import { generalSettings, settings, toonflowAccountToken } from "@/stores/settings";
+import { generalSettings, settings, mymypandaAccountToken } from "@/stores/settings";
 import { publicWeb } from "@/stores/multiTenant";
 import uploadPluginDialog from "@/components/settings/panels/pluginMarket/uploadPluginDialog.vue";
 import { providePluginUpload } from "@/components/settings/panels/pluginMarket/marketUpload";
-import { createCanvasMention, mentionNodeOutputs, mentionOutputValue, queryMentionNodes, type MentionCanvasSource } from "@toonflow/contracts/agent/mentionSources";
-import type { NodeDocumentState } from "@toonflow/nodes-scaffold/nodeDocument";
+import { createCanvasMention, mentionNodeOutputs, mentionOutputValue, queryMentionNodes, type MentionCanvasSource } from "@mymypanda/contracts/agent/mentionSources";
+import type { NodeDocumentState } from "@mymypanda/nodes-scaffold/nodeDocument";
 import { copyCanvasFiles, findRemainingCanvas, readCanvasFiles, type DocumentNode, type DocumentNodeOptions } from "./canvasFiles";
 import { renameWithCanvasLocks } from "./canvasLocks";
 
@@ -97,7 +97,7 @@ const presence = computed(() => {
 // 团队成员名称由服务端提供。单机优先显示自定义名称，其次 Toonflow 账号名或电脑名。
 const collabName = computed(() => {
   if (publicWeb.value) return;
-  const account = settings.value.toonflowAccount as { info?: { userName?: unknown } } | null | undefined;
+  const account = settings.value.mymypandaAccount as { info?: { userName?: unknown } } | null | undefined;
   const accountName = account?.info?.userName;
   return generalSettings.value.collabName || (typeof accountName === "string" ? accountName.trim() : "");
 });
@@ -169,10 +169,10 @@ async function ensureCanvas(fileName: string, signal?: AbortSignal, activate = f
   if (firstLoading()) await waitForControlValue(() => firstLoading() ? undefined : true, callSignal);
   fileName = canonicalCanvasPath(fileName);
   if (!canvases.value.some(canvas => canvas.id === fileName)) {
-    const data = await useWorkspaceFiles(directory).readJson<{ toonflowCanvas?: boolean; nodes?: unknown[]; edges?: unknown[]; viewport?: { x: number; y: number; zoom: number } }>(fileName);
+    const data = await useWorkspaceFiles(directory).readJson<{ mymypandaCanvas?: boolean; nodes?: unknown[]; edges?: unknown[]; viewport?: { x: number; y: number; zoom: number } }>(fileName);
     checkDirectory(directory);
     callSignal.throwIfAborted();
-    if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+    if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
       || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("画布文件格式无效");
     fileName = canonicalCanvasPath(fileName);
     if (!canvases.value.some(canvas => canvas.id === fileName)) canvases.value = [...canvases.value, { id: fileName, name: canvasName(fileName) }];

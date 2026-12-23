@@ -1,4 +1,4 @@
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
+import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 
 export default createNodeConfig({
   name: "imageNode",

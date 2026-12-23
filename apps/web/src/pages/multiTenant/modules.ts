@@ -1,6 +1,6 @@
 import { computed, shallowRef, type Component } from "vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
-import type { UserModule } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import type { UserModule } from "@mymypanda/multi-tenant-scaffold/member/types";
 import type { IsolatedPanel } from "./isolatedPanel";
 
 // 浏览器只消费服务端指定的页面包；安装、角色授权、业务开关仍由服务端决定。
@@ -17,7 +17,7 @@ export type WebModuleEntry = {
   web?: string;
   integrity?: string;
   features?: readonly string[];
-  memberUi?: import("@toonflow/multi-tenant-scaffold/member/ui").MemberApproval;
+  memberUi?: import("@mymypanda/multi-tenant-scaffold/member/ui").MemberApproval;
   approval?: { scope: string; digest: string; web?: string; roles: ("guest" | "user" | "admin")[]; mode?: "isolated" };
   panel?: IsolatedPanel;
 };
@@ -34,7 +34,7 @@ export type WebModule = {
   account?: Component;
   maintenance?: Component;
   // 只在激活后注册副作用。Vue 组件使用自己的卸载钩子；模块级资源在这里登记释放函数。
-  activate?: import("@toonflow/multi-tenant-scaffold/runtime").TenantActivate;
+  activate?: import("@mymypanda/multi-tenant-scaffold/runtime").TenantActivate;
 };
 
 export type ActiveModule = {

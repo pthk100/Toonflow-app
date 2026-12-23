@@ -2,7 +2,7 @@ import { inject, ref, watch, type Ref } from "vue";
 import { useNode, useNodeId, useVueFlow } from "@vue-flow/core";
 import type { NodeDocumentContext } from "./nodeDocument";
 
-const previewObserverKey = Symbol.for("toonflow.nodePreviewObserver");
+const previewObserverKey = Symbol.for("mymypanda.nodePreviewObserver");
 type PreviewObserver = { observer: IntersectionObserver; targets: Map<Element, Set<Ref<boolean>>> };
 // 视口外这么多像素以内就算靠近视口。
 const previewMargin = 240;

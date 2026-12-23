@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { releaseUserReservation } from "../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 const schema = z.strictObject({ userId: z.uuid(), requestId: z.uuid(), reason: z.string().trim().min(1).max(256) });
 

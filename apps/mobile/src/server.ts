@@ -2,17 +2,17 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { resolve } from "node:path";
-import { mkdir, readFile, readdir, rm, writeAtomic } from "@toonflow/file";
-import { getMissingBrowserFeatures } from "@toonflow/web/browserCapabilities";
-import { createRemoteConnection } from "@toonflow/server/remoteConnection";
-import { languageRequest, translateError, translateMessage } from "@toonflow/server/i18n";
-import { getRuntimePlatform, setRuntimeHost } from "@toonflow/server/platform";
+import { mkdir, readFile, readdir, rm, writeAtomic } from "@mymypanda/file";
+import { getMissingBrowserFeatures } from "@mymypanda/web/browserCapabilities";
+import { createRemoteConnection } from "@mymypanda/server/remoteConnection";
+import { languageRequest, translateError, translateMessage } from "@mymypanda/server/i18n";
+import { getRuntimePlatform, setRuntimeHost } from "@mymypanda/server/platform";
 import { appVersion } from "../../../appVersion";
 
 const fromSource = import.meta.path.endsWith(".ts");
 const resources = fromSource ? resolve(import.meta.dirname, "../../../build") : import.meta.dirname;
 const directory = resolve(process.env.TOONFLOW_MOBILE_DATA_DIR ?? resolve(resources, "mobile/data"));
-const exportDirectory = resolve(process.env.TMPDIR ?? resolve(directory, "cache"), "toonflowExports");
+const exportDirectory = resolve(process.env.TMPDIR ?? resolve(directory, "cache"), "mymypandaExports");
 const token = randomUUID();
 const exportId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const app = express();
@@ -39,13 +39,13 @@ app.use((request, response, next) => {
   response.setHeader("Cache-Control", "no-store");
   // ACT: 一次启动凭据换同源 Cookie，覆盖 Axios、SSE、节点脚本和媒体请求，无须逐个修改前端接口。
   if (request.method === "GET" && request.path === "/" && request.query.token === token) {
-    response.cookie("toonflowMobile", token, { httpOnly: true, sameSite: "strict", path: "/" });
+    response.cookie("mymypandaMobile", token, { httpOnly: true, sameSite: "strict", path: "/" });
     const engine = request.query.engine === "gecko" ? "&engine=gecko" : "";
     response.redirect(request.query.probe === "1" ? `/?mobile=1&probe=1${engine}`
       : `/?mobile=1${engine}${connection.remote ? "&remote=1" : ""}`);
     return;
   }
-  if (!(request.get("cookie") ?? "").split(";").some(value => value.trim() === `toonflowMobile=${token}`)) {
+  if (!(request.get("cookie") ?? "").split(";").some(value => value.trim() === `mymypandaMobile=${token}`)) {
     response.sendStatus(401);
     return;
   }
@@ -65,8 +65,8 @@ app.get("/", (request, response, next) => {
   // ACT: 旧内核先执行独立小页面，避免 Vue 或依赖在能力检测前就抛错。
   // 旧内核无法解析检测函数时仍有 ES5 基线结果，让原生壳能够进入备用内核流程。
   const bridge = request.query.engine === "gecko"
-    ? `<meta name="toonflowBrowserProbe"><script>document.querySelector('meta[name="toonflowBrowserProbe"]').content=JSON.stringify(window.toonflowBrowserProbe);</script>` : "";
-  response.type("html").send(`<!doctype html><html><head><meta charset="utf-8"><title>Toonflow</title></head><body><script>window.toonflowBrowserProbe={missing:["Browser capability probe"],userAgent:navigator.userAgent};</script><script>window.toonflowBrowserProbe={missing:(${getMissingBrowserFeatures.toString()})("preflight"),userAgent:navigator.userAgent};</script>${bridge}</body></html>`);
+    ? `<meta name="mymypandaBrowserProbe"><script>document.querySelector('meta[name="mymypandaBrowserProbe"]').content=JSON.stringify(window.mymypandaBrowserProbe);</script>` : "";
+  response.type("html").send(`<!doctype html><html><head><meta charset="utf-8"><title>Toonflow</title></head><body><script>window.mymypandaBrowserProbe={missing:["Browser capability probe"],userAgent:navigator.userAgent};</script><script>window.mymypandaBrowserProbe={missing:(${getMissingBrowserFeatures.toString()})("preflight"),userAgent:navigator.userAgent};</script>${bridge}</body></html>`);
 });
 
 app.get("/api/mobile/runtime", (_request, response) => {
@@ -105,7 +105,7 @@ let stopAutomations: (() => Promise<void>) | undefined;
 if (connection.proxy) {
   app.use(connection.proxy);
 } else {
-  const { createApp } = await import("@toonflow/server/app");
+  const { createApp } = await import("@mymypanda/server/app");
   toonflow = await createApp({
     webRoot: resolve(resources, "web"),
     appVersion,
@@ -132,9 +132,9 @@ const address = server.address();
 if (!address || typeof address === "string") throw new Error("无法获取本地服务端口");
 origin = `http://127.0.0.1:${address.port}`;
 if (toonflow) {
-  const { initializeMcpRuntime } = await import("@toonflow/server/mcp");
-  await initializeMcpRuntime(toonflow, origin, resolve(resources, fromSource ? "mcp/stdio.js" : "stdio.js"), undefined, { Cookie: `toonflowMobile=${token}` });
-  const automations = await import("@toonflow/server/agent/automations");
+  const { initializeMcpRuntime } = await import("@mymypanda/server/mcp");
+  await initializeMcpRuntime(toonflow, origin, resolve(resources, fromSource ? "mcp/stdio.js" : "stdio.js"), undefined, { Cookie: `mymypandaMobile=${token}` });
+  const automations = await import("@mymypanda/server/agent/automations");
   stopAutomations = automations.stopAutomations;
   automations.startAutomations();
 }

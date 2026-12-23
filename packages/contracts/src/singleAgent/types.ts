@@ -1,4 +1,4 @@
-import type { ToolDefinition } from "@toonflow/tools-scaffold/runtime";
+import type { ToolDefinition } from "@mymypanda/tools-scaffold/runtime";
 import type { AgentEvent } from "../agent/types";
 
 export type SingleAgentToolDescriptor = {

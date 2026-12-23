@@ -707,7 +707,7 @@ internal static class updateHelper
         string uninstaller = Path.Combine(root, "UninstallNSIS.exe");
         if (!File.Exists(uninstaller)) return;
         ensurePlainPath(uninstaller);
-        string ini = Path.Combine(root, "toonflow.ini");
+        string ini = Path.Combine(root, "mymypanda.ini");
         ensurePlainPath(ini);
         var oldDirectory = new StringBuilder(32768);
         GetPrivateProfileString("application", "installDirectory", "", oldDirectory, (uint)oldDirectory.Capacity, ini);
@@ -716,7 +716,7 @@ internal static class updateHelper
         {
             if (registry != null)
             {
-                string registered = registry.GetValue("toonflowInstallDirectory") as string ?? registry.GetValue("InstallLocation") as string;
+                string registered = registry.GetValue("mymypandaInstallDirectory") as string ?? registry.GetValue("InstallLocation") as string;
                 if (!String.IsNullOrEmpty(registered) && !samePath(registered, root) && !samePath(registered, Path.Combine(root, "app"))
                     && (oldDirectory.Length == 0 || !samePath(registered, oldDirectory.ToString())))
                 {
@@ -728,7 +728,7 @@ internal static class updateHelper
         writeFile(ini, "[application]\r\nidentifier=" + identifier + "\r\ninstallDirectory=" + root + "\r\n");
         using (var registry = Registry.CurrentUser.CreateSubKey(registryPath))
         {
-            registry.SetValue("toonflowInstallDirectory", root);
+            registry.SetValue("mymypandaInstallDirectory", root);
             registry.SetValue("InstallLocation", root);
             registry.SetValue("DisplayName", "Toonflow");
             registry.SetValue("DisplayVersion", version);

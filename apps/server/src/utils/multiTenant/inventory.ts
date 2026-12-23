@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
-import { readFile, realpath } from "@toonflow/file";
-import { inventorySchema } from "@toonflow/multi-tenant-scaffold/extension";
+import { readFile, realpath } from "@mymypanda/file";
+import { inventorySchema } from "@mymypanda/multi-tenant-scaffold/extension";
 
 // 部署命令在应用初始化前也会读取清单，不能依赖运行中的配置、账号或模块。
 export async function moduleFile(directory: string, file: string) {

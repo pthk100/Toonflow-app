@@ -101,16 +101,16 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect, type Component } from "vue";
 import { useVueFlow, type ConnectingHandle, type GraphNode, type HandleType } from "@vue-flow/core";
-import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import { getAssetOutputs, isTypeCompatible, useNodeEvent, validateConnection, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
 import { ElMessage } from "element-plus";
 import type { DropdownInstance } from "element-plus";
 import selectionHandle from "./selectionHandle.vue";
-import cascadeMenuItems, { type CascadeMenuItem } from "@toonflow/node-shared/cascadeMenuItems";
-import { translate } from "@toonflow/i18n/vue";
+import cascadeMenuItems, { type CascadeMenuItem } from "@mymypanda/node-shared/cascadeMenuItems";
+import { translate } from "@mymypanda/i18n/vue";
 import { generalSettings } from "@/stores/settings";
 import extensionMenu from "@/pages/workspace/components/extensionMenu.vue";
 import { nodeTarget, type WorkspaceTarget } from "@/pages/workspace/tenantTarget";
-import { filterNodeMenu, resolveNodeMenu } from "@toonflow/contracts/nodeMenu";
+import { filterNodeMenu, resolveNodeMenu } from "@mymypanda/contracts/nodeMenu";
 import { getSelectionConnections } from "../selectionConnections";
 import { getSelectionRoots, getSelectionTree } from "../selectionNodes";
 import { canConnectNode, mountRemoteNode } from "../useDeferredNodes";

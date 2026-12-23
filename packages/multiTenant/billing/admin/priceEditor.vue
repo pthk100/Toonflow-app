@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash, IconX } from "@tabler/icons-vue";
 import { billingUnit } from "../config";
 import type { ModelPrice, ProductType, PriceRuleCondition } from "../priceConfig";

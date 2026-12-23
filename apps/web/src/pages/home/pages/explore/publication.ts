@@ -1,8 +1,8 @@
 import { computed } from "vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { useTenantPolicy } from "@/pages/multiTenant/tenantUi";
 import { publicWeb } from "@/stores/multiTenant";
-import { toonflowAccountToken } from "@/stores/settings";
+import { mymypandaAccountToken } from "@/stores/settings";
 
 type Publication = { headers?: Record<string, string>; signal?: AbortSignal; warning?: string; submitted: string };
 
@@ -10,7 +10,7 @@ type Publication = { headers?: Record<string, string>; signal?: AbortSignal; war
 export function usePublication(tools = useTenantPolicy("community.tools")) {
   return computed<Publication | undefined>(() => {
     if (!publicWeb.value) {
-      const token = toonflowAccountToken.value;
+      const token = mymypandaAccountToken.value;
       return {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         warning: token ? undefined : translate("请先在账号设置中登录"),

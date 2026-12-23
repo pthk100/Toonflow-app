@@ -1,8 +1,8 @@
 import type { Request } from "express";
 import { createGroups, type GroupCommand, type GroupAdminQuery, type GroupMembersQuery, type TeamUsage } from "../groups";
-import { accessControl, assertUserRequest, dataDirectory, requestIdentity, requireAdmin, type HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import { accessControl, assertUserRequest, dataDirectory, requestIdentity, requireAdmin, type HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 import type { ProjectService } from "../index";
-import { getCapability, requireCapability, runEvent } from "@toonflow/multi-tenant-scaffold/host/registry";
+import { getCapability, requireCapability, runEvent } from "@mymypanda/multi-tenant-scaffold/host/registry";
 
 type Wallet = {
   teamUsage(teamId: string, userId?: string): Promise<TeamUsage[]>;

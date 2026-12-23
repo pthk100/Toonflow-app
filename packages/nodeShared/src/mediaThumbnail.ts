@@ -1,6 +1,6 @@
 import { computed, inject, onScopeDispose, readonly, ref, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import { useNode } from "@vue-flow/core";
-import { useNodeFiles, useNodePreviewReady, useZoomLevel, type NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
+import { useNodeFiles, useNodePreviewReady, useZoomLevel, type NodeMediaValue } from "@mymypanda/nodes-scaffold/runtime";
 import { thumbnailKind, thumbnailSizes } from "./mediaTypes";
 
 // 视口附近的缩略图合计最多这么多像素（每张按 16:9 估算），约合 256MB 的解码位图。
@@ -142,7 +142,7 @@ const originalBudget = 512 * 1024 * 1024;
 export const originalVideoCost = 64 * 1024 * 1024;
 /** 要原文件的急迫程度，越大越优先。pinned 是用户正在用的（编辑、播放、全屏、挂到文档），总是给，也计入合计。 */
 export const originalDemand = { background: 1, selected: 2, attended: 3, pinned: 4 } as const;
-const originalBudgetKey = Symbol.for("toonflow.originalBudget");
+const originalBudgetKey = Symbol.for("mymypanda.originalBudget");
 type OriginalClaim = { level: number; since: number; cost: number; granted: boolean; grant(value: boolean): void };
 type OriginalBudget = { claims: Set<OriginalClaim>; clock: number; pending: boolean };
 
@@ -196,7 +196,7 @@ export function useOriginalSlot(level: () => number, cost: () => number) {
   return readonly(granted);
 }
 
-const loadQueueKey = Symbol.for("toonflow.mediaLoadQueue");
+const loadQueueKey = Symbol.for("mymypanda.mediaLoadQueue");
 
 /**
  * 只是为了读尺寸或截封面而加载视频时先排队，整个页面同时最多加载两个：打开还没有封面的旧画布时，不会几十个视频一起解码、截帧造成卡顿。

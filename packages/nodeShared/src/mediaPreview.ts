@@ -1,5 +1,5 @@
 import { onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
 
 export type MediaPreviewKind = "video" | "audio" | "image";
 const previews = new Map<string, { users: number; controller: AbortController; url: Promise<string> }>();
@@ -39,7 +39,7 @@ export async function createMediaPreview(source: string, kind: MediaPreviewKind,
   const content = new Blob(chunks);
   signal.throwIfAborted();
   const response = await nodeFetch(`/api/media/preview?kind=${kind}`, {
-    method: "POST", headers: { "Content-Type": "application/octet-stream", "x-toonflow-workspace": "1" }, body: content, signal,
+    method: "POST", headers: { "Content-Type": "application/octet-stream", "x-mymypanda-workspace": "1" }, body: content, signal,
   });
   if (!response.ok) {
     const details = await response.json().catch(() => null) as { message?: string } | null;

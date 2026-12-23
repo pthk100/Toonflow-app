@@ -71,9 +71,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { IconChevronRight, IconRefresh, IconSearch } from "@tabler/icons-vue";
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { ElAlert, ElButton, ElDialog, ElInput, ElPagination, ElTable, ElTableColumn, vLoading } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { formatCredits, type TeamItem, type TeamMember, type TeamPage } from "./contract";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";

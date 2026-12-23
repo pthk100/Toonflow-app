@@ -1,4 +1,4 @@
-import type { ProviderModelFields } from "@toonflow/providers/model";
+import type { ProviderModelFields } from "@mymypanda/providers/model";
 import { z } from "zod";
 
 // 模型服务只配置路由、转发目标、用量和供应商。
@@ -8,7 +8,7 @@ export const publicModelIdSchema = z.string().trim().min(1, publicModelIdMessage
 
 // 转发目标：权重从 0 开始，数字越小越先用；同一权重的目标随机分流，失败或熔断后按权重依次往下转。
 export const modelRouteTargetSchema = z.strictObject({
-  target: z.enum(["backend", "toonflowCloud"]),
+  target: z.enum(["backend", "mymypandaCloud"]),
   providerId: z.string().trim().min(1).max(96),
   upstreamModelId: z.string().trim().min(1).max(256),
   weight: z.number().int().min(0).max(100),

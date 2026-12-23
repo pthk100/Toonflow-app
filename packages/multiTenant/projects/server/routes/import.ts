@@ -1,15 +1,15 @@
 import express, { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { mkdir } from "@toonflow/file";
-import { useAccounts, userIdSchema } from "@toonflow/multi-tenant-scaffold";
-import { accessControl, dataDirectory, requireAdmin, trackRouteWrite } from "@toonflow/multi-tenant-scaffold/host/control";
-import { projectsRoot } from "@toonflow/multi-tenant-scaffold/host/mode";
-import { notifyEvent } from "@toonflow/multi-tenant-scaffold/host/registry";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
-import { beginWorkspaceWrite } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/projects";
-import { lockWorkspaceFiles, readProjectArchive, writeProjectArchive } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/archive";
+import { mkdir } from "@mymypanda/file";
+import { useAccounts, userIdSchema } from "@mymypanda/multi-tenant-scaffold";
+import { accessControl, dataDirectory, requireAdmin, trackRouteWrite } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { projectsRoot } from "@mymypanda/multi-tenant-scaffold/host/mode";
+import { notifyEvent } from "@mymypanda/multi-tenant-scaffold/host/registry";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
+import { beginWorkspaceWrite } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/projects";
+import { lockWorkspaceFiles, readProjectArchive, writeProjectArchive } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/archive";
 import { projectNameSchema } from "../../index";
 import { projects } from "../projectStore";
 

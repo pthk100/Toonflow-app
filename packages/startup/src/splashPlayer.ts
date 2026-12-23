@@ -1,5 +1,5 @@
 import { dlopen, ptr } from "bun:ffi";
-import { readFileSync } from "@toonflow/file";
+import { readFileSync } from "@mymypanda/file";
 import { join, resolve } from "node:path";
 
 // light：窗口后面是浅色背景，播放黑色主体的那一套。

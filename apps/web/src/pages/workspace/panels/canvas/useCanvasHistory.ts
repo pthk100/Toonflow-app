@@ -1,7 +1,7 @@
 import { computed, nextTick, onScopeDispose, ref, shallowRef, toRaw, watch } from "vue";
 import { debounce, isEqual } from "lodash-es";
 import { useVueFlow, type Node, type Edge } from "@vue-flow/core";
-import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
+import { useNodeEvent } from "@mymypanda/nodes-scaffold/nodeEvent";
 
 type CanvasSnapshot = { nodes: Node[]; edges: Edge[]; key: string };
 

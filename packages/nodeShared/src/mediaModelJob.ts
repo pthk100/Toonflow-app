@@ -1,5 +1,5 @@
 import { EventSourceParserStream } from "eventsource-parser/stream";
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
 
 const endpoints = {
   image: "/api/localModels/processImage",
@@ -9,7 +9,7 @@ const endpoints = {
 
 export async function requestMediaModel(endpoint: string, input: object, signal?: AbortSignal) {
   const response = await nodeFetch(endpoint, {
-    method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1", "Accept-Language": document.documentElement.lang },
+    method: "POST", headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1", "Accept-Language": document.documentElement.lang },
     body: JSON.stringify(input), signal,
   });
   if (!response.ok) {

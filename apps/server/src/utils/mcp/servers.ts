@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { DEFAULT_MAX_BYTES, formatSize, type ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { connectMcpServer, getMcpError, mcpServerSchema } from "@toonflow/mcp/client";
-import type { McpServerConfig, SavedMcpServer } from "@toonflow/mcp/client";
+import { connectMcpServer, getMcpError, mcpServerSchema } from "@mymypanda/mcp/client";
+import type { McpServerConfig, SavedMcpServer } from "@mymypanda/mcp/client";
 import conf from "@/utils/conf";
 import { validateServer, saveImportedMcpServers } from "./serverConfig";
 import { removeMcpBundle } from "@/utils/mcp/dxt";

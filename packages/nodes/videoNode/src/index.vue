@@ -80,16 +80,16 @@
 
 <script setup lang="ts">
 import { computed, nextTick, provide, ref, watch } from "vue";
-import mediaNodePreview from "@toonflow/node-shared/mediaNodePreview";
-import { useMediaSize } from "@toonflow/node-shared/mediaThumbnail";
+import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
+import { useMediaSize } from "@mymypanda/node-shared/mediaThumbnail";
 import { IconVideo, IconUpload, IconLibraryPhoto, IconReplace, IconMusic, IconLayersSubtract, IconScissors, IconMovie, IconCameraAi, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward } from "@tabler/icons-vue";
 import { ElButton, ElMessage, ElProgress, ElDropdown, ElDropdownMenu, ElDropdownItem } from "element-plus";
-import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
 import videoPlayer from "./components/videoPlayer.vue";
 import videoActions from "./components/videoActions.vue";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import { useMediaToolResult } from "@toonflow/node-shared/mediaTools";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import { useMediaToolResult } from "@mymypanda/node-shared/mediaTools";
+import mediaToolMenu from "@mymypanda/node-shared/mediaToolMenu";
 
 defineOptions({
   inheritAttrs: false,

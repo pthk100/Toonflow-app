@@ -101,12 +101,12 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { IconCopy, IconPlus, IconRefresh, IconSearch } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag, vLoading } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { billingUnit, redeemCodeCreateSchema, type BillingPage, type RedeemCode, type RedeemCodeBatch, type RedeemCodeList } from "../config";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";

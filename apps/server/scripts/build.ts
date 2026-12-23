@@ -1,5 +1,5 @@
 import { $ } from "bun";
-import { cp, mkdir, realpath, rm, writeAtomic } from "@toonflow/file";
+import { cp, mkdir, realpath, rm, writeAtomic } from "@mymypanda/file";
 import { dirname, resolve } from "node:path";
 import { appVersion } from "../../../appVersion";
 import copyDocumentPackages from "../../../scripts/copyDocumentPackages";

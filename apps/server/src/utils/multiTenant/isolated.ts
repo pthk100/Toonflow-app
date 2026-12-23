@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 // 只接受固定结构的公开文案与标量比较，不解释代码、模板、文件名或地址。
-import { fieldName, postRule, routePath, scalar } from "@toonflow/multi-tenant-scaffold/extension";
-import type { ExtensionRequest } from "@toonflow/multi-tenant-scaffold/runtime";
+import { fieldName, postRule, routePath, scalar } from "@mymypanda/multi-tenant-scaffold/extension";
+import type { ExtensionRequest } from "@mymypanda/multi-tenant-scaffold/runtime";
 type PostRule = z.infer<typeof postRule>;
 type Values = Readonly<Record<string, z.infer<typeof scalar>>>;
 export function readFields(input: unknown, rule: PostRule): Values {

@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import { dirname, join } from "node:path";
-import { mkdir } from "@toonflow/file";
-import { editVideo } from "@toonflow/ffmpeg";
+import { mkdir } from "@mymypanda/file";
+import { editVideo } from "@mymypanda/ffmpeg";
 import type { VideoEditOptions } from "@/routes/workspaces/processVideo";
 import { prepareWorkspaceFfmpeg } from "@/utils/ffmpeg";
 import { assertStorageAvailable, resolveWorkspace, withWorkspaceWrite } from "@/utils/workspace";

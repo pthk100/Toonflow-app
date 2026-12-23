@@ -1,5 +1,5 @@
 import { defineComponent, h, onBeforeUnmount, ref, watch } from "vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import http from "@/lib/http";
 import { currentUser } from "@/stores/multiTenant";
 import type { WebModule, WebModuleEntry } from "./modules";

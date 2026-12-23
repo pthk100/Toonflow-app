@@ -1,12 +1,12 @@
-import { copyFile, mkdir, readFile, rename, rm } from "@toonflow/file";
+import { copyFile, mkdir, readFile, rename, rm } from "@mymypanda/file";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadConfigFromFile } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { z } from "zod";
-import { localModelDefinitionsSchema } from "@toonflow/plugin-server/localModels";
+import { localModelDefinitionsSchema } from "@mymypanda/plugin-server/localModels";
 import { defineExt, type ExtDefinition } from "./src/runtime.ts";
-import { tiptapGlobals } from "@toonflow/plugin-server/browserGlobals";
+import { tiptapGlobals } from "@mymypanda/plugin-server/browserGlobals";
 
 export type ExtMetadata = Omit<ExtDefinition, "load">;
 
@@ -58,10 +58,10 @@ export function createExtConfig(config: ExtMetadata, configUrl: string) {
             css += typeof asset.source === "string" ? asset.source : new TextDecoder().decode(asset.source);
             delete bundle[name];
           }
-          const styleId = JSON.stringify(`toonflowExt-${config.id}`);
+          const styleId = JSON.stringify(`mymypandaExt-${config.id}`);
           const injectStyle = css ? `if(typeof document!=="undefined"){let style=document.getElementById(${styleId});if(!style){style=document.createElement("style");style.id=${styleId};document.head.appendChild(style)}style.textContent=${JSON.stringify(css)}}\n` : "";
           // 压缩完成后加入元数据和样式，单个 JS 即可供扩展加载器使用。
-          chunk.code = `/*! toonflowExt:${JSON.stringify({ ...metadata, configRules, version, readme }).replaceAll("/", "\\u002f")} */\n${injectStyle}${chunk.code}`;
+          chunk.code = `/*! mymypandaExt:${JSON.stringify({ ...metadata, configRules, version, readme }).replaceAll("/", "\\u002f")} */\n${injectStyle}${chunk.code}`;
           if (Buffer.byteLength(chunk.code, "utf8") > 20 * 1024 * 1024) throw new Error(`扩展文件不能超过 20 MB：${config.id}`);
         },
         async writeBundle() {
@@ -87,22 +87,22 @@ export function createExtConfig(config: ExtMetadata, configUrl: string) {
       cssCodeSplit: false,
       lib: {
         entry: resolve(root, "src/index.ts"),
-        name: `toonflowExts.${config.id}`,
+        name: `mymypandaExts.${config.id}`,
         formats: ["umd"],
         fileName: () => fileName,
       },
       rolldownOptions: {
-        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "element-plus", "@toonflow/i18n/vue", ...Object.keys(tiptapGlobals)],
+        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "element-plus", "@mymypanda/i18n/vue", ...Object.keys(tiptapGlobals)],
         output: {
           exports: "default",
           codeSplitting: false,
           globals: {
             ...tiptapGlobals,
-            vue: "toonflowExtHost.vue",
-            "@vue/runtime-core": "toonflowExtHost.vue",
-            "@vue/runtime-dom": "toonflowExtHost.vue",
-            "element-plus": "toonflowExtHost.elementPlus",
-            "@toonflow/i18n/vue": "toonflowExtHost.i18n",
+            vue: "mymypandaExtHost.vue",
+            "@vue/runtime-core": "mymypandaExtHost.vue",
+            "@vue/runtime-dom": "mymypandaExtHost.vue",
+            "element-plus": "mymypandaExtHost.elementPlus",
+            "@mymypanda/i18n/vue": "mymypandaExtHost.i18n",
           },
         },
       },

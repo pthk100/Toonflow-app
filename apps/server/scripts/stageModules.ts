@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
-import { existsSync, mkdir, readFile, writeAtomic } from "@toonflow/file";
-import { approvalSchema, inventorySchema, manifestSchema, scopeSchema, tenantWebFile } from "@toonflow/multi-tenant-scaffold/extension";
-import { prepareModulePackage } from "@toonflow/multi-tenant-scaffold/installer";
+import { existsSync, mkdir, readFile, writeAtomic } from "@mymypanda/file";
+import { approvalSchema, inventorySchema, manifestSchema, scopeSchema, tenantWebFile } from "@mymypanda/multi-tenant-scaffold/extension";
+import { prepareModulePackage } from "@mymypanda/multi-tenant-scaffold/installer";
 import { hostArtifacts } from "./hostArtifacts";
 
 const build = resolve(import.meta.dirname, "../../../build");

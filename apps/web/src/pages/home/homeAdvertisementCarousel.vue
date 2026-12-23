@@ -30,7 +30,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import type { CarouselInstance } from "element-plus";
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-vue";
-import type { HomeAdvertisement } from "@toonflow/contracts/channel";
+import type { HomeAdvertisement } from "@mymypanda/contracts/channel";
 import homeAdvertisement from "./homeAdvertisement.vue";
 
 const props = withDefaults(defineProps<{

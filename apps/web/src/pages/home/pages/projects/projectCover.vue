@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
 import { IconFolder } from "@tabler/icons-vue";
-import { isThumbnailName } from "@toonflow/node-shared/mediaTypes";
+import { isThumbnailName } from "@mymypanda/node-shared/mediaTypes";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 
 const props = defineProps<{ directory: string }>();

@@ -2,8 +2,8 @@ import { computed, inject, onScopeDispose, toValue, watch, type MaybeRefOrGetter
 import { runAgentLoop, type AgentTool, type AgentToolResult } from "@earendil-works/pi-agent-core";
 import { createAssistantMessageEventStream, type AssistantMessage, type Context, type Message, type Model } from "@earendil-works/pi-ai";
 import { EventSourceParserStream } from "eventsource-parser/stream";
-import { locale } from "@toonflow/i18n/vue";
-import type { MediaGenerationRequest, MediaModel } from "@toonflow/tools-scaffold/runtime";
+import { locale } from "@mymypanda/i18n/vue";
+import type { MediaGenerationRequest, MediaModel } from "@mymypanda/tools-scaffold/runtime";
 import type { NodeOutput } from "./values";
 import { readNodeModels, subscribeNodeModels } from "./modelCatalog";
 import { nodeFetch } from "./nodeFetch";
@@ -138,7 +138,7 @@ type MediaPriceCache = {
   prices: Map<string, { expires: number; fresh?: boolean; value: Promise<NodeMediaPrice | null> }>;
   requestedAt: Map<string, number>;
 };
-const mediaPriceCacheKey = Symbol.for("toonflow.nodeMediaPrices");
+const mediaPriceCacheKey = Symbol.for("mymypanda.nodeMediaPrices");
 const mediaPriceCacheHost = globalThis as typeof globalThis & { [mediaPriceCacheKey]?: MediaPriceCache };
 const mediaPriceCache = mediaPriceCacheHost[mediaPriceCacheKey] ??= (() => {
   const cache: MediaPriceCache = { prices: new Map(), requestedAt: new Map() };
@@ -169,7 +169,7 @@ export type NodeMediaTaskOptions = {
   isCancelled?: () => boolean;
 };
 type PendingMediaTask = { directory: string; failedAt?: number; resume?: boolean; onStatus?: NodeMediaTaskOptions["onStatus"]; finish: (result: MediaTaskResult) => void; fail: (error: unknown) => void };
-const mediaTasksKey = Symbol.for("toonflow.nodeMediaTasks.v2");
+const mediaTasksKey = Symbol.for("mymypanda.nodeMediaTasks.v2");
 const mediaTasksHost = globalThis as typeof globalThis & { [mediaTasksKey]?: ReturnType<typeof createMediaTasks> };
 // ACT: 图片、视频等独立 UMD 共用短轮询；每批最多 100 项，不按节点占用长连接。
 const mediaTasks = mediaTasksHost[mediaTasksKey] ??= createMediaTasks();
@@ -197,7 +197,7 @@ function createMediaTasks() {
           const waitingTasks = new Map(batch.map(id => [id, pending.get(id)]));
           try {
             const results = await nodeFetch("/api/ai/media/tasks/status", {
-              method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+              method: "POST", headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
               body: JSON.stringify({ directory, taskIds: batch, ...(resume ? { resume: true } : {}) }), signal: AbortSignal.timeout(10000),
             }).then(readResult<NodeMediaTaskStatus[]>);
             const byId = new Map(results.map(result => [result.taskId, result]));
@@ -279,7 +279,7 @@ async function requestModel(input: NodeAiRequest, context: Context, model: Model
   try {
     signal.throwIfAborted();
     const response = await nodeFetch("/api/ai/generate", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      method: "POST", headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ providerId, modelId, context, directory, references, requestId: crypto.randomUUID() }), signal,
     });
     if (!response.ok) await readResult(response);
@@ -391,7 +391,7 @@ export function useNodeAi(options: { onModelsChanged?: () => unknown } = {}) {
       // 平台可能调价或切换计价时段，参考文件也可能同路径覆盖，这两种情况只合并进行中的查询。
       pending.value = nodeFetch("/api/ai/media/price", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+        headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
         body: JSON.stringify(fresh ? { ...input, fresh } : input),
         signal: AbortSignal.timeout(15000),
       }).then(readResult<NodeMediaPrice | null>).then(price => {
@@ -436,8 +436,8 @@ export function useNodeAi(options: { onModelsChanged?: () => unknown } = {}) {
     const submitted = nodeFetch("/api/ai/media/generate", {
       method: "POST",
       // 仅供宿主在实际发单前感知撤销。Symbol 字段不进入请求体和请求头。
-      [Symbol.for("toonflow.mediaWaitingSignal")]: waitingSignal,
-      headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      [Symbol.for("mymypanda.mediaWaitingSignal")]: waitingSignal,
+      headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ ...input, mediaType, taskId, nodeId: options.nodeId, canvasPath: options.canvasPath }), signal: AbortSignal.timeout(30000),
     }).then(response => readResult<{ taskId: string }>(response).catch(error => {
       // 仅标记提交响应的明确拒绝；取消请求和后续状态查询失败不能释放任务身份。
@@ -496,7 +496,7 @@ export function useNodeAi(options: { onModelsChanged?: () => unknown } = {}) {
 
   async function cancelMedia(directory: string, taskId: string) {
     await nodeFetch("/api/ai/media/tasks/cancel", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      method: "POST", headers: { "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ directory, taskIds: [taskId] }), signal: AbortSignal.timeout(10000),
     }).then(readResult);
   }

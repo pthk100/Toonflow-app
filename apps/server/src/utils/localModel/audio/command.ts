@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { isAbsolute } from "node:path";
-import { lstat, readFile } from "@toonflow/file";
+import { lstat, readFile } from "@mymypanda/file";
 import { mediaEnvironment } from "@/utils/ffmpeg";
 import { isEnabled } from "@/utils/multiTenant/mode";
 

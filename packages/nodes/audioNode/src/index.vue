@@ -63,14 +63,14 @@
 import { computed, ref, watch } from "vue";
 import { IconMusic, IconUpload, IconLibraryPhoto, IconReplace, IconScissors, IconGauge, IconTextRecognition, IconPlayerStopFilled } from "@tabler/icons-vue";
 import { ElButton, ElMessage } from "element-plus";
-import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@toonflow/nodes-scaffold/runtime";
-import { useAudioTranscription } from "@toonflow/node-shared/useAudioTranscription";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import { isPcmMimeType, type PcmOptions } from "@toonflow/node-shared/pcmPreview";
-import { useMediaToolResult } from "@toonflow/node-shared/mediaTools";
+import { nodeSkeleton, nodeTools, useNode, z, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
+import { useAudioTranscription } from "@mymypanda/node-shared/useAudioTranscription";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import { isPcmMimeType, type PcmOptions } from "@mymypanda/node-shared/pcmPreview";
+import { useMediaToolResult } from "@mymypanda/node-shared/mediaTools";
 import audioPlayer from "./components/audioPlayer.vue";
 import audioActions from "./components/audioActions.vue";
-import mediaToolMenu from "@toonflow/node-shared/mediaToolMenu";
+import mediaToolMenu from "@mymypanda/node-shared/mediaToolMenu";
 
 defineOptions({
   inheritAttrs: false,

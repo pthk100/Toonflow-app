@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isBuiltin } from "node:module";
 import { resolve } from "node:path";
-import { lstat, mkdir, readdir, rename, unlink, writeFile } from "@toonflow/file";
+import { lstat, mkdir, readdir, rename, unlink, writeFile } from "@mymypanda/file";
 import { t, translateMessage } from "@/lib/i18n";
 
 // 可插拔驱动的共用部分，文件存储与数据库相同：驱动声明自己的配置项（form-create 规则，密码输入项是密钥）；

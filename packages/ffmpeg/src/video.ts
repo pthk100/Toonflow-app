@@ -1,4 +1,4 @@
-import { lstat, mkdtemp, readFile, realpath, rm, writeFile } from "@toonflow/file";
+import { lstat, mkdtemp, readFile, realpath, rm, writeFile } from "@mymypanda/file";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { FfprobeData } from "./types";
@@ -60,7 +60,7 @@ async function stageSource(source: string, directory: string, signal: AbortSigna
 export async function editVideo(paths: { ffmpeg: string; ffprobe: string }, source: string, options: VideoEdit, signal: AbortSignal): Promise<VideoResult> {
   signal.throwIfAborted();
   const root = await realpath(tmpdir());
-  const directory = await mkdtemp(join(root, "toonflowVideo"));
+  const directory = await mkdtemp(join(root, "mymypandaVideo"));
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "FFREPORT"));
 
   async function run(executable: string, args: string[]) {

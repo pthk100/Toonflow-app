@@ -29,8 +29,8 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComponentPublicInstance } from "vue";
 import axios from "axios";
 import { IconRefresh } from "@tabler/icons-vue";
-import formCreate, { readValidatedForm, type Api, type Options } from "@toonflow/forms";
-import { copyProviderRules } from "@toonflow/provider-web/providerRules";
+import formCreate, { readValidatedForm, type Api, type Options } from "@mymypanda/forms";
+import { copyProviderRules } from "@mymypanda/provider-web/providerRules";
 import type { BuiltinLanguageProvider } from "@/lib/builtinProviders";
 import messageMarkdown from "@/components/messageMarkdown.vue";
 import type { Column } from "element-plus";

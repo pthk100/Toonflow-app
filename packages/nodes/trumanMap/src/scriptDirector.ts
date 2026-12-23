@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { filmFormats, type CameraShot, type PathPoint, type SceneCamera } from "./cameraDocument";
 import { getSceneLife } from "./lifeDocument";
 import { findMotionPreset, footContactPhase, gripMotion, gripPhase, palmOffset, pullPartner } from "./motionPresets";

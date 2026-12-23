@@ -1,6 +1,6 @@
 import { getLocale, t, validationOptions } from "@/lib/i18n";
 import { z } from "zod";
-import { toolNameSchema } from "@toonflow/tools-scaffold/runtime";
+import { toolNameSchema } from "@mymypanda/tools-scaffold/runtime";
 import { addMediaProvider, mediaModelsSchema, mediaProviderFileSchema, validateMediaProviderSource } from "@/utils/media/provider";
 import { getAppRequestHeaders, getMcpRuntime } from "@/utils/mcp/runtime";
 import { installNode, installRemotePlugin, installSkill, installTool } from "@/utils/plugins/install";
@@ -170,7 +170,7 @@ export async function runAppOperation(name: string, parameters: Record<string, u
   const origin = getMcpRuntime().appOrigin;
   if (!origin) throw new Error("Toonflow 服务尚未就绪");
   const url = new URL(operation.path, origin);
-  const headers: Record<string, string> = { ...getAppRequestHeaders(), "x-toonflow-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
+  const headers: Record<string, string> = { ...getAppRequestHeaders(), "x-mymypanda-workspace": "1", Origin: origin, Referer: `${origin}/`, "Accept-Language": getLocale() };
   let body: string | ArrayBuffer | undefined;
   if (operation.name === "saveAsset") {
     url.searchParams.set("path", args.path as string);

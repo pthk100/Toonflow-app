@@ -54,13 +54,13 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { IconChevronRight } from "@tabler/icons-vue";
 import { ElAlert, ElTable, ElTableColumn, ElTag } from "element-plus";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
 import { billingUnit, type BillingCharge, type BillingPage, type RechargeOrder } from "../config";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/table/style/css";
 import "element-plus/es/components/table-column/style/css";

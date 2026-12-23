@@ -90,9 +90,9 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";
 import { ElButton, ElButtonGroup, ElInputNumber, ElMessage, ElRadioButton, ElRadioGroup, ElSlider } from "element-plus";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/runtime";
-import type { MediaTool } from "@toonflow/node-shared/mediaTools";
-import { translate } from "@toonflow/i18n/vue";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/runtime";
+import type { MediaTool } from "@mymypanda/node-shared/mediaTools";
+import { translate } from "@mymypanda/i18n/vue";
 import videoPlayer from "./videoPlayer.vue";
 import videoFilmstrip from "./videoFilmstrip.vue";
 

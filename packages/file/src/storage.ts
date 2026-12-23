@@ -55,7 +55,7 @@ export type StorageDriver = {
 
 type Entry = { directory: boolean; size: number; modifiedAt: number };
 // 存储里没有真正的目录。空目录靠目录里的一个空标记对象存在；列目录时不显示它。
-const marker = ".toonflowDirectory";
+const marker = ".mymypandaDirectory";
 let mounted: { root: string; backend: StorageBackend } | undefined;
 
 /** 挂载文件存储：root 下面的路径从此交给 backend，其余路径仍是本机磁盘。进程内只挂载一次。 */

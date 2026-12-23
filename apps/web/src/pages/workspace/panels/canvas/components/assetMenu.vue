@@ -43,13 +43,13 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, ref, shallowRef } from "vue";
 import axios from "axios";
 import saveFile from "@/lib/saveFile";
 import { ElMessage, ElMessageBox, type DropdownInstance } from "element-plus";
 import { IconChevronRight, IconFolder, IconFolderPlus } from "@tabler/icons-vue";
-import { assetColors, type AssetColor, type AssetMark } from "@toonflow/contracts/assetMarks";
+import { assetColors, type AssetColor, type AssetMark } from "@mymypanda/contracts/assetMarks";
 import assetMenuItems from "./assetMenuItems.vue";
 
 type AssetEntry = AssetMark & { name: string; path: string; type: "file" | "directory"; children?: AssetEntry[]; remote?: boolean };
@@ -217,7 +217,7 @@ async function handleCommand(command: string) {
       await ElMessageBox.confirm(`移除后素材库不再显示远端文件夹“${entry.name}”，远端的文件不会被删除。`, "移除远端文件夹", { confirmButtonText: "移除", cancelButtonText: "取消" });
       busy.value = true;
       try {
-        await axios.delete("/api/assets/remotes/remove", { data: { name: entry.name }, headers: { "x-toonflow-workspace": "1" } });
+        await axios.delete("/api/assets/remotes/remove", { data: { name: entry.name }, headers: { "x-mymypanda-workspace": "1" } });
         emit("changed", entry.path);
       } finally {
         busy.value = false;

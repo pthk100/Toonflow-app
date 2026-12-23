@@ -6,7 +6,7 @@ const held = new Map<string, { name: string; release: () => void }>();
 function lockName(directory: string, path: string) {
   const fullPath = `${directory.replace(/[\\/]+$/, "")}/${path}`.replaceAll("\\", "/");
   const windows = /^(?:[a-z]:[\\/]|\\\\|\/\/)/i.test(directory);
-  return `toonflow.canvas:${JSON.stringify(currentUser.value?.id ?? null)}:${windows ? fullPath.toLowerCase() : fullPath}`;
+  return `mymypanda.canvas:${JSON.stringify(currentUser.value?.id ?? null)}:${windows ? fullPath.toLowerCase() : fullPath}`;
 }
 
 async function acquire(name: string) {

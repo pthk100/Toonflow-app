@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { QuestionAnswer, QuestionContext, QuestionRequest } from "@toonflow/tools-scaffold/runtime";
+import type { QuestionAnswer, QuestionContext, QuestionRequest } from "@mymypanda/tools-scaffold/runtime";
 import type { AgentEvent } from "@/agent/runtime/types";
 import { currentIdentity } from "@/utils/multiTenant/context";
 

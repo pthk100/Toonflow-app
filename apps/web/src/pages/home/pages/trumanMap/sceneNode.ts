@@ -14,7 +14,7 @@ export function useSceneNode(saveBeforeChange: () => Promise<void> | undefined) 
     let next: SceneNode | undefined;
     if (!stopped) {
       try {
-        const { data } = await axios.get<{ data: SceneNode[] }>("/api/nodes/get", { headers: { "x-toonflow-workspace": "1" } });
+        const { data } = await axios.get<{ data: SceneNode[] }>("/api/nodes/get", { headers: { "x-mymypanda-workspace": "1" } });
         const active = data.data.filter(node => node.enabled !== false);
         // 较早的白模预演版本没有 projectKind，打开前仍须检查组件的 nodeProject 声明。
         next = active.find(node => node.projectKind === "scene") ?? active.find(node => !node.projectKind && node.name === "trumanMap");

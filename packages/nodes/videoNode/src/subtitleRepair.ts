@@ -1,4 +1,4 @@
-import { packLocalTensor, type LocalModelClient } from "@toonflow/plugin-server/localModelClient";
+import { packLocalTensor, type LocalModelClient } from "@mymypanda/plugin-server/localModelClient";
 import { bilinear, detectSubtitleLines, floats, pixelRect, type PercentRect, type PixelRect } from "./videoTextDetection";
 
 // 判断文字是否静止时，向前或向后各看半秒内的帧。

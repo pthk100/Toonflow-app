@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { ref } from "vue";
 import { ElButton, ElFormItem, ElInput, type InputInstance } from "element-plus";
 import { adminEntryPath } from "../admin/routes";

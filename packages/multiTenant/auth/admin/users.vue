@@ -78,13 +78,13 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { IconPlus } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElOption, ElSelect, ElTableColumn, ElTag, type InputInstance } from "element-plus";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
-import accountList from "@toonflow/multi-tenant-scaffold/admin/accountList";
-import type { AdminAccount, AdminRequest, AdminUser } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
+import accountList from "@mymypanda/multi-tenant-scaffold/admin/accountList";
+import type { AdminAccount, AdminRequest, AdminUser } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import registrationPolicy from "./registrationPolicy.vue";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";

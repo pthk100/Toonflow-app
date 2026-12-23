@@ -129,11 +129,11 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from "vue";
 import { ElMessage, type InputInstance } from "element-plus";
 import { IconBox, IconFolder, IconFolderOpen, IconFolderMinus, IconRestore, IconChevronRight, IconPencil, IconEye, IconEyeOff, IconPlus, IconDragDrop, IconFileText, IconPhoto, IconVideo, IconMusic, IconMusicBolt, IconPhotoAi, IconCameraAi, IconCube3dSphere, IconMovie, IconArrowUp, IconArrowDown } from "@tabler/icons-vue";
-import { normalizeNodeMenu, resolveNodeMenu, serializeNodeMenu, type NodeMenuItem } from "@toonflow/contracts/nodeMenu";
+import { normalizeNodeMenu, resolveNodeMenu, serializeNodeMenu, type NodeMenuItem } from "@mymypanda/contracts/nodeMenu";
 import { generalSettings, updateGeneralSettings } from "@/stores/settings";
 import { touchScreen } from "@/lib/platform";
 
@@ -370,7 +370,7 @@ async function loadNodes() {
   loading.value = true;
   try {
     const { data } = await axios.get<{ code: number; data: { name: string; displayName: string; enabled?: boolean }[] }>("/api/nodes/get", {
-      headers: { "Cache-Control": "no-cache", "x-toonflow-workspace": "1" },
+      headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" },
     });
     if (request !== loadRequest) return;
     if (data.code !== 200 || !Array.isArray(data.data) || data.data.some(node => !node || typeof node.name !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(node.name))) {

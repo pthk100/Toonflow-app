@@ -119,24 +119,24 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, useId, watch, type Component, type ComponentPublicInstance } from "vue";
-import formCreate, { readValidatedForm, type Api, type Options } from "@toonflow/forms";
-import { copyProviderRules } from "@toonflow/provider-web/providerRules";
+import formCreate, { readValidatedForm, type Api, type Options } from "@mymypanda/forms";
+import { copyProviderRules } from "@mymypanda/provider-web/providerRules";
 import { IconFileCode, IconCode, IconFolderOpen, IconCopy, IconSparkles, IconLink } from "@tabler/icons-vue";
 import { ElMessage } from "element-plus";
 import { useBuiltinProviders } from "@/lib/builtinProviders";
-import { modelIcon } from "@toonflow/model-icons";
+import { modelIcon } from "@mymypanda/model-icons";
 import messageMarkdown from "@/components/messageMarkdown.vue";
-import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
-import type { MediaProvider } from "@toonflow/provider-web/types";
+import { invalidateNodeModels } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { MediaProvider } from "@mymypanda/provider-web/types";
 import { providerPrompt } from "./providerPrompt";
 import { modelChoices, saveSettings } from "@/stores/settings";
 import { writeClipboardText } from "@/lib/clipboard";
 import { actualPlatform } from "@/lib/platform";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
-import "@toonflow/provider-web/providerDialog.scss";
+import "@mymypanda/provider-web/providerDialog.scss";
 
 const { provider } = defineProps<{ provider?: MediaProvider }>();
 const visible = defineModel<boolean>({ default: false });
@@ -218,7 +218,7 @@ async function loadSource(fileName: string) {
   loadingSource.value = true;
   try {
     const { data } = await axios.get<{ code: number; data: { source: string; revision: string }; message?: string }>("/api/providers/media/source", {
-      params: { fileName }, headers: { "x-toonflow-workspace": "1" }, signal: controller.signal,
+      params: { fileName }, headers: { "x-mymypanda-workspace": "1" }, signal: controller.signal,
     });
     if (controller.signal.aborted) return;
     if (data.code !== 200 || !data.data) throw new Error(data.message || "读取供应商代码失败");
@@ -288,7 +288,7 @@ async function addProvider() {
     if (provider) {
       const response = await withTerminalConfirm(allowTerminal => axios.put<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/save", {
         fileName: provider.fileName, revision: revision.value, source: code.value, allowTerminal,
-      }, { headers: { "x-toonflow-workspace": "1" } }));
+      }, { headers: { "x-mymypanda-workspace": "1" } }));
       if (!response) return;
       const { data } = response;
       if (data.code !== 200 || !data.data) throw new Error(data.message || "保存供应商代码失败");

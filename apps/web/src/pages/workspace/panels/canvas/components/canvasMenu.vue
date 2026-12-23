@@ -71,7 +71,7 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch, type ShallowRef } from "vue";
 import { Panel, useVueFlow, type FlowExportObject } from "@vue-flow/core";
 import { ElMessage, ElMessageBox, type DropdownInstance, type FilterNodeMethodFunction, type InputInstance, type LoadFunction, type TreeInstance } from "element-plus";
@@ -140,7 +140,7 @@ const { setNodes, setEdges, setViewport, viewport } = useVueFlow();
 const draftOwner = currentUser.value?.id;
 const draftHost = mobileConnection.value.mode === "remote" ? mobileConnection.value.url : "local";
 function draftKey(directory: string, id: string) {
-  return JSON.stringify(["toonflow.canvasDraft", draftHost, draftOwner, directory, id]);
+  return JSON.stringify(["mymypanda.canvasDraft", draftHost, draftOwner, directory, id]);
 }
 
 // 刷新时网络请求可能中断。只暂存本标签页尚未落盘的画布，独立正文和超出临时存储容量的内容由离开提示保护。
@@ -154,8 +154,8 @@ function storeDraft() {
 window.addEventListener("pagehide", storeDraft);
 
 function parseCanvas(text: string) {
-  const data = JSON.parse(text) as Partial<FlowExportObject> & { toonflowCanvas?: boolean } | null;
-  if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+  const data = JSON.parse(text) as Partial<FlowExportObject> & { mymypandaCanvas?: boolean } | null;
+  if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
     || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("画布文件格式无效");
   return { nodes: data.nodes, edges: data.edges, viewport: data.viewport };
 }
@@ -175,7 +175,7 @@ function readDraft(key: string, snapshot: { revision: string; text: string }) {
 }
 
 function viewportKey(directory: string, id: string) {
-  return JSON.stringify(["toonflow.canvasViewport", currentUser.value?.id, directory, id]);
+  return JSON.stringify(["mymypanda.canvasViewport", currentUser.value?.id, directory, id]);
 }
 
 // 工具栏缩放不会触发手势结束事件。直接观察视口，等动画停止后再记住本标签页的位置。
@@ -566,8 +566,8 @@ async function removeCanvas(canvas: Canvas) {
     checkCanvasDirectory(directory);
     if (activeCanvasId.value === id) await applyCanvas(nextCanvas.id, directory);
     const readNodes = async (canvasId: string) => {
-      const data = await files.readJson<{ toonflowCanvas?: boolean; nodes?: { id: string; data?: unknown }[] }>(canvasId);
-      if (data?.toonflowCanvas !== true || !Array.isArray(data.nodes) || data.nodes.some(node => !node || typeof node.id !== "string")) {
+      const data = await files.readJson<{ mymypandaCanvas?: boolean; nodes?: { id: string; data?: unknown }[] }>(canvasId);
+      if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || data.nodes.some(node => !node || typeof node.id !== "string")) {
         throw new Error(`无法确认画布“${canvasId}”的素材引用，已停止后续删除操作。`);
       }
       return [...data.nodes, ...getRetainedNodes(canvasId)];
@@ -614,7 +614,7 @@ async function createCanvasFile(directory: string, name?: string, signal?: Abort
     const canvasName = name ?? `画布${number}`;
     const id = `${canvasName}.json`;
     try {
-      await files.writeJson(id, { toonflowCanvas: true, ...flow }, true);
+      await files.writeJson(id, { mymypandaCanvas: true, ...flow }, true);
       return { id, name: canvasName };
     } catch (err) {
       if (name !== undefined || !axios.isAxiosError<{ data?: { code?: string } }>(err) || err.response?.status !== 409 || err.response.data.data?.code !== "EEXIST") throw err;

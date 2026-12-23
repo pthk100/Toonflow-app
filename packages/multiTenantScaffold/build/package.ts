@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { mkdir, writeAtomic } from "@toonflow/file";
+import { mkdir, writeAtomic } from "@mymypanda/file";
 import { approvalSchema, manifestSchema, tenantWebFile } from "../extension";
 import { bundleLimit, bundlePrefix } from "../installer";
 import { deviceName } from "./config";

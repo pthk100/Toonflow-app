@@ -28,12 +28,12 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconRefresh } from "@tabler/icons-vue";
 import type { SourceMapping, SourceMappingSnapshot } from "../config";
 import { ElAlert, ElButton, ElForm, ElMessage, ElMessageBox, ElSkeleton } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
 import { sources } from "./state";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
@@ -46,7 +46,7 @@ const props = defineProps<{ request: AdminRequest; enabled: boolean; saving: boo
 const emit = defineEmits<{ sessionExpired: [] }>();
 // 多租户不提供插件市场（成员看不到，插件由管理员在插件管理里安装），这里只有社区内容一项。
 const choices = computed(() => [
-  { value: "toonflowCloud", label: translate("Toonflow 云端"), description: translate("展示云端作品，关闭本站投稿和作品审核入口。") },
+  { value: "mymypandaCloud", label: translate("Toonflow 云端"), description: translate("展示云端作品，关闭本站投稿和作品审核入口。") },
   { value: "backend", label: translate("本站处理"), description: translate("成员在本站投稿，管理员审核通过后展示。首页不显示云端广告与赞助。") },
 ] satisfies { value: SourceMapping["community"]; label: string; description: string }[]);
 const mappings = ref<SourceMapping | null>(null);

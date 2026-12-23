@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import type { Identity } from "@toonflow/multi-tenant-scaffold/host/context";
+import type { Identity } from "@mymypanda/multi-tenant-scaffold/host/context";
 import { auditDetail, createPlatform } from "../index";
 import type { SiteImages, SiteSettings, SiteSnapshot } from "../index";
-import { accessControl, dataDirectory, requireAdmin, trackBackground } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
-import { isEnabled } from "@toonflow/multi-tenant-scaffold/host/mode";
+import { accessControl, dataDirectory, requireAdmin, trackBackground } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { isEnabled } from "@mymypanda/multi-tenant-scaffold/host/mode";
 
 const platform = createPlatform(dataDirectory);
 

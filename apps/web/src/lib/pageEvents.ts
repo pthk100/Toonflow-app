@@ -1,4 +1,4 @@
-import { locale } from "@toonflow/i18n/vue";
+import { locale } from "@mymypanda/i18n/vue";
 import { ref, shallowRef } from "vue";
 import { publicWeb } from "@/stores/multiTenant";
 
@@ -37,7 +37,7 @@ function dispatch(channel: string, data: unknown) {
 
 // 返回 false 表示服务端不开放，不再重试。
 async function listen() {
-  const response = await fetch("/api/events", { headers: { "x-toonflow-workspace": "1", "Accept-Language": locale.value } });
+  const response = await fetch("/api/events", { headers: { "x-mymypanda-workspace": "1", "Accept-Language": locale.value } });
   if (response.status >= 400 && response.status < 500) return false;
   if (!response.ok || !response.body) throw new Error(`页面事件流连接失败（${response.status}）`);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

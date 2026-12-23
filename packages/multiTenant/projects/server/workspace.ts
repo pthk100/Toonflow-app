@@ -1,13 +1,13 @@
 import { prepareProjectSchema } from "../index";
 import { projects } from "./projectStore";
 import type { Request } from "express";
-import { mkdir } from "@toonflow/file";
-import { assertStorageAvailable, type ProjectRegistry } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/projects";
-import type { Identity } from "@toonflow/multi-tenant-scaffold/host/context";
-import { dataDirectory, accessControl, assertUserRequest, requestIdentity } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
-import { isEnabled, projectsRoot } from "@toonflow/multi-tenant-scaffold/host/mode";
-import { notifyEvent, runEvent } from "@toonflow/multi-tenant-scaffold/host/registry";
+import { mkdir } from "@mymypanda/file";
+import { assertStorageAvailable, type ProjectRegistry } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/projects";
+import type { Identity } from "@mymypanda/multi-tenant-scaffold/host/context";
+import { dataDirectory, accessControl, assertUserRequest, requestIdentity } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { isEnabled, projectsRoot } from "@mymypanda/multi-tenant-scaffold/host/mode";
+import { notifyEvent, runEvent } from "@mymypanda/multi-tenant-scaffold/host/registry";
 
 // 只有成员能操作自己的工作区，后台管理模块停用也不影响这里的身份校验。
 function requireUser(req: Request): Identity {

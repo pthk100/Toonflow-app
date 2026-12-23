@@ -1,7 +1,7 @@
-import { createWriteStream, lstatSync, readFileSync } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
-import type { updateSnapshot } from "@toonflow/server/desktop";
-import { t } from "@toonflow/server/i18n";
+import { createWriteStream, lstatSync, readFileSync } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
+import type { updateSnapshot } from "@mymypanda/server/desktop";
+import { t } from "@mymypanda/server/i18n";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";

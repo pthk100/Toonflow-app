@@ -19,13 +19,13 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { IconAt, IconFile } from "@tabler/icons-vue";
-import type { AgentMention } from "@toonflow/contracts/agent/types";
+import type { AgentMention } from "@mymypanda/contracts/agent/types";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import videoPlayer from "@/components/videoPlayer.vue";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
 import { mentionName, mentionParts, mentionThumbnailProps } from "./mentionText";
 import mentionThumbnail from "./mentionThumbnail.vue";
 

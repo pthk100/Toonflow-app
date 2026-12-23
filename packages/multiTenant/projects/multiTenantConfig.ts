@@ -1,4 +1,4 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default [
   createMultiTenantConfig({
@@ -7,7 +7,7 @@ export default [
     dataVersion: { writeVersion: 2, readRange: "2" },
     displayName: "项目管理",
     description: "后台项目导入、归属查询、回收站和项目恢复。",
-    packageId: "toonflow.projects",
+    packageId: "mymypanda.projects",
     roles: [
       "admin",
       "user"
@@ -32,7 +32,7 @@ export default [
     dataVersion: { writeVersion: 3, readRange: "3" },
     displayName: "成员工作区",
     description: "项目登记、所有权校验和成员项目操作。",
-    packageId: "toonflow.workspace",
+    packageId: "mymypanda.workspace",
     roles: [
       "admin",
       "user"
@@ -71,7 +71,7 @@ export default [
     disableNotice: "停用后，成员无法打开共享项目，新任务由成员个人付费。已预占的任务仍按原付款人结算，团队设置保留。",
     displayName: "团队管理",
     description: "队长邀请成员、共享项目、统一付费并设置成员累计限额。",
-    packageId: "toonflow.team",
+    packageId: "mymypanda.team",
     roles: [
       "admin",
       "user"

@@ -1,4 +1,4 @@
-import type { DriverDescription, ShownDriver } from "@toonflow/forms";
+import type { DriverDescription, ShownDriver } from "@mymypanda/forms";
 
 export type StorageDriver = DriverDescription;
 export type ShownStorage = { driver: "local"; projectsDirectory: string } | ShownDriver;

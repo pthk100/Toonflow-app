@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { changed, columnTypes, count, createIndex, engine, isDuplicate, like, numeric, openModule } from "@toonflow/multi-tenant-scaffold";
-import type { Kysely, ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, count, createIndex, engine, isDuplicate, like, numeric, openModule } from "@mymypanda/multi-tenant-scaffold";
+import type { Kysely, ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 import type { GroupAdminQuery, GroupCommand, GroupMembersQuery } from "./groups";
 
 // 每个账号保留唯一的付款归属。个人付费用固定值，与团队的 UUID 分开。

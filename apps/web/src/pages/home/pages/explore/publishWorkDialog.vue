@@ -75,7 +75,7 @@ import { ElMessage, type ButtonInstance } from "element-plus";
 import { IconArrowLeft, IconCloudUpload, IconFolder, IconPhotoPlus, IconPlus } from "@tabler/icons-vue";
 import axios from "axios";
 import { zip } from "fflate";
-import type { ExploreSubmission, ExploreUploadSignature, ExploreUploadSignatureParams } from "@toonflow/contracts/channel";
+import type { ExploreSubmission, ExploreUploadSignature, ExploreUploadSignatureParams } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { usePublication } from "./publication";

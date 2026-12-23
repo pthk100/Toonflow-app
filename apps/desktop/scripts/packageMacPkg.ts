@@ -1,5 +1,5 @@
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
 import readMacPackageIdentity from "../src/update/macPackageIdentity";
@@ -96,7 +96,7 @@ try {
   }
 
   const output = join(stagingDir, outputName);
-  const component = join(stagingDir, "toonflow.pkg");
+  const component = join(stagingDir, "mymypanda.pkg");
   if (externalRuntime) {
     const scriptsDir = join(stagingDir, "scripts");
     mkdirSync(scriptsDir);
@@ -112,7 +112,7 @@ case "$consoleUser" in ''|root|loginwindow) echo '请登录 Mac 桌面后重新�
 consoleUid=$(/usr/bin/id -u "$consoleUser")
 /bin/launchctl print "gui/$consoleUid" >/dev/null
 scriptDirectory=$(CDPATH= cd -- "$(/usr/bin/dirname "$0")" && pwd -P)
-temporaryDirectory=$(/usr/bin/mktemp -d /private/tmp/toonflowRuntime.XXXXXXXX)
+temporaryDirectory=$(/usr/bin/mktemp -d /private/tmp/mymypandaRuntime.XXXXXXXX)
 trap '/bin/rm -rf "$temporaryDirectory"' EXIT
 trap 'exit 2' HUP INT TERM
 /bin/cp "$scriptDirectory/runtimeInstaller" "$temporaryDirectory/runtimeInstaller"

@@ -1,10 +1,10 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default createMultiTenantConfig({
   name: "auth",
   displayName: "账号管理",
   description: "管理成员账号、登录权限和注册开关。",
-  packageId: "toonflow.auth",
+  packageId: "mymypanda.auth",
   roles: [
     "admin",
     "user"

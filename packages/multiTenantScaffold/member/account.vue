@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { IconLock, IconLogout } from "@tabler/icons-vue";
 import { ElAlert, ElButton } from "element-plus";

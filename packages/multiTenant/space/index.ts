@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
-import { directorySize, isAtomicTemporary, lstat } from "@toonflow/file";
-import { useAccounts, userIdSchema } from "@toonflow/multi-tenant-scaffold";
+import { directorySize, isAtomicTemporary, lstat } from "@mymypanda/file";
+import { useAccounts, userIdSchema } from "@mymypanda/multi-tenant-scaffold";
 import { openSpaceStore } from "./tables";
 
 // 账号单独设置的空间上限（MB）：null 表示用默认上限，0 表示不限制。

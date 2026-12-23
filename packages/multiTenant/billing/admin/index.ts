@@ -1,8 +1,8 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconCash, IconCoins, IconListCheck, IconReceipt, IconTicket, IconWallet } from "@tabler/icons-vue";
 import { defineAsyncComponent, ref } from "vue";
 import { billingUnit, type BillingOverview } from "../config";
-import type { AdminModule, OverviewStat } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule, OverviewStat } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 const pricingAvailable = ref<boolean>();
 

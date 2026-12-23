@@ -69,12 +69,12 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import overviewAccess from "./overviewAccess.vue";
 import { ElAlert, ElButton, ElDatePicker, ElForm, ElInput, ElMessage, ElMessageBox, ElSwitch, ElTag } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/date-picker/style/css";

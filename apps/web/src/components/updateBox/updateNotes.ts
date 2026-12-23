@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import agentCommandsImage from "./images/agentCommands.webp";
 import assetLibraryImage from "./images/assetLibrary.webp";
 import canvasAlignImage from "./images/canvasAlign.webp";

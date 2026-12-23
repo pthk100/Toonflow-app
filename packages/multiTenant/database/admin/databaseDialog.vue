@@ -26,13 +26,13 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, ref, watch } from "vue";
 import { ElAlert, ElButton, ElDialog, ElMessage, ElMessageBox } from "element-plus";
 import "element-plus/es/components/dialog/style/css";
 import "element-plus/es/components/message-box/style/css";
-import formCreate, { useDriverForm } from "@toonflow/forms";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import formCreate, { useDriverForm } from "@mymypanda/forms";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import type { DatabaseDriver, DatabaseState } from "./types";
 
 // 选用一个驱动并填写它的配置。保存与迁移都在重新启动后生效。

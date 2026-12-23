@@ -1,7 +1,7 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <toonflowProviderCard scope="text" :provider="customProviders.find(item => item.id.toLowerCase() === 'toonflow')" />
+      <mymypandaProviderCard scope="text" :provider="customProviders.find(item => item.id.toLowerCase() === 'toonflow')" />
       <el-card v-for="item in visibleProviders" :key="item.id" class="providerItem" shadow="never">
         <div class="providerHeader">
           <div v-if="item.icon" class="providerMark" aria-hidden="true">
@@ -47,7 +47,7 @@ import { ElMessage } from "element-plus";
 import { customProviders, saveSettings, type CustomProvider } from "@/stores/settings";
 import { IconPlus, IconPencil, IconTrash, IconArrowUp } from "@tabler/icons-vue";
 import { getBuiltinSource, useBuiltinUpgrades, type BuiltinLanguageProvider } from "@/lib/builtinProviders";
-import toonflowProviderCard from "../../toonflowProviderCard.vue";
+import mymypandaProviderCard from "../../mymypandaProviderCard.vue";
 import providerSwitch from "../../providerSwitch.vue";
 
 defineProps<{ visible?: boolean }>();
@@ -109,4 +109,4 @@ async function deleteProvider(id: string) {
 }
 </script>
 
-<style lang="scss" scoped src="@toonflow/provider-web/providerList.scss"></style>
+<style lang="scss" scoped src="@mymypanda/provider-web/providerList.scss"></style>

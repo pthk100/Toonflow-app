@@ -1,5 +1,5 @@
-import { supportedLocales } from "@toonflow/i18n";
-import { bitmapSchema, imageMatches } from "@toonflow/multi-tenant-scaffold";
+import { supportedLocales } from "@mymypanda/i18n";
+import { bitmapSchema, imageMatches } from "@mymypanda/multi-tenant-scaffold";
 import { z } from "zod";
 import { openPlatformStore } from "./tables";
 

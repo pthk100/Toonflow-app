@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 // 照阿里云文档录入（2026-12-11 读）：
 // - 连接地址：https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/view-and-change-the-internal-and-public-endpoints-and-port-numbers-of-an-apsaradb-rds-for-mysql-instance

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, realpath, stat } from "@toonflow/file";
+import { mkdir, realpath, stat } from "@mymypanda/file";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
 import { downloadPublicFile, remoteAddress } from "@/utils/workspace/download";
 import { projectScope, withWorkspaceWrite } from "./projects";

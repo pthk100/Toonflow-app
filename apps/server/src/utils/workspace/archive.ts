@@ -1,5 +1,5 @@
-import { isCanvasCandidate, isChatAsset, isPrivateProjectPath, isProjectCanvas } from "@toonflow/contracts/projectArchive";
-import { isAtomicTemporary, mkdir, realpath } from "@toonflow/file";
+import { isCanvasCandidate, isChatAsset, isPrivateProjectPath, isProjectCanvas } from "@mymypanda/contracts/projectArchive";
+import { isAtomicTemporary, mkdir, realpath } from "@mymypanda/file";
 import { dirname } from "node:path";
 import { skillZip } from "@/utils/plugins/install";
 import { isWithin, resolveWorkspacePath, writeWorkspaceFile } from "./files";

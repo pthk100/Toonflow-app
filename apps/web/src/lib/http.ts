@@ -1,7 +1,7 @@
 import axios from "axios";
 import type { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
-import { t, translate } from "@toonflow/i18n/vue";
-import { adminEntryPath } from "@toonflow/multi-tenant-scaffold/admin/routes";
+import { t, translate } from "@mymypanda/i18n/vue";
+import { adminEntryPath } from "@mymypanda/multi-tenant-scaffold/admin/routes";
 import { currentUser } from "@/stores/multiTenant";
 import { beforeModelFetch } from "./memberActions";
 
@@ -19,9 +19,9 @@ if (adminPath) axios.interceptors.request.use(config => {
   return config;
 });
 // 成员会话失效、刷新回登录页前留下的一次性标记：启动流程读到后清掉，登录页据此说明原因。
-export const sessionExpiredKey = "toonflowSessionExpired";
+export const sessionExpiredKey = "mymypandaSessionExpired";
 // 退出成功的时间（只记时间）存在各标签页共用的 localStorage：别的标签页退出后，本页收到的 401 也算主动退出（创作端和管理后台都据此判断）。
-const loggedOutAtKey = adminPath ? "toonflowAdminLoggedOutAt" : "toonflowLoggedOutAt";
+const loggedOutAtKey = adminPath ? "mymypandaAdminLoggedOutAt" : "mymypandaLoggedOutAt";
 const pageLoadedAt = Date.now();
 
 // ACT: 只比较时间：本页加载后有任何标签页退出过，会话为空都不说失效；退出后同账号重新登录、之后才被禁用或到期，这一次也不提示。
@@ -35,7 +35,7 @@ function isApiUrl(url: string | URL) {
   return target.origin === window.location.origin && target.pathname.startsWith(adminPath + "/api/");
 }
 
-// 多租户创作端：被维护挡下的请求带 x-toonflow-maintenance，整页刷新后成员看到维护页；
+// 多租户创作端：被维护挡下的请求带 x-mymypanda-maintenance，整页刷新后成员看到维护页；
 // 成员收到 401 时核对会话，被禁用、重置密码或会话到期就整页刷新，回到登录页并说明登录已失效。
 function checkApiResponse(status: number, maintenance: unknown) {
   if (maintenance === "1") return window.location.reload();
@@ -69,7 +69,7 @@ async function apiErrorMessage(error: AxiosError) {
 export function registerApiResponses(client: AxiosInstance) {
   client.interceptors.response.use(undefined, async (error: unknown) => {
     if (axios.isCancel(error) || !axios.isAxiosError(error) || !error.config || !isApiUrl(client.getUri(error.config))) throw error;
-    if (error.response) checkApiResponse(error.response.status, error.response.headers["x-toonflow-maintenance"]);
+    if (error.response) checkApiResponse(error.response.status, error.response.headers["x-mymypanda-maintenance"]);
     error.message = await apiErrorMessage(error);
     throw error;
   });
@@ -84,7 +84,7 @@ export function watchFetchResponses() {
     const check = beforeModelFetch(input, init);
     if (check) await check;
     const response = await nativeFetch.call(window, input, init);
-    if (!response.ok && isApiUrl(input instanceof Request ? input.url : input)) checkApiResponse(response.status, response.headers.get("x-toonflow-maintenance"));
+    if (!response.ok && isApiUrl(input instanceof Request ? input.url : input)) checkApiResponse(response.status, response.headers.get("x-mymypanda-maintenance"));
     return response;
   }) as typeof fetch;
   window.fetch = observed;
@@ -97,7 +97,7 @@ export default async function http<T>(config: HttpRequestConfig): Promise<T> {
     const { data } = await axios.request<HttpResponse<T>>({
       timeout: 25000,
       ...config,
-      headers: { ...config.headers, "x-toonflow-workspace": "1" },
+      headers: { ...config.headers, "x-mymypanda-workspace": "1" },
     });
     if (!data || typeof data.code !== "number") throw new Error("接口响应格式不正确");
     if (data.code !== 200) throw Object.assign(new Error(data.message || "请求失败"), { status: data.code });

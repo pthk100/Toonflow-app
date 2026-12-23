@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/multi-tenant-projects",
+  "name": "@mymypanda/multi-tenant-projects",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -17,10 +17,10 @@
   },
   "dependencies": {
     "@tabler/icons-vue": "^3.46.0",
-    "@toonflow/contracts": "workspace:*",
-    "@toonflow/file": "workspace:*",
-    "@toonflow/i18n": "workspace:*",
-    "@toonflow/multi-tenant-scaffold": "workspace:*",
+    "@mymypanda/contracts": "workspace:*",
+    "@mymypanda/file": "workspace:*",
+    "@mymypanda/i18n": "workspace:*",
+    "@mymypanda/multi-tenant-scaffold": "workspace:*",
     "zod": "^4.6.2",
     "express": "^5.2.1",
     "fflate": "^0.8.3"

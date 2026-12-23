@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/provider-web",
+  "name": "@mymypanda/provider-web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,9 +14,9 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@toonflow/forms": "workspace:*",
-    "@toonflow/i18n": "workspace:*",
-    "@toonflow/providers": "workspace:*"
+    "@mymypanda/forms": "workspace:*",
+    "@mymypanda/i18n": "workspace:*",
+    "@mymypanda/providers": "workspace:*"
   },
   "peerDependencies": {
     "@tabler/icons-vue": "^3.46.0",

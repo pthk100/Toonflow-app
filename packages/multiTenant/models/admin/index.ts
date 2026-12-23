@@ -1,6 +1,6 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconPlugConnected, IconRoute } from "@tabler/icons-vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 // 模型服务模块在后台的登记：供应商管理、模型路由两页。
 export default {

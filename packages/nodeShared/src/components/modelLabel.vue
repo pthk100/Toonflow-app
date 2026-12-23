@@ -38,8 +38,8 @@ function queueFit(...slots: (HTMLElement | undefined)[]) {
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElTag } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import * as modelIcons from "@toonflow/model-icons";
+import { translate } from "@mymypanda/i18n/vue";
+import * as modelIcons from "@mymypanda/model-icons";
 
 // 多租户的模型都由本站平台提供（providerId 为 multiTenant），不标来源。
 // 宿主不转换 nodeShared 的源码，标签文字显式翻译。tags 是供应商给模型声明的标签，style 为空时和“第三方”同样式；icon 是云端图标地址或 base64。

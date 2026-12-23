@@ -1,10 +1,10 @@
 import { createApp, defineAsyncComponent, h, type App } from "vue";
 import { createPinia } from "pinia";
 import { createPersistedState } from "pinia-plugin-persistedstate";
-import type { UserSession } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { UserSession } from "@mymypanda/multi-tenant-scaffold/member/types";
 import { actualPlatform } from "@/lib/platform";
 import { registerAppearance } from "@/lib/appearance";
-import { pluginServerKey } from "@toonflow/plugin-server/vue";
+import { pluginServerKey } from "@mymypanda/plugin-server/vue";
 import { createPluginServerHost } from "@/lib/pluginServer";
 import { hasTenantModule, memberModules, tenantProvider, tenantWeb } from "@/pages/multiTenant/modules";
 import http from "@/lib/http";

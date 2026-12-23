@@ -35,10 +35,10 @@
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings } from "@tabler/icons-vue";
-import { locale, translate } from "@toonflow/i18n/vue";
-import type { Login, PreviewData } from "@toonflow/contracts/channel";
+import { locale, translate } from "@mymypanda/i18n/vue";
+import type { Login, PreviewData } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
-import { saveSettings, settings, toonflowAccountToken } from "@/stores/settings";
+import { saveSettings, settings, mymypandaAccountToken } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import { useTenantIndicator } from "@/pages/multiTenant/tenantUi";
 import { desktopUpdateAction, desktopUpdateSnapshot, hasDesktopUpdate } from "@/stores/desktopUpdate";
@@ -46,8 +46,8 @@ import { deviceHubEnabled, mobileConnection, mobileConnectionLabel } from "@/lib
 
 defineProps<{ collapsed: boolean }>();
 const emit = defineEmits<{ openSettings: []; openAccount: []; openUpdate: []; openDeviceLink: [] }>();
-const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!toonflowAccountToken.value);
-const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.toonflowAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
+const loggedIn = computed(() => publicWeb.value ? !!currentUser.value : !!mymypandaAccountToken.value);
+const accountName = computed(() => (publicWeb.value ? currentUser.value?.userName : (settings.value.mymypandaAccount as Partial<Login> | null)?.info?.userName) || translate("未登录"));
 const readBalance = useTenantIndicator("home.balance");
 const showBalance = computed(() => loggedIn.value && (!publicWeb.value || !!readBalance.value));
 const updateDownloading = computed(() => desktopUpdateAction.value === "download"
@@ -79,9 +79,9 @@ async function refreshBalance() {
       const result = await read(request.signal);
       if (!request.signal.aborted && readBalance.value === read) balanceText.value = result.text;
     } else {
-      const token = toonflowAccountToken.value;
+      const token = mymypandaAccountToken.value;
       const result = await http<PreviewData>({ method: "GET", url: "/api/channel/account/getPreviewData", signal: request.signal, headers: { Authorization: `Bearer ${token}` } });
-      if (!request.signal.aborted && toonflowAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
+      if (!request.signal.aborted && mymypandaAccountToken.value === token) balanceText.value = moneyFormat.value.format(result.totalPoints);
     }
   } catch (error) {
     if (!request.signal.aborted) balanceError.value = error instanceof Error ? error.message : translate("加载余额失败，请刷新重试");
@@ -100,8 +100,8 @@ async function handleCommand(command: string) {
       await http({ method: "POST", url: "/api/multiTenant/logout" });
       window.location.reload();
     } else {
-      const token = toonflowAccountToken.value;
-      const saved = await saveSettings(() => toonflowAccountToken.value === token ? { toonflowAccount: null } : undefined);
+      const token = mymypandaAccountToken.value;
+      const saved = await saveSettings(() => mymypandaAccountToken.value === token ? { mymypandaAccount: null } : undefined);
       if (saved) ElMessage.success("已退出登录");
     }
   } catch (error) {
@@ -111,7 +111,7 @@ async function handleCommand(command: string) {
   }
 }
 
-watch([publicWeb, currentUser, toonflowAccountToken, locale, readBalance], () => {
+watch([publicWeb, currentUser, mymypandaAccountToken, locale, readBalance], () => {
   controller?.abort();
   balanceText.value = "";
   balanceError.value = "";

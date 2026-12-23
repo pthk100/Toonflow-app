@@ -72,7 +72,7 @@ export type AdminShell = {
   operations(): Record<string, string>;
 };
 // UMD 各有独立的模块作用域，同一个注入契约必须跨包共享键。
-export const adminShellKey: InjectionKey<AdminShell> = Symbol.for("toonflow.multiTenant.adminShell.v1");
+export const adminShellKey: InjectionKey<AdminShell> = Symbol.for("mymypanda.multiTenant.adminShell.v1");
 
 /**
  * 宿主提供的驱动界面（页面用 inject 取）：驱动卡片列表与安装驱动窗口，文件存储、数据库与模块里的可插拔驱动共用同一套。
@@ -80,7 +80,7 @@ export const adminShellKey: InjectionKey<AdminShell> = Symbol.for("toonflow.mult
  * install 的属性：v-model、aiAvailable、install(source, force)、prompt，事件 installed。没有提供时模块不显示驱动管理。
  */
 export type DriverUi = { cards: Component; install: Component };
-export const driverUiKey: InjectionKey<DriverUi> = Symbol.for("toonflow.multiTenant.driverUi.v1");
+export const driverUiKey: InjectionKey<DriverUi> = Symbol.for("mymypanda.multiTenant.driverUi.v1");
 
 // 说明文字按需使用宿主 Markdown 渲染器，未注入时由页面显示纯文本。
-export const readmeRendererKey: InjectionKey<Component> = Symbol.for("toonflow.multiTenant.readmeRenderer.v1");
+export const readmeRendererKey: InjectionKey<Component> = Symbol.for("mymypanda.multiTenant.readmeRenderer.v1");

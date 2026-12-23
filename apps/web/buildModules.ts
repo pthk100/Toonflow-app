@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { mkdir, writeAtomic } from "@toonflow/file";
-import { tenantWebFile } from "@toonflow/multi-tenant-scaffold/extension";
-import { buildTenantWeb } from "@toonflow/multi-tenant-scaffold/build/web";
+import { mkdir, writeAtomic } from "@mymypanda/file";
+import { tenantWebFile } from "@mymypanda/multi-tenant-scaffold/extension";
+import { buildTenantWeb } from "@mymypanda/multi-tenant-scaffold/build/web";
 
 // bun run --cwd apps/web build:modules [slot]。只替换目标文件，不清空其他模块或宿主的构建目录。
 const root = resolve(import.meta.dirname, "../../packages/multiTenantScaffold");

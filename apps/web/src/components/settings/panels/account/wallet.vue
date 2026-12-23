@@ -204,11 +204,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconGift, IconReceipt } from "@tabler/icons-vue";
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
-import type { WalletActivity, WalletBonus, WalletOrder, WalletOrdersPage, WalletPayment, WalletPaymentParams, WalletPaymentStatus, WalletPlan, WalletPresentation } from "@toonflow/contracts/channel";
+import type { WalletActivity, WalletBonus, WalletOrder, WalletOrdersPage, WalletPayment, WalletPaymentParams, WalletPaymentStatus, WalletPlan, WalletPresentation } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import walletBonus from "./walletBonus.vue";
 

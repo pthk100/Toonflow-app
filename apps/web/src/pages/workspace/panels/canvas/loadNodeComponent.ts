@@ -7,10 +7,10 @@ import * as elementPlusRuntime from "element-plus";
 // 节点里的滑块、开关等会不可见；这里随共享运行时加载完整样式。宿主覆盖写在 html:root 下，优先级更高，不受加载顺序影响。
 import "element-plus/theme-chalk/index.css";
 import * as threeRuntime from "three";
-import * as modelIcons from "@toonflow/model-icons";
+import * as modelIcons from "@mymypanda/model-icons";
 import { runAgentLoop } from "@earendil-works/pi-agent-core";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
-import { createTranslator } from "@toonflow/i18n/vue";
+import { createTranslator } from "@mymypanda/i18n/vue";
 
 type NodeComponent = Exclude<NodeTypesObject[string], string>;
 
@@ -18,7 +18,7 @@ const components = shallowReactive(new Map<string, NodeComponent>());
 const requests = new Map<string, { revision: string; generation: number; result: Promise<NodeComponent> }>();
 const revisions = new Map<string, string>();
 // 节点 UMD 脚本从这里取宿主共享的运行时；画布与白模预演都经此加载节点。
-(window as typeof window & { toonflowNodeHost?: unknown }).toonflowNodeHost = {
+(window as typeof window & { mymypandaNodeHost?: unknown }).mymypandaNodeHost = {
   vue: vueRuntime, vueFlow: vueFlowRuntime, elementPlus: elementPlusRuntime, three: threeRuntime, modelIcons, ai: { runAgentLoop, createAssistantMessageEventStream },
   i18n: { createTranslator },
 };
@@ -28,9 +28,9 @@ export function unloadNodeComponent(name: string) {
   generations.set(name, (generations.get(name) ?? 0) + 1);
   components.delete(name);
   revisions.delete(name);
-  document.getElementById("toonflowNode-" + name)?.remove();
-  const host = window as typeof window & { toonflowNodes?: NodeTypesObject };
-  delete host.toonflowNodes?.[name];
+  document.getElementById("mymypandaNode-" + name)?.remove();
+  const host = window as typeof window & { mymypandaNodes?: NodeTypesObject };
+  delete host.mymypandaNodes?.[name];
 }
 
 export function getNodeIcon(type?: string): Component | undefined {
@@ -48,8 +48,8 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
       return loadNodeComponent(name, url, force, revision);
     });
   }
-  const nodeWindow = window as typeof window & { toonflowNodes?: NodeTypesObject };
-  const cached = components.get(name) ?? (Object.hasOwn(nodeWindow.toonflowNodes ?? {}, name) ? nodeWindow.toonflowNodes?.[name] : undefined);
+  const nodeWindow = window as typeof window & { mymypandaNodes?: NodeTypesObject };
+  const cached = components.get(name) ?? (Object.hasOwn(nodeWindow.mymypandaNodes ?? {}, name) ? nodeWindow.mymypandaNodes?.[name] : undefined);
   if (!force && (!revision || revisions.get(name) === revision) && cached && (typeof cached === "object" || typeof cached === "function")) {
     components.set(name, cached);
     return Promise.resolve(cached);
@@ -65,11 +65,11 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
     const response = await fetch(scriptUrl);
     if (!response.ok) throw new Error(`节点脚本加载失败（HTTP ${response.status}）`);
     const code = await response.text();
-    if (code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
+    if (code.includes("mymypandaTiptapHost")) await import("@/lib/tiptapHost");
     return new Promise<NodeComponent>((resolve, reject) => {
       if ((generations.get(name) ?? 0) !== generation) return reject(new Error("节点版本已撤下"));
-      delete nodeWindow.toonflowNodes?.[name];
-      document.getElementById("toonflowNode-" + name)?.remove();
+      delete nodeWindow.mymypandaNodes?.[name];
+      document.getElementById("mymypandaNode-" + name)?.remove();
       const script = document.createElement("script");
       if (revision) {
         const digest = revision.match(/../g)!.map(value => Number.parseInt(value, 16));
@@ -78,8 +78,8 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
       script.src = scriptUrl;
       script.onload = () => {
         script.remove();
-        const component = nodeWindow.toonflowNodes?.[name];
-        if (!Object.hasOwn(nodeWindow.toonflowNodes ?? {}, name) || !component || (typeof component !== "object" && typeof component !== "function")) {
+        const component = nodeWindow.mymypandaNodes?.[name];
+        if (!Object.hasOwn(nodeWindow.mymypandaNodes ?? {}, name) || !component || (typeof component !== "object" && typeof component !== "function")) {
           reject(new Error(`节点脚本未导出 ${name} 组件`));
           return;
         }
@@ -87,7 +87,7 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
       };
       script.onerror = () => {
         script.remove();
-        delete nodeWindow.toonflowNodes?.[name];
+        delete nodeWindow.mymypandaNodes?.[name];
         reject(new Error("节点脚本加载失败"));
       };
       document.head.append(script);
@@ -100,8 +100,8 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
     components.set(name, component);
     return component;
   }).catch(error => {
-    document.getElementById("toonflowNode-" + name)?.remove();
-    delete nodeWindow.toonflowNodes?.[name];
+    document.getElementById("mymypandaNode-" + name)?.remove();
+    delete nodeWindow.mymypandaNodes?.[name];
     throw error;
   }).finally(() => requests.delete(name));
   requests.set(name, { generation, revision, result: request });

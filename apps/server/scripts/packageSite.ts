@@ -1,7 +1,7 @@
 import { $ } from "bun";
 import { dirname, relative, resolve } from "node:path";
-import { chmod, copyFile, mkdir, rm, writeAtomic } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
+import { chmod, copyFile, mkdir, rm, writeAtomic } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
 import { appVersion } from "../../../appVersion";
 import runtimeInfo from "../../desktop/runtimeInfo.json";
 import { stageModules } from "./stageModules";

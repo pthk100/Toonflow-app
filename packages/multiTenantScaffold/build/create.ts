@@ -1,5 +1,5 @@
 import { resolve, dirname } from "node:path";
-import { mkdir, writeAtomic, readdir } from "@toonflow/file";
+import { mkdir, writeAtomic, readdir } from "@mymypanda/file";
 import { z } from "zod";
 import { discoverModules } from "./workspace";
 import { moduleName } from "./config";
@@ -34,16 +34,16 @@ const config = {
 };
 const command = (mode: string) => "bun ../../multiTenantScaffold/build/cli.ts " + mode + " " + name + ":" + name;
 const info = {
-  name: "@toonflow/multi-tenant-" + name.toLowerCase(), version: "0.1.0", private: true, type: "module",
+  name: "@mymypanda/multi-tenant-" + name.toLowerCase(), version: "0.1.0", private: true, type: "module",
   exports: Object.fromEntries(Object.entries(entries).filter(([, file]) => file).map(([key, file]) => ["./" + key, "./" + file])),
   scripts: {
     dev: command("dev"), build: command("build"), package: command("package"),
     typecheck: web ? "tsc && vue-tsc --noEmit -p tsconfig.web.json" : "tsc",
   },
   dependencies: {
-    "@toonflow/multi-tenant-scaffold": "workspace:*",
+    "@mymypanda/multi-tenant-scaffold": "workspace:*",
     ...(admin ? { "@tabler/icons-vue": "^3.46.0" } : {}),
-    ...(web ? { "@toonflow/i18n": "workspace:*" } : {}),
+    ...(web ? { "@mymypanda/i18n": "workspace:*" } : {}),
   },
   peerDependencies: web ? { vue: "^3.5.42", "element-plus": "^2.14.5" } : undefined,
   devDependencies: { typescript: "~6.0.3", ...(web ? { "vue-tsc": "^3.3.11", vite: "^8.2.2" } : {}) },
@@ -51,7 +51,7 @@ const info = {
 const json = (item: unknown) => JSON.stringify(item, null, 2);
 const files = starterFiles(name, kind);
 files["package.json"] = json(info);
-files["multiTenantConfig.ts"] = 'import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";\n\n' +
+files["multiTenantConfig.ts"] = 'import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";\n\n' +
   "export default createMultiTenantConfig(" + json(config) + ", import.meta.url);";
 files["tsconfig.json"] = json({
   extends: "../../../tsconfig.base.json", include: ["multiTenantConfig.ts", ...(server ? ["src/server/**/*.ts"] : [])],

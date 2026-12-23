@@ -1,4 +1,4 @@
-import type { UserModule } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { UserModule } from "@mymypanda/multi-tenant-scaffold/member/types";
 import { billingUnit, type BillingSnapshot } from "../config";
 import accountWallet from "./accountWallet.vue";
 

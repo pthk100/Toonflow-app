@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { useAccounts } from "@toonflow/multi-tenant-scaffold";
+import { useAccounts } from "@mymypanda/multi-tenant-scaffold";
 import { z } from "zod";
 import type { TeamDashboard, TeamItem, TeamMember, TeamPage } from "./teamAdmin/contract";
 import { openGroups } from "./groupTables";

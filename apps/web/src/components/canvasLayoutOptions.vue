@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { canvasLayouts, type CanvasLayoutMode } from "@/lib/canvasLayouts";
 import canvasLayoutPreview from "./canvasLayoutPreview.vue";
 

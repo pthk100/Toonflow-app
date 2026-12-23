@@ -1,7 +1,7 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconAdjustments, IconMovie } from "@tabler/icons-vue";
 import type { SourceMapping } from "../config";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { sources } from "./state";
 
 // 社区模块在后台的登记：数据来源页和作品审核页。社区内容选了“本站处理”才显示作品审核菜单；来源还没读到时不显示。

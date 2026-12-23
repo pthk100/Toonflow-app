@@ -1,4 +1,4 @@
-import type { LocalModelClient, LocalModelTensor } from "@toonflow/plugin-server/localModelClient";
+import type { LocalModelClient, LocalModelTensor } from "@mymypanda/plugin-server/localModelClient";
 import { floats, imageTensor, pixelRect, type PercentRect, type PixelRect } from "./videoTextDetection";
 
 function square(box: PixelRect, factor: number) {

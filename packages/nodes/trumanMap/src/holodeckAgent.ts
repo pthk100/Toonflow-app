@@ -1,4 +1,4 @@
-import { z, type NodeAiTool } from "@toonflow/nodes-scaffold/runtime";
+import { z, type NodeAiTool } from "@mymypanda/nodes-scaffold/runtime";
 import { parseToolArgs } from "./toolArgs";
 import { buildReferenceRoom, roomSchema } from "./referenceRoom";
 import { assetChoiceInstruction, createAiSceneDraft, defaultHumanInstruction, modelBuildInstruction, heightFromPosition, localEditInstruction, sceneToolNames, setDressingInstruction, setRecipesInstruction, snapshotSceneAnchor, streetLayoutInstruction } from "./aiScene";

@@ -137,12 +137,12 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
 import { IconCreditCard, IconPlus, IconRefresh, IconTrash, IconUpload } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElForm, ElInput, ElMessage, ElMessageBox, ElOption, ElPagination, ElSelect, ElSkeleton, ElSwitch, ElTable, ElTableColumn, ElTag, vLoading } from "element-plus";
-import { driverUiKey, type AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { driverUiKey, type AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { billingUnit, rechargeSettingsSchema, type BillingPage, type PaymentSnapshot, type RechargeOrder, type RechargeSnapshot } from "../config";
 import { driverPrompt } from "./driverPrompt";
 import paymentDialog from "./paymentDialog.vue";

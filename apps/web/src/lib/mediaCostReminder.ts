@@ -1,7 +1,7 @@
 import { onScopeDispose, provide, shallowRef } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
-import { getQuoteTotal } from "@toonflow/providers";
-import type { ConfirmMediaCost } from "@toonflow/node-shared/useNodeGeneration";
+import { t, translate } from "@mymypanda/i18n/vue";
+import { getQuoteTotal } from "@mymypanda/providers";
+import type { ConfirmMediaCost } from "@mymypanda/node-shared/useNodeGeneration";
 import { getMediaCostReminder, saveMediaCostReminder } from "@/stores/settings";
 
 type Reminder = ReturnType<typeof getMediaCostReminder>;

@@ -1,5 +1,5 @@
-import * as file from "@toonflow/file";
-import * as scaffold from "@toonflow/multi-tenant-scaffold";
+import * as file from "@mymypanda/file";
+import * as scaffold from "@mymypanda/multi-tenant-scaffold";
 import * as zod from "zod";
 import * as i18n from "@/lib/i18n";
 import * as drivers from "@/utils/drivers";
@@ -16,8 +16,8 @@ import * as registry from "./registry";
 
 // 这些对象是进程单例。打包时保留外部引用，防止在 UMD 内创建第二份数据库或请求上下文。
 export const imports = Object.freeze({
-  "@toonflow/file": file,
-  "@toonflow/multi-tenant-scaffold": scaffold,
+  "@mymypanda/file": file,
+  "@mymypanda/multi-tenant-scaffold": scaffold,
   zod,
   "@/utils/conf": conf,
   "@/lib/i18n": i18n,
@@ -59,8 +59,8 @@ export async function moduleImports(): Promise<Readonly<Record<string, unknown>>
     "utils/media/tasks": await import("@/utils/media/tasks"),
   };
   return Object.freeze({
-    "@toonflow/file": file, "@toonflow/multi-tenant-scaffold": scaffold, zod,
+    "@mymypanda/file": file, "@mymypanda/multi-tenant-scaffold": scaffold, zod,
     express: await import("express"),
-    ...Object.fromEntries(Object.entries(services).map(([key, value]) => ["@toonflow/multi-tenant-scaffold/host/" + key, value])),
+    ...Object.fromEntries(Object.entries(services).map(([key, value]) => ["@mymypanda/multi-tenant-scaffold/host/" + key, value])),
   });
 }

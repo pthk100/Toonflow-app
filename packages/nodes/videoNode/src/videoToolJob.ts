@@ -1,6 +1,6 @@
-import type { BrowserFfmpegCommand, FfprobeData } from "@toonflow/ffmpeg/browser";
-import type { MediaTool, MediaProcessingContext, MediaToolResult, ToolField } from "@toonflow/node-shared/mediaToolTypes";
-import { probeMedia, runCommand } from "@toonflow/node-shared/mediaCommands";
+import type { BrowserFfmpegCommand, FfprobeData } from "@mymypanda/ffmpeg/browser";
+import type { MediaTool, MediaProcessingContext, MediaToolResult, ToolField } from "@mymypanda/node-shared/mediaToolTypes";
+import { probeMedia, runCommand } from "@mymypanda/node-shared/mediaCommands";
 
 export function numeric(key: string, label: string, value: number, min: number, max: number, step = 1): ToolField {
   return { key, label, type: "number", value, min, max, step };

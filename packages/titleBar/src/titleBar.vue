@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive } from "vue";
 import { IconCopy, IconMinus, IconSquare, IconX } from "@tabler/icons-vue";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import type { titleBarMessage, windowState } from "./host";
 
 // windows（Linux 也用它）绘制自己的窗口按钮；mac 使用系统红绿灯（titleBarStyle: hiddenInset），左侧给它留位；

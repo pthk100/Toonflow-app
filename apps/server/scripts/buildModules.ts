@@ -1,7 +1,7 @@
-import { buildDistribution } from "@toonflow/multi-tenant-scaffold/build/workspace";
+import { buildDistribution } from "@mymypanda/multi-tenant-scaffold/build/workspace";
 import { hostExtensions as extensions, serverEntries as entries } from "./hostArtifacts";
 import { resolve } from "node:path";
-import { mkdir, writeAtomic } from "@toonflow/file";
+import { mkdir, writeAtomic } from "@mymypanda/file";
 
 // 业务实现随模块打包。宿主单例（当前请求、文件挂载、数据库连接和驱动）由同一个 SDK 注入。
 const root = resolve(import.meta.dirname, "../src/utils/multiTenant");
@@ -12,7 +12,7 @@ for (const slot of targets.length ? targets : entries) {
   if (!entries.includes(slot)) throw new Error(`未知模块 ${slot}`);
   const result = await Bun.build({
     entrypoints: [resolve(root, extensions.includes(slot) ? "extensions" : ".", slot === "identity" ? "accounts.ts" : slot + ".ts")], format: "cjs", target: "node",
-    external: ["@toonflow/multi-tenant-scaffold", "@toonflow/file", "zod"],
+    external: ["@mymypanda/multi-tenant-scaffold", "@mymypanda/file", "zod"],
     plugins: [{
       name: "tenantHost",
       setup(builder) {

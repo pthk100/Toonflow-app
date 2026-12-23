@@ -1,4 +1,4 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default createMultiTenantConfig({
   name: "clientDelivery",

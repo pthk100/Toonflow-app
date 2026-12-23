@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 const required = (message: string) => [{ required: true, message, trigger: "blur" }];
 const filled = (message: string, max: number) => z.string({ error: message }).trim().min(1, message).max(max);

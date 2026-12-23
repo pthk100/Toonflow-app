@@ -3,7 +3,7 @@ import { autoCompactPercent } from "@/agent/runtime/types";
 
 /** 当前分支的自动压缩阈值，未设置时用默认值。 */
 export function readAutoCompact(history: SessionManager) {
-  const entry = history.getBranch().findLast(item => item.type === "custom" && item.customType === "toonflowAutoCompact");
+  const entry = history.getBranch().findLast(item => item.type === "custom" && item.customType === "mymypandaAutoCompact");
   return entry?.type === "custom" && typeof entry.data === "number" ? entry.data : autoCompactPercent.default;
 }
 

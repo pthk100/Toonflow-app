@@ -1,14 +1,14 @@
-import { markMessages } from "@toonflow/i18n";
+import { markMessages } from "@mymypanda/i18n";
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, extname, join } from "node:path";
-import { createReadStream, lstat, mkdir, open, rename, unlink } from "@toonflow/file";
+import { createReadStream, lstat, mkdir, open, rename, unlink } from "@mymypanda/file";
 import { t, translateMessage } from "@/lib/i18n";
 import { getRuntimePlatform } from "@/lib/platform";
 import conf from "@/utils/conf";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { modelAssets, type ModelAsset } from "@/utils/localModel/catalog";
 import type { LocalModelItem, LocalModelsStatus } from "@/types/localModels";
-import { localModelId, localModelOwnerSchema } from "@toonflow/plugin-server/localModels";
+import { localModelId, localModelOwnerSchema } from "@mymypanda/plugin-server/localModels";
 import { getPluginModelOwner, listPluginModelOwners } from "@/utils/localModel/pluginCatalog";
 import { applyPluginModelChanges, readPluginModelChanges } from "@/utils/localModel/pluginChanges";
 import { streamPublicFile } from "@/utils/workspace/download";

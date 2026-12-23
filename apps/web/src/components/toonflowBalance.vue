@@ -31,9 +31,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { IconBolt, IconCreditCard, IconRefresh } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
-import { locale, translate } from "@toonflow/i18n/vue";
-import type { PreviewData } from "@toonflow/contracts/channel";
+import logoUrl from "@mymypanda/assets/logo.svg";
+import { locale, translate } from "@mymypanda/i18n/vue";
+import type { PreviewData } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import { providerBalances, refreshProviderBalance } from "@/lib/providerBilling";
 import { settings } from "@/stores/settings";

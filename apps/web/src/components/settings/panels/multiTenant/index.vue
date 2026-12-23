@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { IconArrowRight, IconUsersGroup } from "@tabler/icons-vue";
@@ -100,7 +100,7 @@ async function relaunch() {
   } catch { return; }
   relaunching.value = true;
   try {
-    await http({ method: "POST", url: "/api/desktop/relaunch", headers: { "x-toonflow-desktop": "1" }, signal: controller.signal });
+    await http({ method: "POST", url: "/api/desktop/relaunch", headers: { "x-mymypanda-desktop": "1" }, signal: controller.signal });
   } catch (cause) {
     if (!controller.signal.aborted) ElMessage.error(cause instanceof Error ? cause.message : translate("操作失败，请重试"));
     relaunching.value = false;

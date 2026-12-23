@@ -1,4 +1,4 @@
-import { readdir, readFile, realpath } from "@toonflow/file";
+import { readdir, readFile, realpath } from "@mymypanda/file";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import { supportedLocales, type Catalogs, type Locale } from "./index.ts";
@@ -68,7 +68,7 @@ async function readCatalogDirectory(root: string, watch?: (path: string) => void
 }
 
 /**
- * 插件 Vite 构建使用：把 `@toonflow/i18n/vue` 换成插件自带字典的翻译器，语言与格式化取自宿主的 `toonflow:i18n`；
+ * 插件 Vite 构建使用：把 `@mymypanda/i18n/vue` 换成插件自带字典的翻译器，语言与格式化取自宿主的 `toonflow:i18n`；
  * 默认只处理自带字典的插件。hostFallback 允许模块复用宿主公共词条，同时优先使用自身字典。
  */
 export function pluginI18n(root: string, options: { hostFallback?: boolean } = {}): Plugin {
@@ -76,7 +76,7 @@ export function pluginI18n(root: string, options: { hostFallback?: boolean } = {
   let catalogs: Catalogs | undefined;
   let sourceRoots: string[] = [];
   return {
-    name: "toonflowPluginI18n",
+    name: "mymypandaPluginI18n",
     enforce: "pre",
     async buildStart() {
       const result = await readPluginCatalogs(root, path => this.addWatchFile(path));
@@ -88,7 +88,7 @@ export function pluginI18n(root: string, options: { hostFallback?: boolean } = {
       }
     },
     resolveId(id) {
-      if (id === "@toonflow/i18n/vue") return virtualId;
+      if (id === "@mymypanda/i18n/vue") return virtualId;
       if (id === "toonflow:i18n") return { id, external: true };
     },
     load(id) {

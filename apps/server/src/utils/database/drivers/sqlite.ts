@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 const configSchema = z.strictObject({
   file: z.string({ error: "请填写库文件名" }).trim().min(1, "请填写库文件名").max(255)

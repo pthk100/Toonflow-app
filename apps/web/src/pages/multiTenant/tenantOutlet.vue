@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import type { MemberData, MemberPoint } from "@toonflow/multi-tenant-scaffold/member/ui";
+import type { MemberData, MemberPoint } from "@mymypanda/multi-tenant-scaffold/member/ui";
 import { useTenantItems } from "./tenantUi";
 
 const props = defineProps<{ point: MemberPoint; context?: MemberData }>();

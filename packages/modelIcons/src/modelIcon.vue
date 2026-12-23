@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, ref } from "vue";
 import { getModelIcon } from "./getModelIcon";
 

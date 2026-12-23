@@ -59,7 +59,7 @@ image="toonflow-site:\${key%% *}"
 if ! engine image inspect "$image" >/dev/null 2>&1; then
   printf '%s\\n' "$recipe" | engine build -t "$image" -f - "$build"
 fi
-container=$(engine create --init --rm -it --name toonflowSite -v toonflowSiteData:/app/data -p "\${siteIp}:10888:10888" -e TOONFLOW_SITE_SOURCE=${source}${external ? " -e TOONFLOW_MULTI_TENANT_SECRET" : ""} "$image" ./build/bun --no-env-file build/server/startSite.js ${args} "$siteIp")
+container=$(engine create --init --rm -it --name mymypandaSite -v mymypandaSiteData:/app/data -p "\${siteIp}:10888:10888" -e TOONFLOW_SITE_SOURCE=${source}${external ? " -e TOONFLOW_MULTI_TENANT_SECRET" : ""} "$image" ./build/bun --no-env-file build/server/startSite.js ${args} "$siteIp")
 saveLogin() {
   for attempt in {1..30}; do
     status=$(engine inspect -f '{{.State.Status}}' "$container") || return
@@ -190,7 +190,7 @@ case "$(uname -m)" in
   *) echo "仅支持 x64 和 ARM64"; exit 1 ;;
 esac
 ${linuxTools(docker, lan, source === "local")}
-site="$HOME/toonflowSite"
+site="$HOME/mymypandaSite"
 mkdir -p "$site"
 temp=$(mktemp -d "$site/installXXXXXXXX")
 cleanup() {

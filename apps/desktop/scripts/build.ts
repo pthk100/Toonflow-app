@@ -1,5 +1,5 @@
 import { $ } from "bun";
-import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, writeAtomicSync } from "@toonflow/file";
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, writeAtomicSync } from "@mymypanda/file";
 import { dirname, relative, resolve } from "node:path";
 import copyDocumentPackages from "../../../scripts/copyDocumentPackages";
 import copySandboxPackages from "../../../scripts/copySandboxPackages";

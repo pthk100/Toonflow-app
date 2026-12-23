@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { chmod, constants, isStoragePath, lstat, mkdir, open, readdir, unlink } from "@toonflow/file";
+import { chmod, constants, isStoragePath, lstat, mkdir, open, readdir, unlink } from "@mymypanda/file";
 
 export type SitePackage = { version: string; sha256: string; source?: string; localDirectory?: string };
 

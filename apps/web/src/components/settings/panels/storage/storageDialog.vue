@@ -24,10 +24,10 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import formCreate, { useDriverForm } from "@toonflow/forms";
+import formCreate, { useDriverForm } from "@mymypanda/forms";
 import http from "@/lib/http";
 import type { StorageDriver, StorageState } from "./types";
 

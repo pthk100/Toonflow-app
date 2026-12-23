@@ -61,13 +61,13 @@
 </template>
 
 <script setup lang="ts">
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { ElMessage, type InputInstance } from "element-plus";
-import { getReadableFileMimeType, readableFileAccept } from "@toonflow/contracts/documentFormats";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import { findNodeModel } from "@toonflow/nodes-scaffold/nodeAi";
-import type { ExplorePage, ExploreProject } from "@toonflow/contracts/channel";
+import { getReadableFileMimeType, readableFileAccept } from "@mymypanda/contracts/documentFormats";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import { findNodeModel } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { ExplorePage, ExploreProject } from "@mymypanda/contracts/channel";
 import { IconArrowUp, IconFolder, IconPaperclip } from "@tabler/icons-vue";
 import modelPopover from "@/components/modelPopover.vue";
 import attachmentList from "@/components/agent/attachmentList.vue";

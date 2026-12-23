@@ -1,5 +1,5 @@
 import { dirname } from "node:path";
-import { mkdir, readFile } from "@toonflow/file";
+import { mkdir, readFile } from "@mymypanda/file";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeProjectFile } from "@/utils/workspace/files";
 
 // 阶段只记宿主自己能确定的几步，不解析各家上游的任务状态。
@@ -8,7 +8,7 @@ type Entry =
   | { type: "stage"; at: number; stage: Stage }
   | { type: "request"; at: number; method: string; url: string; status: number; ms: number; ids?: Record<string, string>; repeat?: number; lastAt?: number };
 type LogFile = {
-  toonflowTaskLog: true;
+  mymypandaTaskLog: true;
   taskId: string;
   providerId: string;
   modelId: string;
@@ -40,12 +40,12 @@ export async function openTaskLog(options: {
   const { cwd, taskId, detailed } = options;
   const path = taskLogPath(options.outputDirectory, options.mediaType, taskId);
   const file: LogFile = {
-    toonflowTaskLog: true, taskId, providerId: options.providerId, modelId: options.modelId,
+    mymypandaTaskLog: true, taskId, providerId: options.providerId, modelId: options.modelId,
     startedAt: options.startedAt, state: "running", entries: [],
   };
   try {
     const saved = JSON.parse((await readFile((await resolveWorkspacePath(cwd, path)).path)).toString("utf8")) as Partial<LogFile>;
-    if (saved.toonflowTaskLog === true && saved.taskId === taskId && Array.isArray(saved.entries)) {
+    if (saved.mymypandaTaskLog === true && saved.taskId === taskId && Array.isArray(saved.entries)) {
       file.entries = saved.entries;
       file.providerTaskId = saved.providerTaskId;
     }

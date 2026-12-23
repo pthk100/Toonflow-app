@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { ElButton } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { currentUser } from "@/stores/multiTenant";
 import http from "@/lib/http";
 

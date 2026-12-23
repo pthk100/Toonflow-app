@@ -1,13 +1,13 @@
 import { execFile } from "node:child_process";
 import { basename, resolve } from "node:path";
 import { promisify } from "node:util";
-import { file } from "@toonflow/file/bun";
+import { file } from "@mymypanda/file/bun";
 import type { Request } from "express";
 import conf from "@/utils/conf";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import type { DesktopRuntime, desktopUpdateAttempt, updateSnapshot } from "@/types/desktop";
 import { msg, translateError, translateMessage } from "@/lib/i18n";
-import { messageError } from "@toonflow/i18n/errors";
+import { messageError } from "@mymypanda/i18n/errors";
 
 const updateBaseUrls = {
   official: "https://api.toonflow.net/web/version/desktopUpdates",
@@ -137,8 +137,8 @@ export async function writeClipboardFiles(paths: string[]) {
     if (process.platform === "win32") {
       // 路径不拼进脚本，用路径里不会出现的竖线分隔；桌面进程里的环境变量名区分大小写，按 SystemRoot 原名定位 PowerShell。
       const powershell = resolve(process.env.SystemRoot ?? "C:\\Windows", "System32/WindowsPowerShell/v1.0/powershell.exe");
-      await execFileAsync(powershell, ["-NoProfile", "-NonInteractive", "-Sta", "-Command", "$ErrorActionPreference = 'Stop'; Set-Clipboard -LiteralPath ($env:toonflowClipboardFiles.Split('|'))"], {
-        windowsHide: true, timeout: 15000, env: { ...process.env, toonflowClipboardFiles: list },
+      await execFileAsync(powershell, ["-NoProfile", "-NonInteractive", "-Sta", "-Command", "$ErrorActionPreference = 'Stop'; Set-Clipboard -LiteralPath ($env:mymypandaClipboardFiles.Split('|'))"], {
+        windowsHide: true, timeout: 15000, env: { ...process.env, mymypandaClipboardFiles: list },
       });
     } else {
       await execFileAsync("/usr/bin/osascript", [

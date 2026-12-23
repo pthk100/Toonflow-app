@@ -1,5 +1,5 @@
-import { markMessages } from "@toonflow/i18n";
-import type { MediaTool } from "@toonflow/node-shared/mediaToolTypes";
+import { markMessages } from "@mymypanda/i18n";
+import type { MediaTool } from "@mymypanda/node-shared/mediaToolTypes";
 import { maskRegion, patchFeather, subtitleRegion } from "./videoRegion";
 import { numeric, tool, videoFrameRate, type VideoJob } from "./videoToolJob";
 import { readSubtitleCues, timestamp } from "./videoSubtitleTiming";

@@ -1,5 +1,5 @@
-import { translate } from "@toonflow/i18n/vue";
-import { bundleLimit, prepareModulePackage } from "@toonflow/multi-tenant-scaffold/installer";
+import { translate } from "@mymypanda/i18n/vue";
+import { bundleLimit, prepareModulePackage } from "@mymypanda/multi-tenant-scaffold/installer";
 
 export type ModuleRelease = {
   packageId: string; version: string; digest: string; web?: string; server?: string;

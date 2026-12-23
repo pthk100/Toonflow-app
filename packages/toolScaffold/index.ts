@@ -1,22 +1,22 @@
-import { copyFile, mkdir, readFile } from "@toonflow/file";
-import { file, write } from "@toonflow/file/bun";
+import { copyFile, mkdir, readFile } from "@mymypanda/file";
+import { file, write } from "@mymypanda/file/bun";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type PluginOption } from "vite";
 import type { BunPlugin } from "bun";
 import vue from "@vitejs/plugin-vue";
-import { pluginI18n, readPluginCatalogs } from "@toonflow/i18n/plugin";
+import { pluginI18n, readPluginCatalogs } from "@mymypanda/i18n/plugin";
 import postcssConfig from "../../postcss.config.ts";
 import { toolMetadataSchema, type ToolMetadata } from "./src/runtime";
 
 export const toolGlobals = {
-  vue: "toonflowToolHost.vue",
-  "@vue/runtime-core": "toonflowToolHost.vue",
-  "@vue/runtime-dom": "toonflowToolHost.vue",
-  "element-plus": "toonflowToolHost.elementPlus",
-  axios: "toonflowToolHost.axios",
-  "@form-create/element-ui": "toonflowToolHost.formCreate",
-  "toonflow:i18n": "toonflowToolHost.i18n",
+  vue: "mymypandaToolHost.vue",
+  "@vue/runtime-core": "mymypandaToolHost.vue",
+  "@vue/runtime-dom": "mymypandaToolHost.vue",
+  "element-plus": "mymypandaToolHost.elementPlus",
+  axios: "mymypandaToolHost.axios",
+  "@form-create/element-ui": "mymypandaToolHost.formCreate",
+  "toonflow:i18n": "mymypandaToolHost.i18n",
 };
 
 export type { ToolMetadata } from "./src/runtime";
@@ -65,7 +65,7 @@ export async function createToolConfig(
       css: { postcss: postcssConfig },
       plugins: [...(options.clientPlugins ?? []), pluginI18n(root), vue(), {
         name: "toolClientEntry",
-        resolveId(id) { return id === "virtual:toonflowToolClient" ? entryId : undefined; },
+        resolveId(id) { return id === "virtual:mymypandaToolClient" ? entryId : undefined; },
         load(id) {
           if (id !== entryId) return;
           const imports = componentEntries.map(([, entry], index) =>
@@ -80,13 +80,13 @@ export async function createToolConfig(
         assetsInlineLimit: Number.MAX_SAFE_INTEGER,
         cssCodeSplit: false,
         lib: {
-          entry: "virtual:toonflowToolClient",
-          name: `toonflowToolViews.${metadata.name}`,
+          entry: "virtual:mymypandaToolClient",
+          name: `mymypandaToolViews.${metadata.name}`,
           formats: ["umd"],
           fileName: () => `${metadata.name}.client.js`,
         },
         rolldownOptions: {
-          input: "virtual:toonflowToolClient",
+          input: "virtual:mymypandaToolClient",
           external: Object.keys(toolGlobals),
           output: {
             exports: "default",
@@ -103,7 +103,7 @@ export async function createToolConfig(
     const css = output.filter(item => item.type === "asset").map(item =>
       typeof item.source === "string" ? item.source : new TextDecoder().decode(item.source)).join("\n");
     const clientJson = JSON.stringify({ code: chunks[0]!.code, css }).replaceAll("/", "\\u002f");
-    clientBanner = `/*! toonflowToolClient:${clientJson} */\n`;
+    clientBanner = `/*! mymypandaToolClient:${clientJson} */\n`;
   }
   const result = await Bun.build({
     plugins: [{
@@ -119,7 +119,7 @@ export async function createToolConfig(
     }, {
       name: "toolI18n",
       setup(build) {
-        // 服务端代码 import { t } from "@toonflow/i18n" 时，使用工具自带字典，按当前请求语言翻译。
+        // 服务端代码 import { t } from "@mymypanda/i18n" 时，使用工具自带字典，按当前请求语言翻译。
         build.onResolve({ filter: /^@toonflow\/i18n$/ }, () => ({ path: "i18n", namespace: "toolI18n" }));
         build.onLoad({ filter: /^i18n$/, namespace: "toolI18n" }, async () => ({
           contents: `module.exports = require("toonflow:tool-i18n").createTranslator(${JSON.stringify((await readPluginCatalogs(root))?.catalogs ?? {})});`,
@@ -151,7 +151,7 @@ export async function createToolConfig(
   if (result.outputs.length !== 1) throw new Error(`工具必须构建为单个脚本，不能包含未内联的资源：${metadata.name}`);
   // Bun 会把 @bun 标记放在 banner 前，构建完成后再写入首行元数据。
   const builtPath = resolve(outDir, fileName);
-  await write(builtPath, `/*! toonflowTool:${metadataJson} */\n${clientBanner}${await result.outputs[0].text()}`);
+  await write(builtPath, `/*! mymypandaTool:${metadataJson} */\n${clientBanner}${await result.outputs[0].text()}`);
   if (options.syncToData ?? process.env.NODE_ENV === "dev") {
     await mkdir(dataDir, { recursive: true });
     // ACT: Windows 的 bun --watch 占用已加载模块，开发同步直接复制覆盖，不使用 rename。

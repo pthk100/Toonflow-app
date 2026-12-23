@@ -5,7 +5,7 @@ import { useVueFlow } from "@vue-flow/core";
 const settleDelay = 200;
 type Flow = { level: Ref<number>; nearby: Ref<number>; zooming: Ref<boolean>; near: Set<() => boolean>; joining: number; settle(): void; users: number; scope: EffectScope };
 // 每个插件各自打包这份代码：同一个画布的状态放在全局，所有插件的节点共用一份，视口附近的节点数才是整个画布的。
-const flowsKey = Symbol.for("toonflow.zoomLevels");
+const flowsKey = Symbol.for("mymypanda.zoomLevels");
 const host = globalThis as typeof globalThis & { [flowsKey]?: Map<string, Flow> };
 const flows = host[flowsKey] ??= new Map<string, Flow>();
 

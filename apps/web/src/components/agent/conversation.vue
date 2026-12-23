@@ -74,13 +74,13 @@
 
 <script setup lang="ts">
 import { notifyPluginChange } from "@/lib/pluginChanges";
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import axios from "axios";
 import { IconCornerDownRight, IconListDetails, IconLoader2, IconPencil, IconTrash } from "@tabler/icons-vue";
 import { ElMessage } from "element-plus";
-import { getReadableFileExtension, getReadableFileMimeType } from "@toonflow/contracts/documentFormats";
-import { useNodeModelSelection } from "@toonflow/nodes-scaffold/nodeAi";
+import { getReadableFileExtension, getReadableFileMimeType } from "@mymypanda/contracts/documentFormats";
+import { useNodeModelSelection } from "@mymypanda/nodes-scaffold/nodeAi";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
 import http from "@/lib/http";
 import { beforeMemberAction } from "@/lib/memberActions";
@@ -93,10 +93,10 @@ import { brandName, currentUser, publicWeb } from "@/stores/multiTenant";
 import { mobileConnection } from "@/lib/mobile";
 import { useWorkspaceProject, useWorkspaceStore } from "@/stores/workspace";
 import type { AgentAttachment, AgentAutomationEntry, AgentConversation, AgentMessage } from "./types";
-import { autoCompactPercent, type AgentAutomation, type AgentCommand, type AgentEvent, type AgentGoal, type AgentPlan, type AgentQueue, type AgentQueuedMessage } from "@toonflow/contracts/agent/types";
+import { autoCompactPercent, type AgentAutomation, type AgentCommand, type AgentEvent, type AgentGoal, type AgentPlan, type AgentQueue, type AgentQueuedMessage } from "@mymypanda/contracts/agent/types";
 import { createConversationStream, createReplyStream, readAgentEvents } from "./replyStream";
 import { mentionPlainText } from "./mentionText";
-import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
+import type { CanvasContext } from "@mymypanda/tool-canvas/runtime";
 import messageList from "./conversation/messageList.vue";
 import messageInput from "./conversation/messageInput.vue";
 import goalBar from "./conversation/goalBar.vue";
@@ -158,7 +158,7 @@ const pendingDraft = ref<string>();
 const draftOwner = currentUser.value?.id;
 const draftHost = mobileConnection.value.mode === "remote" ? mobileConnection.value.url : "local";
 function draftKey() {
-  return JSON.stringify(["toonflow.pendingPrompt", draftHost, draftOwner, directory, props.sessionFile]);
+  return JSON.stringify(["mymypanda.pendingPrompt", draftHost, draftOwner, directory, props.sessionFile]);
 }
 
 onMounted(async () => {
@@ -375,7 +375,7 @@ async function compactContext(tokenToClear?: string, instructions = "") {
     pendingRunIds.add(requestRunId);
     const response = await fetch("/api/agent", {
       method: "POST", signal: request.signal,
-      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ operation: "compact", prompt: instructions, directory, sessionFile, runId: requestRunId,
         providerId: model.providerId, modelId: model.modelId, thinkingLevel: reasoningEffort.value || undefined }),
     });
@@ -481,7 +481,7 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
     if (!currentModel) throw new Error(missingModelHint.value);
     const response = await fetch("/api/agent", {
       method: "POST",
-      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ prompt, directory, sessionFile, runId: requestRunId, expectedRunId,
         providerId: currentModel.providerId, modelId: currentModel.modelId, thinkingLevel: reasoningEffort.value || undefined, streamingBehavior }),
       signal: requestController.signal,
@@ -504,7 +504,7 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
       if ((error as { terminal?: boolean })?.terminal && !controller && !busy.value && runId === expectedRunId) {
         try {
           const { data } = await axios.get<{ code: number; data: AgentConversation; message?: string }>("/api/agent/get", {
-            params: { directory, sessionFile }, headers: { "x-toonflow-workspace": "1" }, signal: requestController.signal, timeout: 10000,
+            params: { directory, sessionFile }, headers: { "x-mymypanda-workspace": "1" }, signal: requestController.signal, timeout: 10000,
           });
           if (data.code !== 200) throw new Error(data.message || "读取对话失败");
           const session = data.data;
@@ -567,7 +567,7 @@ async function updateQueuedMessage(message: AgentQueuedMessage, action: "steer" 
       url: action === "steer" ? "/api/agent/queue/steer" : "/api/agent/queue",
       method: action === "steer" ? "POST" : "DELETE",
       data: { directory, sessionFile: props.sessionFile, runId: queueRunId, messageId: message.id },
-      headers: { "x-toonflow-workspace": "1" },
+      headers: { "x-mymypanda-workspace": "1" },
       timeout: 10000,
     });
     if (data.code !== 200) throw new Error(data.message || "操作排队消息失败");
@@ -609,7 +609,7 @@ async function deleteMessage(item: AgentMessage) {
           directory, sessionFile: props.sessionFile,
           ...(item.replyTo ? { replyTo: item.replyTo } : { entryIds: [item.entryId!] }),
         },
-        headers: { "x-toonflow-workspace": "1" },
+        headers: { "x-mymypanda-workspace": "1" },
       });
       if (data.code !== 200) throw new Error(data.message || "删除消息失败");
       stats.value = data.data.stats;
@@ -715,7 +715,7 @@ async function sendCanvasResult(event: Extract<AgentEvent, { type: "canvasCall" 
   try {
     const response = await fetch("/api/agent/canvasResult", {
       method: "POST",
-      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body,
       keepalive: cancelled,
       signal: cancelled ? AbortSignal.timeout(5000) : signal,
@@ -829,7 +829,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
     pendingRunIds.add(requestRunId);
     const response = await fetch("/api/agent", {
       method: "POST",
-      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+      headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
       body: JSON.stringify({ prompt, mentions, attachments: attachments.map(({ name, path, mimeType }) => ({ name, path, mimeType })), directory, runId: requestRunId, providerId: currentModel.providerId, modelId: currentModel.modelId, thinkingLevel: reasoningEffort.value || undefined, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, sessionFile: props.sessionFile, resendFrom, goalStart: command?.goalStart, canvas: canvasContext ? { id: canvasContext.id, tools: canvasContext.tools } : undefined }),
       signal: requestController.signal,
     });
@@ -998,7 +998,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
     // ACT: Bun 的流断开事件可能不触发；主动结束仍在等待的提问，不依赖断开通知。
     for (const callId of pendingQuestions.values()) {
       void fetch("/api/agent/answer", {
-        method: "POST", headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-toonflow-workspace": "1" },
+        method: "POST", headers: { "Accept-Language": locale.value, "Content-Type": "application/json", "x-mymypanda-workspace": "1" },
         body: JSON.stringify({ directory, callId, cancelled: true }), keepalive: true,
       }).catch(() => {});
     }

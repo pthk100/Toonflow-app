@@ -4,7 +4,7 @@ export function starterFiles(name: string, kind: "full" | "admin" | "member" | "
   const statusUrl = `/api/multiTenant/${name}/extensions/status`;
 
   if (full || kind === "server") {
-    files["src/server/index.ts"] = `import { defineTenantServer } from "@toonflow/multi-tenant-scaffold/runtime";
+    files["src/server/index.ts"] = `import { defineTenantServer } from "@mymypanda/multi-tenant-scaffold/runtime";
 
 export default defineTenantServer(host => {
   // 每个模块实例独立计数，卸载或重启后重新开始。
@@ -25,8 +25,8 @@ export default defineTenantServer(host => {
 
   if (full) {
     files["src/status.ts"] = `import { onBeforeUnmount, onMounted, ref } from "vue";
-import { translate } from "@toonflow/i18n/vue";
-import type { MemberContext } from "@toonflow/multi-tenant-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import type { MemberContext } from "@mymypanda/multi-tenant-scaffold/runtime";
 
 type Status = { slot: string; version: string; role: "admin" | "user"; count?: number };
 
@@ -62,8 +62,8 @@ export function useStatus(request: MemberContext["request"], parent?: AbortSigna
 
   if (full || kind === "admin") {
     files["src/admin/index.ts"] = `import { IconPuzzle } from "@tabler/icons-vue";
-import { t } from "@toonflow/i18n/vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/runtime";
+import { t } from "@mymypanda/i18n/vue";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/runtime";
 
 const name = "${name}";
 const route = "multiTenant${name[0]!.toUpperCase()}${name.slice(1)}Module";
@@ -104,9 +104,9 @@ export default {
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 ${full ? `import { ElButton } from "element-plus";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/runtime";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/runtime";
 import { useStatus } from "../status";
 import "element-plus/es/components/button/style/css";
 
@@ -122,8 +122,8 @@ const status = { slot: "${name}", version };`}
 
   if (full || kind === "member") {
     files["src/member/index.ts"] = `import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import type { MemberContext, UserModule } from "@toonflow/multi-tenant-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import type { MemberContext, UserModule } from "@mymypanda/multi-tenant-scaffold/runtime";
 import moduleInfo from "./moduleInfo.vue";
 ${full ? 'import { readStatus } from "../status";' : 'import { version } from "../../package.json";'}
 import "element-plus/es/components/message/style/css";
@@ -157,9 +157,9 @@ export default {
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 ${full ? `import { ElButton } from "element-plus";
-import type { MemberContext } from "@toonflow/multi-tenant-scaffold/runtime";
+import type { MemberContext } from "@mymypanda/multi-tenant-scaffold/runtime";
 import { useStatus } from "../status";
 import "element-plus/es/components/button/style/css";
 

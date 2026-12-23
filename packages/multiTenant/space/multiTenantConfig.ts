@@ -1,10 +1,10 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default createMultiTenantConfig({
   name: "space",
   displayName: "空间管理",
   description: "空间上限、用量和写入检查。",
-  packageId: "toonflow.space",
+  packageId: "mymypanda.space",
   roles: [
     "admin",
     "user"

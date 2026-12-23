@@ -1,4 +1,4 @@
-import { findNodeModel, getNodeModelIdentity, z, type NodeAiModel, type NodeAiRequest, type NodeAiResult, type WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
+import { findNodeModel, getNodeModelIdentity, z, type NodeAiModel, type NodeAiRequest, type NodeAiResult, type WorkspaceFiles } from "@mymypanda/nodes-scaffold/runtime";
 import { analysisPath, saveSceneAsset } from "./videoAnalysis";
 import type { AnalysisEngine, AnalysisResult, AnalysisScene } from "./videoAnalysis";
 

@@ -14,7 +14,7 @@ import { computed, nextTick, watch } from "vue";
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import axios from "axios";
 import { ElMessage } from "element-plus";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import { publicWeb } from "@/stores/multiTenant";
 import { useWorkspaceStore } from "@/stores/workspace";
 import workspacePage from "./index.vue";

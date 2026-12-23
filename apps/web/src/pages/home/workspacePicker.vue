@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import axios from "axios";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { IconFolder, IconFolderPlus, IconFile, IconChevronDown, IconChevronUp, IconArrowLeft } from "@tabler/icons-vue";
@@ -86,12 +86,12 @@ async function chooseDirectory(): Promise<string | null> {
     }
     // 使用云端文件存储时工作目录在存储里：不弹本机的文件夹选择框，直接在下面的对话框里浏览。
     if (!publicWeb.value && actualPlatform.isLocalDesktop && !cloudStorage.value) {
-      const { data } = await axios.post<{ data: { directory: string | null } }>("/api/desktop/selectDirectory", null, { headers: { "x-toonflow-desktop": "1" } });
+      const { data } = await axios.post<{ data: { directory: string | null } }>("/api/desktop/selectDirectory", null, { headers: { "x-mymypanda-desktop": "1" } });
       if (data.data.directory) selectedDirectory.value = data.data.directory;
       return data.data.directory;
     }
     if (!publicWeb.value && !cloudStorage.value) {
-      const { data } = await axios.post<{ code: number; data: { native: boolean; directory: string | null } }>("/api/workspaces/selectDirectory", null, { headers: { "x-toonflow-workspace": "1" } });
+      const { data } = await axios.post<{ code: number; data: { native: boolean; directory: string | null } }>("/api/workspaces/selectDirectory", null, { headers: { "x-mymypanda-workspace": "1" } });
       if (data.data.native) {
         if (data.data.directory) selectedDirectory.value = data.data.directory;
         return data.data.directory;

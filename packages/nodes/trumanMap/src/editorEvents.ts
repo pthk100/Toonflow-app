@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { sceneAtmosphereSchema, sceneLightingSchema, sceneTimeSchema, sceneWeatherLayersSchema } from "./sceneValidation";
 import type { SceneDocument } from "./sceneDocument";
 import { exportItemKeys, spriteGridLimit } from "./exportBundle";

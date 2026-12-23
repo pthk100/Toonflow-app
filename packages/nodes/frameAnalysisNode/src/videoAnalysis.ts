@@ -1,6 +1,6 @@
-import type { BrowserFfmpegFactory, FfprobeData, WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
-import { probeMedia, runCommand } from "@toonflow/node-shared/mediaCommands";
-import { runMediaJob } from "@toonflow/node-shared/mediaModelJob";
+import type { BrowserFfmpegFactory, FfprobeData, WorkspaceFiles } from "@mymypanda/nodes-scaffold/runtime";
+import { probeMedia, runCommand } from "@mymypanda/node-shared/mediaCommands";
+import { runMediaJob } from "@mymypanda/node-shared/mediaModelJob";
 import { createSceneDetector } from "./sceneDetector";
 import { renderSceneAsset, sceneDuration, videoInfo, type SceneAssetOptions } from "./scenes";
 

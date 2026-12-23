@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { existsSync, readFile, realpath, stat } from "@toonflow/file";
+import { existsSync, readFile, realpath, stat } from "@mymypanda/file";
 import { z } from "zod";
-import { approvalSchema, type inventorySchema, readsVersion, extensionPath, observedOnly, planSchema, reservedSlots, scopeSchema, selection, tenantWebFile } from "@toonflow/multi-tenant-scaffold/extension";
-import type { ExtensionRequest } from "@toonflow/multi-tenant-scaffold/runtime";
+import { approvalSchema, type inventorySchema, readsVersion, extensionPath, observedOnly, planSchema, reservedSlots, scopeSchema, selection, tenantWebFile } from "@mymypanda/multi-tenant-scaffold/extension";
+import type { ExtensionRequest } from "@mymypanda/multi-tenant-scaffold/runtime";
 import { imports, moduleImports } from "./serverSdk";
 import { distributionRoot, moduleFile, readInventory } from "./inventory";
 import { catalog, discoverNodes, serviceLabels } from "./catalog";
@@ -15,7 +15,7 @@ import { success } from "@/lib/responseFormat";
 import type { HostModule } from "./control";
 import type { Response } from "express";
 import { eventHooks, type EventHandler } from "./eventExtension";
-import { bundlePrefix } from "@toonflow/multi-tenant-scaffold/installer";
+import { bundlePrefix } from "@mymypanda/multi-tenant-scaffold/installer";
 import { parseModuleManifest, removeModuleFiles, storeModule, uploadedPackage, type ModuleUpload } from "./moduleUpload";
 import { includesVersion, openPlan, planConflict, type ModuleSelection, type ModuleSelections } from "./modulePlan";
 import { currentModules, eventBus, indexCapabilities, nodeSlots, publish, stageModules } from "./registry";
@@ -313,7 +313,7 @@ async function install(root: string, slot: string, builtin: Adapter | undefined,
       entry.panel = readPanel(await verified(directory, "web.json", manifest.web), grant);
     } else if (manifest.web) {
       bytes = await verified(directory, tenantWebFile(slot), manifest.web);
-      if (nodeSlots.has(slot) && (bytes.length > 20 * 1024 * 1024 || !bytes.toString("utf8", 0, 24).startsWith("/*! toonflowNode:"))) {
+      if (nodeSlots.has(slot) && (bytes.length > 20 * 1024 * 1024 || !bytes.toString("utf8", 0, 24).startsWith("/*! mymypandaNode:"))) {
         throw new Error("画布节点文件大小或元数据无效");
       }
     }

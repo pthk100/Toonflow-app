@@ -43,8 +43,8 @@ export function compressNode(): Plugin {
       // 脚本执行时同步注册外壳，兼容旧宿主的 script.onload 注册协议；需要宿主允许动态脚本执行。
       // 解包加求值约 2.5 秒主线程：外壳只带宿主读取的静态选项（图标、端口、独立项目声明），首次挂载节点时才解包，
       // 未使用白模预演的画布打开时不再卡顿。外壳的端口文案不经插件多语言转换，宿主只用它匹配类型。
-      // 宿主按脚本文本是否含 toonflowTiptapHost 决定先加载 marked/DOMPurify；压缩会藏住这个标记，解包器需显式引用它。
-      const tiptapHost = source.includes("toonflowTiptapHost");
+      // 宿主按脚本文本是否含 mymypandaTiptapHost 决定先加载 marked/DOMPurify；压缩会藏住这个标记，解包器需显式引用它。
+      const tiptapHost = source.includes("mymypandaTiptapHost");
       const entry = resolve(root, "trumanMapCompressedEntry.js");
       const result = await build({
         root,
@@ -62,7 +62,7 @@ export function compressNode(): Plugin {
             let component;
             function unpack() {
               if (component) return component;
-              ${tiptapHost ? `if (!globalThis.toonflowTiptapHost) throw new Error("宿主未提前加载 toonflowTiptapHost（marked/DOMPurify），无法加载 TrumanMap");` : ""}
+              ${tiptapHost ? `if (!globalThis.mymypandaTiptapHost) throw new Error("宿主未提前加载 mymypandaTiptapHost（marked/DOMPurify），无法加载 TrumanMap");` : ""}
               const bytes = new Uint8Array(${compressed.length});
               const digits = new Uint8Array(128);
               for (let index = 0; index < alphabet.length; index++) digits[alphabet.charCodeAt(index)] = index;
@@ -81,13 +81,13 @@ export function compressNode(): Plugin {
                 value = -1;
               }
               if (value >= 0) bytes[output] = (buffer | value << bits) & 255;
-              const unpacked = new Function(new TextDecoder("utf-8", { fatal: true }).decode(decompress(bytes)) + "\\nreturn globalThis.toonflowNodes.trumanMap;\\n//# sourceURL=trumanMap.unpacked.js")();
+              const unpacked = new Function(new TextDecoder("utf-8", { fatal: true }).decode(decompress(bytes)) + "\\nreturn globalThis.mymypandaNodes.trumanMap;\\n//# sourceURL=trumanMap.unpacked.js")();
               if (!unpacked || !["object", "function"].includes(typeof unpacked)) throw new Error("TrumanMap 解包后未注册节点组件");
               payload = "";
               return component = unpacked;
             }
             let loading;
-            (globalThis.toonflowNodes ??= {}).trumanMap = {
+            (globalThis.mymypandaNodes ??= {}).trumanMap = {
               inheritAttrs: false,
               ...nodeOptions,
               // 宿主先显示加载态再调用；等加载态绘制出来才解包，转圈动画由合成线程继续播放。页面隐藏时直接解包，动画帧 1 秒未到也继续。
@@ -112,21 +112,21 @@ export function compressNode(): Plugin {
           minify: true,
           sourcemap: false,
           lib: { entry, name: "trumanMapCompressed", formats: ["iife"] },
-          rolldownOptions: { external: ["vue"], output: { globals: { vue: "toonflowNodeHost.vue" } } },
+          rolldownOptions: { external: ["vue"], output: { globals: { vue: "mymypandaNodeHost.vue" } } },
         },
       });
       const outputs = (Array.isArray(result) ? result : [result]).flatMap(item => "output" in item ? item.output : []);
       if (outputs.length !== 1 || outputs[0]?.type !== "chunk") throw new Error("节点解包器构建失败");
       const loader = outputs[0].code;
-      if (tiptapHost && !loader.includes("toonflowTiptapHost")) throw new Error("节点解包器缺少 toonflowTiptapHost 预加载标记");
+      if (tiptapHost && !loader.includes("mymypandaTiptapHost")) throw new Error("节点解包器缺少 mymypandaTiptapHost 预加载标记");
       // 在隔离上下文里跑一遍真实解包器：注册时不能解包，挂载外壳后还原出的脚本须与压缩前逐字节一致，避免把坏包发布出去。
       let unpacked: string | undefined;
-      const sandbox = createContext({ toonflowNodeHost: { vue: { h: () => null } }, toonflowTiptapHost: {}, TextDecoder, Function: function (code: string) { unpacked = code; return () => ({}); } });
+      const sandbox = createContext({ mymypandaNodeHost: { vue: { h: () => null } }, mymypandaTiptapHost: {}, TextDecoder, Function: function (code: string) { unpacked = code; return () => ({}); } });
       runInContext(loader, sandbox, { filename: "trumanMapLoaderCheck.js" });
-      const shell = sandbox.toonflowNodes?.trumanMap;
+      const shell = sandbox.mymypandaNodes?.trumanMap;
       if (unpacked !== undefined || !shell?.icon || shell.nodeProject !== true || !Array.isArray(shell.handles) || typeof shell.load !== "function") throw new Error("节点外壳必须带静态选项且延后解包");
       shell.setup({}, { attrs: {}, slots: {} });
-      if (unpacked !== `${source}\nreturn globalThis.toonflowNodes.trumanMap;\n//# sourceURL=trumanMap.unpacked.js`) throw new Error("节点解包器还原的脚本与构建结果不一致");
+      if (unpacked !== `${source}\nreturn globalThis.mymypandaNodes.trumanMap;\n//# sourceURL=trumanMap.unpacked.js`) throw new Error("节点解包器还原的脚本与构建结果不一致");
       chunk.code = loader;
       this.info(`原始 ${raw.length} 字节，zstd ${compressed.length} 字节，解包器 ${Buffer.byteLength(loader, "utf8")} 字节`);
     },

@@ -118,11 +118,11 @@ async function authorize(req: Request, res: Response, next: NextFunction, path: 
       pinModule(module.name);
       const message = await module.suspension();
       if (message === undefined) continue;
-      res.set("x-toonflow-maintenance", "1");
+      res.set("x-mymypanda-maintenance", "1");
       throw Object.assign(new Error(message), { status: 503 });
     }
   }
-  // 多租户的跨站防护就在这里：写请求一律核对同主机来源，加上 SameSite=Strict 的登录 Cookie；x-toonflow-workspace 只是单机的本机标记（见 assertAppRequest）。
+  // 多租户的跨站防护就在这里：写请求一律核对同主机来源，加上 SameSite=Strict 的登录 Cookie；x-mymypanda-workspace 只是单机的本机标记（见 assertAppRequest）。
   if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) getAppOrigin(req);
   const decision = access.authorize(request, user.role);
   if (!decision.allowed) throw Object.assign(new Error(decision.message), { status: 403 });

@@ -74,7 +74,7 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { ElAlert, ElDialog, ElTag } from "element-plus";
 import { IconChevronRight } from "@tabler/icons-vue";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/runtime";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/runtime";
 import { formatDuration, type GenerationLog, type GenerationLogEntry } from "../generationLog";
 
 const props = defineProps<{ path: string }>();
@@ -141,7 +141,7 @@ watch(() => visible.value && props.path, async (path, _previous, onCleanup) => {
   try {
     const value = await files.getWorkspaceFiles().readJson<GenerationLog>(path);
     if (cancelled) return;
-    if (value?.toonflowTaskLog !== true || !Array.isArray(value.entries)) throw new Error("生成记录格式无效");
+    if (value?.mymypandaTaskLog !== true || !Array.isArray(value.entries)) throw new Error("生成记录格式无效");
     log.value = value;
   } catch (error) {
     if (cancelled) return;

@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { readFile } from "@toonflow/file";
+import { readFile } from "@mymypanda/file";
 import { DefaultResourceLoader, SettingsManager, type ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { buildSystemPrompt } from "@/agent/runtime/prompt";
 import { loadAgentSkills } from "@/agent/skills";

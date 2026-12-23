@@ -77,15 +77,15 @@
 </template>
 
 <script setup lang="ts">
-import { t, translate } from "@toonflow/i18n/vue";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
-import { panelKey } from "@toonflow/multi-tenant-scaffold/admin/sharedPanel";
+import { t, translate } from "@mymypanda/i18n/vue";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
+import { panelKey } from "@mymypanda/multi-tenant-scaffold/admin/sharedPanel";
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { onBeforeRouteLeave, useRouter } from "vue-router";
 import { IconPhoto, IconUpload } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElForm, ElInput, ElMessage, ElSkeleton } from "element-plus";
-import { adminShellKey } from "@toonflow/multi-tenant-scaffold/admin/types";
-import type { AdminRequest, SiteDefaults } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { adminShellKey } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import type { AdminRequest, SiteDefaults } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/form/style/css";

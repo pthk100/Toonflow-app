@@ -1,6 +1,6 @@
 // 单机项目导入时，浏览器打包和服务端解包使用相同的隐私边界。
 export function isPrivateProjectPath(path: string) {
-  return /(?:^|\/)(?:\.agent|\.toonflowPresence|\.toonflowDirectory)(?:\/|$)/i.test(path);
+  return /(?:^|\/)(?:\.agent|\.mymypandaPresence|\.mymypandaDirectory)(?:\/|$)/i.test(path);
 }
 
 export function isChatAsset(path: string) {
@@ -35,7 +35,7 @@ export function isProjectCanvas(content: Uint8Array, references?: Set<string>): 
   try {
     canvas = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(content));
   } catch { return false; }
-  if (canvas?.toonflowCanvas !== true || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
+  if (canvas?.mymypandaCanvas !== true || !Array.isArray(canvas.nodes) || !Array.isArray(canvas.edges) || !canvas.viewport
     || ![canvas.viewport.x, canvas.viewport.y, canvas.viewport.zoom].every(Number.isFinite) || canvas.viewport.zoom <= 0) return false;
   const nodeIds = new Set<string>();
   for (const node of canvas.nodes) {

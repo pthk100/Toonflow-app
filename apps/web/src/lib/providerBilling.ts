@@ -1,9 +1,9 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { onScopeDispose, ref, watch } from "vue";
-import type { ProviderBalance } from "@toonflow/providers";
+import type { ProviderBalance } from "@mymypanda/providers";
 import { onPageEvent, pageStream } from "@/lib/pageEvents";
-import { settings, toonflowAccountToken } from "@/stores/settings";
+import { settings, mymypandaAccountToken } from "@/stores/settings";
 import { publicWeb } from "@/stores/multiTenant";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -13,7 +13,7 @@ async function getProviderBalance(providerId: string, signal?: AbortSignal) {
   const entry = providerBalances.value.find(item => item.id === providerId);
   const { data } = await axios.post<{ code: number; data: BalanceSnapshot; message?: string }>("/api/ai/media/balance", {
     providerId,
-  }, { signal, timeout: 25000, headers: { "x-toonflow-workspace": "1" } });
+  }, { signal, timeout: 25000, headers: { "x-mymypanda-workspace": "1" } });
   if (data.code !== 200) throw new Error(data.message || "余额查询失败，请重试");
   if (entry && !signal?.aborted && providerBalances.value.includes(entry)) {
     if (entry.accountId !== data.data.accountId) entry.revision = -1;
@@ -81,11 +81,11 @@ export function useProviderBalances() {
   function syncProviders() {
     if (publicWeb.value) { providerBalances.value = []; return; }
     const configs = settings.value.mediaProviderConfigs as Record<string, Record<string, unknown>> | undefined;
-    const accountProvider = settings.value.toonflowProvider as { id?: string } | null | undefined;
+    const accountProvider = settings.value.mymypandaProvider as { id?: string } | null | undefined;
     const previousEntries = new Map(providerBalances.value.map(entry => [entry.id, entry]));
     providerBalances.value = providers.filter(item => item.supportsBalance
-      && (item.id !== "toonflow" || (toonflowAccountToken.value && (accountProvider?.id === "Toonflow" || accountProvider?.id === "toonflow")))).map(provider => {
-      const configKey = JSON.stringify([configs?.[provider.id] ?? {}, provider.id === "toonflow" ? toonflowAccountToken.value : ""]);
+      && (item.id !== "toonflow" || (mymypandaAccountToken.value && (accountProvider?.id === "Toonflow" || accountProvider?.id === "toonflow")))).map(provider => {
+      const configKey = JSON.stringify([configs?.[provider.id] ?? {}, provider.id === "toonflow" ? mymypandaAccountToken.value : ""]);
       const previous = previousEntries.get(provider.id);
       if (previous?.configKey === configKey) {
         previous.label = provider.label;
@@ -105,7 +105,7 @@ export function useProviderBalances() {
     // 新的事件流上本来就没有订阅，没有账户时不用发。
     if (!stream || key === subscribed || (!ids.length && !subscribed.startsWith(`${stream}:`))) return;
     subscribed = key;
-    axios.put("/api/ai/media/balanceSubscribe", { stream, accountIds: ids }, { headers: { "x-toonflow-workspace": "1" } }).then(() => {
+    axios.put("/api/ai/media/balanceSubscribe", { stream, accountIds: ids }, { headers: { "x-mymypanda-workspace": "1" } }).then(() => {
       reconnectDelay = 1000;
     }, () => {
       if (disposed || subscribed !== key) return;

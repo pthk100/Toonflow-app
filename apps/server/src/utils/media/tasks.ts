@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, join, relative } from "node:path";
-import { lstat, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@toonflow/file";
-import type { ProviderTaskData } from "@toonflow/providers";
-import type { GeneratedMedia, MediaGenerationRequest } from "@toonflow/tools-scaffold/runtime";
+import { lstat, mkdir, readFile, readdir, realpath, rm, writeAtomic } from "@mymypanda/file";
+import type { ProviderTaskData } from "@mymypanda/providers";
+import type { GeneratedMedia, MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
 import type { Identity } from "@/utils/multiTenant/context";
 import { platformModels } from "@/utils/ai/platformModels";
 import type { PlatformOutcome } from "@/utils/ai/platformModels";

@@ -2,8 +2,8 @@ import { CFunction, CString, dlopen, ptr, read, toBuffer, type FFIFunction } fro
 import { createHash } from "node:crypto";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
-import { readFile } from "@toonflow/file";
-import { localModelElementBytes, localModelTensorBytes, type LocalModelRunRequest, type LocalModelRunResult, type LocalModelTensorType } from "@toonflow/plugin-server/localModelInference";
+import { readFile } from "@mymypanda/file";
+import { localModelElementBytes, localModelTensorBytes, type LocalModelRunRequest, type LocalModelRunResult, type LocalModelTensorType } from "@mymypanda/plugin-server/localModelInference";
 import { validateEmbeddedModel } from "./format";
 
 interface ProcessInput { request: LocalModelRunRequest; runtimePath: string; modelPath: string; sha256: string }

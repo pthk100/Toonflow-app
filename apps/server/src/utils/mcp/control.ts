@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { Request } from "express";
 import { z } from "zod";
-import { canvasOperations } from "@toonflow/tool-canvas/runtime";
+import { canvasOperations } from "@mymypanda/tool-canvas/runtime";
 import conf from "@/utils/conf";
 import { isMobileLinkRequest } from "@/utils/mobileLink";
 import { getRuntimePlatform } from "@/lib/platform";
@@ -61,14 +61,14 @@ export function authorizeMcp(req: Request) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-// 请求带着 Toonflow 页面的标记：单机模式要求页面自带的 x-toonflow-workspace 请求头（本机应用页面的标记）；多租户不要求，
+// 请求带着 Toonflow 页面的标记：单机模式要求页面自带的 x-mymypanda-workspace 请求头（本机应用页面的标记）；多租户不要求，
 // 多租户的跨站防护是入口 multiTenantAccess 对每个写请求核对同主机来源，加上 SameSite=Strict 的登录 Cookie，这个头不再多挡什么。
 // 这个请求头的要求只在这里定义，assertAppRequest 与单机插件管理（workspace 的 isLocalWorkspaceRequest）都调用这里。
 // 例外，各自另有规则：单机本机页面的只读请求改看浏览器的同源证明（workspace 的 isLocalPageRead）；设备互联的管理接口
-// 认 x-toonflow-mobile-link 与这个头任一个（mobileLink 的 assertMobileLinkControl）；远程连接的本机网关在 remoteConnection.ts
+// 认 x-mymypanda-mobile-link 与这个头任一个（mobileLink 的 assertMobileLinkControl）；远程连接的本机网关在 remoteConnection.ts
 // 里自己判断：移动端在设定数据目录之前就静态加载它，引入这里会连带按错误的目录初始化配置。
 export function hasAppMarker(req: Request) {
-  return isEnabled() || req.get("x-toonflow-workspace") === "1";
+  return isEnabled() || req.get("x-mymypanda-workspace") === "1";
 }
 
 // 请求来自 Toonflow 页面：同主机的页面来源，加上上面的页面标记。

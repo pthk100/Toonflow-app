@@ -124,15 +124,15 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import { translate } from "@toonflow/i18n/vue";
-import { modelIcon } from "@toonflow/model-icons";
+import { translate } from "@mymypanda/i18n/vue";
+import { modelIcon } from "@mymypanda/model-icons";
 import { IconFolderOpen, IconPlus, IconTrash } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElInputNumber, ElOption, ElScrollbar, ElSegmented, ElSelect, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag, ElText } from "element-plus";
-import formCreate, { readValidatedForm, type Api, type Options } from "@toonflow/forms";
-import { copyProviderRules } from "@toonflow/provider-web/providerRules";
-import modelEditor from "@toonflow/provider-web/modelEditor";
-import type { MediaProviderModel } from "@toonflow/provider-web/types";
-import { readmeRendererKey } from "@toonflow/multi-tenant-scaffold/admin/types";
+import formCreate, { readValidatedForm, type Api, type Options } from "@mymypanda/forms";
+import { copyProviderRules } from "@mymypanda/provider-web/providerRules";
+import modelEditor from "@mymypanda/provider-web/modelEditor";
+import type { MediaProviderModel } from "@mymypanda/provider-web/types";
+import { readmeRendererKey } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import type { ProviderConfiguration, ProviderDescription, ProviderInspection, ProviderKind, ProviderPreset } from "./providerTypes";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
@@ -438,7 +438,7 @@ function closeEditor() { stopInspection(); stopPresetRequests(); sourceRead++; f
 onBeforeUnmount(closeEditor);
 </script>
 
-<style lang="scss" src="@toonflow/provider-web/providerDialog.scss"></style>
+<style lang="scss" src="@mymypanda/provider-web/providerDialog.scss"></style>
 
 <style lang="scss" scoped>
 .providerContent {

@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { releaseCategories, releaseIntro } from "./updateNotes";
 
 const visible = defineModel<boolean>({ default: false });

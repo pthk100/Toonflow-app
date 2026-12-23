@@ -1,6 +1,6 @@
-import { lstatSync, mkdir, mkdtemp, rename, rm } from "@toonflow/file";
-import type { updateSnapshot } from "@toonflow/server/desktop";
-import { t } from "@toonflow/server/i18n";
+import { lstatSync, mkdir, mkdtemp, rename, rm } from "@mymypanda/file";
+import type { updateSnapshot } from "@mymypanda/server/desktop";
+import { t } from "@mymypanda/server/i18n";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { openMacInstaller, verifyMacInstaller } from "./macInstaller";

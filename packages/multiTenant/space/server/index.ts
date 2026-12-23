@@ -1,12 +1,12 @@
-import { hasActiveTasks } from "@toonflow/multi-tenant-scaffold/host/utils/media/tasks";
-import { hasActiveAgentRuns } from "@toonflow/multi-tenant-scaffold/host/agent/runtime/sessions";
+import { hasActiveTasks } from "@mymypanda/multi-tenant-scaffold/host/utils/media/tasks";
+import { hasActiveAgentRuns } from "@mymypanda/multi-tenant-scaffold/host/agent/runtime/sessions";
 import { createSpace } from "../index";
 import type { Request } from "express";
-import { accessControl, assertUserRequest, requestIdentity, requireAdmin, dataDirectory } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { Identity } from "@toonflow/multi-tenant-scaffold/host/context";
-import { projectRegistry, type WriteChange } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/projects";
-import { isEnabled } from "@toonflow/multi-tenant-scaffold/host/mode";
+import { accessControl, assertUserRequest, requestIdentity, requireAdmin, dataDirectory } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { Identity } from "@mymypanda/multi-tenant-scaffold/host/context";
+import { projectRegistry, type WriteChange } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/projects";
+import { isEnabled } from "@mymypanda/multi-tenant-scaffold/host/mode";
 
 const space = createSpace(dataDirectory, { directories: userId => projectRegistry().directories(userId) });
 

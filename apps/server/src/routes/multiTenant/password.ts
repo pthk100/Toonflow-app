@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { passwordSchema } from "@toonflow/multi-tenant-scaffold";
+import { passwordSchema } from "@mymypanda/multi-tenant-scaffold";
 import u from "@/utils";
 import { validateFields } from "@/lib/middleware";
 import { success } from "@/lib/responseFormat";

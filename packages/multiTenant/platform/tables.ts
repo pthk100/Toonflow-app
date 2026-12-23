@@ -1,5 +1,5 @@
-import { changed, columnTypes, count, createIndex, engine, flag, fromJson, isDuplicate, like, numeric, openModule, toJson } from "@toonflow/multi-tenant-scaffold";
-import type { Defaulted, Generated, Json, ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, count, createIndex, engine, flag, fromJson, isDuplicate, like, numeric, openModule, toJson } from "@mymypanda/multi-tenant-scaffold";
+import type { Defaulted, Generated, Json, ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 
 // 平台设置模块自己的表、迁移和查询。
 type Tables = {

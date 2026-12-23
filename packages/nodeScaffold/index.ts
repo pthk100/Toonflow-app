@@ -1,14 +1,14 @@
-import { copyFile, mkdir, readFile, rename, rm } from "@toonflow/file";
+import { copyFile, mkdir, readFile, rename, rm } from "@mymypanda/file";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { pluginI18n } from "@toonflow/i18n/plugin";
-import { localModelDefinitionsSchema, mergeLocalModelDeclarations, type LocalModelDefinition } from "@toonflow/plugin-server/localModels";
+import { pluginI18n } from "@mymypanda/i18n/plugin";
+import { localModelDefinitionsSchema, mergeLocalModelDeclarations, type LocalModelDefinition } from "@mymypanda/plugin-server/localModels";
 import type { Rule } from "@form-create/element-ui";
 import { z } from "zod";
 import postcssConfig from "../../postcss.config.ts";
-import { tiptapGlobals } from "@toonflow/plugin-server/browserGlobals";
+import { tiptapGlobals } from "@mymypanda/plugin-server/browserGlobals";
 
 export interface NodeConfig {
   localModels?: LocalModelDefinition[];
@@ -68,7 +68,7 @@ export function createNodeConfig(config: NodeConfig, configUrl: string, options:
             css += typeof asset.source === "string" ? asset.source : new TextDecoder().decode(asset.source);
             delete bundle[name];
           }
-          const styleId = JSON.stringify(`toonflowNode-${nodeName}`);
+          const styleId = JSON.stringify(`mymypandaNode-${nodeName}`);
           const injectStyle = css ? `if(typeof document!=="undefined"){let style=document.getElementById(${styleId});if(!style){style=document.createElement("style");style.id=${styleId};document.head.appendChild(style)}style.textContent=${JSON.stringify(css)}}\n` : "";
           const packagePath = resolve(root, "package.json");
           this.addWatchFile(packagePath);
@@ -87,7 +87,7 @@ export function createNodeConfig(config: NodeConfig, configUrl: string, options:
             const toolPath = resolve(root, config.serverTool);
             this.addWatchFile(toolPath);
             serverTool = await readFile(toolPath, "utf8");
-            const toolHeader = serverTool.match(/^\/\*! toonflowTool:([^\r\n]*) \*\/(?:\r?\n|$)/)?.[1];
+            const toolHeader = serverTool.match(/^\/\*! mymypandaTool:([^\r\n]*) \*\/(?:\r?\n|$)/)?.[1];
             const toolMetadata = toolHeader && JSON.parse(toolHeader);
             if (!toolMetadata || toolMetadata.name !== nodeName || Buffer.byteLength(serverTool, "utf8") > 20 * 1024 * 1024) {
               throw new Error(`节点配套服务必须是同名且不超过 20 MB 的已构建工具：${nodeName}`);
@@ -95,7 +95,7 @@ export function createNodeConfig(config: NodeConfig, configUrl: string, options:
             if (toolMetadata.localModels !== undefined) localModels = mergeLocalModelDeclarations(localModels, toolMetadata.localModels);
           }
           // 压缩后再写入，防止元数据注释被移除。
-          chunk.code = `/*! toonflowNode:${JSON.stringify({ ...metadata, localModels, version, readme, ...(serverTool ? { serverTool } : {}) }).replaceAll("/", "\\u002f")} */\n${injectStyle}${chunk.code}`;
+          chunk.code = `/*! mymypandaNode:${JSON.stringify({ ...metadata, localModels, version, readme, ...(serverTool ? { serverTool } : {}) }).replaceAll("/", "\\u002f")} */\n${injectStyle}${chunk.code}`;
           if (Buffer.byteLength(chunk.code, "utf8") > 20 * 1024 * 1024) throw new Error(`节点与配套服务合计不能超过 20 MB：${nodeName}`);
         },
         async writeBundle() {
@@ -121,26 +121,26 @@ export function createNodeConfig(config: NodeConfig, configUrl: string, options:
       cssCodeSplit: false,
       lib: {
         entry: resolve(root, "src/index.vue"),
-        name: `toonflowNodes.${nodeName}`,
+        name: `mymypandaNodes.${nodeName}`,
         formats: ["umd"],
         fileName: () => fileName,
       },
       rolldownOptions: {
-        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue-flow/core", "element-plus", "three", "@toonflow/model-icons", "@earendil-works/pi-agent-core", "@earendil-works/pi-ai", ...Object.keys(tiptapGlobals)],
+        external: ["vue", "@vue/runtime-core", "@vue/runtime-dom", "@vue-flow/core", "element-plus", "three", "@mymypanda/model-icons", "@earendil-works/pi-agent-core", "@earendil-works/pi-ai", ...Object.keys(tiptapGlobals)],
         output: {
           exports: "default",
           globals: {
             ...tiptapGlobals,
-            vue: "toonflowNodeHost.vue",
-            "@vue/runtime-core": "toonflowNodeHost.vue",
-            "@vue/runtime-dom": "toonflowNodeHost.vue",
-            "@vue-flow/core": "toonflowNodeHost.vueFlow",
-            "element-plus": "toonflowNodeHost.elementPlus",
-            three: "toonflowNodeHost.three",
-            "@toonflow/model-icons": "toonflowNodeHost.modelIcons",
-            "@earendil-works/pi-agent-core": "toonflowNodeHost.ai",
-            "@earendil-works/pi-ai": "toonflowNodeHost.ai",
-            "toonflow:i18n": "toonflowNodeHost.i18n",
+            vue: "mymypandaNodeHost.vue",
+            "@vue/runtime-core": "mymypandaNodeHost.vue",
+            "@vue/runtime-dom": "mymypandaNodeHost.vue",
+            "@vue-flow/core": "mymypandaNodeHost.vueFlow",
+            "element-plus": "mymypandaNodeHost.elementPlus",
+            three: "mymypandaNodeHost.three",
+            "@mymypanda/model-icons": "mymypandaNodeHost.modelIcons",
+            "@earendil-works/pi-agent-core": "mymypandaNodeHost.ai",
+            "@earendil-works/pi-ai": "mymypandaNodeHost.ai",
+            "toonflow:i18n": "mymypandaNodeHost.i18n",
           },
         },
       },

@@ -1,9 +1,9 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { useNode, useVueFlow } from "@vue-flow/core";
-import { nodeTools, z } from "@toonflow/nodes-scaffold/nodeTools";
-import { useNodeCollab, useNodePersistence, type NodePersistenceContext } from "@toonflow/nodes-scaffold/nodeDocument";
-import { findNodeModel, type NodeAudioRequest, type NodeImageRequest, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type NodeMediaResult, type NodeMediaTaskStatus, type NodeVideoRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
-import type { NodeOutputs } from "@toonflow/nodes-scaffold/values";
+import { nodeTools, z } from "@mymypanda/nodes-scaffold/nodeTools";
+import { useNodeCollab, useNodePersistence, type NodePersistenceContext } from "@mymypanda/nodes-scaffold/nodeDocument";
+import { findNodeModel, type NodeAudioRequest, type NodeImageRequest, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type NodeMediaResult, type NodeMediaTaskStatus, type NodeVideoRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { NodeOutputs } from "@mymypanda/nodes-scaffold/values";
 import { getNodeProviderLabel } from "./groupNodeModels";
 import { showNodeError } from "./showNodeError";
 import { sumMediaPrices, type useMediaPrice } from "./useMediaPrice";

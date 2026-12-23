@@ -38,13 +38,13 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 import { IconChevronRight, IconCopy } from "@tabler/icons-vue";
 import { ElButton, ElMessage } from "element-plus";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
-import { adminShellKey } from "@toonflow/multi-tenant-scaffold/admin/types";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
+import { adminShellKey } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/message/style/css";
 

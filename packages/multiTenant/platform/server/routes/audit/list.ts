@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { listAudit } from "../../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 export default Router().get("/", validateFields({
   search: z.string().max(100).optional(),

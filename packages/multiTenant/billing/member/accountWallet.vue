@@ -121,13 +121,13 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { IconReceipt, IconRefresh } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElDialog, ElInput, ElMessage, ElSegmented, ElSkeleton, ElTable, ElTableColumn, ElTag } from "element-plus";
 import { renderSVG } from "uqr";
 import { billingUnit, type BillingSnapshot, type BillingTransaction, type PaymentStart, type RechargeOffer, type RechargeOrder, type RechargeStart, type RedeemReceipt } from "../config";
-import type { AccountSectionProps } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { AccountSectionProps } from "@mymypanda/multi-tenant-scaffold/member/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/dialog/style/css";

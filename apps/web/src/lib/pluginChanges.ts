@@ -1,4 +1,4 @@
-import type { PluginInstallType } from "@toonflow/contracts/desktop";
+import type { PluginInstallType } from "@mymypanda/contracts/desktop";
 
 type ChangeStatus = "installed" | "updated" | "enabled" | "disabled" | "removed";
 type Change = { type: PluginInstallType; name: string; status: ChangeStatus; revision: string };
@@ -9,7 +9,7 @@ declare global {
 }
 
 // 同源窗口只通知重读，各自按当前会话获取节点目录。空名称的复核事件不再广播。
-const nodeChanges = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("toonflow.nodeChanges") : undefined;
+const nodeChanges = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("mymypanda.nodeChanges") : undefined;
 if (nodeChanges) nodeChanges.onmessage = () => notifyPluginChange("node", "", "updated");
 
 // 保留原安装事件供旧插件监听。早期安装接口只返回名称，使用本窗口的通知序号，实际脚本仍以目录摘要为准。

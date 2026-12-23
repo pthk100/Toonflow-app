@@ -1,5 +1,5 @@
-import type { BrowserFfmpegFactory, FfprobeData } from "@toonflow/nodes-scaffold/nodeFfmpeg";
-import { probeMedia, runCommand } from "@toonflow/node-shared/mediaCommands";
+import type { BrowserFfmpegFactory, FfprobeData } from "@mymypanda/nodes-scaffold/nodeFfmpeg";
+import { probeMedia, runCommand } from "@mymypanda/node-shared/mediaCommands";
 import { createSceneDetector, type SceneDetectorOptions } from "./sceneDetector";
 
 export type { SceneDetectorOptions };

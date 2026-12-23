@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { EventData, EventHook } from "./bus";
-import type { eventGrant } from "@toonflow/multi-tenant-scaffold/extension";
+import type { eventGrant } from "@mymypanda/multi-tenant-scaffold/extension";
 
 // 由发布者单独审批的服务级事件。接口授权不隐含事件授权，反之亦然。
 type Grant = z.infer<typeof eventGrant>;

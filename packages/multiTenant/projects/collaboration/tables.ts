@@ -1,4 +1,4 @@
-import { columnTypes, engine, type ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { columnTypes, engine, type ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 
 // 已发布的数据库迁移存档，不再提供业务入口。
 export const schema: ModuleSchema = {

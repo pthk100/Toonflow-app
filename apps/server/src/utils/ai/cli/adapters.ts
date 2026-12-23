@@ -40,7 +40,7 @@ export type CliAdapter = {
    * CLI 提供结构化字段（如 _meta 里的真实工具名、MCP 服务名）时优先使用，标题是给人看的，只在没有结构化字段时才按标题判断。
    * 通用层另外按工具名对照桥实际收到的调用。
    */
-  toonflowTool(update: SessionUpdate): string | undefined;
+  mymypandaTool(update: SessionUpdate): string | undefined;
   /** 读取模型清单时启动所用的模型 ID；CLI 只有在会话已选定模型时才公布模型与推理强度配置项。 */
   catalogModel: string;
   /** CLI 模型配置项的选项值转成 Toonflow 的模型 ID（即 prepare 收到的写法），无法识别时返回 undefined。 */

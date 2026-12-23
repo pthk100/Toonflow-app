@@ -11,7 +11,7 @@
 import { h, onActivated, onBeforeUnmount, onDeactivated, ref, shallowReactive, shallowRef, watch } from "vue";
 import { DockviewVue, type DockviewApi, type DockviewReadyEvent } from "dockview-vue";
 import { ElMessage } from "element-plus";
-import type { ExtContext, ExtDefinition, ExtResource } from "@toonflow/ext-scaffold/runtime";
+import type { ExtContext, ExtDefinition, ExtResource } from "@mymypanda/ext-scaffold/runtime";
 import { useWorkspaceProject } from "@/stores/workspace";
 import { settings, settingsStorage } from "@/stores/settings";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
@@ -27,7 +27,7 @@ import canvasCards from "./components/canvasCards.vue";
 import editorHost from "./editorHost.vue";
 import { createDocumentSession, documentError, type DocumentSession, type EditorParams, type EditorView, type TabAction } from "./documentSession";
 import { theme } from "./theme";
-import { locale, t } from "@toonflow/i18n/vue";
+import { locale, t } from "@mymypanda/i18n/vue";
 import { extensionCandidates, extensionRevision, listExtensions, resolveExtension, retainExtension } from "./extensions";
 import "dockview-vue/dist/styles/dockview.css";
 

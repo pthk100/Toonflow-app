@@ -1,4 +1,4 @@
-# @toonflow/mcp
+# @mymypanda/mcp
 
 Toonflow 的独立 MCP 适配包。宿主提供独立的本机 HTTP 监听端口，同时保留现有 Server 的 `/mcp` 路径；stdio 入口只连接正在运行的 Toonflow，不创建第二个应用进程。使用官方 MCP TypeScript SDK v2 的 Streamable HTTP 会话传输，兼容 2025 年版客户端协议并支持取消工具调用。
 
@@ -133,7 +133,7 @@ URI 结构为 `toonflow://skills/<技能名称编码>/<技能内文件路径分�
 ## 宿主接入
 
 ```ts
-import { createMcpRouter } from "@toonflow/mcp";
+import { createMcpRouter } from "@mymypanda/mcp";
 
 const mcp = createMcpRouter({
   getTools: async () => tools,
@@ -148,13 +148,13 @@ app.use("/mcp", mcp);
 
 每项工具包含 `name`、`description`、`inputSchema`（JSON Schema）与 `execute(args, signal)`。SDK 校验工具输入，普通结果转换为文本与结构化结果，已有工具的 content 保留为 MCP 内容块；执行异常返回 `isError: true`。`mcp.close()` 释放协议资源，业务任务的取消由宿主同时处理。
 
-`resources` 可选，提供时声明 MCP 资源能力。`list(signal)` 返回 `Promise<Resource[]>`，`read(uri, signal)` 返回 `Promise<ReadResourceResult>`；这两个官方 SDK 类型可从 `@toonflow/mcp` 导入。目录扫描、URI 校验、文件读取和权限检查由宿主实现，包负责协议转发与取消信号传递。
+`resources` 可选，提供时声明 MCP 资源能力。`list(signal)` 返回 `Promise<Resource[]>`，`read(uri, signal)` 返回 `Promise<ReadResourceResult>`；这两个官方 SDK 类型可从 `@mymypanda/mcp` 导入。目录扫描、URI 校验、文件读取和权限检查由宿主实现，包负责协议转发与取消信号传递。
 
 宿主负责 MCP 开关、Bearer 凭证、Host/Origin 校验和工作区权限。包不依赖 `apps/server/src` 或前端组件，也不自行创建 HTTP 监听端口。
 
 ```sh
-bun run --filter @toonflow/mcp typecheck
-bun run --filter @toonflow/mcp build
+bun run --filter @mymypanda/mcp typecheck
+bun run --filter @mymypanda/mcp build
 ```
 
 产物位于 `build/mcp/`，包括 HTTP 模块、stdio 入口、README 和 Skill。stdio 所需 SDK 已打包，可直接使用 Node.js/Bun 运行；独立导入 HTTP 模块时宿主需提供 Express 5。

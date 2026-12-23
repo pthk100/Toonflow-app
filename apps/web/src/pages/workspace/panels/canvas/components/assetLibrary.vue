@@ -147,11 +147,11 @@ function watchAssetChanges(listener: () => void) {
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import axios from "axios";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import { ElMessage, ElTree, type InputInstance, type RenderContentContext, type TreeNodeData } from "element-plus";
 import { IconChevronRight, IconCloud, IconCloudOff, IconCloudPlus, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconMusic, IconPhoto, IconSearch, IconUpload, IconVideo, IconX } from "@tabler/icons-vue";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
-import { mentionAssetType } from "@toonflow/contracts/agent/mentionSources";
+import type { NodeOutput } from "@mymypanda/nodes-scaffold/values";
+import { mentionAssetType } from "@mymypanda/contracts/agent/mentionSources";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import videoPlayer from "@/components/videoPlayer.vue";
 import { startAssetDrag } from "../canvasDrop";
@@ -159,8 +159,8 @@ import useWorkspaceFiles from "@/lib/workspaceFiles";
 import { generalSettings } from "@/stores/settings";
 import assetMenu from "./assetMenu.vue";
 import assetBrowser from "./assetBrowser.vue";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
+import { getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
 
 type AssetEntry = { name: string; path: string; type: "file" | "directory"; children?: AssetEntry[]; draft?: boolean; remote?: boolean; error?: string };
 type AssetOutput = { label: string; output: NodeOutput };
@@ -497,7 +497,7 @@ async function addRemote() {
   if (!name || !path || remoteSaving.value) return;
   remoteSaving.value = true;
   try {
-    await axios.post("/api/assets/remotes/add", { name, path }, { headers: { "x-toonflow-workspace": "1" } });
+    await axios.post("/api/assets/remotes/add", { name, path }, { headers: { "x-mymypanda-workspace": "1" } });
     remoteVisible.value = false;
     await refreshAssets();
   } catch (error) {

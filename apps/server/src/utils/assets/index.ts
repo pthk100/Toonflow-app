@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, opendir, readFile, realpath, rm, stat, unlink, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, opendir, readFile, realpath, rm, stat, unlink, writeAtomic } from "@mymypanda/file";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import conf from "@/utils/conf";
 import { t } from "@/lib/i18n";

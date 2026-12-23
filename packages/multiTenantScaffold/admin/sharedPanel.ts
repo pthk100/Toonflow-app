@@ -1,7 +1,7 @@
 import { defineComponent, h, inject, type Component, type InjectionKey } from "vue";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 
-export const panelKey: InjectionKey<ReadonlyMap<string, Component>> = Symbol.for("toonflow.multiTenant.panels.v1");
+export const panelKey: InjectionKey<ReadonlyMap<string, Component>> = Symbol.for("mymypanda.multiTenant.panels.v1");
 
 // 仅复用由 Web 明确导出的设置编辑器。路由、菜单、权限随模块装卸。
 export function sharedPanel(id: string) {

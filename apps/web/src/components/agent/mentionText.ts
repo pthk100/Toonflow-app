@@ -1,5 +1,5 @@
-import type { AgentMention } from "@toonflow/contracts/agent/types";
-import { translate } from "@toonflow/i18n/vue";
+import type { AgentMention } from "@mymypanda/contracts/agent/types";
+import { translate } from "@mymypanda/i18n/vue";
 
 export function mentionName(mention: AgentMention) {
   return `${mention.source.kind === "asset" ? translate("全局素材") : mention.source.canvasName} / ${mention.label}`;

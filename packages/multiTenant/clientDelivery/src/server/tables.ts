@@ -1,5 +1,5 @@
-import { columnTypes, engine, openModule, type ModuleSchema } from "@toonflow/multi-tenant-scaffold";
-import { dataDirectory } from "@toonflow/multi-tenant-scaffold/host/control";
+import { columnTypes, engine, openModule, type ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
+import { dataDirectory } from "@mymypanda/multi-tenant-scaffold/host/control";
 
 type Tables = {
   multiTenantClientDelivery: { id: string; client: string; title: string; createdAt: number; recipient: string | null };

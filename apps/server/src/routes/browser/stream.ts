@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { BrowserStreamEvent } from "@toonflow/tool-browser/protocol";
+import type { BrowserStreamEvent } from "@mymypanda/tool-browser/protocol";
 import { validateFields } from "@/lib/middleware";
 import { errorFromCause } from "@/lib/responseFormat";
 import u from "@/utils";

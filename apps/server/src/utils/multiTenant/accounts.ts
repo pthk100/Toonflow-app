@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Request, Response } from "express";
-import { adminAccountSchema, createSecret, passwordSchema } from "@toonflow/multi-tenant-scaffold";
-import type { ListAccountOptions } from "@toonflow/multi-tenant-scaffold";
+import { adminAccountSchema, createSecret, passwordSchema } from "@mymypanda/multi-tenant-scaffold";
+import type { ListAccountOptions } from "@mymypanda/multi-tenant-scaffold";
 import type { Identity } from "./context";
 import { accessControl, accounts, assertUserRequest, dataDirectory, requestIdentity, requireAdmin } from "./control";
 import { drawCaptcha } from "./captcha";
@@ -15,8 +15,8 @@ function cookie(req: Request, name: string) {
 // 路径已由服务端精确匹配。两个入口各用自己的 Cookie，管理会话只随后台接口请求发送。
 function sessionScope(req: Request) {
   const path: string | undefined = req.res?.locals.adminPath;
-  return path ? { role: "admin", name: "toonflowAdminSession", path: path + "/api" } as const
-    : { role: "user", name: "toonflowWebSession", path: "/" } as const;
+  return path ? { role: "admin", name: "mymypandaAdminSession", path: path + "/api" } as const
+    : { role: "user", name: "mymypandaWebSession", path: "/" } as const;
 }
 function cookieOptions(req: Request, path: string) {
   return { httpOnly: true, sameSite: "strict" as const, secure: req.secure || (req.get("origin") ?? req.get("referer"))?.startsWith("https://") === true, path };
@@ -71,8 +71,8 @@ export async function authenticate(req: Request): Promise<Identity | null> {
 
 /** 页面长连接与后续请求必须来自同一个成员登录会话。 */
 export function sameMemberSession(page: Request, req: Request) {
-  const token = cookie(page, "toonflowWebSession");
-  return !!token && token === cookie(req, "toonflowWebSession");
+  const token = cookie(page, "mymypandaWebSession");
+  return !!token && token === cookie(req, "mymypandaWebSession");
 }
 
 /** 登录页据此决定是否显示注册入口。 */
@@ -96,15 +96,15 @@ export async function createCaptcha(req: Request, res: Response, action: "login"
   const { options, purpose } = captchaScope(req, action);
   const { answer, svg } = drawCaptcha();
   const token = await captchaSecret.seal({ answer, expiresAt: Date.now() + captchaLifetime }, purpose);
-  res.cookie("toonflowCaptcha", token, { ...options, maxAge: captchaLifetime, encode: String });
+  res.cookie("mymypandaCaptcha", token, { ...options, maxAge: captchaLifetime, encode: String });
   return svg;
 }
 
 // ACT: 用站点密钥加密短期 Cookie，各实例无需保存验证码。提交后清除浏览器的 Cookie，过期前不做全站核销。
 export async function verifyCaptcha(req: Request, res: Response, action: "login" | "register") {
   const { options, purpose } = captchaScope(req, action);
-  res.clearCookie("toonflowCaptcha", options);
-  const value = await captchaSecret.open(cookie(req, "toonflowCaptcha"), purpose).catch(() => undefined);
+  res.clearCookie("mymypandaCaptcha", options);
+  const value = await captchaSecret.open(cookie(req, "mymypandaCaptcha"), purpose).catch(() => undefined);
   if (!value || Number(value.expiresAt) <= Date.now() || value.answer !== req.body.captcha.toUpperCase()) {
     throw Object.assign(new Error("图形验证码错误或已失效，请重新输入"), { status: 400 });
   }

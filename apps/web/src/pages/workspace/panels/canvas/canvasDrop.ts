@@ -1,10 +1,10 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import type { useVueFlow } from "@vue-flow/core";
-import { uploadNodeFile } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
+import { uploadNodeFile } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import type { NodeOutput } from "@mymypanda/nodes-scaffold/values";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
-import { getMediaMimeType, mediaMimeTypes } from "@toonflow/node-shared/mediaTypes";
+import { getMediaMimeType, mediaMimeTypes } from "@mymypanda/node-shared/mediaTypes";
 
 const assetDragType = "application/toonflow-asset";
 const fileMimeTypes: Record<string, string> = {

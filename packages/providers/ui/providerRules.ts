@@ -1,4 +1,4 @@
-import formCreate, { type Rule } from "@toonflow/forms";
+import formCreate, { type Rule } from "@mymypanda/forms";
 
 export function copyProviderRules(provider?: { id: string; rules?: readonly Record<string, unknown>[] }) {
   const rules = formCreate.copyRules([...(provider?.rules ?? [])] as Rule[]) as Rule[];

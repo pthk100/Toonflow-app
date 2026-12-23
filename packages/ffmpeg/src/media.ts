@@ -1,4 +1,4 @@
-import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "@toonflow/file";
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "@mymypanda/file";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { BrowserFfmpegFactory } from "./browserTypes";
@@ -135,7 +135,7 @@ export type MediaFiles = Awaited<ReturnType<typeof createMediaFiles>>;
 
 export async function withMediaFiles<T>(paths: Paths, signal: AbortSignal, run: (files: MediaFiles) => Promise<T>) {
   const root = await realpath(tmpdir());
-  const directory = await mkdtemp(join(root, "toonflowMedia"));
+  const directory = await mkdtemp(join(root, "mymypandaMedia"));
   try {
     return await run(await createMediaFiles(directory, paths, signal));
   } finally {

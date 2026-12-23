@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/contracts",
+  "name": "@mymypanda/contracts",
   "private": true,
   "type": "module",
   "exports": {
@@ -20,8 +20,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@toonflow/plugin-server": "workspace:*",
-    "@toonflow/tools-scaffold": "workspace:*",
+    "@mymypanda/plugin-server": "workspace:*",
+    "@mymypanda/tools-scaffold": "workspace:*",
     "zod": "^4.6.2"
   }
 }

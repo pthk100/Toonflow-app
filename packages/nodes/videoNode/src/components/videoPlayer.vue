@@ -66,12 +66,12 @@ import { computed, inject, onBeforeUnmount, ref, useSlots, watch, watchEffect, t
 import { useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElDropdown, ElDropdownMenu, ElDropdownItem, ElMessage, ElPopover, ElSlider } from "element-plus";
 import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff, IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconMaximize } from "@tabler/icons-vue";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
-import type { NodeDocumentContext } from "@toonflow/nodes-scaffold/nodeDocument";
-import { useMediaPreview } from "@toonflow/node-shared/mediaPreview";
-import { acquireMediaLoad, originalDemand, originalVideoCost, useMediaThumbnail, useNodeInViewport, useNodeVisible, useOriginalSlot } from "@toonflow/node-shared/mediaThumbnail";
-import { thumbnailPath, thumbnailSizes } from "@toonflow/node-shared/mediaTypes";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/values";
+import type { NodeDocumentContext } from "@mymypanda/nodes-scaffold/nodeDocument";
+import { useMediaPreview } from "@mymypanda/node-shared/mediaPreview";
+import { acquireMediaLoad, originalDemand, originalVideoCost, useMediaThumbnail, useNodeInViewport, useNodeVisible, useOriginalSlot } from "@mymypanda/node-shared/mediaThumbnail";
+import { thumbnailPath, thumbnailSizes } from "@mymypanda/node-shared/mediaTypes";
 import { capturePoster } from "../posterCapture";
 
 // file 是 src 对应的工作区文件，用于读写封面缩略图；不传时始终加载并显示视频本身。eager 表示调用方一直需要视频的元数据（或还不知道它的尺寸），不等到用时才加载。

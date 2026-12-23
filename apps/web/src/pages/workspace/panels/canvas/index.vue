@@ -156,7 +156,7 @@
 
 <script setup lang="ts">
 import { notifyPluginChange } from "@/lib/pluginChanges";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { computed, defineComponent, h, inject, markRaw, nextTick, onBeforeUnmount, onMounted, onScopeDispose, provide, ref, shallowReactive, shallowRef, watch, type Component, type Ref } from "vue";
 import axios from "axios";
 import { debounce } from "lodash-es";
@@ -183,7 +183,7 @@ import {
 import { Background } from "@vue-flow/background";
 import { useCanvasTools } from "./useCanvasTools";
 import { useNodeAlignment } from "./nodeAlignment";
-import type { CanvasContext } from "@toonflow/tool-canvas/runtime";
+import type { CanvasContext } from "@mymypanda/tool-canvas/runtime";
 import { loadNodeComponent, unloadNodeComponent } from "./loadNodeComponent";
 import { useCanvasHistory } from "./useCanvasHistory";
 import { useCanvasCollab } from "./useCanvasCollab";
@@ -207,13 +207,13 @@ import nodeSearch from "./components/nodeSearch.vue";
 import collabOverlay from "./components/collabOverlay.vue";
 import alignmentGuides from "./components/alignmentGuides.vue";
 import { finishGroupDrag, fitGroupBounds, getSelectionTree } from "./selectionNodes";
-import type { NodeOutput } from "@toonflow/nodes-scaffold/values";
-import { getAssetOutputs, validateConnection, type NodeConnectionFeedback, type NodeHandle } from "@toonflow/nodes-scaffold/connection";
-import { acceptsMediaFile, getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
-import type { PickNodeAssets } from "@toonflow/nodes-scaffold/runtime";
-import { useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
-import type { NodeDocumentContext, NodeDocumentState } from "@toonflow/nodes-scaffold/nodeDocument";
-import { useNodeToolsContext } from "@toonflow/nodes-scaffold/nodeTools";
+import type { NodeOutput } from "@mymypanda/nodes-scaffold/values";
+import { getAssetOutputs, validateConnection, type NodeConnectionFeedback, type NodeHandle } from "@mymypanda/nodes-scaffold/connection";
+import { acceptsMediaFile, getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
+import type { PickNodeAssets } from "@mymypanda/nodes-scaffold/runtime";
+import { useNodeEvent } from "@mymypanda/nodes-scaffold/nodeEvent";
+import type { NodeDocumentContext, NodeDocumentState } from "@mymypanda/nodes-scaffold/nodeDocument";
+import { useNodeToolsContext } from "@mymypanda/nodes-scaffold/nodeTools";
 import { useWorkspaceProject } from "@/stores/workspace";
 import { cloudStorage, publicWeb } from "@/stores/multiTenant";
 import { generalSettings, settingsStorage } from "@/stores/settings";
@@ -743,9 +743,9 @@ function documentHandles(node: Node<DocumentNodeData>) {
 async function readDocumentCanvas(directory: string, canvasPath: string, nodeId: string) {
   checkDocumentDirectory(directory);
   const files = useWorkspaceFiles(directory);
-  const canvas = await files.readJson<{ toonflowCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
+  const canvas = await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
   checkDocumentDirectory(directory);
-  if (canvas?.toonflowCanvas !== true || !Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
+  if (canvas?.mymypandaCanvas !== true || !Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
   const node = canvas.nodes.find((item) => item && item.id === nodeId);
   if (!node) throw new Error("节点已删除，请刷新文件树");
   if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("节点数据无效");
@@ -1036,8 +1036,8 @@ function beforeUnload(event: BeforeUnloadEvent) {
 }
 
 function mergeSnapshot(snapshot: TextSnapshot, reconnecting = false) {
-  const remote = JSON.parse(snapshot.text) as { toonflowCanvas?: boolean; nodes?: Node[]; edges?: Edge[] } | null;
-  if (remote?.toonflowCanvas !== true || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
+  const remote = JSON.parse(snapshot.text) as { mymypandaCanvas?: boolean; nodes?: Node[]; edges?: Edge[] } | null;
+  if (remote?.mymypandaCanvas !== true || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
   const base = diskText ? JSON.parse(diskText) : { nodes: [], edges: [] };
   const conflicts = collab.merge(base, JSON.parse(mediaResults.serialize()), { nodes: remote.nodes, edges: remote.edges }, reconnecting);
   if (conflicts) ElMessage.warning({ message: `${conflicts} 个节点或连线同时在其他窗口或设备上修改过，已保留当前窗口的版本`, grouping: true });
@@ -1805,7 +1805,7 @@ provide("nodeConfig", (nodeType: string) => nodeConfigs.value[nodeType] ?? {});
 // 生成节点上次手动选择的模型及参数按媒体类型写入用户设置，新建节点优先使用；旧值只有模型键。
 function readModelMemory(): Record<string, unknown> {
   try {
-    const value = JSON.parse(settingsStorage.getItem("toonflow.nodeModels") ?? "{}");
+    const value = JSON.parse(settingsStorage.getItem("mymypanda.nodeModels") ?? "{}");
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch { return {}; }
 }
@@ -1813,7 +1813,7 @@ provide("nodeModelMemory", {
   get: (type: string) => readModelMemory()[type],
   set: (type: string, value: Record<string, unknown>) => {
     const memory = readModelMemory();
-    if (JSON.stringify(memory[type]) !== JSON.stringify(value)) settingsStorage.setItem("toonflow.nodeModels", JSON.stringify({ ...memory, [type]: value }));
+    if (JSON.stringify(memory[type]) !== JSON.stringify(value)) settingsStorage.setItem("mymypanda.nodeModels", JSON.stringify({ ...memory, [type]: value }));
   },
 });
 provide("workspaceFiles", () => {
@@ -1905,7 +1905,7 @@ async function loadRemoteNodes(reloadName?: string, requireReload = false) {
     }
     const { data } = await axios.get<{ code: number; data: { name: string; displayName: string; url: string; revision?: string; enabled?: boolean; config?: Record<string, unknown> }[] }>(
       "/api/nodes/get",
-      { headers: { "Cache-Control": "no-cache", "x-toonflow-workspace": "1" } }
+      { headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" } }
     );
     if (requestId !== loadRequest) {
       if (requireReload) throw new Error("画布正在加载或编辑，请稍后重试");

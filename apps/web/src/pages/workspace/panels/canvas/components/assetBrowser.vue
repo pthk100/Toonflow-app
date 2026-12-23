@@ -113,13 +113,13 @@
 </template>
 
 <script setup lang="ts">
-import { acceptsMediaFile, getMediaMimeType } from "@toonflow/node-shared/mediaTypes";
+import { acceptsMediaFile, getMediaMimeType } from "@mymypanda/node-shared/mediaTypes";
 import { computed, nextTick, ref, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import type { InputInstance } from "element-plus";
 import { IconChevronRight, IconCloud, IconCloudOff, IconCloudPlus, IconDots, IconEye, IconFile, IconFolder, IconFolderOpen, IconFolderPlus, IconLayoutGrid, IconMusic, IconPhoto, IconPlayerPlay, IconSearch, IconStar, IconTag, IconUpload, IconVideo } from "@tabler/icons-vue";
-import { mentionAssetType } from "@toonflow/contracts/agent/mentionSources";
-import { assetColors, type AssetColor, type AssetMark } from "@toonflow/contracts/assetMarks";
+import { mentionAssetType } from "@mymypanda/contracts/agent/mentionSources";
+import { assetColors, type AssetColor, type AssetMark } from "@mymypanda/contracts/assetMarks";
 import mentionThumbnail from "@/components/agent/mentionThumbnail.vue";
 import { generalSettings } from "@/stores/settings";
 

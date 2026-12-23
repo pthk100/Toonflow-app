@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import { QRCode } from "tdesign-vue-next";
 import { IconBrandWechat, IconZoomIn } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, useId } from "vue";
 
 defineProps<{ support?: boolean; compact?: boolean; sidebar?: boolean }>();

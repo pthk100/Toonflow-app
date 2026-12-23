@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
-import { isStoragePath, lstat, mkdir, readFile, realpath, rmdir, unlink, writeAtomic } from "@toonflow/file";
-import { bundleLimit, prepareModulePackage } from "@toonflow/multi-tenant-scaffold/installer";
-import { manifestSchema, selection, tenantWebFile, approvalSchema } from "@toonflow/multi-tenant-scaffold/extension";
+import { isStoragePath, lstat, mkdir, readFile, realpath, rmdir, unlink, writeAtomic } from "@mymypanda/file";
+import { bundleLimit, prepareModulePackage } from "@mymypanda/multi-tenant-scaffold/installer";
+import { manifestSchema, selection, tenantWebFile, approvalSchema } from "@mymypanda/multi-tenant-scaffold/extension";
 import { z } from "zod";
 import { moduleSelection } from "./modulePlan";
 

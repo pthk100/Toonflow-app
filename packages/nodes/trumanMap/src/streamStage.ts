@@ -1,4 +1,4 @@
-import { markMessages } from "@toonflow/i18n/vue";
+import { markMessages } from "@mymypanda/i18n/vue";
 import type { SceneAsset } from "./sceneDocument";
 import type { ScriptStage, StageActor, StagePoint } from "./scriptStage";
 import type { SetTemplate } from "./setTemplates";

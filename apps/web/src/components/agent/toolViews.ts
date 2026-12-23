@@ -1,5 +1,5 @@
 import { shallowRef } from "vue";
-import { invalidateToolComponents } from "@toonflow/tools-scaffold/client";
+import { invalidateToolComponents } from "@mymypanda/tools-scaffold/client";
 
 export const toolViews = shallowRef({ enabled: true });
 

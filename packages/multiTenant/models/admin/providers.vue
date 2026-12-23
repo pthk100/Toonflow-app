@@ -18,7 +18,7 @@
       <!-- 文本和媒体共用站点的 Toonflow 授权。 -->
       <el-card v-if="showOfficial" class="officialProvider" shadow="never">
         <div class="officialContent">
-          <div class="officialMark" aria-hidden="true"><img class="officialLogo" :src="toonflowLogo" alt="" /></div>
+          <div class="officialMark" aria-hidden="true"><img class="officialLogo" :src="mymypandaLogo" alt="" /></div>
           <div class="officialInfo">
             <div class="officialHeading">
               <el-text class="officialName" tag="strong">Toonflow</el-text>
@@ -97,15 +97,15 @@
 
 <script setup lang="ts">
 import { computed, h, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { IconPencil, IconPlus, IconRefresh, IconSearch } from "@tabler/icons-vue";
-import toonflowLogo from "@toonflow/assets/logo.svg";
+import mymypandaLogo from "@mymypanda/assets/logo.svg";
 import { ElAlert, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSpace, ElTabPane, ElTabs, ElTag, ElText, vLoading } from "element-plus";
 import providerEditor from "./providerEditor.vue";
 import type { ProviderConfiguration, ProviderDescription, ProviderInspection, ProviderKind, ProviderPreset } from "./providerTypes";
 import type { ManagedModelProvider, ProviderConfigurationSnapshot } from "../config";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/card/style/css";
@@ -140,7 +140,7 @@ const captchaError = ref("");
 let captchaRequest: AbortController | undefined;
 const loginReady = computed(() => !!loginForm.userName.trim() && !!loginForm.password && !!loginForm.captcha.trim()
   && !!loginForm.originalCaptcha && !captchaLoading.value);
-// 云端同步过来的模型（模型路由可选的 toonflowCloud 模型），按当前页签分文本与媒体计数。
+// 云端同步过来的模型（模型路由可选的 mymypandaCloud 模型），按当前页签分文本与媒体计数。
 type CloudModel = { target: string; type: string; modelId: string; label: string };
 const cloudModels = shallowRef<CloudModel[]>([]);
 const activeTab = ref<"text" | "media">("text");
@@ -156,10 +156,10 @@ const tabProviders = computed(() => providers.value.filter(provider => provider.
 const keyword = computed(() => search.value.trim().toLocaleLowerCase());
 const matches = (value: string) => value.toLocaleLowerCase().includes(keyword.value);
 const showOfficial = computed(() => matches("Toonflow") || matches(translate("官方"))
-  || cloudModels.value.some(item => item.target === "toonflowCloud" && (item.type === "text") === (activeTab.value === "text") && (matches(item.modelId) || matches(item.label))));
+  || cloudModels.value.some(item => item.target === "mymypandaCloud" && (item.type === "text") === (activeTab.value === "text") && (matches(item.modelId) || matches(item.label))));
 const visibleProviders = computed(() => tabProviders.value.filter(item => matches(item.id) || matches(item.label)
   || item.models.some(model => matches(model.id) || matches(model.label))));
-const cloudModelCount = computed(() => cloudModels.value.filter(item => item.target === "toonflowCloud" && (item.type === "text") === (activeTab.value === "text")).length);
+const cloudModelCount = computed(() => cloudModels.value.filter(item => item.target === "mymypandaCloud" && (item.type === "text") === (activeTab.value === "text")).length);
 const controller = new AbortController();
 let closeReloadPrompt: (() => void) | undefined;
 
@@ -333,7 +333,7 @@ onMounted(load);
 onBeforeUnmount(() => { closeReloadPrompt?.(); controller.abort(); clearCloudLogin(); providers.value = []; editingProvider.value = undefined; });
 </script>
 
-<style lang="scss" scoped src="@toonflow/provider-web/providerList.scss"></style>
+<style lang="scss" scoped src="@mymypanda/provider-web/providerList.scss"></style>
 
 <style lang="scss" scoped>
 .providersPage {
@@ -347,7 +347,7 @@ onBeforeUnmount(() => { closeReloadPrompt?.(); controller.abort(); clearCloudLog
   }
   .noMatch { text-align: center; color: var(--el-text-color-secondary); }
   .kindTabs { margin-bottom: -12px; :deep(.el-tabs__header) { margin: 0; } }
-  // 照单机的 Toonflow 官方供应商卡片（toonflowProviderCard）。
+  // 照单机的 Toonflow 官方供应商卡片（mymypandaProviderCard）。
   .officialProvider {
     --el-card-padding: 20px;
     margin-bottom: 16px;

@@ -1,12 +1,12 @@
 import { z } from "zod";
 import type { ModelAdapter, ModelAttempt, ModelType } from "../types";
 import type { ModelRouteTarget } from "../config";
-import { mediaUpstreamSchema, textUpstreamSchema } from "@toonflow/multi-tenant-scaffold/host/utils/ai/platformModels";
-import type { MediaUpstream, TextUpstream } from "@toonflow/multi-tenant-scaffold/host/utils/ai/platformModels";
-import { getModelLimits, getModelReasoning, providerSchema } from "@toonflow/multi-tenant-scaffold/host/utils/ai/provider";
-import { getChannel } from "@toonflow/multi-tenant-scaffold/host/utils/channel";
-import { mediaModelsSchema, parseAccountProviderSources, validateMediaProviderSource } from "@toonflow/multi-tenant-scaffold/host/utils/media/provider";
-import { imageRatioSchema } from "@toonflow/multi-tenant-scaffold/host/utils/media/schemas";
+import { mediaUpstreamSchema, textUpstreamSchema } from "@mymypanda/multi-tenant-scaffold/host/utils/ai/platformModels";
+import type { MediaUpstream, TextUpstream } from "@mymypanda/multi-tenant-scaffold/host/utils/ai/platformModels";
+import { getModelLimits, getModelReasoning, providerSchema } from "@mymypanda/multi-tenant-scaffold/host/utils/ai/provider";
+import { getChannel } from "@mymypanda/multi-tenant-scaffold/host/utils/channel";
+import { mediaModelsSchema, parseAccountProviderSources, validateMediaProviderSource } from "@mymypanda/multi-tenant-scaffold/host/utils/media/provider";
+import { imageRatioSchema } from "@mymypanda/multi-tenant-scaffold/host/utils/media/schemas";
 import { readMediaMetadata } from "./providerAdapters";
 
 const mediaTypeSchema = z.enum(["image", "video", "audio"]);
@@ -92,10 +92,10 @@ const textAdapter: ModelAdapter<TextUpstream, TextCapabilities, Cloud> = {
         return textUpstream(providers.find(item => item.kind === "text" && item.id === target.providerId)?.config, target);
       },
     },
-    toonflowCloud: {
+    mymypandaCloud: {
       async available(type, { cloud }) {
         if (type !== "text") return [];
-        return cloud?.language.models.map(model => ({ target: "toonflowCloud" as const,
+        return cloud?.language.models.map(model => ({ target: "mymypandaCloud" as const,
           providerId: "toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
       },
       async resolve(_type, target, resources) {
@@ -167,7 +167,7 @@ function publicRules(value: unknown, secrets: string[]) {
 function restoreMedia(value: unknown, type: ModelType, target: ModelRouteTarget): MediaUpstream {
   const parsed = mediaUpstreamSchema.safeParse(value);
   if (!parsed.success || parsed.data.upstreamModelId !== target.upstreamModelId
-    || parsed.data.cloud !== (target.target === "toonflowCloud")) fail("媒体任务路由快照无效", 409);
+    || parsed.data.cloud !== (target.target === "mymypandaCloud")) fail("媒体任务路由快照无效", 409);
   let metadata: ReturnType<typeof validateMediaProviderSource>;
   try { metadata = validateMediaProviderSource(parsed.data.source); }
   catch { fail("媒体任务路由快照无效", 409); }
@@ -280,10 +280,10 @@ const mediaAdapter: ModelAdapter<MediaUpstream, MediaCapabilities, Cloud> = {
           secretValues: secretsFrom(provider.config, metadata.rules) };
       },
     },
-    toonflowCloud: {
+    mymypandaCloud: {
       async available(type, { cloud }) {
         if (type === "text") return [];
-        return cloud?.mediaModels.filter(model => model.type === type).map(model => ({ target: "toonflowCloud" as const,
+        return cloud?.mediaModels.filter(model => model.type === type).map(model => ({ target: "mymypandaCloud" as const,
           providerId: "toonflow", providerLabel: "Toonflow", modelId: model.id, label: model.label, type })) ?? [];
       },
       async resolve(type, target, resources) {

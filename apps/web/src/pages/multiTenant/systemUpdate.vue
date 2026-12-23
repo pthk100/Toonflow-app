@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { IconRefresh } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { formatModelSize } from "@/components/settings/panels/pluginMarket/modelInstallation";
 import http from "@/lib/http";
 import { currentUser } from "@/stores/multiTenant";

@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Application, Request, Response } from "express";
 import { z } from "zod";
-import { base64ToBytes, normalizeServicePath, pluginServerLimits, validateSocketClose } from "@toonflow/plugin-server/protocol";
+import { base64ToBytes, normalizeServicePath, pluginServerLimits, validateSocketClose } from "@mymypanda/plugin-server/protocol";
 import { translateMessage } from "@/lib/i18n";
 import { errorFromCause } from "@/lib/responseFormat";
 import { assertAppRequest, getAppOrigin } from "@/utils/mcp/control";
@@ -45,7 +45,7 @@ export function createConnection(req: Request) {
   const user = req.res?.locals.multiTenantUser as { id: string; role: string } | undefined;
   if (enabled && !user) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
   const origin = getAppOrigin(req);
-  const deviceToken = isMobileLinkRequest(req) ? req.get("x-toonflow-device-token") ?? "" : undefined;
+  const deviceToken = isMobileLinkRequest(req) ? req.get("x-mymypanda-device-token") ?? "" : undefined;
   const identity = user ? `${user.role}:${user.id}` : deviceToken ? `device:${digest(deviceToken)}` : `host:${origin}`;
   if (runtime.owners.size >= 128 || [...runtime.owners.values()].filter(owner => owner.identity === identity).length >= 8) {
     throw Object.assign(new Error("插件服务连接数量超过限制"), { status: 429 });

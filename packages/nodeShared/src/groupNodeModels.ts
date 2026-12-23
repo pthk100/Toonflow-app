@@ -1,9 +1,9 @@
 import type { Ref } from "vue";
-import type { NodeAiModel } from "@toonflow/nodes-scaffold/nodeAi";
+import type { NodeAiModel } from "@mymypanda/nodes-scaffold/nodeAi";
 
 // 多租户站点名称，单机为空。节点是独立构建的，读不到宿主的 store，由宿主 stores/multiTenant 把它（响应式）挂在这个全局键上。
-// ACT: 只有这一项宿主信息，先用全局键传；节点需要更多宿主信息时再并入节点宿主接口（toonflowNodeHost）。
-export const platformNameKey = Symbol.for("toonflow.platformName");
+// ACT: 只有这一项宿主信息，先用全局键传；节点需要更多宿主信息时再并入节点宿主接口（mymypandaNodeHost）。
+export const platformNameKey = Symbol.for("mymypanda.platformName");
 
 export function getPlatformName() {
   return (globalThis as { [platformNameKey]?: Readonly<Ref<string>> })[platformNameKey]?.value ?? "";

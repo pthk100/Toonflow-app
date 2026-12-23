@@ -1,4 +1,4 @@
-import { createToolConfig } from "@toonflow/tools-scaffold";
+import { createToolConfig } from "@mymypanda/tools-scaffold";
 
 await createToolConfig({
   name: "workspace",

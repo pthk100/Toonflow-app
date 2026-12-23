@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { StorageDriver } from "@toonflow/file";
-import { createS3Storage } from "@toonflow/file/s3";
+import type { StorageDriver } from "@mymypanda/file";
+import { createS3Storage } from "@mymypanda/file/s3";
 
 // 区域照 https://docs.aws.amazon.com/general/latest/gr/s3.html 的 Amazon S3 endpoints 表逐条录入（2026-12-10 读取，36 个，含 GovCloud），
 // 访问地址都是 s3.<区域>.amazonaws.com；中国区照 https://docs.amazonaws.cn/en_us/aws/latest/userguide/s3.html，地址以 .amazonaws.com.cn 结尾。

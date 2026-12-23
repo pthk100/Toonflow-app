@@ -1,4 +1,4 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { currentUser } from "@/stores/multiTenant";
 import { beforeTenantAction } from "@/pages/multiTenant/tenantUi";
 
@@ -30,7 +30,7 @@ export function beforeModelFetch(input: RequestInfo | URL, init?: RequestInit) {
   const kind = !media ? "text" : type === "image" || type === "video" || type === "audio" ? type : "media";
   const signal = init?.signal ?? request?.signal;
   // 用户取消只阻止尚未提交的任务。正式提交仍使用独立的超时信号，避免断线后丢失任务状态。
-  const waiting = media && init ? Reflect.get(init, Symbol.for("toonflow.mediaWaitingSignal")) : undefined;
+  const waiting = media && init ? Reflect.get(init, Symbol.for("mymypanda.mediaWaitingSignal")) : undefined;
   const guardSignal = waiting instanceof AbortSignal ? signal ? AbortSignal.any([waiting, signal]) : waiting : signal;
   return beforeMemberAction("model.generate", kind, data?.directory, guardSignal).catch(error => {
     if (!media || guardSignal?.aborted) throw error;

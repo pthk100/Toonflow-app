@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { lstat, mkdir, readdir, rename, rm } from "@toonflow/file";
-import { isDuplicate, useAccounts } from "@toonflow/multi-tenant-scaffold";
+import { lstat, mkdir, readdir, rename, rm } from "@mymypanda/file";
+import { isDuplicate, useAccounts } from "@mymypanda/multi-tenant-scaffold";
 import { openProjectStore } from "./tables";
 import type { ListProjectOptions, ProjectRecord } from "./tables";
 
@@ -10,7 +10,7 @@ export type { ListProjectOptions } from "./tables";
 
 // 项目登记管归属、名称与回收站。成员的工作区与可单独停用的后台管理共用这份登记。
 // 表、查询和迁移在 tables.ts。项目文件夹是「项目存储位置/账号编号/项目名」：存储位置由宿主通过 root() 告诉这里（本机目录或文件存储里的路径），
-// 读写都经 @toonflow/file；所以同一账号下项目名不能重复，改名会连文件夹一起改名。
+// 读写都经 @mymypanda/file；所以同一账号下项目名不能重复，改名会连文件夹一起改名。
 // 定制时整包替换：保持 createProjects 的参数与返回对象（ProjectService）不变即可。
 export const projectIdSchema = z.uuid();
 // 项目名就是文件夹名：不能有控制字符和 Windows 文件名里不允许的 \ / : * ? " < > |，不能以点结尾，也不能是 CON、NUL 这类设备名。

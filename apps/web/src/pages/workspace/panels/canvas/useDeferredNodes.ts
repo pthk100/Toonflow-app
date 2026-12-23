@@ -1,6 +1,6 @@
 import { nextTick, onScopeDispose, shallowReactive, shallowRef, toRaw } from "vue";
 import type { GraphNode, useVueFlow } from "@vue-flow/core";
-import { mountPendingNodes, mountPendingNodesKey, useNodeEvent } from "@toonflow/nodes-scaffold/nodeEvent";
+import { mountPendingNodes, mountPendingNodesKey, useNodeEvent } from "@mymypanda/nodes-scaffold/nodeEvent";
 
 // 节点还没测量时，按这个尺寸上限估算它是否在视口里，与节点骨架判断“在视口附近”时一致。
 const estimatedSize = 600;

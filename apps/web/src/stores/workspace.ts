@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { computed, inject, markRaw, provide, ref, shallowRef, toRef, type InjectionKey, type Ref } from "vue";
 import axios from "axios";
 import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import type { AgentAttachment } from "@/components/agent/types";
 import { listProjects, renameProject as renameServerProject } from "@/lib/workspaceProjects";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
@@ -35,7 +35,7 @@ function mergeProjects(latest: unknown, local: unknown, synced: unknown) {
 }
 type SavedWorkspace = { project?: Project | null; projectList?: unknown; sceneList?: unknown };
 // 当前打开的项目是各窗口自己的，合并时保留本窗口的。
-registerStoreMerge("toonflow.projectList", (latest, local, synced) => {
+registerStoreMerge("mymypanda.projectList", (latest, local, synced) => {
   const [latestValue, localValue, syncedValue] = [latest, local, synced].map(value => (value ?? {}) as SavedWorkspace);
   return {
     ...latestValue, ...localValue,
@@ -91,7 +91,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   // 否则本窗口下次打开项目会把旧列表整份写回、挤掉别的窗口新加的项目。当前打开的项目是各窗口自己的，不跟着换。
   window.addEventListener("toonflow:settings-synced", () => {
     const stores = settings.value.stores as Record<string, { projectList?: Project[]; sceneList?: Project[] } | undefined> | undefined;
-    const saved = stores?.["toonflow.projectList"];
+    const saved = stores?.["mymypanda.projectList"];
     if (!saved) return;
     // 复制一份，避免列表项与设置对象共用（改名会就地改列表项）。
     if (Array.isArray(saved.projectList) && stableText(saved.projectList) !== stableText(projectList.value)) projectList.value = JSON.parse(JSON.stringify(saved.projectList));
@@ -118,7 +118,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
 
   async function checkProject(path: string, signal?: AbortSignal) {
     const { data } = await axios.get<{ code: number; data?: { directory: string; name?: string; shared?: boolean }; message?: string }>("/api/workspaces/check", {
-      params: { directory: path }, headers: { "x-toonflow-workspace": "1" }, signal,
+      params: { directory: path }, headers: { "x-mymypanda-workspace": "1" }, signal,
     });
     signal?.throwIfAborted();
     if (data.code !== 200 || !data.data?.directory) throw new Error(data.message || "工作目录校验失败");
@@ -197,8 +197,8 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   // 当前打开的项目另存一份在本窗口的 sessionStorage，后读的覆盖先读的：刷新时回到本窗口原来的项目，不跟着别的窗口最后保存的走；
   // 新开的窗口里没有这一份，仍打开设置里记的那个。
   persist: [
-    { key: "toonflow.projectList", pick: ["project", "projectList", "sceneList"] },
-    { key: "toonflow.windowProject", pick: ["project"], storage: sessionStorage },
+    { key: "mymypanda.projectList", pick: ["project", "projectList", "sceneList"] },
+    { key: "mymypanda.windowProject", pick: ["project"], storage: sessionStorage },
   ],
 });
 

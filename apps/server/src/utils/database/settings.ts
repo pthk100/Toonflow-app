@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { dirname } from "node:path";
-import { assertDatabaseSecret, assertTransferTarget, copyDatabase, databaseTarget, sameDatabase, testDatabase, type TransferProgress } from "@toonflow/multi-tenant-scaffold";
+import { assertDatabaseSecret, assertTransferTarget, copyDatabase, databaseTarget, sameDatabase, testDatabase, type TransferProgress } from "@mymypanda/multi-tenant-scaffold";
 import conf from "@/utils/conf";
 import { t, translateMessage } from "@/lib/i18n";
 import { describeDriver, installDriverFile, removeDriverFile, secretDigest, secretFields } from "@/utils/drivers";

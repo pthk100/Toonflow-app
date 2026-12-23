@@ -1,5 +1,5 @@
-import { changed, columnTypes, createIndex, engine, fromJson, isDuplicate, numeric, openModule, sql, toJson } from "@toonflow/multi-tenant-scaffold";
-import type { Json, ModuleSchema, SqlBool } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, createIndex, engine, fromJson, isDuplicate, numeric, openModule, sql, toJson } from "@mymypanda/multi-tenant-scaffold";
+import type { Json, ModuleSchema, SqlBool } from "@mymypanda/multi-tenant-scaffold";
 
 // 模型服务模块自己的表、迁移和查询。
 type Tables = {

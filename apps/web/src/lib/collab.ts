@@ -1,4 +1,4 @@
-import { locale } from "@toonflow/i18n/vue";
+import { locale } from "@mymypanda/i18n/vue";
 import { effectScope, shallowReactive, shallowRef, watch } from "vue";
 import { onPageEvent, pageStream } from "@/lib/pageEvents";
 
@@ -16,7 +16,7 @@ export type CollabRoom = NonNullable<ReturnType<typeof connectCollab>>;
 type StreamEvent = (CollabEvent | { type: "closed" }) & { key: string };
 type Subscription = { directory: string; receive(event: CollabEvent): void; reset(): void };
 
-const headers = { "x-toonflow-workspace": "1" };
+const headers = { "x-mymypanda-workspace": "1" };
 // ACT: 页面上所有打开的项目共用页面的公共事件流（lib/pageEvents），各项目带着流编号经 join 加入自己的房间。
 // 原先每个项目各开一条，打开几个项目就占满浏览器对同一地址的 6 条连接，页面的所有请求都在排队。
 const subscriptions = new Map<string, Subscription>();

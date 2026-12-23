@@ -37,12 +37,12 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { onBeforeUnmount, ref, shallowRef } from "vue";
 import { ElAlert, ElButton, ElTableColumn } from "element-plus";
-import { useAdminSection } from "@toonflow/multi-tenant-scaffold/admin/routes";
-import accountList from "@toonflow/multi-tenant-scaffold/admin/accountList";
-import type { AdminAccount, AdminRequest, AdminUser } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { useAdminSection } from "@mymypanda/multi-tenant-scaffold/admin/routes";
+import accountList from "@mymypanda/multi-tenant-scaffold/admin/accountList";
+import type { AdminAccount, AdminRequest, AdminUser } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import defaultStoragePolicy from "./defaultStoragePolicy.vue";
 import userStorageDialog from "./userStorageDialog.vue";
 import "element-plus/es/components/alert/style/css";

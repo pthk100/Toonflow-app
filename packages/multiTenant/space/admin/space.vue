@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import accountStorage from "./accountStorage.vue";
 
 defineProps<{ request: AdminRequest; enabled: boolean; saving: boolean; creationUrl: string }>();

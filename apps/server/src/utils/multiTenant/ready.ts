@@ -1,5 +1,5 @@
-import { probeStorage } from "@toonflow/file";
-import { probeDatabase } from "@toonflow/multi-tenant-scaffold";
+import { probeStorage } from "@mymypanda/file";
+import { probeDatabase } from "@mymypanda/multi-tenant-scaffold";
 import { dataDirectory } from "./control";
 import { deploymentPaused } from "./deployment";
 import { modulePlanPending } from "./release";

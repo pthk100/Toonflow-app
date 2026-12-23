@@ -1,4 +1,4 @@
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 
 // 宿主不转换 nodeScaffold 的源码，文案显式翻译；保留错误类型，原始错误放在 cause 里。主动取消等其他错误原样返回。
 function networkError(error: unknown) {

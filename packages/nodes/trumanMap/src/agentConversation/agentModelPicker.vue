@@ -36,9 +36,9 @@
 import { computed, ref, useId, watch } from "vue";
 import { ElButton, ElForm, ElFormItem, ElOption, ElOptionGroup, ElPopover, ElSelect } from "element-plus";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-vue";
-import modelLabel from "@toonflow/node-shared/modelLabel";
-import { getNodeProviderLabel, getPlatformName } from "@toonflow/node-shared/groupNodeModels";
-import { emptyModelHint } from "@toonflow/nodes-scaffold/nodeAi";
+import modelLabel from "@mymypanda/node-shared/modelLabel";
+import { getNodeProviderLabel, getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
+import { emptyModelHint } from "@mymypanda/nodes-scaffold/nodeAi";
 import type { ThinkingLevel } from "../singleAgent";
 
 /**

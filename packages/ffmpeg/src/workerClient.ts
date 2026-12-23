@@ -2,7 +2,7 @@ import { AsyncResource } from "node:async_hooks";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { Worker } from "node:worker_threads";
-import { copyFile, isStoragePath, mkdir, mkdtemp, readdir, rm, stat } from "@toonflow/file";
+import { copyFile, isStoragePath, mkdir, mkdtemp, readdir, rm, stat } from "@mymypanda/file";
 import { serializeError } from "./remote";
 import type { BrowserFfmpegRequest, FfmpegRemoteEvent } from "./browserTypes";
 
@@ -106,7 +106,7 @@ const screenshotMethods = new Set(["takeScreenshots", "thumbnail", "thumbnails",
 // 复制到本机临时目录的同一相对位置，在临时目录里执行，结束后把临时目录里新出现或有改动的文件写回存储，最后删掉临时目录。
 // ACT: 清单文件、滤镜里间接引用的文件不会复制过去，会按找不到文件报错；输入输出都经本机磁盘中转，大文件较慢。
 async function withLocalWorkspace(cwd: string, request: BrowserFfmpegRequest, run: (local: string, request: BrowserFfmpegRequest) => Promise<void>) {
-  const local = await mkdtemp(join(tmpdir(), "toonflowFfmpeg"));
+  const local = await mkdtemp(join(tmpdir(), "mymypandaFfmpeg"));
   const staged = new Map<string, { size: number; mtimeMs: number }>();
   // 工作区内的路径换算成相对位置；工作区外或不是字符串的原样交给 FFmpeg 的路径检查去拒绝。
   const offsetOf = (value: unknown) => {

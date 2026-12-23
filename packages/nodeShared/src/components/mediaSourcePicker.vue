@@ -13,9 +13,9 @@
 import { onScopeDispose, ref, shallowRef } from "vue";
 import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElDialog } from "element-plus";
-import { getAssetOutputs } from "@toonflow/nodes-scaffold/connection";
-import { useNodeFiles, type WorkspaceFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import { nodeFetch } from "@toonflow/nodes-scaffold/nodeFetch";
+import { getAssetOutputs } from "@mymypanda/nodes-scaffold/connection";
+import { useNodeFiles, type WorkspaceFiles } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import { nodeFetch } from "@mymypanda/nodes-scaffold/nodeFetch";
 import { showNodeError } from "../showNodeError";
 import type { MediaToolAttachment } from "../mediaTools";
 import mediaToolInputs from "./mediaToolInputs.vue";

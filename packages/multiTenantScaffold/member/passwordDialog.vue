@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { onBeforeUnmount, reactive, ref } from "vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage } from "element-plus";
 import type { UserRequest } from "./types";

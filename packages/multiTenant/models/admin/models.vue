@@ -151,15 +151,15 @@
 
 <script setup lang="ts">
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import { defaultModelCircuit, getPublicModelId, getTargetKey, modelRouteSchema, modelRoutesSchema, type AdminModelRouting, type ModelCircuit, type ModelRoute, type ModelRouteTarget, type RouteAvailability } from "../config";
-import { modelIcon } from "@toonflow/model-icons";
+import { modelIcon } from "@mymypanda/model-icons";
 import { IconPlus, IconRefresh, IconSearch } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElCheckbox, ElDialog, ElForm, ElFormItem, ElInput, ElInputNumber, ElMessage, ElMessageBox, ElOption, ElSegmented, ElSelect, ElSwitch, ElTag, vLoading } from "element-plus";
 import routeGraph, { type GraphTarget } from "./routeGraph.vue";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
-import { useAdminMenuAvailable } from "@toonflow/multi-tenant-scaffold/admin/routes";
-import routeLink from "@toonflow/multi-tenant-scaffold/admin/routeLink";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
+import { useAdminMenuAvailable } from "@mymypanda/multi-tenant-scaffold/admin/routes";
+import routeLink from "@mymypanda/multi-tenant-scaffold/admin/routeLink";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/checkbox/style/css";

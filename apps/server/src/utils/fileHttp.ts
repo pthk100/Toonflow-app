@@ -1,7 +1,7 @@
 import type { Response } from "express";
 import { extname, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { createReadStream, isStoragePath, stat, withFileAccess } from "@toonflow/file";
+import { createReadStream, isStoragePath, stat, withFileAccess } from "@mymypanda/file";
 
 // 文件存储里的文件没有本机路径，不能交给 res.sendFile：这里自己处理协商缓存和范围请求，按需从存储读取一段。
 async function sendStoredFile(res: Response, path: string) {

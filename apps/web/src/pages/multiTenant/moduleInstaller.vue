@@ -42,7 +42,7 @@
 import { computed, ref, shallowRef } from "vue";
 import { ElAlert, ElButton, ElDialog } from "element-plus";
 import { IconCircleCheck, IconCloudUpload } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { inspectPackage, type PackageItem, type Upload } from "./modulePackage";
 
 const props = defineProps<{ items: PackageItem[]; target?: string; saving: boolean; failure: string }>();

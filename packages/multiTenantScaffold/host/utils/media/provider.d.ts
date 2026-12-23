@@ -1,4 +1,4 @@
-import type { ProviderModelFields } from "@toonflow/providers/model";
+import type { ProviderModelFields } from "@mymypanda/providers/model";
 import type { z } from "zod";
 import type { TextProvider } from "../ai/provider";
 import type { ProviderSources } from "../channel/types";

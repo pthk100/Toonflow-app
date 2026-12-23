@@ -1,5 +1,5 @@
-import type { NodeMediaValue, WorkspaceFiles } from "@toonflow/nodes-scaffold/runtime";
-import type { LocalModelClient } from "@toonflow/nodes-scaffold/nodeModel";
+import type { NodeMediaValue, WorkspaceFiles } from "@mymypanda/nodes-scaffold/runtime";
+import type { LocalModelClient } from "@mymypanda/nodes-scaffold/nodeModel";
 import { computed, inject } from "vue";
 import type { Node } from "@vue-flow/core";
 

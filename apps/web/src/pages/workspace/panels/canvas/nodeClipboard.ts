@@ -1,5 +1,5 @@
 import type { Edge, GraphEdge, GraphNode, Node } from "@vue-flow/core";
-import { isNodeOutput } from "@toonflow/nodes-scaffold/values";
+import { isNodeOutput } from "@mymypanda/nodes-scaffold/values";
 import { writeClipboardText } from "@/lib/clipboard";
 
 export const nodeClipboardCommand = /^toonflow:paste-node:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -9,7 +9,7 @@ type ClipboardEntry = { command: string; directory: string; node?: ClipboardNode
 
 async function openClipboardDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("toonflow.nodeClipboard", 1);
+    const request = indexedDB.open("mymypanda.nodeClipboard", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("nodes");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

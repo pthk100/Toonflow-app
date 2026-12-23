@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { manifestSchema, moduleAccessSchema, selection } from "./extension";
 
-export const bundlePrefix = "/*! toonflowTenantPackage:";
+export const bundlePrefix = "/*! mymypandaTenantPackage:";
 export const bundleLimit = 32 * 1024 * 1024;
 const envelope = z.strictObject({
   format: z.literal(1),
@@ -24,14 +24,14 @@ function parseManifest(value: unknown) {
 }
 
 function pageManifest(source: string, web: string) {
-  const header = source.match(/^\/\*! toonflowTenant:([^\r\n]+) \*\/\r?\n/)?.[1];
+  const header = source.match(/^\/\*! mymypandaTenant:([^\r\n]+) \*\/\r?\n/)?.[1];
   if (header) {
     const { needsServer, ...info } = parseJson(header) ?? {};
     if (needsServer) throw new Error("这是旧版页面文件，缺少服务端代码。请用新版脚手架重新打包。");
     return parseManifest({ ...info, web });
   }
   // 老版单文件没有版本头，仅识别脚手架的 UMD 登记名，默认仅在后台加载。
-  const slot = source.slice(0, 4096).match(/\.toonflowTenantModules\.([a-z][a-zA-Z0-9]{0,63})\s*=/)?.[1];
+  const slot = source.slice(0, 4096).match(/\.mymypandaTenantModules\.([a-z][a-zA-Z0-9]{0,63})\s*=/)?.[1];
   if (!slot) throw new Error("未识别到多租户页面入口，请选择脚手架生成的 .mt.js 安装包。");
   return parseManifest({
     slot, packageId: "custom." + slot, version: "0.0.0-" + web.slice(0, 12), hostApi: 1, web, api: "extension",

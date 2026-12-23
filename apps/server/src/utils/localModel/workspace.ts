@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "@toonflow/file";
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "@mymypanda/file";
 import { commitMedia } from "@/utils/media/processing";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { assertStorageAvailable, resolveWorkspace } from "@/utils/workspace";
@@ -35,7 +35,7 @@ export async function withModelFile<T>(req: Request, root: string, signal: Abort
   return withModelJob(signal, async active => {
     await verify();
     const temporaryRoot = await realpath(tmpdir());
-    const directory = await mkdtemp(join(temporaryRoot, "toonflowMediaModel"));
+    const directory = await mkdtemp(join(temporaryRoot, "mymypandaMediaModel"));
     try {
       await stageSource(root, source, directory, active);
       if (output) await mkdir(join(directory, dirname(output)), { recursive: true });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const sourceMappingTargetSchema = z.enum(["backend", "toonflowCloud"]);
+const sourceMappingTargetSchema = z.enum(["backend", "mymypandaCloud"]);
 
 // 数据来源：社区内容走 Toonflow 云端还是本站（“多租户后端处理”，成员投稿、管理员审核）。
 // 多租户不提供插件市场：成员看不到，插件由管理员在插件管理里安装，所以这里没有插件市场一项（2026-12-11 用户确认）。
@@ -13,7 +13,7 @@ export type SourceMapping = z.infer<typeof sourceMappingSchema>;
 export type SourceMappingSnapshot = { mappings: SourceMapping; revision: number };
 
 export function getDefaultSourceMapping(): SourceMapping {
-  return { community: "toonflowCloud" };
+  return { community: "mymypandaCloud" };
 }
 
 /** 本站作品的状态：待审核、已上架、已驳回或下架、已撤回。 */

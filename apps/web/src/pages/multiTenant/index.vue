@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { computed, provide, ref } from "vue";
-import { driverUiKey, readmeRendererKey } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { driverUiKey, readmeRendererKey } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import messageMarkdown from "@/components/messageMarkdown.vue";
 import driverCards from "@/components/drivers/driverCards.vue";
 import installDriverDialog from "@/components/drivers/installDriverDialog.vue";
@@ -24,7 +24,7 @@ import http, { loggedOutSinceLoad } from "@/lib/http";
 import { applySite, brandLogo, currentUser, customLogo, site } from "@/stores/multiTenant";
 import { tenantWeb } from "./modules";
 import { installedAdminModules } from "./router";
-import { panelKey } from "@toonflow/multi-tenant-scaffold/admin/sharedPanel";
+import { panelKey } from "@mymypanda/multi-tenant-scaffold/admin/sharedPanel";
 import { adminPanels } from "./adminPanels";
 import moduleUnavailable from "./moduleUnavailable.vue";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@toonflow/node-video",
+  "name": "@mymypanda/node-video",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -31,15 +31,15 @@
     "element-plus": "^2.14.5"
   },
   "dependencies": {
-    "@toonflow/node-image": "workspace:*",
-    "@toonflow/plugin-server": "workspace:*",
+    "@mymypanda/node-image": "workspace:*",
+    "@mymypanda/plugin-server": "workspace:*",
     "@tabler/icons-vue": "^3.46.0"
   },
   "devDependencies": {
-    "@toonflow/i18n": "workspace:*",
-    "@toonflow/node-shared": "workspace:*",
-    "@toonflow/ffmpeg": "workspace:*",
-    "@toonflow/nodes-scaffold": "workspace:*",
+    "@mymypanda/i18n": "workspace:*",
+    "@mymypanda/node-shared": "workspace:*",
+    "@mymypanda/ffmpeg": "workspace:*",
+    "@mymypanda/nodes-scaffold": "workspace:*",
     "typescript": "~6.0.3",
     "vite": "^8.2.2",
     "vue-tsc": "^3.3.11"

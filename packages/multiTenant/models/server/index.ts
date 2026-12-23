@@ -1,13 +1,13 @@
 import type { Request } from "express";
-import { hasActiveAgentRuns } from "@toonflow/multi-tenant-scaffold/host/agent/runtime/sessions";
-import { getChannel } from "@toonflow/multi-tenant-scaffold/host/utils/channel";
-import type { LoginParams } from "@toonflow/multi-tenant-scaffold/host/utils/channel";
-import { hasActiveTasks } from "@toonflow/multi-tenant-scaffold/host/utils/media/tasks";
+import { hasActiveAgentRuns } from "@mymypanda/multi-tenant-scaffold/host/agent/runtime/sessions";
+import { getChannel } from "@mymypanda/multi-tenant-scaffold/host/utils/channel";
+import type { LoginParams } from "@mymypanda/multi-tenant-scaffold/host/utils/channel";
+import { hasActiveTasks } from "@mymypanda/multi-tenant-scaffold/host/utils/media/tasks";
 import { getPublicModelId, getTargetKey } from "../config";
 import type { ModelProvider, ModelRoute } from "../config";
-import type { PlatformModels } from "@toonflow/multi-tenant-scaffold/host/utils/ai/platformModels";
-import { requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import type { PlatformModels } from "@mymypanda/multi-tenant-scaffold/host/utils/ai/platformModels";
+import { requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 import { modelGateway } from "./gateway";
 import { withMediaMetadata } from "./providerAdapters";
 

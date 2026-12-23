@@ -1,6 +1,6 @@
 import { IconClipboardList } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/runtime";
 
 const name = "clientDelivery";
 const route = "multiTenantClientDeliveryModule";

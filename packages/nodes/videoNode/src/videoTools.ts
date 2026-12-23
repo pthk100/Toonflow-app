@@ -1,6 +1,6 @@
-import type { MediaTool, MediaToolContext, MediaToolResult, MediaToolRunner } from "@toonflow/node-shared/mediaTools";
-import { getPlatformName } from "@toonflow/node-shared/groupNodeModels";
-import { runMediaJob } from "@toonflow/node-shared/mediaModelJob";
+import type { MediaTool, MediaToolContext, MediaToolResult, MediaToolRunner } from "@mymypanda/node-shared/mediaTools";
+import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
+import { runMediaJob } from "@mymypanda/node-shared/mediaModelJob";
 import { modelVideoTools, runVideoModel } from "./videoInterpolation";
 import { processingTools, runVideoJob } from "./videoJobs";
 import { prepareJob, type VideoToolContext } from "./videoToolJob";

@@ -1,7 +1,7 @@
 import { computed, ref, shallowReactive, shallowRef, watch } from "vue";
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { EventSourceParserStream } from "eventsource-parser/stream";
-import type { LocalModelItem, LocalModelsStatus } from "@toonflow/contracts/localModels";
+import type { LocalModelItem, LocalModelsStatus } from "@mymypanda/contracts/localModels";
 import http, { adminPath } from "@/lib/http";
 
 export function modelTitle(item: LocalModelItem) {
@@ -61,7 +61,7 @@ async function refresh() {
   statusError.value = "";
   try {
     const response = await fetch(`${adminPath}/api/localModels/status`, {
-      headers: { Accept: "text/event-stream", "Accept-Language": locale.value, "x-toonflow-workspace": "1" }, signal, cache: "no-store",
+      headers: { Accept: "text/event-stream", "Accept-Language": locale.value, "x-mymypanda-workspace": "1" }, signal, cache: "no-store",
     });
     if (!response.ok || !response.body || !response.headers.get("Content-Type")?.includes("text/event-stream")) {
       const result = await response.json().catch(() => null);

@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { sourceMappingRevisionSchema, sourceMappingSchema } from "../../../config";
 import { saveSourceMapping } from "../../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 const fields = { mappings: sourceMappingSchema, expectedRevision: sourceMappingRevisionSchema };
 

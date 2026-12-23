@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { StorageDriver } from "@toonflow/file";
-import { createWebdavStorage } from "@toonflow/file/webdav";
+import type { StorageDriver } from "@mymypanda/file";
+import { createWebdavStorage } from "@mymypanda/file/webdav";
 
 const required = (message: string) => [{ required: true, message, trigger: "blur" }];
 const filled = (message: string, max: number) => z.string({ error: message }).trim().min(1, message).max(max);

@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
-import { changed } from "@toonflow/multi-tenant-scaffold";
-import { accessControl, requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { changed } from "@mymypanda/multi-tenant-scaffold";
+import { accessControl, requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 import { deliveries } from "../tables";
 
 const fields = { id: z.uuid(), recipient: z.string().trim().min(1).max(80), note: z.string().trim().min(1).max(300) };

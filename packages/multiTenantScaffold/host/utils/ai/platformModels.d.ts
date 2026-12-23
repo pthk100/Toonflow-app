@@ -16,7 +16,7 @@ export type PlatformUpstreams = { text: TextUpstream; image: MediaUpstream; vide
 /** 对外模型的一条路由：宿主只读名称。路由对宿主是不透明的，从接入点拿到什么就原样交还什么，不自己拼。 */
 export type PlatformRoute = { id: string; label: string; type: ModelKind };
 /** 一个转发目标：来源是本机后端的供应商或 Toonflow 云端；weight 数字小的先用。 */
-export type PlatformTarget = { target: "backend" | "toonflowCloud"; providerId: string; upstreamModelId: string; weight: number };
+export type PlatformTarget = { target: "backend" | "mymypandaCloud"; providerId: string; upstreamModelId: string; weight: number };
 /** 一次请求解析出的路由与它全部可用的转发目标；每次尝试只用其中一个目标。 */
 export type PlatformExecution<Upstream = unknown, Route = PlatformRoute> = {
   route: Route; revision: number; targets: { target: PlatformTarget; upstream: Upstream }[]; terms?: unknown;

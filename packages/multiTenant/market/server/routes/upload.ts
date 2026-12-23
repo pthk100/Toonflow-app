@@ -1,8 +1,8 @@
 import express, { Router } from "express";
 import { z } from "zod";
 import { checkMarketUpload, marketUploadLimit, uploadMarketFile } from "../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 // 投稿用的封面、视频、项目包：先经上传签名接口拿到键和带凭据的上传地址，再把文件内容原样 PUT 到这里。
 // 读请求体之前先按凭据、声明的大小和本人额度核对一遍，不合格的上传不读进内存；读完再按实际大小核对后写入。

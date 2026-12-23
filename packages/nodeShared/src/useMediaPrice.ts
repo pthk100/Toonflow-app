@@ -1,7 +1,7 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { getQuoteTotal } from "@toonflow/providers";
-import { t } from "@toonflow/i18n/vue";
-import { getMediaPriceKey, subscribeNodeModels, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@toonflow/nodes-scaffold/nodeAi";
+import { getQuoteTotal } from "@mymypanda/providers";
+import { t } from "@mymypanda/i18n/vue";
+import { getMediaPriceKey, subscribeNodeModels, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
 
 type MediaPriceState = { supported: boolean; loading: boolean; price: NodeMediaPrice | null; error: string };
 type MediaPriceInput = Omit<NodeMediaPriceRequest, "directory" | "mediaType">;

@@ -26,7 +26,7 @@ import { inject, onErrorCaptured, onScopeDispose, ref, shallowRef, watch, type C
 import { useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard } from "element-plus";
 import { IconRefresh, IconTrash } from "@tabler/icons-vue";
-import { nodeSkeleton, type NodeData } from "@toonflow/nodes-scaffold/runtime";
+import { nodeSkeleton, type NodeData } from "@mymypanda/nodes-scaffold/runtime";
 import { nodeMounts } from "../useDeferredNodes";
 
 defineOptions({ inheritAttrs: false });

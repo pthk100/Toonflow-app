@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { accessControl, requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { accessControl, requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 import { deliveries } from "../tables";
 
 export default Router().get("/", async (req, res) => {

@@ -16,7 +16,7 @@ case "$sha256" in *[!a-f0-9]*) fail 'SHA-256 无效。' ;; esac
 [ "${#sha256}" = 64 ] || fail 'SHA-256 无效。'
 
 # 不让 apt 重新打开用户可修改的文件。授权后只安装 root 独占副本，校验与安装使用同一份字节。
-directory=$(mktemp -d /var/tmp/toonflowDeb.XXXXXXXX)
+directory=$(mktemp -d /var/tmp/mymypandaDeb.XXXXXXXX)
 package=$directory/toonflow.deb
 trap 'rm -f -- "$package"; rmdir -- "$directory"' EXIT
 trap 'exit 1' HUP INT TERM

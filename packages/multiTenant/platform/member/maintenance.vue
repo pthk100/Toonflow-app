@@ -20,10 +20,10 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { locale, translate } from "@toonflow/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { IconTool } from "@tabler/icons-vue";
 import { ElButton } from "element-plus";
-import type { UserRequest } from "@toonflow/multi-tenant-scaffold/member/types";
+import type { UserRequest } from "@mymypanda/multi-tenant-scaffold/member/types";
 import "element-plus/es/components/button/style/css";
 
 // 创作端维护时成员看到的页面：只有说明、刷新和退出登录，不加载创作应用。

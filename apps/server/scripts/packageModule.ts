@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
-import { readFile } from "@toonflow/file";
-import { bundlePrefix } from "@toonflow/multi-tenant-scaffold/installer";
-import { tenantWebFile } from "@toonflow/multi-tenant-scaffold/extension";
-import { publishTenantModule } from "@toonflow/multi-tenant-scaffold/build/package";
+import { readFile } from "@mymypanda/file";
+import { bundlePrefix } from "@mymypanda/multi-tenant-scaffold/installer";
+import { tenantWebFile } from "@mymypanda/multi-tenant-scaffold/extension";
+import { publishTenantModule } from "@mymypanda/multi-tenant-scaffold/build/package";
 import { z } from "zod";
 
 // 兼容已有的原始 UMD 和隔离声明文件。工作区模块统一走 package:multiTenant，保留配置中的能力和审批信息。
@@ -29,7 +29,7 @@ const server = await read(slot + (mode ? ".server.json" : ".server.umd.cjs"));
 // 节点开发包仍采用节点脚手架的文件名，只接收有节点标识的独立产物。
 if (!mode && !web && !server) {
   const node = await read(slot + ".umd.js");
-  if (node?.toString("utf8", 0, 24).startsWith("/*! toonflowNode:")) web = node;
+  if (node?.toString("utf8", 0, 24).startsWith("/*! mymypandaNode:")) web = node;
 }
 if (!web && !server) throw new Error("没有找到对应模块的构建产物");
 if (mode) {

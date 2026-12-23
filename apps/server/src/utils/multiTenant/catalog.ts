@@ -1,9 +1,9 @@
 import { nodeSlots } from "./registry";
 import { parseNodeMetadata } from "../plugins/nodeMetadata";
-import { open, readdir } from "@toonflow/file";
-import { reservedSlots } from "@toonflow/multi-tenant-scaffold/extension";
+import { open, readdir } from "@mymypanda/file";
+import { reservedSlots } from "@mymypanda/multi-tenant-scaffold/extension";
 import { dirname, resolve } from "node:path";
-import type { HostAccess } from "@toonflow/multi-tenant-scaffold";
+import type { HostAccess } from "@mymypanda/multi-tenant-scaffold";
 import type { HostModule } from "./control";
 
 function service(name: string, hostAccess: Partial<HostAccess> = {}): HostModule {

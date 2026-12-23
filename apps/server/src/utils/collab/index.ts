@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import type { Server } from "bun";
 import type { Request } from "express";
 import { z } from "zod";
-import { mkdir, readFile, readdir, rm, writeAtomic } from "@toonflow/file";
+import { mkdir, readFile, readdir, rm, writeAtomic } from "@mymypanda/file";
 import conf from "@/utils/conf";
 import * as pageEvents from "@/utils/pageEvents";
 import { requestIdentity } from "@/utils/multiTenant/context";
@@ -24,7 +24,7 @@ type Room = {
 };
 type SocketData = { room: Room; link?: Link };
 
-const presenceDirectory = ".toonflowPresence";
+const presenceDirectory = ".mymypandaPresence";
 // ACT: 本机标识取主机名与数据目录，重启后不变，同一项目里每台电脑只保留一张名片。
 const peerId = createHash("sha256").update(`${hostname()}\0${dirname(conf.path)}`).digest("hex").slice(0, 16);
 const peerName = (() => {

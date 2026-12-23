@@ -1,4 +1,4 @@
-import type { CanvasToolCall, QuestionRequest, ToolCall } from "@toonflow/tools-scaffold/runtime";
+import type { CanvasToolCall, QuestionRequest, ToolCall } from "@mymypanda/tools-scaffold/runtime";
 import type { ThinkingLevel } from "../modelReasoning";
 export type AgentSchedule =
   | { kind: "once"; at: number }

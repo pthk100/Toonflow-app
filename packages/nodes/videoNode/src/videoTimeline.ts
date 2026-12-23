@@ -1,5 +1,5 @@
-import { markMessages } from "@toonflow/i18n";
-import type { MediaToolResult } from "@toonflow/node-shared/mediaToolTypes";
+import { markMessages } from "@mymypanda/i18n";
+import type { MediaToolResult } from "@mymypanda/node-shared/mediaToolTypes";
 import { choice, durationField, fitSize, imageAttachment, numeric, tempo, timeField, tool, videoAttachment, videoFrameRate, type VideoJob } from "./videoToolJob";
 
 const repeat = numeric("count", "播放次数", 2, 2, 100);

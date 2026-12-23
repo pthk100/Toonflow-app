@@ -1,9 +1,9 @@
 import { createProjects } from "../index";
-import { hasRunningTasks, removeProjectTasks } from "@toonflow/multi-tenant-scaffold/host/utils/media/tasks";
-import { hasActiveAgentSessions } from "@toonflow/multi-tenant-scaffold/host/agent/runtime/sessions";
-import { projectsRoot } from "@toonflow/multi-tenant-scaffold/host/mode";
-import { dataDirectory } from "@toonflow/multi-tenant-scaffold/host/control";
-import { getCapability } from "@toonflow/multi-tenant-scaffold/host/registry";
+import { hasRunningTasks, removeProjectTasks } from "@mymypanda/multi-tenant-scaffold/host/utils/media/tasks";
+import { hasActiveAgentSessions } from "@mymypanda/multi-tenant-scaffold/host/agent/runtime/sessions";
+import { projectsRoot } from "@mymypanda/multi-tenant-scaffold/host/mode";
+import { dataDirectory } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { getCapability } from "@mymypanda/multi-tenant-scaffold/host/registry";
 import type { createGroups } from "../groups";
 
 // 工作区登记：项目文件放在「项目根/账号编号/项目名」；彻底删除时一并清掉这个项目的生成任务记录；

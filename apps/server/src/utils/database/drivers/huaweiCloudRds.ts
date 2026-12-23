@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 // 照华为云文档录入（2026-12-11 读）：
 // - 内网连接 https://support.huaweicloud.com/usermanual-rds-mysql/rds_mysql_connect_05.html：内网地址（IP）或申请的内网域名，只给同 VPC 的服务器用；

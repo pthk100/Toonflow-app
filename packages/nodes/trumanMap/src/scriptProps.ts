@@ -1,4 +1,4 @@
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 import { asset, part, ring, type ModelPart, type Triple } from "./assetModelParts";
 import type { PerformanceClip } from "./performanceClips";

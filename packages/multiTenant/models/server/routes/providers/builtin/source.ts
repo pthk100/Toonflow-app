@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import { sourceSchema, getSource } from "@toonflow/multi-tenant-scaffold/host/utils/media/builtin";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { sourceSchema, getSource } from "@mymypanda/multi-tenant-scaffold/host/utils/media/builtin";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 const inputSchema = sourceSchema;
 

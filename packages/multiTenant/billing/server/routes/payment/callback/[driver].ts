@@ -2,7 +2,7 @@ import { Router } from "express";
 import type { RequestHandler } from "express";
 import { paymentDriverNameSchema } from "../../../../config";
 import { handlePaymentNotice } from "../../../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
 
 const params = validateFields({ driver: paymentDriverNameSchema }, "params");
 const notice: RequestHandler = async (req, res) => {

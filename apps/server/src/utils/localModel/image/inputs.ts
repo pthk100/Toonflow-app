@@ -1,4 +1,4 @@
-import type { LocalModelRunRequest } from "@toonflow/plugin-server/localModelInference";
+import type { LocalModelRunRequest } from "@mymypanda/plugin-server/localModelInference";
 
 // 通用推理层校验张量编码和字节数。此处仅允许图片工具实际提交的输入与预览，不接受客户端选择运行设备。
 export function validateImageInference(request: LocalModelRunRequest): void {

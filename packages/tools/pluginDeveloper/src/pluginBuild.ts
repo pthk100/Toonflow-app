@@ -1,10 +1,10 @@
 import { createRequire, isBuiltin } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readFile, readFileSync, realpath, realpathSync, statSync } from "@toonflow/file";
+import { readFile, readFileSync, realpath, realpathSync, statSync } from "@mymypanda/file";
 import { build, type Plugin } from "vite";
-import { createNodeConfig } from "@toonflow/nodes-scaffold";
-import { createToolConfig } from "@toonflow/tools-scaffold";
+import { createNodeConfig } from "@mymypanda/nodes-scaffold";
+import { createToolConfig } from "@mymypanda/tools-scaffold";
 import { babelParse, parse, registerTS } from "vue/compiler-sfc";
 import { pluginManifestSchema } from "./runtime";
 

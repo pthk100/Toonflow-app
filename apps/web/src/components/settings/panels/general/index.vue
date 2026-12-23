@@ -133,7 +133,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
-import type { SiteDefaults } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { SiteDefaults } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { defaultUiSettings, memberDefaults } from "@/stores/settings";
 import { publicWeb } from "@/stores/multiTenant";
 import { getNotificationPermission, requestNotificationPermission } from "@/lib/notification";

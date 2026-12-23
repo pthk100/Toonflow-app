@@ -4,7 +4,7 @@ export type GenerationLogEntry =
 
 /** 服务端写在节点文件夹里的生成日志。 */
 export type GenerationLog = {
-  toonflowTaskLog: true;
+  mymypandaTaskLog: true;
   taskId: string;
   providerId: string;
   modelId: string;

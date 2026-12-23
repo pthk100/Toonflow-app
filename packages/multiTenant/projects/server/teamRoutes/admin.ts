@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { groupAdminSchema } from "../../groups";
 import { listAdminGroups } from "../team";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 export default Router().get("/", async (req, res) => {
   const query = groupAdminSchema.parse(req.query);

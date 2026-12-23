@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import type { StorageDriver } from "@toonflow/file";
-import { createObjectStore, decodeXml, objectStoreError, percentEncode, xmlElements, type ObjectRequest } from "@toonflow/file/objectStore";
+import type { StorageDriver } from "@mymypanda/file";
+import { createObjectStore, decodeXml, objectStoreError, percentEncode, xmlElements, type ObjectRequest } from "@mymypanda/file/objectStore";
 
 // 地域照 https://cloud.tencent.com/document/product/436/6224（2026-10-13 版）逐条录入：名称、地域简称。
 // 各地域的默认域名都是 <存储桶名称-APPID>.cos.<地域简称>.myqcloud.com；同地域的腾讯云服务器用同一个域名自动走内网。

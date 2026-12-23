@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFile, stat } from "@toonflow/file";
-import { columnTypes, engine, openModule, type Kysely, type ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { readFile, stat } from "@mymypanda/file";
+import { columnTypes, engine, openModule, type Kysely, type ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 
 // 工作区自身的提交保护。空间策略可选，文件的条件写入和回执不依赖该策略是否安装。
 type Tables = {

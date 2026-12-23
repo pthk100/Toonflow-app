@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { ElAlert, ElButton, ElForm, ElFormItem, ElInput, ElSegmented, type InputInstance } from "element-plus";
 import captchaField from "./captchaField.vue";

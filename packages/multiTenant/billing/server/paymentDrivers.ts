@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkPaymentDriver } from "../index";
 import type { PaymentDriver } from "../index";
-import { readdir, stat } from "@toonflow/file";
+import { readdir, stat } from "@mymypanda/file";
 
 // 支付驱动都是外部驱动（没有内置的）：数据目录 paymentDrivers/ 下的 <名称>.payment.ts，
 // 在后台“充值管理”里安装、卸载。用云端文件存储时插件同步把这个目录带到各实例（utils/plugins/sync.ts），

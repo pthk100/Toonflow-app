@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { databaseConnectionSchema, useDatabase, type DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import { databaseConnectionSchema, useDatabase, type DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 import { environmentConfig, loadDriverFiles, secretDigest, secretFields } from "@/utils/drivers";
 import type { DriverSetting } from "@/utils/multiTenant/startup";
 import aliyunRds from "./drivers/aliyunRds";

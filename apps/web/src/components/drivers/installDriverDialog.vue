@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts" generic="State">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type Component } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { IconCode, IconCopy, IconFileCode, IconFolderOpen, IconSparkles } from "@tabler/icons-vue";

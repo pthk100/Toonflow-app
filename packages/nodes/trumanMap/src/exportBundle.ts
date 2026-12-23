@@ -1,4 +1,4 @@
-import { markMessages, t, translate } from "@toonflow/i18n/vue";
+import { markMessages, t, translate } from "@mymypanda/i18n/vue";
 // ACT: 勾选式导出：右上角导出面板、外部总Agent的 editorExport 共用一套导出项；画布里按镜分行建节点，独立打开时打成一个 ZIP 下载。
 
 /** 视频的几路画面：color 成片画面，normWire 法线着色加线框，lineArt 线稿，depth 深度。 */

@@ -1,4 +1,4 @@
-import { packLocalTensor, type LocalModelClient } from "@toonflow/plugin-server/localModelClient";
+import { packLocalTensor, type LocalModelClient } from "@mymypanda/plugin-server/localModelClient";
 import { floats, type PercentRect, type PixelRect } from "./videoTextDetection";
 import { createBoxTracker } from "./videoTracking";
 import { createSubjectMasker } from "./videoSubject";

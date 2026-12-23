@@ -204,7 +204,7 @@
 <script setup lang="ts">
 import { computed, h, onBeforeUnmount, reactive, ref, shallowRef, watch, type ComponentPublicInstance } from "vue";
 import axios from "axios";
-import { t } from "@toonflow/i18n/vue";
+import { t } from "@mymypanda/i18n/vue";
 import { ElCheckbox, type FormInstance, type FormRules, type Column } from "element-plus";
 import {
   IconPlus,
@@ -216,10 +216,10 @@ import {
 } from "@tabler/icons-vue";
 import { saveSettings, type CustomProvider, type CustomProviderModel } from "@/stores/settings";
 import { useBuiltinProviders, type BuiltinLanguageProvider } from "@/lib/builtinProviders";
-import { modelIcon } from "@toonflow/model-icons";
-import { thinkingLevels, type ThinkingLevel, type ReasoningEfforts } from "@toonflow/contracts/modelReasoning";
+import { modelIcon } from "@mymypanda/model-icons";
+import { thinkingLevels, type ThinkingLevel, type ReasoningEfforts } from "@mymypanda/contracts/modelReasoning";
 import addProviderDialog from "./addProviderDialog.vue";
-import "@toonflow/provider-web/providerDialog.scss";
+import "@mymypanda/provider-web/providerDialog.scss";
 
 const props = defineProps<{ provider?: CustomProvider }>();
 const visible = defineModel<boolean>({ default: false });

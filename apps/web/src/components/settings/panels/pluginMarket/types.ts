@@ -1,5 +1,5 @@
 import type { Rule } from "@form-create/element-ui";
-import type { Plugin as MarketPlugin } from "@toonflow/contracts/channel";
+import type { Plugin as MarketPlugin } from "@mymypanda/contracts/channel";
 import type { Raw } from "vue";
 
 export type PluginType = "node" | "skill" | "tool" | "agent" | "ext";

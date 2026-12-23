@@ -1,6 +1,6 @@
 import { TextDecoder } from "node:util";
 import { z } from "zod";
-import type { ToolDefinition, ToolPlugin } from "@toonflow/tools-scaffold/runtime";
+import type { ToolDefinition, ToolPlugin } from "@mymypanda/tools-scaffold/runtime";
 
 const configSchema = z.object({
   timeoutMs: z.number().int().min(1000).max(60000).default(20000),

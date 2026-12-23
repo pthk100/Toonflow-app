@@ -147,9 +147,9 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, watch, type Compone
 import { IconArrowLeft, IconArrowRight, IconChevronRight, IconInfoCircle, IconClock, IconDatabase,
   IconDownload, IconFileText, IconFolders, IconPalette, IconPlugConnected, IconSparkles, IconDeviceLaptop, IconDeviceDesktop,
   IconServer, IconRouter, IconWorld, IconTerminal2, IconBrandDocker } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
-import { createSetupPassword } from "@toonflow/multi-tenant-scaffold/extension";
-import type { DriverDescription, ShownDriver } from "@toonflow/forms";
+import { t, translate } from "@mymypanda/i18n/vue";
+import { createSetupPassword } from "@mymypanda/multi-tenant-scaffold/extension";
+import type { DriverDescription, ShownDriver } from "@mymypanda/forms";
 import type { ShownStorage } from "../storage/types";
 import http from "@/lib/http";
 import { actualPlatform } from "@/lib/platform";

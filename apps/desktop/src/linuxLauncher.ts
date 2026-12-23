@@ -1,6 +1,6 @@
-import { mkdir, readFile, realpath } from "@toonflow/file";
-import { file } from "@toonflow/file/bun";
-import { t } from "@toonflow/server/i18n";
+import { mkdir, readFile, realpath } from "@mymypanda/file";
+import { file } from "@mymypanda/file/bun";
+import { t } from "@mymypanda/server/i18n";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { request } from "node:http";
@@ -94,7 +94,7 @@ async function sendUrl(port: number, url: string) {
     const req = request(`${origin}/api/desktop/openUrl`, {
       method: "POST", signal: AbortSignal.timeout(3000),
       headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body),
-        Origin: origin, "x-toonflow-desktop": "1" },
+        Origin: origin, "x-mymypanda-desktop": "1" },
     }, resolve);
     req.once("error", reject);
     req.end(body);

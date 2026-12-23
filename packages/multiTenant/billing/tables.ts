@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { changed, columnTypes, count, createIndex, engine, flag, fromJson, isDuplicate, like, openModule, sql, toJson } from "@toonflow/multi-tenant-scaffold";
-import type { Flag, Json, ModuleSchema, NullableJson, Selectable, SqlBool, Transaction } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, count, createIndex, engine, flag, fromJson, isDuplicate, like, openModule, sql, toJson } from "@mymypanda/multi-tenant-scaffold";
+import type { Flag, Json, ModuleSchema, NullableJson, Selectable, SqlBool, Transaction } from "@mymypanda/multi-tenant-scaffold";
 
 // 账务模块自己的表、迁移和查询：钱包、流水、充值设置与订单、支付方式、兑换码。任何路径都不删除这些记录。
 type Tables = {

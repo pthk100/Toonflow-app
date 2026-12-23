@@ -1,9 +1,9 @@
 import * as vue from "vue";
 import * as router from "vue-router";
 import * as elementPlus from "element-plus";
-import * as i18n from "@toonflow/i18n/vue";
+import * as i18n from "@mymypanda/i18n/vue";
 import http from "@/lib/http";
-import { memberActions, memberPoints } from "@toonflow/multi-tenant-scaffold/member/ui";
+import { memberActions, memberPoints } from "@mymypanda/multi-tenant-scaffold/member/ui";
 import { createTenantUi } from "./tenantUi";
 import { pageEvents, publishPageEvent } from "./pageEvents";
 import { currentUser } from "@/stores/multiTenant";
@@ -13,7 +13,7 @@ import { validatePanel, withPanel } from "./isolatedPanel";
 // 页面包只从同源受信部署清单加载。浏览器内的 UMD 与宿主同权，不能拿来运行不受信的用户脚本。
 const host = { vue, router, elementPlus, i18n };
 const exportsBySlot: Record<string, WebModule> = Object.create(null);
-Object.assign(window, { toonflowTenantHost: host, toonflowTenantModules: exportsBySlot });
+Object.assign(window, { mymypandaTenantHost: host, mymypandaTenantModules: exportsBySlot });
 
 type Manifest = { revision: string; scope?: string; policy?: string; modules: WebModuleEntry[] };
 const isDigest = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);

@@ -1,6 +1,6 @@
 import type { Component } from "vue";
-import type { BrowserFfmpegFactory } from "@toonflow/nodes-scaffold/nodeFfmpeg";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
+import type { BrowserFfmpegFactory } from "@mymypanda/nodes-scaffold/nodeFfmpeg";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/values";
 
 export interface ToolField {
   key: string;

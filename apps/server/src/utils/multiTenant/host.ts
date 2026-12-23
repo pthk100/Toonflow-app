@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { z } from "zod";
-import { adminAccountSchema, assertDatabaseSecret, databaseTarget, imageMatches, passwordSchema } from "@toonflow/multi-tenant-scaffold";
+import { adminAccountSchema, assertDatabaseSecret, databaseTarget, imageMatches, passwordSchema } from "@mymypanda/multi-tenant-scaffold";
 import { databaseState } from "@/utils/database";
 import { prepareSetupDatabase, previewSetupDatabase, readSetupDatabase } from "@/utils/database/settings";
 import { storageInputSchema } from "@/utils/storage/config";

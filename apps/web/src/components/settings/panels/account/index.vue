@@ -153,12 +153,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconChartBar, IconCreditCard, IconExternalLink, IconGift, IconLogout, IconRefresh, IconWallet } from "@tabler/icons-vue";
-import logoUrl from "@toonflow/assets/logo.svg";
-import type { Captcha, Login, PreviewData, UsageStatistics } from "@toonflow/contracts/channel";
+import logoUrl from "@mymypanda/assets/logo.svg";
+import type { Captcha, Login, PreviewData, UsageStatistics } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
-import { refreshToonflowProvider, saveSettings, settings, toonflowProviderError, toonflowProviderLoading } from "@/stores/settings";
+import { refreshToonflowProvider, saveSettings, settings, mymypandaProviderError, mymypandaProviderLoading } from "@/stores/settings";
 import smsCodeButton from "./smsCodeButton.vue";
 import forgotPasswordDialog from "./forgotPasswordDialog.vue";
 import accountChart from "./accountChart.vue";
@@ -175,13 +175,13 @@ type AccountData = {
 const props = withDefaults(defineProps<{ visible?: boolean }>(), { visible: true });
 const emit = defineEmits<{ loggedIn: [] }>();
 const account = computed<AccountData | null>(() => {
-  const saved = settings.value.toonflowAccount as Partial<Login> | null | undefined;
+  const saved = settings.value.mymypandaAccount as Partial<Login> | null | undefined;
   if (!saved || typeof saved.token !== "string" || !saved.token.trim()
     || typeof saved.info?.userName !== "string" || typeof saved.info.phone !== "string") return null;
   return { nickname: saved.info.userName, contact: saved.info.phone };
 });
 const accountToken = computed(() => {
-  const saved = settings.value.toonflowAccount as Partial<Login> | null | undefined;
+  const saved = settings.value.mymypandaAccount as Partial<Login> | null | undefined;
   return account.value && typeof saved?.token === "string" ? saved.token.trim() : "";
 });
 const accountTab = ref("overview");
@@ -198,10 +198,10 @@ const previewData = ref<PreviewData>();
 const usageStatistics = ref<UsageStatistics>();
 const previewLoading = ref(false);
 const usageLoading = ref(false);
-const overviewLoading = computed(() => previewLoading.value || usageLoading.value || toonflowProviderLoading.value || modelsLoading.value || recordsLoading.value || walletLoading.value || subAccountsLoading.value);
+const overviewLoading = computed(() => previewLoading.value || usageLoading.value || mymypandaProviderLoading.value || modelsLoading.value || recordsLoading.value || walletLoading.value || subAccountsLoading.value);
 const previewError = ref("");
 const usageError = ref("");
-const overviewError = computed(() => [...new Set([previewError.value, usageError.value, toonflowProviderError.value].filter(Boolean))].join("；"));
+const overviewError = computed(() => [...new Set([previewError.value, usageError.value, mymypandaProviderError.value].filter(Boolean))].join("；"));
 const trendData = computed(() => {
   const daily = [...(previewData.value?.daily ?? [])].sort((left, right) => left.date.localeCompare(right.date));
   return { dates: daily.map(item => item.date), series: [{ name: translate("消费金额"), data: daily.map(item => item.total) }] };
@@ -334,7 +334,7 @@ async function submitLogin() {
         captcha: loginForm.captcha.trim(), originalCaptcha: originalCaptcha.value,
       },
     });
-    const saved = await saveSettings(() => request.signal.aborted ? undefined : { toonflowAccount: result });
+    const saved = await saveSettings(() => request.signal.aborted ? undefined : { mymypandaAccount: result });
     if (saved && !request.signal.aborted) {
       ElMessage.success("登录成功");
       emit("loggedIn");
@@ -379,7 +379,7 @@ async function logout() {
   if (loggingOut.value) return;
   loggingOut.value = true;
   try {
-    await saveSettings(() => ({ toonflowAccount: null }));
+    await saveSettings(() => ({ mymypandaAccount: null }));
     ElMessage.success("已退出登录");
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "退出登录失败");

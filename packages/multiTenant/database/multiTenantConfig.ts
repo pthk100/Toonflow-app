@@ -1,10 +1,10 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default createMultiTenantConfig({
   name: "database",
   displayName: "数据库",
   description: "查看连接状态，配置数据库驱动并管理迁移。",
-  packageId: "toonflow.database",
+  packageId: "mymypanda.database",
   roles: ["admin"],
   bundle: true,
   allowPageOverride: true,

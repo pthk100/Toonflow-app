@@ -1,6 +1,6 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconFolder } from "@tabler/icons-vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 // 项目模块在后台的登记：项目管理页、操作日志里的操作名称。
 export default {

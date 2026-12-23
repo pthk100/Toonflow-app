@@ -88,9 +88,9 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElAlert, ElButton, ElDialog, ElRadioButton, ElRadioGroup, ElScrollbar, ElTabPane, ElTabs } from "element-plus";
 import { IconClock, IconDownload, IconMovie, IconSparkles, IconWaveSine } from "@tabler/icons-vue";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
-import videoPlayer from "@toonflow/node-video/videoPlayer";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/values";
+import videoPlayer from "@mymypanda/node-video/videoPlayer";
 import type { AnalysisResult } from "./videoAnalysis";
 import { formatSceneTime } from "./resultNodes";
 

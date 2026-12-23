@@ -41,8 +41,8 @@ import { computed, inject, ref, watch, type Component } from "vue";
 import { useNode } from "@vue-flow/core";
 import { ElAlert, ElButton, ElDialog, ElEmpty, ElLoading, ElPagination } from "element-plus";
 import { IconHistory } from "@tabler/icons-vue";
-import { useNodeFiles } from "@toonflow/nodes-scaffold/workspaceFiles";
-import type { NodeMediaValue } from "@toonflow/nodes-scaffold/values";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/workspaceFiles";
+import type { NodeMediaValue } from "@mymypanda/nodes-scaffold/values";
 import { useMediaPreview } from "../mediaPreview";
 import { getMediaMimeType, isThumbnailName } from "../mediaTypes";
 

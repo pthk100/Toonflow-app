@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onActivated, onDeactivated, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { useSceneNode } from "./pages/trumanMap/sceneNode";
@@ -85,8 +85,8 @@ import { useTenantFeature, useTenantItems } from "@/pages/multiTenant/tenantUi";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox, type ScrollbarInstance } from "element-plus";
 import { IconHome, IconCompass, IconFolder, IconPuzzle } from "@tabler/icons-vue";
-import { findNodeModel } from "@toonflow/nodes-scaffold/nodeAi";
-import type { HomeAdvertisement, HomeAdvertisements } from "@toonflow/contracts/channel";
+import { findNodeModel } from "@mymypanda/nodes-scaffold/nodeAi";
+import type { HomeAdvertisement, HomeAdvertisements } from "@mymypanda/contracts/channel";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import { brandLogo, brandName, currentUser, customLogo, publicWeb, site } from "@/stores/multiTenant";
 import { missingModelHint, modelChoices, refreshModelChoices, settingsOpener } from "@/stores/settings";
@@ -369,7 +369,7 @@ async function createProject(request?: NonNullable<typeof workspaceStore.pending
     }
     const { directory, empty } = await useWorkspaceFiles(publicWeb.value ? (await createServerProject(translate("未命名项目"))).id : path).list();
     if (request && !empty) return ElMessage.warning("该文件夹不为空，请重新选择空文件夹；已有项目请使用“新建项目”入口或点击项目列表打开。");
-    if (empty) await useWorkspaceFiles(directory).writeJson("画布1.json", { toonflowCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
+    if (empty) await useWorkspaceFiles(directory).writeJson("画布1.json", { mymypandaCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     if (request && (request.prompt.trim() || request.attachments?.length)) {
       workspaceStore.pendingAgentMessage = { ...request, directory: workspaceStore.project!.directory };

@@ -55,12 +55,12 @@
 </template>
 
 <script setup lang="ts">
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { computed, h, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { IconRefresh } from "@tabler/icons-vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElTable, ElTableColumn, vLoading, type InputInstance } from "element-plus";
 import { billingCreditSchema, billingUnit, type BillingCredit, type BillingSnapshot, type BillingTransaction } from "../config";
-import type { AdminRequest, AdminUser } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminRequest, AdminUser } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import "element-plus/es/components/alert/style/css";
 import "element-plus/es/components/button/style/css";
 import "element-plus/es/components/dialog/style/css";

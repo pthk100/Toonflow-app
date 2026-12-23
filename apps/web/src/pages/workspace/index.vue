@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { computed, defineAsyncComponent, effectScope, h, nextTick, onMounted, onScopeDispose, provide, ref, shallowRef, watch, type ComponentPublicInstance, type EffectScope } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
@@ -81,8 +81,8 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import settings from "@/components/settings/index.vue";
 import modelInstallDialog from "@/components/settings/panels/pluginMarket/modelInstallDialog.vue";
 import modelLoginGuide from "@/components/modelLoginGuide.vue";
-import { emptyModelHint, type ModelKind } from "@toonflow/nodes-scaffold/nodeAi";
-import { generalSettings, settingsOpener, toonflowAccountToken } from "@/stores/settings";
+import { emptyModelHint, type ModelKind } from "@mymypanda/nodes-scaffold/nodeAi";
+import { generalSettings, settingsOpener, mymypandaAccountToken } from "@/stores/settings";
 import { brandName, publicWeb } from "@/stores/multiTenant";
 import { useTenantFeature } from "@/pages/multiTenant/tenantUi";
 import { workspaceTarget } from "./tenantTarget";
@@ -135,7 +135,7 @@ provide("openSettingsPanel", (id: string) => settingsDialog.value?.openPanel(id)
 provide("openModelInstaller", (id: string) => modelInstaller.value?.open(id));
 // 多租户成员不能自己添加模型：节点的模型列表为空时提示联系管理员，不显示单机的配置与登录引导。
 const memberModelGuide = ({ modelType = "text" }: { modelType?: ModelKind }) => h("span", emptyModelHint(modelType));
-provide("modelLoginGuide", computed(() => publicWeb.value ? memberModelGuide : !toonflowAccountToken.value ? modelLoginGuide : undefined));
+provide("modelLoginGuide", computed(() => publicWeb.value ? memberModelGuide : !mymypandaAccountToken.value ? modelLoginGuide : undefined));
 const canvasPanelRef = ref<InstanceType<typeof canvasPanel>>();
 const toolbarTarget = computed(() => props.active && !workspaceDialogOpen.value
   ? workspaceTarget(project.value?.directory, canvasPanelRef.value?.canvasId) : undefined);

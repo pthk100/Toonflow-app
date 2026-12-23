@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { z } from "zod";
-import { lstat, mkdir, readdir, readFile, writeFile } from "@toonflow/file";
-import { createSecret, useAccounts } from "@toonflow/multi-tenant-scaffold";
-import { t, translateMessage } from "@toonflow/multi-tenant-scaffold/host/lib/i18n";
+import { lstat, mkdir, readdir, readFile, writeFile } from "@mymypanda/file";
+import { createSecret, useAccounts } from "@mymypanda/multi-tenant-scaffold";
+import { t, translateMessage } from "@mymypanda/multi-tenant-scaffold/host/lib/i18n";
 import { openMarketStore } from "./tables";
 import type { ListMarketItemOptions, MarketItemChange, MarketItemRecord } from "./tables";
 import { getDefaultSourceMapping, sourceMappingRevisionSchema, sourceMappingSchema } from "./config";

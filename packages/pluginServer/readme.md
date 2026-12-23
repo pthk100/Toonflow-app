@@ -1,6 +1,6 @@
 # 插件服务
 
-`@toonflow/plugin-server` 是 Node、Ext 共用的 HTTP／WebSocket 服务基础能力。插件注册处理函数，宿主负责实际网络入口、身份授权、服务命名空间与统一消息分发。这个包不依赖 VueFlow，也不执行服务端插件源码。
+`@mymypanda/plugin-server` 是 Node、Ext 共用的 HTTP／WebSocket 服务基础能力。插件注册处理函数，宿主负责实际网络入口、身份授权、服务命名空间与统一消息分发。这个包不依赖 VueFlow，也不执行服务端插件源码。
 
 Node 从 `useNode().server` 使用；Ext 从宿主提供的上下文 `server` 使用。插件专属交互、页面生成、请求参数校验和业务协议仍在所属插件中，不需要声明页面清单或静态文件。
 
@@ -45,7 +45,7 @@ const url = await server.start();
 外部页面可以使用纯浏览器子路径，不需要加载 Node、Ext 或 Vue：
 
 ```ts
-import { createServerClient } from "@toonflow/plugin-server/client";
+import { createServerClient } from "@mymypanda/plugin-server/client";
 
 const client = createServerClient(serviceUrl);
 const state = await client.get("/state");

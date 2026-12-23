@@ -1,6 +1,6 @@
 import profiles from "aws-ssl-profiles";
 import { z } from "zod";
-import type { DatabaseDriver } from "@toonflow/multi-tenant-scaffold";
+import type { DatabaseDriver } from "@mymypanda/multi-tenant-scaffold";
 
 // 照 AWS 文档录入（2026-12-11 读）：
 // - 终端节点 https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ConnectToInstance.EndpointAndPort.html：形如 mydb.123456789012.us-east-1.rds.amazonaws.com，端口 3306；

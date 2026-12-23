@@ -1,5 +1,5 @@
-import { markMessages } from "@toonflow/i18n/vue";
-import { z } from "@toonflow/nodes-scaffold/runtime";
+import { markMessages } from "@mymypanda/i18n/vue";
+import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { buildReferenceRoom, roomSchema } from "./referenceRoom";
 import { builtinAssets } from "./assetLibrary";
 import { asset, part } from "./assetModelParts";

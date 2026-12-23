@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 import { listPrices } from "../index";
 
 export default Router().get("/", async (req, res) => {

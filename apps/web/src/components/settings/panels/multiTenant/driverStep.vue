@@ -37,8 +37,8 @@
 import { computed, ref, useId, watch } from "vue";
 import { isEqual } from "lodash-es";
 import { IconChevronRight, IconCloud, IconDatabase, IconDeviceDesktop } from "@tabler/icons-vue";
-import formCreate, { useDriverForm, type DriverDescription, type ShownDriver } from "@toonflow/forms";
-import { translate } from "@toonflow/i18n/vue";
+import formCreate, { useDriverForm, type DriverDescription, type ShownDriver } from "@mymypanda/forms";
+import { translate } from "@mymypanda/i18n/vue";
 import setupChoices from "./setupChoices.vue";
 
 export type ServiceNode = { name: string; label: string; external: boolean };

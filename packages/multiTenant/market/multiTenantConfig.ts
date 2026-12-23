@@ -1,10 +1,10 @@
-import { createMultiTenantConfig } from "@toonflow/multi-tenant-scaffold/build";
+import { createMultiTenantConfig } from "@mymypanda/multi-tenant-scaffold/build";
 
 export default createMultiTenantConfig({
   name: "market",
   displayName: "社区管理",
   description: "作品投稿、内容审核和来源设置。",
-  packageId: "toonflow.market",
+  packageId: "mymypanda.market",
   roles: [
     "admin",
     "user"

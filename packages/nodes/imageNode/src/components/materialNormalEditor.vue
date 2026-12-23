@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, shallowRef, watch } from "vue";
 import { ElButton } from "element-plus";
-import type { MediaTool } from "@toonflow/node-shared/mediaTools";
-import { useNodeModel } from "@toonflow/nodes-scaffold/nodeModel";
+import type { MediaTool } from "@mymypanda/node-shared/mediaTools";
+import { useNodeModel } from "@mymypanda/nodes-scaffold/nodeModel";
 import { predictNormals, storeNormal } from "../materialNormals";
 import normalMapOptions from "./normalMapOptions.vue";
 

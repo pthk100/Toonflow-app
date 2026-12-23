@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { rm, writeAtomic } from "@toonflow/file";
+import { rm, writeAtomic } from "@mymypanda/file";
 import { t } from "@/lib/i18n";
 import type { CliAdapter } from "@/utils/ai/cli/adapters";
 
@@ -82,7 +82,7 @@ const dsh: CliAdapter = {
   modelValue: id => JSON.stringify(route(id)),
   toolName: name => toolPrefix + name,
   // dsh 的 tool_call 没有结构化的工具名，标题就是工具名，MCP 工具带服务前缀。
-  toonflowTool: update => update.title?.startsWith(toolPrefix) ? update.title.slice(toolPrefix.length) : undefined,
+  mymypandaTool: update => update.title?.startsWith(toolPrefix) ? update.title.slice(toolPrefix.length) : undefined,
   // dsh 的错误行以“dsh:”开头，其余标准错误输出是普通日志，不当作退出原因。
   exitReason: stderr => stderr.split("\n").filter(line => line.startsWith("dsh:")).pop()?.trim(),
 };

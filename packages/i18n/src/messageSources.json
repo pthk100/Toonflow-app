@@ -210,7 +210,7 @@
     "apps/web/src/components/settings/panels/account/walletBonus.vue",
     "apps/web/src/components/settings/panels/deviceLink/index.vue",
     "apps/web/src/components/settings/panels/mcp/index.vue",
-    "apps/web/src/components/toonflowBalance.vue",
+    "apps/web/src/components/mymypandaBalance.vue",
     "apps/web/src/pages/multiTenant/moduleUnavailable.vue",
     "packages/multiTenantScaffold/admin/overview.vue"
   ],
@@ -1972,7 +1972,7 @@
   ],
   "账号与余额": [
     "apps/web/src/components/settings/index.vue",
-    "apps/web/src/components/toonflowBalance.vue",
+    "apps/web/src/components/mymypandaBalance.vue",
     "apps/web/src/pages/home/homeAccount.vue"
   ],
   "通用设置": [
@@ -1981,11 +1981,11 @@
   "文本模型": [
     "apps/web/src/components/settings/index.vue",
     "apps/web/src/components/settings/panels/pluginMarket/a2aSettingsDialog.vue",
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "媒体模型": [
     "apps/web/src/components/settings/index.vue",
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "插件市场": [
     "apps/web/src/components/settings/index.vue",
@@ -2091,7 +2091,7 @@
     "apps/web/src/components/settings/panels/about/index.vue",
     "apps/web/src/components/settings/panels/account/taskRecords.vue",
     "apps/web/src/components/settings/panels/personalization/index.vue",
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "赞助商": [
     "apps/web/src/components/settings/panels/about/index.vue"
@@ -2349,22 +2349,22 @@
   ],
   "本金余额": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/web/src/components/toonflowBalance.vue"
+    "apps/web/src/components/mymypandaBalance.vue"
   ],
   "充值": [
     "apps/web/src/components/settings/panels/account/index.vue",
     "apps/web/src/components/settings/panels/account/rechargeDialog.vue",
     "apps/web/src/components/settings/panels/account/wallet.vue",
-    "apps/web/src/components/settings/toonflowProviderCard.vue",
-    "apps/web/src/components/toonflowBalance.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue",
+    "apps/web/src/components/mymypandaBalance.vue"
   ],
   "可用赠送金": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/web/src/components/toonflowBalance.vue"
+    "apps/web/src/components/mymypandaBalance.vue"
   ],
   "累计消费金额": [
     "apps/web/src/components/settings/panels/account/index.vue",
-    "apps/web/src/components/toonflowBalance.vue"
+    "apps/web/src/components/mymypandaBalance.vue"
   ],
   "用量概览（今日）": [
     "apps/web/src/components/settings/panels/account/index.vue"
@@ -2493,7 +2493,7 @@
   "加载余额失败，请刷新重试": [
     "apps/web/src/components/settings/panels/account/index.vue",
     "apps/web/src/components/settings/panels/account/rechargeDialog.vue",
-    "apps/web/src/components/toonflowBalance.vue",
+    "apps/web/src/components/mymypandaBalance.vue",
     "apps/web/src/pages/home/homeAccount.vue"
   ],
   "加载用量失败，请刷新重试": [
@@ -2616,7 +2616,7 @@
   "请先在账号与余额中登录 Toonflow 账号": [
     "apps/web/src/components/settings/panels/account/rechargeDialog.vue",
     "apps/web/src/components/settings/panels/pluginMarket/marketUpload.ts",
-    "apps/web/src/components/settings/toonflowProviderCard.vue",
+    "apps/web/src/components/settings/mymypandaProviderCard.vue",
     "apps/server/src/utils/channel/toonflow.ts"
   ],
   "{0}s 后重试": [
@@ -4322,7 +4322,7 @@
   "{0} 个模型": [
     "apps/web/src/components/settings/panels/languageModel/index.vue",
     "apps/web/src/components/settings/panels/mediaModel/index.vue",
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "升级会用新版替换此供应商的地址、请求头和模型列表，API Key 保留。确定升级？": [
     "apps/web/src/components/settings/panels/languageModel/index.vue"
@@ -6896,13 +6896,13 @@
     "apps/web/src/components/settings/panels/storage/storageDialog.vue"
   ],
   "官方": [
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "已加载": [
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "跳转至网页查看": [
-    "apps/web/src/components/settings/toonflowProviderCard.vue"
+    "apps/web/src/components/settings/mymypandaProviderCard.vue"
   ],
   "鼠标与手势": [
     "apps/web/src/components/shortcutGuide.vue"
@@ -6953,7 +6953,7 @@
     "apps/web/src/components/singleAgentDialog.vue"
   ],
   "账户余额": [
-    "apps/web/src/components/toonflowBalance.vue"
+    "apps/web/src/components/mymypandaBalance.vue"
   ],
   "构建 {0} 的色块图": [
     "apps/web/src/components/updateBox/index.vue"
@@ -11198,7 +11198,7 @@
   "模型请求超过 {0} MiB 预算，请压缩对话后重试": [
     "apps/server/src/agent/runtime/requests.ts"
   ],
-  "onPayload 注入的图片必须提供稳定的 toonflowImageId，每次重新观察图片时使用新 ID": [
+  "onPayload 注入的图片必须提供稳定的 mymypandaImageId，每次重新观察图片时使用新 ID": [
     "apps/server/src/agent/runtime/requests.ts"
   ],
   "请求超过本地字节限制": [
@@ -15381,7 +15381,7 @@
   "文件不是兼容的 Toonflow 节点，请使用节点脚手架构建生成的 .umd.js 文件": [
     "apps/server/src/utils/plugins/install.ts"
   ],
-  "文件名与节点导出名不一致：{0} 需要导出 toonflowNodes.{1}，请按实际节点名修改文件名": [
+  "文件名与节点导出名不一致：{0} 需要导出 mymypandaNodes.{1}，请按实际节点名修改文件名": [
     "apps/server/src/utils/plugins/install.ts"
   ],
   "节点脚本语法无效，请重新构建并上传完整的 .umd.js 文件": [

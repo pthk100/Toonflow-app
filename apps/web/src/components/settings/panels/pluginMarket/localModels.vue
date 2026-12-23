@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
 import { IconDownload, IconRefresh, IconUpload } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
-import type { LocalModelItem } from "@toonflow/contracts/localModels";
+import { translate } from "@mymypanda/i18n/vue";
+import type { LocalModelItem } from "@mymypanda/contracts/localModels";
 import { publicWeb } from "@/stores/multiTenant";
 import { formatModelSize, getModelSource, installModelAsset, installPhaseLabel, modelTitle, useModelCatalog } from "./modelInstallation";
 import modelInstallProgress from "./modelInstallProgress.vue";

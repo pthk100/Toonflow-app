@@ -579,7 +579,7 @@ internal sealed class downloadWindow : Form
         if (fileMatches(target, binarySize, binaryDigest)) return;
         Directory.CreateDirectory(cacheDirectory);
         var timer = Stopwatch.StartNew();
-        using (var mutex = new Mutex(false, "Local\\toonflowBun" + runtimeConfig.version + "Windows" + runtimeConfig.architecture))
+        using (var mutex = new Mutex(false, "Local\\mymypandaBun" + runtimeConfig.version + "Windows" + runtimeConfig.architecture))
         {
             bool locked = false;
             try

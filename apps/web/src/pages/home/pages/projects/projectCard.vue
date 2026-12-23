@@ -41,7 +41,7 @@ import { computed, onUnmounted } from "vue";
 import axios from "axios";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { IconDots, IconPencil, IconFileZip, IconFolderOpen, IconFolderSearch, IconTrash, IconX } from "@tabler/icons-vue";
-import { locale, t, translate } from "@toonflow/i18n/vue";
+import { locale, t, translate } from "@mymypanda/i18n/vue";
 import { useWorkspaceStore, type Project } from "@/stores/workspace";
 import useWorkspaceFiles, { removeProject } from "@/lib/workspaceFiles";
 import saveFile from "@/lib/saveFile";

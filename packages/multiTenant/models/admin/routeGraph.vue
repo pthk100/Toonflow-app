@@ -35,8 +35,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { t, translate } from "@toonflow/i18n/vue";
-import { modelIcon } from "@toonflow/model-icons";
+import { t, translate } from "@mymypanda/i18n/vue";
+import { modelIcon } from "@mymypanda/model-icons";
 import { ElTag } from "element-plus";
 import "element-plus/es/components/tag/style/css";
 

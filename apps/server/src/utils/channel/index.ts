@@ -11,7 +11,7 @@ export function getChannel(): Channel {
 }
 
 // 社区来源由已启用的提供方决定。只有它明确选择云端，公开读取才能继续走部署渠道。
-type LocalChannel = Channel & import("@toonflow/multi-tenant-scaffold/host/utils/channel/types").Channel;
+type LocalChannel = Channel & import("@mymypanda/multi-tenant-scaffold/host/utils/channel/types").Channel;
 type LocalChannelProvider = (req: Request) => Promise<LocalChannel | undefined>;
 export async function localChannel(req: Request) {
   if (!req.baseUrl.toLowerCase().startsWith("/api/channel/community/")) return undefined;

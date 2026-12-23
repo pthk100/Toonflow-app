@@ -1,7 +1,7 @@
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import { IconBrowser, IconHistory, IconSettings } from "@tabler/icons-vue";
 import { defineAsyncComponent } from "vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 // 平台设置模块在后台的登记：站点设置、运行模式、操作日志三页，以及总览页上的“创作入口”。
 export default {

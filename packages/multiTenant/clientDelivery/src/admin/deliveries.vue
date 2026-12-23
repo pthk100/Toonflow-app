@@ -63,8 +63,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { ElAlert, ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElTable, ElTableColumn } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import type { AdminRequest } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { translate } from "@mymypanda/i18n/vue";
+import type { AdminRequest } from "@mymypanda/multi-tenant-scaffold/admin/types";
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ request: AdminRequest }>();

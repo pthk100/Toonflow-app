@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
-import { isStoragePath, lstat, mkdir, mkdtemp, readFile, rm, writeAtomic } from "@toonflow/file";
+import { isStoragePath, lstat, mkdir, mkdtemp, readFile, rm, writeAtomic } from "@mymypanda/file";
 import { z } from "zod";
 import { downloadSitePackage, type SitePackage } from "./sitePackage";
 

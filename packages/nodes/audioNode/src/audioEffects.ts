@@ -1,8 +1,8 @@
-import type { BrowserFfmpegFactory } from "@toonflow/ffmpeg/browser";
-import { markMessages } from "@toonflow/i18n";
-import { runCommand } from "@toonflow/node-shared/mediaCommands";
-import type { MediaTool, MediaProcessingContext, MediaToolResult, ToolField } from "@toonflow/node-shared/mediaToolTypes";
-import type { PcmOptions } from "@toonflow/node-shared/pcmPreview";
+import type { BrowserFfmpegFactory } from "@mymypanda/ffmpeg/browser";
+import { markMessages } from "@mymypanda/i18n";
+import { runCommand } from "@mymypanda/node-shared/mediaCommands";
+import type { MediaTool, MediaProcessingContext, MediaToolResult, ToolField } from "@mymypanda/node-shared/mediaToolTypes";
+import type { PcmOptions } from "@mymypanda/node-shared/pcmPreview";
 import { audioDuration, audioInputOptions, maxAudioCuts, normalizePath, probeAudio, processAudio, readAudioCuts, splitAudio, tempoFilter, type AudioSegment } from "./audioProcessing";
 
 function control(key: string, label: string, value: number, min: number, max: number, step = 1): ToolField {

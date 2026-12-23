@@ -369,17 +369,17 @@
 
 <script setup lang="ts">
 import { notifyPluginChange } from "@/lib/pluginChanges";
-import { translate } from "@toonflow/i18n/vue";
+import { translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import parse from "semver/functions/parse";
 import { computed, defineAsyncComponent, markRaw, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { IconBox, IconBook, IconTool, IconFileText, IconExternalLink, IconSparkles2, IconUpload, IconCloudUpload, IconShare, IconStar, IconStarFilled, IconLink, IconSettings, IconCopy } from "@tabler/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { toonflowAccountToken } from "@/stores/settings";
+import { mymypandaAccountToken } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
 import videoPlayer from "@/components/videoPlayer.vue";
-import type { Plugin as MarketPlugin } from "@toonflow/contracts/channel";
+import type { Plugin as MarketPlugin } from "@mymypanda/contracts/channel";
 import saveFile from "@/lib/saveFile";
 import { writeClipboardText } from "@/lib/clipboard";
 import pluginConfigDialog from "./pluginConfigDialog.vue";
@@ -416,7 +416,7 @@ const adminPlugins = computed(() => publicWeb.value && currentUser.value?.role =
 const visibleTabs = computed(() => !publicWeb.value ? tabs : adminPlugins.value
   ? { installed: tabs.installed, localModels: tabs.localModels } : { installed: tabs.installed });
 const activeTab = ref<keyof typeof tabs>(publicWeb.value ? "installed" : "discover");
-const accountToken = computed(() => toonflowAccountToken.value);
+const accountToken = computed(() => mymypandaAccountToken.value);
 const canInstall = computed(() => !publicWeb.value || currentUser.value?.role === "admin");
 const isMarketTab = computed(() => activeTab.value === "discover");
 const marketPage = ref(1);
@@ -508,7 +508,7 @@ const selectedSkill = ref<Plugin>();
 const detailsVisible = ref(false);
 const demoVideoFailed = ref(false);
 const messageMarkdown = defineAsyncComponent(() => import("@/components/messageMarkdown.vue"));
-const requestHeaders = { "x-toonflow-workspace": "1" };
+const requestHeaders = { "x-mymypanda-workspace": "1" };
 
 function getPluginTagStyle(color: string) {
   const backgroundColor = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(color) ? color : "#0052D9";

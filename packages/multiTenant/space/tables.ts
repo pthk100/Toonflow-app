@@ -1,5 +1,5 @@
-import { changed, columnTypes, engine, isDuplicate, openModule } from "@toonflow/multi-tenant-scaffold";
-import type { Kysely, ModuleSchema } from "@toonflow/multi-tenant-scaffold";
+import { changed, columnTypes, engine, isDuplicate, openModule } from "@mymypanda/multi-tenant-scaffold";
+import type { Kysely, ModuleSchema } from "@mymypanda/multi-tenant-scaffold";
 
 // 沿用历史表名与主键。工作区启动时先完成原建表迁移，空间模块接管读写，不复制、清空或重建表。
 // 后续变更使用独立的 space 迁移历史。模块停用后，原库及跨库迁移都保留这些表。

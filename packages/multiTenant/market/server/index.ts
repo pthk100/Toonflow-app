@@ -1,16 +1,16 @@
 import { resolve } from "node:path";
 import { createMarket } from "../index";
-import { cloudStorageRoot } from "@toonflow/multi-tenant-scaffold/host/utils/storage";
+import { cloudStorageRoot } from "@mymypanda/multi-tenant-scaffold/host/utils/storage";
 import type { Request } from "express";
-import type { Identity } from "@toonflow/multi-tenant-scaffold/host/context";
+import type { Identity } from "@mymypanda/multi-tenant-scaffold/host/context";
 import type { SourceMapping } from "../config";
 import type { marketEditSchema, marketListSchema, marketOwnListSchema, marketReviewSchema, OwnWorkPage } from "../index";
 export { marketEditSchema, marketListSchema, marketOwnListSchema, marketReviewSchema, marketUploadLimit, marketWithdrawSchema } from "../index";
 import type { z } from "zod";
-import type { Channel, HomeAdvertisements } from "@toonflow/multi-tenant-scaffold/host/utils/channel/types";
-import type { LocalLinkSource } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/download";
-import { accessControl, dataDirectory, requestIdentity, requireAdmin } from "@toonflow/multi-tenant-scaffold/host/control";
-import type { HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
+import type { Channel, HomeAdvertisements } from "@mymypanda/multi-tenant-scaffold/host/utils/channel/types";
+import type { LocalLinkSource } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/download";
+import { accessControl, dataDirectory, requestIdentity, requireAdmin } from "@mymypanda/multi-tenant-scaffold/host/control";
+import type { HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
 
 const market = createMarket(dataDirectory, {
   root: () => resolve(cloudStorageRoot() ?? resolve(dataDirectory, "multiTenant"), "market"),
@@ -51,7 +51,7 @@ export async function localChannelFor(req: Request) {
   const { mappings } = await accessControl(() => market.sources.read());
   const user = currentUser(req);
   if (mappings.community === "backend") return localChannel(user);
-  if (mappings.community === "toonflowCloud") return undefined;
+  if (mappings.community === "mymypandaCloud") return undefined;
   return fail("本站社区暂未开放", 403);
 }
 

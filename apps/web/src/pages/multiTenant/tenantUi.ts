@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, onBeforeUnmount, onErrorCaptured, ref, shallowRef, type Component } from "vue";
 import { ElMessage } from "element-plus";
-import { translate } from "@toonflow/i18n/vue";
-import { memberActions, memberPoints, type MemberAction, type MemberData, type MemberPoint } from "@toonflow/multi-tenant-scaffold/member/ui";
-import type { MemberGuard, MemberIndicator, MemberMount, MemberUi, UserModule, UserRequest } from "@toonflow/multi-tenant-scaffold/member/types";
+import { translate } from "@mymypanda/i18n/vue";
+import { memberActions, memberPoints, type MemberAction, type MemberData, type MemberPoint } from "@mymypanda/multi-tenant-scaffold/member/ui";
+import type { MemberGuard, MemberIndicator, MemberMount, MemberUi, UserModule, UserRequest } from "@mymypanda/multi-tenant-scaffold/member/types";
 import { currentUser, memberSession, publicWeb } from "@/stores/multiTenant";
 import { activeModules, type WebModuleEntry } from "./modules";
 

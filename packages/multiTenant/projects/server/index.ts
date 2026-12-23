@@ -1,9 +1,9 @@
 import { projects } from "./projectStore";
 import type { Request } from "express";
 import type { ListProjectOptions } from "../index";
-import { beginWorkspaceWrite } from "@toonflow/multi-tenant-scaffold/host/utils/workspace/projects";
-import { accessControl, requireAdmin, type HostModule } from "@toonflow/multi-tenant-scaffold/host/control";
-import { getCapability, notifyEvent } from "@toonflow/multi-tenant-scaffold/host/registry";
+import { beginWorkspaceWrite } from "@mymypanda/multi-tenant-scaffold/host/utils/workspace/projects";
+import { accessControl, requireAdmin, type HostModule } from "@mymypanda/multi-tenant-scaffold/host/control";
+import { getCapability, notifyEvent } from "@mymypanda/multi-tenant-scaffold/host/registry";
 
 type StorageUsage = { directorySizeOf(path: string): Promise<number> };
 const policy = () => getCapability<StorageUsage>("storage.usage");

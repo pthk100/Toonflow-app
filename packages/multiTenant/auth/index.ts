@@ -1,4 +1,4 @@
-import { useAccounts } from "@toonflow/multi-tenant-scaffold";
+import { useAccounts } from "@mymypanda/multi-tenant-scaffold";
 
 // 账号管理：管理员在后台新增成员账号、启用或禁用、重置密码、开关自助注册，以及后台总览上的成员数。
 // 账号表、登录会话和注册开关都由基座保存，这个模块没有自己的表：它只是把基座的账号能力做成后台的管理功能。

@@ -1,6 +1,6 @@
 import { isBuiltin } from "node:module";
 import { basename, relative, resolve, isAbsolute } from "node:path";
-import { mkdir, readFile, readdir, realpath, writeAtomic } from "@toonflow/file";
+import { mkdir, readFile, readdir, realpath, writeAtomic } from "@mymypanda/file";
 import { selection, tenantWebFile } from "../extension";
 import type { TenantBuild } from "./config";
 import { buildTenantWeb } from "./web";
@@ -45,15 +45,15 @@ async function buildServer(config: TenantBuild, file: string) {
   // 模块接口使用显式 SDK 注入，轻量事件工厂保持不依赖 require。
   const result = await Bun.build({
     entrypoints: [main], target: adapter ? "node" : "browser",
-    external: adapter ? ["express", "@toonflow/file", "@toonflow/multi-tenant-scaffold", "zod"] : [], format: "cjs", packages: "bundle", splitting: false,
+    external: adapter ? ["express", "@mymypanda/file", "@mymypanda/multi-tenant-scaffold", "zod"] : [], format: "cjs", packages: "bundle", splitting: false,
     plugins: [{
       name: "tenantBoundary",
       setup(builder) {
         builder.onResolve({ filter: /.*/ }, ({ path }) => {
-          if (adapter && (isBuiltin(path) || path.startsWith("@toonflow/multi-tenant-scaffold/host/") ||
-              ["express", "@toonflow/file", "@toonflow/multi-tenant-scaffold", "zod"].includes(path))) return { path, external: true };
+          if (adapter && (isBuiltin(path) || path.startsWith("@mymypanda/multi-tenant-scaffold/host/") ||
+              ["express", "@mymypanda/file", "@mymypanda/multi-tenant-scaffold", "zod"].includes(path))) return { path, external: true };
           if (isBuiltin(path) || path.startsWith("bun:") || path.startsWith("@/") ||
-              /^@toonflow\/(web|server|multi-tenant-)/.test(path) && path !== "@toonflow/multi-tenant-scaffold/runtime") {
+              /^@toonflow\/(web|server|multi-tenant-)/.test(path) && path !== "@mymypanda/multi-tenant-scaffold/runtime") {
             throw new Error("独立服务包不支持该宿主依赖：" + path);
           }
         });

@@ -1,9 +1,9 @@
 import { t, translateMessage } from "@/lib/i18n";
-import { mkdir, readFile, realpath, stat, unlink } from "@toonflow/file";
+import { mkdir, readFile, realpath, stat, unlink } from "@mymypanda/file";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
-import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData } from "@toonflow/providers";
-import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@toonflow/tools-scaffold/runtime";
+import { aspectRatioPattern, getQuoteTotal, type Provider, type ProviderTaskData } from "@mymypanda/providers";
+import type { GeneratedMedia, MediaGenerationRequest, MediaModel, MediaReference } from "@mymypanda/tools-scaffold/runtime";
 import conf from "@/utils/conf";
 import { compareModelIndex, getAccountProvider, isProviderDisabled, withOfficialBalanceHint } from "@/utils/ai/provider";
 import { getMediaProvider, listMediaProviders, loadMediaProviderSource } from "@/utils/media/provider";

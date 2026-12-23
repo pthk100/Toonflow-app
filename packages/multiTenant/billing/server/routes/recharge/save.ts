@@ -2,8 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { rechargeSettingsSchema } from "../../../config";
 import { saveRecharge } from "../../index";
-import { validateFields } from "@toonflow/multi-tenant-scaffold/host/lib/middleware";
-import { success } from "@toonflow/multi-tenant-scaffold/host/lib/responseFormat";
+import { validateFields } from "@mymypanda/multi-tenant-scaffold/host/lib/middleware";
+import { success } from "@mymypanda/multi-tenant-scaffold/host/lib/responseFormat";
 
 const fields = { settings: rechargeSettingsSchema, expectedRevision: z.number().int().min(0).max(2147483646) };
 

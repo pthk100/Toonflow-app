@@ -165,8 +165,8 @@ import {
   IconAdjustments, IconChevronDown, IconCopy, IconCrown, IconDots, IconLogout, IconPencil,
   IconTicket, IconRefresh, IconUserMinus, IconUserPlus, IconUsersGroup, IconUsersMinus,
 } from "@tabler/icons-vue";
-import { t, translate } from "@toonflow/i18n/vue";
-import type { MemberContext } from "@toonflow/multi-tenant-scaffold/member/types";
+import { t, translate } from "@mymypanda/i18n/vue";
+import type { MemberContext } from "@mymypanda/multi-tenant-scaffold/member/types";
 import teamProjects from "./teamProjects.vue";
 import { formatCredits, type TeamDashboard, type TeamMember, type TeamProject } from "../teamAdmin/contract";
 import "element-plus/es/components/button/style/css";

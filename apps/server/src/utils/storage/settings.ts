@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import { dirname, isAbsolute, posix, resolve } from "node:path";
 import type { z } from "zod";
-import { lstat, mkdir, readdir, readFile, writeFile, type StorageBackend } from "@toonflow/file";
+import { lstat, mkdir, readdir, readFile, writeFile, type StorageBackend } from "@mymypanda/file";
 import conf from "@/utils/conf";
 import { t, translateMessage } from "@/lib/i18n";
 import { checkDriverSource, describeDriver, installDriverFile, removeDriverFile, secretDigest, secretFields } from "@/utils/drivers";
@@ -202,8 +202,8 @@ async function copyInto(target: Side, path: string, content: Uint8Array) {
 
 async function createDirectory(target: Side, path: string) {
   if (target.kind === "path") { await mkdir((await resolveWorkspacePath(target.path, path, true)).path, { recursive: true }); return; }
-  // 存储里空目录靠目录里的空标记对象存在（见 @toonflow/file 的 storage.ts）。
-  if (await copyInto(target, `${path}/.toonflowDirectory`, new Uint8Array()) === "conflict") fail("新位置已有内容不同的目录标记，未切换存储位置", 409);
+  // 存储里空目录靠目录里的空标记对象存在（见 @mymypanda/file 的 storage.ts）。
+  if (await copyInto(target, `${path}/.mymypandaDirectory`, new Uint8Array()) === "conflict") fail("新位置已有内容不同的目录标记，未切换存储位置", 409);
 }
 
 export function startStorageMigration(req: Request, input: z.infer<typeof storageInputSchema>) {
@@ -343,7 +343,7 @@ export async function testStorageSettings(req: Request, input: DriverSetting) {
       (async () => {
         const backend = driver.createStorage(config);
         await backend.list("", true, 1);
-        await backend.write(".toonflowDirectory", new Uint8Array());
+        await backend.write(".mymypandaDirectory", new Uint8Array());
       })(),
       new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(translateMessage("连接超时"))), 10000); }),
     ]);

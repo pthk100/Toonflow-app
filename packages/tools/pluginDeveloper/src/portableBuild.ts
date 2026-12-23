@@ -1,15 +1,15 @@
 import { isBuiltin } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lstat, mkdir, readFile, realpath, writeAtomic } from "@toonflow/file";
-import { toolMetadataSchema } from "@toonflow/tools-scaffold/runtime";
+import { lstat, mkdir, readFile, realpath, writeAtomic } from "@mymypanda/file";
+import { toolMetadataSchema } from "@mymypanda/tools-scaffold/runtime";
 import { z } from "zod";
 import { buildBrowser, validateImports } from "./browserBuild";
 import { pluginManifestSchema } from "./runtime";
 
 const sdkDirectory = dirname(fileURLToPath(import.meta.url));
 const supportedPackages = new Set([
-  "@toonflow/nodes-scaffold", "@toonflow/tools-scaffold", "@toonflow/node-shared", "@toonflow/asr", "@toonflow/ffmpeg", "@toonflow/file", "@toonflow/plugin-server",
+  "@mymypanda/nodes-scaffold", "@mymypanda/tools-scaffold", "@mymypanda/node-shared", "@mymypanda/asr", "@mymypanda/ffmpeg", "@mymypanda/file", "@mymypanda/plugin-server",
   "@tabler/icons-vue", "@form-create/element-ui", "vue-draggable-plus", "x-sender", "eventsource-parser", "zod",
 ]);
 
@@ -61,7 +61,7 @@ async function run() {
     }
     const { code } = await buildBrowser(root, sdkModules, manifest);
     await mkdir(outDir, { recursive: true });
-    await writeAtomic(join(outDir, `${manifest.name}.umd.js`), `/*! toonflowNode:${JSON.stringify(metadata).replaceAll("/", "\\u002f")} */\n${code}`);
+    await writeAtomic(join(outDir, `${manifest.name}.umd.js`), `/*! mymypandaNode:${JSON.stringify(metadata).replaceAll("/", "\\u002f")} */\n${code}`);
     return;
   }
 
@@ -79,7 +79,7 @@ async function run() {
   let clientBanner = "";
   if (metadata.components.length) {
     const client = await buildBrowser(root, sdkModules, manifest);
-    clientBanner = `/*! toonflowToolClient:${JSON.stringify(client).replaceAll("/", "\\u002f")} */\n`;
+    clientBanner = `/*! mymypandaToolClient:${JSON.stringify(client).replaceAll("/", "\\u002f")} */\n`;
   }
   const globals = z.object({ node: z.record(z.string(), z.unknown()), tool: z.record(z.string(), z.unknown()), sdkExports: z.array(z.string()).default([]) })
     .parse(JSON.parse(await readFile(join(sdkDirectory, "browserGlobals.json"), "utf8")));
@@ -141,7 +141,7 @@ async function run() {
   const code = await result.outputs[0]!.text();
   if (!new Bun.Transpiler({ loader: "js" }).scan(code).exports.includes("default")) throw new Error("工具脚本缺少默认导出");
   await mkdir(outDir, { recursive: true });
-  await writeAtomic(join(outDir, `${manifest.name}.tool.js`), `/*! toonflowTool:${JSON.stringify(metadata).replaceAll("/", "\\u002f")} */\n${clientBanner}${code}`);
+  await writeAtomic(join(outDir, `${manifest.name}.tool.js`), `/*! mymypandaTool:${JSON.stringify(metadata).replaceAll("/", "\\u002f")} */\n${clientBanner}${code}`);
 }
 
 try { await run(); }

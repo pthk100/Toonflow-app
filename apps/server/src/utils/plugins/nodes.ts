@@ -2,10 +2,10 @@ import { currentModules, nodeBinding, nodeSlots } from "@/utils/multiTenant/regi
 import { t } from "@/lib/i18n";
 import { errorFromCause } from "@/lib/responseFormat";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, writeAtomic } from "@toonflow/file";
+import { lstat, mkdir, readFile, readdir, writeAtomic } from "@mymypanda/file";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
-import { mergeLocalModelDeclarations } from "@toonflow/plugin-server/localModels";
+import { mergeLocalModelDeclarations } from "@mymypanda/plugin-server/localModels";
 import conf from "@/utils/conf";
 import { parseNodeMetadata } from "./nodeMetadata";
 import { loadToolModule, parseTool, validateToolConfig } from "./tools";
@@ -58,7 +58,7 @@ export async function readNodePackage(name: string, includeDisabled = false) {
   const source = bytes.toString("utf8");
   const revision = asset?.digest ?? createHash("sha256").update(bytes).digest("hex");
   const metadata = parseNodeMetadata(source);
-  if (source.startsWith("/*! toonflowNode:") && !Object.keys(metadata).length) {
+  if (source.startsWith("/*! mymypandaNode:") && !Object.keys(metadata).length) {
     throw Object.assign(new Error("节点声明无效，请重新构建节点"), { status: 400 });
   }
   return { source, bytes, metadata, installedAt, revision, enabled: !marker, origin: asset ? "module" : "disk" };
@@ -92,7 +92,7 @@ export async function readNode(name: string) {
 
 export function parseNodeModels(source: string) {
   const { localModels, serverTool } = parseNodeMetadata(source);
-  const toolHeader = typeof serverTool === "string" ? serverTool.match(/^\/\*! toonflowTool:([^\r\n]*) \*\/(?:\r?\n|$)/)?.[1] : undefined;
+  const toolHeader = typeof serverTool === "string" ? serverTool.match(/^\/\*! mymypandaTool:([^\r\n]*) \*\/(?:\r?\n|$)/)?.[1] : undefined;
   try { return mergeLocalModelDeclarations(localModels, toolHeader ? JSON.parse(toolHeader).localModels : undefined); }
   catch (cause) { throw Object.assign(new Error("节点或配套工具的本地模型声明无效或冲突", { cause }), { status: 400 }); }
 }

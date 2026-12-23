@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, watch } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 import { IconPackages, IconRefresh } from "@tabler/icons-vue";
-import { translate } from "@toonflow/i18n/vue";
-import type { AdminModule } from "@toonflow/multi-tenant-scaffold/admin/types";
+import { translate } from "@mymypanda/i18n/vue";
+import type { AdminModule } from "@mymypanda/multi-tenant-scaffold/admin/types";
 import { currentUser } from "@/stores/multiTenant";
 import { adminModules, tenantWeb } from "./modules";
 
