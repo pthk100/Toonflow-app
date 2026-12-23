@@ -256,6 +256,10 @@ import routeAicsCanvas from "./routes/ai/aics/canvas";
 import routeAicsCanvasShots from "./routes/ai/aics/canvasShots";
 import routeAicsWorkspace from "./routes/ai/aics/workspace";
 import routeAicsPrevisEpisode from "./routes/ai/aics/previsEpisode";
+import routeAicsPrevis from "./routes/ai/aics/previs";
+import routeAicsSheetView from "./routes/ai/aics/sheetView";
+import routeAicsEpisodePlan from "./routes/ai/aics/episodePlan";
+import routeAicsPrevisBlockoutImport from "./routes/ai/aics/previsBlockoutImport";
 
 export default (app: Express) => {
   const saas = resolveSaasMode(process.env);
@@ -528,5 +532,12 @@ export default (app: Express) => {
     // The 3D previs studio's episode manifest (script text + cast sheets + location plates) for the
     // project the workspace directory is bound to — a studio read, never a write.
     mount("/api/ai/aics/previs-episode", routeAicsPrevisEpisode);
+    // The per-episode previs workspace (the Option D page): the studio slate + the workspace mount
+    // table, the still and sheet-view image streams (a browser <img> carries no bearer token), the
+    // episode picker's plan cut, and the automatic blockout import the 3D studio fires on save.
+    mount("/api/ai/aics/previs", routeAicsPrevis);
+    mount("/api/ai/aics/sheet-view", routeAicsSheetView);
+    mount("/api/ai/aics/episode-plan", routeAicsEpisodePlan);
+    mount("/api/ai/aics/previs-blockout-import", routeAicsPrevisBlockoutImport);
   }
 }

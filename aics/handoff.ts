@@ -21,8 +21,23 @@ import { ACCOUNT_LOCALE_STORAGE_KEY } from "./canvas-i18n.ts";
 export const WORKSPACE_TOKEN_STORAGE_KEY = "aics_workspace_token";
 export const WORKSPACE_ID_STORAGE_KEY = "aics_workspace_id";
 export { ACCOUNT_LOCALE_STORAGE_KEY };
-/** The one route fragment that carries a handoff ticket. */
+/** The canvas workspace route fragment — the original handoff destination. */
 export const WORKSPACE_ROUTE_HASH = "#/workspace";
+/**
+ * The previs workspace route (`#/previs?directory=…&episode=16`) — the pre-production visualisation
+ * surface that lives beside the 3D editor. It is a second handoff destination: the studio's
+ * /previs-link mints the same one-time ticket and opens it here, so the page needs the workspace
+ * token before its first read.
+ */
+export const PREVIS_ROUTE_HASH = "#/previs";
+/** Every route fragment a handoff ticket may ride on. Nothing else is read or stripped. */
+export const HANDOFF_ROUTE_HASHES = [WORKSPACE_ROUTE_HASH, PREVIS_ROUTE_HASH] as const;
+
+/** The route fragment a hash opens (`#/workspace`, `#/previs`), or null when it is not a route hash. */
+function handoffRouteOf(hash: string, index: number): string | null {
+  const path = hash.slice(0, index);
+  return (HANDOFF_ROUTE_HASHES as readonly string[]).includes(path) ? path : null;
+}
 export const TICKET_EXCHANGE_PATH = "/v1/auth/canvas-ticket/exchange";
 export const WORKSPACE_TOKEN_REFRESH_PATH = "/v1/auth/workspace-token";
 
@@ -50,12 +65,13 @@ export class CanvasHandoffError extends Error {
 }
 
 /**
- * The ticket a route hash carries, or null. Only `#/workspace?…` is read: a ticket on any other
- * route is not a handoff and must not be exchanged.
+ * The ticket a route hash carries, or null. Only the handoff routes (`#/workspace?…`,
+ * `#/previs?…`) are read: a ticket on any other route (`#/home?…`, a foreign hash) is not a
+ * handoff and must not be exchanged.
  */
 export function readTicketFromHash(hash: string): string | null {
   const index = hash.indexOf("?");
-  if (index < 0 || hash.slice(0, index) !== WORKSPACE_ROUTE_HASH) return null;
+  if (index < 0 || handoffRouteOf(hash, index) === null) return null;
   const params = new URLSearchParams(hash.slice(index + 1));
   const ticket = params.get("ticket");
   return ticket !== null && ticket.length > 0 ? ticket : null;
@@ -64,11 +80,13 @@ export function readTicketFromHash(hash: string): string | null {
 /** The same hash with `ticket` removed; other params survive, an empty query collapses. */
 export function stripTicketFromHash(hash: string): string {
   const index = hash.indexOf("?");
-  if (index < 0 || hash.slice(0, index) !== WORKSPACE_ROUTE_HASH) return hash;
+  if (index < 0) return hash;
+  const route = handoffRouteOf(hash, index);
+  if (route === null) return hash;
   const params = new URLSearchParams(hash.slice(index + 1));
   params.delete("ticket");
   const rest = params.toString();
-  return rest === "" ? WORKSPACE_ROUTE_HASH : `${WORKSPACE_ROUTE_HASH}?${rest}`;
+  return rest === "" ? route : `${route}?${rest}`;
 }
 
 function isExchangeResult(value: unknown): value is TicketExchangeResult {
