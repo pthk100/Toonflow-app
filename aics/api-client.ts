@@ -155,7 +155,36 @@ export interface PrevisView {
   cast: Array<{ recordId: string; label: string; name: string }>;
   shots: PrevisShot[];
   totals: { shots: number; seconds: number; framed: number; approved: number };
-  blockout?: { scenes: unknown[]; imports: Array<{ sceneId: string; sceneKey: string; shots: number; seconds: number; docSha256: string }> };
+  blockout?: {
+    scenes: Array<{ sceneKey: string; shots: number; cameras: number; seconds: number; filmFormat?: string | null; mtimeMs?: number }>;
+    imports: PrevisBlockoutImportRow[];
+  };
+}
+
+/** One row of the desk's imported blockout documents (GET /previs → blockout.imports). */
+export interface PrevisBlockoutImportRow {
+  sceneId: string;
+  sceneKey: string;
+  docSha256: string;
+  cameras?: number;
+  shots: number;
+  seconds: number;
+  filmFormat?: string | null;
+  importedBy?: string;
+  importedAt?: string;
+}
+
+/** The answer to POST /v1/projects/:id/previs/blockout/import (the desk derives the per-shot rows). */
+export interface PrevisBlockoutImportResult {
+  sceneId: string;
+  sceneKey: string;
+  docSha256: string;
+  docKey: string;
+  shots: number;
+  blockoutSeconds: number;
+  slateSeconds: number;
+  warning: string | null;
+  assigned: Array<{ shotId: string; shotIndex: number; seconds: number }>;
 }
 
 /** The stored script.v1 document (GET /v1/projects/:id/script, 0071 project_scripts). */
@@ -318,6 +347,19 @@ export class AicsClient {
   /** The director's per-shot previs slate for one episode (0083): needs, shots with refs, blockout. */
   getPrevis(projectId: string, episode: number): Promise<PrevisView> {
     return this.call<PrevisView>("GET", `/v1/projects/${projectId}/previs?episode=${encodeURIComponent(String(episode))}`);
+  }
+
+  /**
+   * Bind one episode scene to a workspace blockout document: the desk copies the scene doc, derives
+   * the per-shot blockout numbers and writes them onto the scene's takes in order. Idempotent — a
+   * re-import replaces the scene's previous import. Refuses 409 shot_count_mismatch when the doc's
+   * program cut no longer has one shot per take.
+   */
+  importPrevisBlockout(
+    projectId: string,
+    input: { episode: number; sceneId: string; sceneKey: string },
+  ): Promise<PrevisBlockoutImportResult> {
+    return this.call<PrevisBlockoutImportResult>("POST", `/v1/projects/${projectId}/previs/blockout/import`, input);
   }
 
   /**

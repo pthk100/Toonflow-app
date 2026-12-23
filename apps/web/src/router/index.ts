@@ -46,6 +46,14 @@ const router = createRouter({
       },
       component: () => import("@/pages/workspace/host.vue"),
     },
+    {
+      // The pre-production visualisation workspace (Option D): one per-episode page beside the 3D
+      // editor — reference rail, the trumanMap studio in-page (no iframe, no canvas page), shot
+      // strip, Script/Scene panel. Opened as `#/previs?directory=<workspace dir>&episode=16` (the
+      // studio's /previs-link carries a one-time ticket, exchanged at boot like #/workspace).
+      path: "/previs",
+      component: () => import("@/pages/previs/index.vue"),
+    },
     { path: "/multiTenant/:pathMatch(.*)*", redirect: "/home" },
   ],
 });

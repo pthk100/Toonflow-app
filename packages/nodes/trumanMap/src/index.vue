@@ -1,19 +1,24 @@
 <template>
   <nodeSkeleton v-bind="nodeProps" class="trumanMapNode" :topVisible="false" :fullscreenVisible="false">
-    <button type="button" class="sceneCover nodrag nopan" :disabled="saving" aria-label="打开 TrumanMap 场景编辑器" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop @click.stop="openEditor">
+    <button v-if="!inlineHost" type="button" class="sceneCover nodrag nopan" :disabled="saving" aria-label="打开 TrumanMap 场景编辑器" @pointerdown.stop @mousedown.stop @dblclick.stop @keydown.stop @click.stop="openEditor">
       <icon-cube-3d-sphere :size="46" stroke="1.2" />
       <span>{{ sceneLoading ? "正在载入场景" : "打开场景编辑器" }}</span>
     </button>
     <p v-if="errorMessage && !editing" class="nodeError" role="alert">{{ errorMessage }}</p>
   </nodeSkeleton>
+  <!-- 预演工作台宿主页（previs workspace）：宿主把视口容器注入进来，同一个 sceneStudio 直接渲染到页面里
+       （Teleport，无对话框、无 iframe），打开即进入编辑器。 -->
+  <Teleport v-if="editing && inlineTarget" :to="inlineTarget">
+    <div class="trumanMapInlineEditor"><sceneStudio ref="editor" v-bind="studioProps" @loadModels="loadModels" @save="saveScene" @close="closeEditor" /></div>
+  </Teleport>
   <!-- ACT: 全屏 WebGL 忙时，离场动画等两帧就可能耗时数秒。关闭直接卸载，停止渲染并释放画布。 -->
-  <el-dialog v-if="editing" :modelValue="true" class="trumanMapDialog" fullscreen appendToBody :showClose="false" :closeOnClickModal="false" :closeOnPressEscape="false" :beforeClose="closeEditor">
-    <sceneStudio ref="editor" v-model="document" :loadModel="loadModel" :prepareAsset="prepareAsset" :importModel="importModel" :saving="saving" :statusMessage="statusMessage" :error="errorMessage" :aiModels="aiModels" :modelsLoading="modelsLoading" :generateAi="getPlatformName() ? undefined : generateAi" :saveAi="saveAi" :generateText="generateText" :listSkills="listSkills" :conversationStore="conversationStore" :canSnapshotRuntime="canSnapshotRuntime" :exportCanvas="project ? undefined : exportCanvas" :exportAssets="project?.saveAssets" :chooseAssetFolder="project?.chooseAssetFolder" :upstreamText="upstreamText" :sceneTitle="project ? sceneTitle : ''" :workspaceDirectory="sceneDirectory" :writeBlockoutFiles="writeBlockoutFiles" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
+  <el-dialog v-else-if="editing" :modelValue="true" class="trumanMapDialog" fullscreen appendToBody :showClose="false" :closeOnClickModal="false" :closeOnPressEscape="false" :beforeClose="closeEditor">
+    <sceneStudio ref="editor" v-bind="studioProps" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { ElDialog } from "element-plus";
 import { translate } from "@mymypanda/i18n/vue";
 import { useVueFlow } from "@vue-flow/core";
@@ -29,6 +34,7 @@ import { resolveAssetModel } from "./assetModelResolver";
 import { createSceneDocument, type SceneDocument, type SceneAsset, type SceneAnchor } from "./sceneDocument";
 import { sceneToolNames, snapshotSceneAnchor } from "./aiScene";
 import { parseSceneDocument } from "./sceneValidation";
+import { blockoutSyncTargets, publishBlockoutSync, syncEpisodeBlockout, type BlockoutSyncState } from "./blockoutSync";
 import { createHolodeckDraft, createHolodeckPrompt, holodeckSchemas } from "./holodeckAgent";
 import { isStageOnlyRequest, needsAdvancedStage } from "./stageRouting";
 import { maxScriptLength, pastedScript, splitScenes } from "./shotCoverage";
@@ -111,6 +117,13 @@ function findCanvasSpot(width: number, height: number, gap: number) {
   return { x, y };
 }
 const editing = ref(false);
+/**
+ * 预演工作台（previs workspace）宿主：页面提供它自己的 3D 视口容器（`provide("trumanMapInlineHost", { target })`，
+ * target 是装着 HTMLElement 的 ref）。有这个宿主时，编辑器挂载即打开，sceneStudio 用 Teleport 渲染进页面里，
+ * 不再弹全屏对话框——同一个组件、同一份逻辑，没有 iframe。
+ */
+const inlineHost = inject<{ target: { value: HTMLElement | null } } | undefined>("trumanMapInlineHost", undefined);
+const inlineTarget = computed(() => inlineHost?.target?.value ?? null);
 /** 独立打开时的场景名（工作目录名），导出包命名用。 */
 const sceneTitle = ref("");
 /** 当前场景的工作目录：剧集清单（工作室记录）按这个目录绑定工作室项目。 */
@@ -150,6 +163,37 @@ const document = computed({
 });
 
 function reportError(error: unknown) { if (!disposed) errorMessage.value = error instanceof Error ? error.message : "操作失败，请重试"; }
+/** sceneStudio 的全部绑定：全屏对话框和预演工作台的内嵌宿主都用这一份，两处不会漂移。 */
+const studioProps = computed(() => ({
+  modelValue: document.value,
+  "onUpdate:modelValue": (value: SceneDocument) => { document.value = value; },
+  loadModel, prepareAsset, importModel, saving: saving.value, statusMessage: statusMessage.value, error: errorMessage.value,
+  aiModels: aiModels.value, modelsLoading: modelsLoading.value,
+  generateAi: getPlatformName() ? undefined : generateAi, saveAi, generateText, listSkills, conversationStore,
+  canSnapshotRuntime, exportCanvas: project ? undefined : exportCanvas, exportAssets: project?.saveAssets, chooseAssetFolder: project?.chooseAssetFolder,
+  upstreamText: upstreamText.value, sceneTitle: project ? sceneTitle.value : "", workspaceDirectory: sceneDirectory.value, writeBlockoutFiles,
+}));
+/** 块构图导入（预演工作台）：保存后把 3D 场次的派生 blockout 文档同步到工作室预演台的镜头行。 */
+const blockoutSync = shallowRef<BlockoutSyncState>({ state: "idle", at: "", message: "", scenes: [] });
+function setBlockoutSync(next: BlockoutSyncState) {
+  blockoutSync.value = next;
+  publishBlockoutSync(next);
+}
+async function syncBlockoutAfterSave() {
+  const scene = currentDocument.value;
+  const source = scene?.source;
+  const episode = Number(source?.episode);
+  if (!source || !Number.isFinite(episode) || episode < 1) return;
+  const directory = sceneDirectory.value;
+  if (!directory) return;
+  const targets = blockoutSyncTargets(source);
+  if (!targets.length) {
+    setBlockoutSync({ state: "no_blockouts", at: new Date().toISOString(), message: "no episode blockout documents to import", scenes: [] });
+    return;
+  }
+  setBlockoutSync({ state: "syncing", at: new Date().toISOString(), message: "syncing the episode blockout import…", scenes: [] });
+  setBlockoutSync(await syncEpisodeBlockout({ directory, episode, targets }));
+}
 
 // ACT: 场景存在节点自己的素材目录里（同宿主导演台的 model.json），画布 JSON 只记路径：宿主每次自动保存（平移画布、挪一下物体）
 // 都整份序列化画布，场景（尤其内联 AI 模型顶点）放在节点数据里会让一张画布到几十 MB、每次保存卡一秒多。
@@ -870,7 +914,7 @@ async function runEditorEvent(name: EditorEventName, args: Record<string, unknow
   }
   if (name === "editorState" && !editing.value) {
     await loadScene();
-    return { open: false, ...summarizeScene(currentScene(), args as EditorEventArgs<"editorState">), jobs: hostJobList(), hint: "编辑器没打开：其余editor*函数会自动打开它（也可先editorOpen）" };
+    return { open: false, ...summarizeScene(currentScene(), args as EditorEventArgs<"editorState">), jobs: hostJobList(), hint: "编辑器没打开：其余editor*函数会自动打开它（也可先editorOpen）", blockoutSync: blockoutSync.value };
   }
   if (name === "editorSave") {
     if (editing.value) {
@@ -904,7 +948,9 @@ async function runEditorEvent(name: EditorEventName, args: Record<string, unknow
     // 文本附件按扩展名交给编辑器的附件入口（和对话框里拖进来的一样处理）。
     if (name === "editorAgentChat" && Array.isArray(args.documents)) input.files = [...input.files ?? [], ...await Promise.all(args.documents.map(path => readWorkspaceFile(String(path), "text/plain")))];
     const result = await studio.runHostEvent(name as StudioEventName, input);
-    return storeHostFiles(name === "editorState" ? { open: true, ...result, jobs: hostJobList() } : result);
+    const stored = await storeHostFiles(name === "editorState" ? { open: true, ...result, jobs: hostJobList() } : result);
+    if (name === "editorState" && stored && typeof stored === "object") return { ...(stored as Record<string, unknown>), blockoutSync: blockoutSync.value };
+    return stored;
   }), signal);
 }
 for (const [name, definition] of Object.entries(editorEvents) as [EditorEventName, (typeof editorEvents)[EditorEventName]][]) nodeTools.register({
@@ -961,6 +1007,9 @@ function saveScene(): Promise<boolean> {
       await flushSceneWrite();
       await persistence.save(controller.signal);
       if (!disposed) statusMessage.value = "已保存";
+      // 预演工作台：从工作室剧集载入的场景，保存后自动把派生 blockout 文档导入预演台，3D 镜头表
+      // 不用手工点导入。fire-and-forget：保存/关闭从不被它拖住，失败只改报告的状态（409 = 漂移）。
+      void syncBlockoutAfterSave();
       return true;
     } catch (error) { reportError(error); return false; }
   })().finally(() => { sceneSave = undefined; if (!disposed) saving.value = false; });
@@ -987,8 +1036,14 @@ async function closeEditor() {
   await openEditor();
   if (!errorMessage.value) errorMessage.value = message;
 }
+// 预演工作台宿主：挂载即进编辑器（渲染进宿主的视口，不弹对话框）。
 // 独立项目一挂上就进编辑器；打不开就把原因交给宿主提示并退出。
 onMounted(async () => {
+  if (inlineHost) {
+    await openEditor();
+    if (!editing.value && !disposed) reportError(errorMessage.value || "无法打开场景编辑器");
+    return;
+  }
   if (!project) return;
   await openEditor();
   if (!editing.value && !disposed) project.close(new Error(errorMessage.value || "无法打开场景编辑器"));
@@ -1021,6 +1076,15 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.trumanMapInlineEditor {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+
+  > * { flex: 1; min-width: 0; min-height: 0; }
+}
 .trumanMapNode {
   width: 320px;
   .sceneCover { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; width: 100%; min-height: 180px; padding: 0; overflow: hidden; border: 0; border-radius: var(--el-border-radius-base); color: var(--el-text-color-secondary); background: var(--el-fill-color-light); cursor: pointer;
