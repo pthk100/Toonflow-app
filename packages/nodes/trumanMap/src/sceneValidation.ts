@@ -219,6 +219,20 @@ const documentSchema = z.strictObject({
       set: z.string().max(160).nullable(),
       state: z.string().max(16).optional(),
     })).max(64),
+    // the take cut applied to the program (one camera shot per take of the episode's slate)
+    takeCut: z.strictObject({
+      cameras: z.array(identifier).max(500),
+      shots: z.number().int().min(0).max(500),
+      seconds: z.number().finite().min(0).max(86400),
+    }).nullable().optional(),
+    // the per-scene blockout documents the take cut wrote for the studio desk's import
+    blockouts: z.array(z.strictObject({
+      sceneId: z.string().max(120),
+      sceneHeading: z.string().max(200),
+      sceneKey: z.string().min(1).max(1024),
+      shots: z.number().int().min(0).max(500),
+      seconds: z.number().finite().min(0).max(86400),
+    })).max(64).optional(),
     loadedAt: z.string().min(1).max(64),
   }).optional(),
   weather: z.strictObject({

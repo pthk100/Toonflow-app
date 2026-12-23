@@ -55,6 +55,8 @@
         <template v-if="episodeManifest">
           <p class="episodeSummary">{{ episodeSummary }}</p>
           <p class="episodeBlockout">{{ episodeBlockoutLabel }}</p>
+          <p v-if="episodeTakeLabel" class="episodeTakes">{{ episodeTakeLabel }}</p>
+          <p v-if="episodeBlockoutFilesLabel" class="episodeTakes">{{ episodeBlockoutFilesLabel }}</p>
           <section class="episodeSection" :aria-label="translate('剧本')">
             <label class="episodeRow">
               <el-checkbox v-model="episodePicks.script" :disabled="episodeApplyBusy || !episodeManifest.script.text" />
@@ -92,8 +94,9 @@
             <span v-if="episodeApplyNote" class="episodeApplyNote" role="status">{{ episodeApplyNote }}</span>
             <span v-else-if="episodeUnapproved" class="episodeApplyWarn" role="status">{{ episodeUnapprovedLabel }}</span>
             <span v-else class="episodeApplyNote" role="status">{{ translate('写入场景的 source，标题栏显示“使用 EP”标签') }}</span>
-            <el-button size="small" :disabled="episodeApplyBusy" @click="episodeDialogOpen = false">{{ translate('取消') }}</el-button>
-            <el-button type="primary" size="small" :loading="episodeApplyBusy" :disabled="episodeApplyBusy || !episodePickCount" @click="applyEpisode">{{ episodeApplyBusy ? translate('载入中…') : translate('载入 3D') }}</el-button>
+            <el-button v-if="canRecutEpisode" size="small" :disabled="episodeApplyBusy || episodeCutBusy" :loading="episodeCutBusy" :title="translate('按这一集的镜头表（每镜一个机位、镜头自己的时长）重新切分场景，并重写预演台的 blockout 文件')" @click="recutEpisodeTakes">{{ episodeCutBusy ? translate('切分中…') : translate('按这一集的镜头表切分') }}</el-button>
+            <el-button size="small" :disabled="episodeApplyBusy || episodeCutBusy" @click="episodeDialogOpen = false">{{ translate('取消') }}</el-button>
+            <el-button type="primary" size="small" :loading="episodeApplyBusy" :disabled="episodeApplyBusy || episodeCutBusy || !episodePickCount" @click="applyEpisode">{{ episodeApplyBusy ? translate('载入中…') : translate('载入 3D') }}</el-button>
           </footer>
         </template>
       </div>
@@ -415,7 +418,8 @@ import { getAssetSearchText, isCatalogDerivative, matchesSearchToken } from "./a
 import { summarizeScene, type StudioEventFile, type StudioEventInput, type StudioEventName } from "./editorEvents";
 import { createOccupancy, faceRotation, measureAssetFootprint, rectFor, rectsOverlap, replaceObjectsAsset } from "./setDressing";
 import { buildSetTemplate, findSetTemplateSpot, getWorldHalf, sceneTemplateMatch, setTemplates, stageScriptSets, type SetTemplate } from "./setTemplates";
-import { fetchStudioEpisode, locationSetInfo, type SceneEpisodeSource, type StudioEpisodeEntry, type StudioEpisodeManifest } from "./studioEpisode";
+import { fetchStudioEpisode, episodeTakeScenes, locationSetInfo, type SceneEpisodeSource, type SceneSourceBlockout, type StudioEpisodeEntry, type StudioEpisodeManifest } from "./studioEpisode";
+import { cutEpisodeTakes } from "./episodeTakes";
 import { defaultWeather, moodFromHeading, moodPatch, moodPresets, type MoodPreset } from "./sceneMood";
 import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState, type NodeAiModel } from "@mymypanda/nodes-scaffold/runtime";
 import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
@@ -486,6 +490,8 @@ const props = defineProps<{
   sceneTitle?: string;
   /** 场景的工作目录：工作室剧集清单（/api/ai/aics/previs-episode）按它绑定工作室项目。 */
   workspaceDirectory?: string;
+  /** 写预演台的 blockout 文件（按集镜头表切分出来的每一场一份）：白模节点写进工作区，返回每份的 sceneKey。 */
+  writeBlockoutFiles?: (input: { episode: number; files: Array<{ folder: string; document: unknown }> }) => Promise<Array<{ folder: string; sceneKey: string }>>;
   generateAi?: (input: AiCreationInput) => Promise<{ document: SceneDocument; summary: string; changed?: boolean }>;
   saveAi?: () => Promise<boolean>;
   /** 不带工具的纯文本生成，压缩对话上下文时用。 */
@@ -1785,6 +1791,7 @@ const episodeSource = computed(() => props.modelValue.source ?? null);
 const episodeDialogOpen = ref(false);
 const episodeBusy = ref(false);
 const episodeApplyBusy = ref(false);
+const episodeCutBusy = ref(false);
 const episodeError = ref("");
 const episodeApplyNote = ref("");
 const episodeNumber = ref(16);
@@ -1826,6 +1833,29 @@ const episodeBlockoutLabel = computed(() => {
   if (!imports.length) return translate("预演台还没有导入这一集的 blockout");
   const list = imports.map(item => t`${item.sceneId} ${item.shots} 镜 ${item.seconds} 秒`).join(translate("、"));
   return t`预演台已导入 ${imports.length} 处 blockout：${list}`;
+});
+/** 这一集的镜头表：每镜一个机位、用镜头自己的时长，按场次分组写预演台的 blockout。 */
+const episodeTakeLabel = computed(() => {
+  const manifest = episodeManifest.value;
+  const takes = manifest?.shots ?? [];
+  if (!manifest || !takes.length) return "";
+  const scenes = episodeTakeScenes(takes);
+  const seconds = Math.round(takes.reduce((total, take) => total + take.duration, 0) * 1000) / 1000;
+  const parts = scenes.map(scene => t`${scene.sceneId || translate("镜头表")} ${scene.takes} 镜 ${scene.seconds} 秒`).join(translate("、"));
+  return t`镜头表：${takes.length} 镜 · ${seconds} 秒（${parts}）`;
+});
+/** 场景里已经写出的预演台 blockout 文件（source.blockouts）：清单重开时看得到写到哪去了。 */
+const episodeBlockoutFilesLabel = computed(() => {
+  const blockouts = episodeSource.value?.blockouts ?? [];
+  if (!blockouts.length) return "";
+  const list = blockouts.map(item => t`${item.sceneKey} ${item.shots} 镜 ${item.seconds} 秒`).join(translate("、"));
+  return t`预演台 blockout 文件：${list}`;
+});
+const canRecutEpisode = computed(() => {
+  const manifest = episodeManifest.value;
+  const source = episodeSource.value;
+  return !!manifest && !!source && !!manifest.shots?.length
+    && source.projectId === manifest.projectId && source.episode === manifest.episode.number;
 });
 const episodePickCount = computed(() => {
   const manifest = episodeManifest.value;
@@ -1887,6 +1917,7 @@ function episodeDialogClosed() {
   episodeApplyNote.value = "";
   episodeBusy.value = false;
   episodeApplyBusy.value = false;
+  episodeCutBusy.value = false;
 }
 async function fetchEpisode(episode: number) {
   const directory = props.workspaceDirectory;
@@ -1916,6 +1947,72 @@ async function fetchEpisode(episode: number) {
       ? translate("当前运行环境没有连接工作室（ToonFlow 需以 SaaS 模式运行并配置 AICS_API_URL），无法载入剧集")
       : t`读取剧集失败：${error instanceof Error ? error.message : String(error)}`;
   } finally { if (!disposed) episodeBusy.value = false; }
+}
+/** 成片画幅跟着这一集走（竖屏短剧是 9:16）：预演台的 blockout 也按这个画幅算入画和视锥。 */
+function withEpisodeAspect(scene: SceneDocument, manifest: StudioEpisodeManifest): SceneDocument {
+  const aspect = (["16:9", "2.39:1", "1.85:1", "4:3", "9:16"] as const).find(item => item === manifest.aspect);
+  return aspect ? { ...scene, film: { ...scene.film, format: aspect } } : scene;
+}
+/**
+ * 按这一集的镜头表（take 网格）切分场景：每镜一个机位、用镜头自己的时长、按场次分组，原有的对白分镜机位保留作取景
+ * 参考与备选（成片行里排在 take 之后）。切分同时为每一场写一份预演台可导入的 blockout 文档：
+ * assets/<节点ID>/blockout/EP16-SC18/scene.json —— 每场一份，预演台按场的 take 数导入。
+ */
+async function cutSceneToEpisodeTakes(manifest: StudioEpisodeManifest, input: SceneDocument): Promise<{
+  document: SceneDocument;
+  takeCut: NonNullable<SceneEpisodeSource["takeCut"]>;
+  blockouts: SceneSourceBlockout[];
+  note: string;
+}> {
+  const scene = withEpisodeAspect(input, manifest);
+  const cut = cutEpisodeTakes(scene, {
+    episode: manifest.episode.number,
+    takes: manifest.shots ?? [],
+    previousCameraIds: scene.source?.takeCut?.cameras ?? [],
+  });
+  let blockouts: SceneSourceBlockout[] = [];
+  if (props.writeBlockoutFiles && cut.blockouts.length) {
+    const written = await props.writeBlockoutFiles({
+      episode: manifest.episode.number,
+      files: cut.blockouts.map(file => ({ folder: file.folder, document: file.document })),
+    });
+    blockouts = cut.blockouts.flatMap(file => {
+      const hit = written.find(item => item.folder === file.folder);
+      return hit ? [{ sceneId: file.sceneId, sceneHeading: file.sceneHeading, sceneKey: hit.sceneKey, shots: file.shots, seconds: file.seconds }] : [];
+    });
+  }
+  const seconds = Math.round(cut.takes.reduce((total, take) => total + (take.end - take.start), 0) * 1000) / 1000;
+  const list = blockouts.map(item => t`${item.sceneKey} ${item.shots} 镜 ${item.seconds} 秒`).join(translate("、"));
+  const note = [
+    t`已按镜头表切分：${cut.takes.length} 镜 ${seconds} 秒`,
+    list ? t`预演台 blockout 文件：${list}` : "",
+    cut.dialogueCoverage ? "" : translate("场景里没有分镜机位，镜头按当前取景"),
+  ].filter(Boolean).join(translate("；"));
+  return { document: cut.document, takeCut: { cameras: cut.cameras, shots: cut.takes.length, seconds }, blockouts, note };
+}
+/** 镜头表切分重新跑一遍（清单里的按钮）：改过机位/走位后按当前场景重新取景，并重写预演台的 blockout 文件。 */
+async function recutEpisodeTakes() {
+  const manifest = episodeManifest.value;
+  if (!manifest || episodeApplyBusy.value || episodeCutBusy.value || locked.value) return;
+  const source = episodeSource.value;
+  if (!source || source.projectId !== manifest.projectId || source.episode !== manifest.episode.number) {
+    episodeApplyNote.value = translate("先载入这一集，再按镜头表切分");
+    return;
+  }
+  if (!manifest.shots?.length) { episodeApplyNote.value = translate("这一集没有镜头表"); return; }
+  episodeCutBusy.value = true;
+  episodeError.value = "";
+  episodeApplyNote.value = "";
+  try {
+    const cut = await cutSceneToEpisodeTakes(manifest, latestScene());
+    if (disposed) return;
+    const stamp: SceneEpisodeSource = { ...source, takeCut: cut.takeCut, blockouts: cut.blockouts.length ? cut.blockouts : source.blockouts ?? [] };
+    commit({ ...cut.document, source: stamp });
+    episodeApplyNote.value = cut.note;
+    notice.value = cut.note;
+  } catch (error) {
+    if (!disposed) episodeError.value = t`切分失败：${error instanceof Error ? error.message : String(error)}`;
+  } finally { if (!disposed) episodeCutBusy.value = false; }
 }
 async function applyEpisode() {
   const manifest = episodeManifest.value;
@@ -1947,7 +2044,9 @@ async function applyEpisode() {
     // 3) 角色设定图：按角色名站进场景的骨骼人物（剧本预演已经建好的不再重复）
     const cast = addEpisodeCharacters(characters.map(item => item.label));
     if (disposed) return;
-    // 4) 场景记下从哪一集载入（标题栏的常驻标签 + 再看同一份清单；清单本身仍以工作室记录为准）
+    // 4) 镜头表：按这一集的 take 网格切分——每镜一个机位、用镜头自己的时长（按场次分组写预演台的 blockout）
+    const takeCut = manifest.shots?.length ? await cutSceneToEpisodeTakes(manifest, latestScene()) : undefined;
+    // 5) 场景记下从哪一集载入（标题栏的常驻标签 + 再看同一份清单；清单本身仍以工作室记录为准）
     const stamp: SceneEpisodeSource = {
       projectId: manifest.projectId,
       episode: manifest.episode.number,
@@ -1961,15 +2060,17 @@ async function applyEpisode() {
         set: locationSet(item).template?.id ?? null,
         state: item.state,
       })),
+      ...(takeCut ? { takeCut: takeCut.takeCut, blockouts: takeCut.blockouts } : {}),
       loadedAt: new Date().toISOString(),
     };
-    commit({ ...props.modelValue, source: stamp });
+    commit({ ...withEpisodeAspect(takeCut?.document ?? latestScene(), manifest), source: stamp });
     notice.value = [
       t`已载入工作室 EP${manifest.episode.number}`,
       wantScript ? t`剧本 ${manifest.script.text.length} 字` : "",
       cast ? t`角色 ${characters.length} 个` : "",
       sets ? t`布景 ${sets} 套` : "",
       unmatched.length ? t`没匹配到布景：${unmatched.join(translate("、"))}（仅保留场景图作参考）` : "",
+      takeCut?.note ?? "",
     ].filter(Boolean).join(translate("；"));
     episodeDialogOpen.value = false;
   } catch (error) {
@@ -6432,6 +6533,7 @@ defineExpose({ flushView, stageProbe: () => viewport?.createStageProbe(), hostRe
 .episodeDialog .episodeWarn, .episodeDialog .episodeError { margin: 0; color: var(--el-color-danger); font-size: 12px; }
 .episodeDialog .episodeSummary { margin: 0; font-weight: 600; }
 .episodeDialog .episodeBlockout { margin: 0; color: var(--el-text-color-secondary); font-size: 12px; }
+.episodeDialog .episodeTakes { margin: 0; color: var(--el-text-color-regular); font-size: 12px; }
 .episodeDialog .episodeSection { display: grid; gap: 6px; padding: 8px 0 2px; border-top: 1px solid var(--el-border-color-lighter); }
 .episodeDialog .episodeSectionHead { display: flex; align-items: baseline; gap: 6px; font-weight: 600; font-size: 12px; color: var(--el-text-color-regular);
   > small { color: var(--el-text-color-secondary); font-weight: 500; }

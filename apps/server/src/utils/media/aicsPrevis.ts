@@ -1,4 +1,4 @@
-import { AicsClient, type PrevisRef, type PrevisView, type ScriptDocument } from "../../../../../aics/api-client.ts";
+import { AicsClient, type PrevisRef, type PrevisShot, type PrevisView, type ScriptDocument } from "../../../../../aics/api-client.ts";
 import { resolveSaasMode } from "../../../../../aics/saas.ts";
 import { resolveAicsProject } from "./aicsCanvas.ts";
 
@@ -55,6 +55,22 @@ export interface PrevisEpisodeEntry {
   thumbError?: string;
 }
 
+/**
+ * One take of the episode's slate (the studio's previs unit): the contract's shot id, the scene it
+ * belongs to, its position in the slate and its duration. This is the episode's TAKE GRID — the
+ * 3D previs studio cuts the scene's program to it (one camera shot per take, in slate order, each
+ * with the take's own duration) so the blockout document its desk imports carries one shot per take.
+ */
+export interface PrevisEpisodeTake {
+  shotId: string;
+  sceneId: string;
+  sceneHeading: string;
+  /** 1-based position in the slate; the take grid is laid out in this order */
+  ordinal: number;
+  /** seconds */
+  duration: number;
+}
+
 export interface PrevisEpisodeManifest {
   projectId: string;
   projectTitle: string;
@@ -63,6 +79,8 @@ export interface PrevisEpisodeManifest {
   targetSeconds: number;
   /** the episode's scenes in slate order, with the heading the studio holds for each */
   scenes: Array<{ sceneId: string; heading: string }>;
+  /** the episode's take grid: one entry per slate shot, in contract (ordinal) order */
+  shots: PrevisEpisodeTake[];
   script: { text: string; rev: string; chars: number; updatedAt: string | null };
   characters: PrevisEpisodeEntry[];
   locations: PrevisEpisodeEntry[];
@@ -147,6 +165,21 @@ export function episodeScriptText(contract: ScriptDocument, shots: PrevisView["s
   return { text: out.join("\n").trim(), scenes, lines };
 }
 
+/** The episode's take grid out of the studio's slate shots: one entry per take, in contract order. */
+export function previsEpisodeTakes(shots: readonly PrevisShot[]): PrevisEpisodeTake[] {
+  return [...(shots ?? [])]
+    .filter((shot) => !!shot && typeof shot.shotId === "string" && shot.shotId.length > 0
+      && Number.isFinite(Number(shot.duration)) && Number(shot.duration) > 0)
+    .map((shot, index) => ({
+      shotId: String(shot.shotId),
+      sceneId: String(shot.sceneId ?? ""),
+      sceneHeading: String(shot.sceneHeading ?? ""),
+      ordinal: Number.isFinite(Number(shot.ordinal)) && Number(shot.ordinal) > 0 ? Number(shot.ordinal) : index + 1,
+      duration: Math.round(Number(shot.duration) * 1000) / 1000,
+    }))
+    .sort((left, right) => left.ordinal - right.ordinal);
+}
+
 function sheetPathFor(projectId: string, kind: "character" | "location", recordId: string, role: string, sha256: string): string {
   const segment = kind === "character" ? "characters" : "assets";
   return `/v1/projects/${projectId}/${segment}/${recordId}/sheet/views/${encodeURIComponent(role)}?w=320&v=${sha256.slice(0, 8)}`;
@@ -228,6 +261,7 @@ export async function getAicsPrevisEpisode(
   }
 
   const text = episodeScriptText(contract, view.shots ?? []);
+  const shots = previsEpisodeTakes(view.shots ?? []);
   const heading = String(view.shots?.[0]?.sceneHeading ?? "").trim();
   const scenes: Array<{ sceneId: string; heading: string }> = [];
   for (const shot of view.shots ?? []) {
@@ -258,6 +292,7 @@ export async function getAicsPrevisEpisode(
     aspect: String(view.aspect || "9:16"),
     targetSeconds: Number(view.targetSeconds || 0),
     scenes,
+    shots,
     script: {
       text: text.text,
       rev: records.script?.sha256 ?? "",
