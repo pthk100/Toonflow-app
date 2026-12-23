@@ -567,7 +567,10 @@ async function load() {
     blockoutSync.value = { state: "idle", at: "", message: "", scenes: [] };
     const shotIds = new Set(nextView.shots.map((shot) => shot.shotId));
     if (!selectedShotId.value || !shotIds.has(selectedShotId.value)) {
-      selectedShotId.value = nextView.shots[0]?.shotId ?? "";
+      // ?scene=SC19 (no ?shot) selects that scene's first take; otherwise the episode's first take.
+      const queryScene = typeof route.query.scene === "string" ? route.query.scene : "";
+      const firstOfScene = queryScene ? nextView.shots.find((shot) => shot.sceneId === queryScene) : undefined;
+      selectedShotId.value = firstOfScene?.shotId ?? nextView.shots[0]?.shotId ?? "";
     }
     loadRailImages();
     loadStillIfReady();
