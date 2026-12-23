@@ -22,6 +22,11 @@ import ar from "./locales/ar.json" with { type: "json" };
 import fa from "./locales/fa.json" with { type: "json" };
 import tr from "./locales/tr.json" with { type: "json" };
 import pt from "./locales/pt.json" with { type: "json" };
+// The AICS canvas surface bundle: the workspace-flow strings the platform fork added in English
+// (keyed by their English source string). Merged into the two catalogues the cell ships (B1):
+// a missing th key falls back to the English id, never to a raw key or a crash.
+import canvasTh from "./locales/canvas.th.json" with { type: "json" };
+import canvasEn from "./locales/canvas.en.json" with { type: "json" };
 
 export type Locale = "zh-CN" | "zh-TW" | "en" | "ja" | "ru" | "vi" | "th" | "ko" | "hi"
   | "id" | "ms" | "fil" | "bn" | "ur" | "ta" | "te" | "mr" | "pa" | "ar" | "fa" | "tr" | "pt";
@@ -38,7 +43,7 @@ export const supportedLocales: { code: Locale; name: string }[] = [
   { code: "ar", name: "العربية" }, { code: "fa", name: "فارسی" }, { code: "tr", name: "Türkçe" },
   { code: "pt", name: "Português (Brasil)" },
 ];
-const catalogs: Catalogs = { "zh-TW": zhTw, en, ja, ru, vi, th, ko, hi, id, ms, fil, bn, ur, ta, te, mr, pa, ar, fa, tr, pt };
+const catalogs: Catalogs = { "zh-TW": zhTw, en: { ...en, ...canvasEn }, ja, ru, vi, th: { ...th, ...canvasTh }, ko, hi, id, ms, fil, bn, ur, ta, te, mr, pa, ar, fa, tr, pt };
 let activeLocale: Locale = "zh-CN";
 const listeners = new Set<(locale: Locale) => void>();
 const formatters = new Map<string, IntlMessageFormat>();

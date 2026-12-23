@@ -6,6 +6,8 @@ import { findModelContextLimits } from "@/utils/ai/modelContextLimits";
 import { cliAdapterIds, type CliAdapterId } from "@/utils/ai/cli/adapters";
 import { validateHeaderName, validateHeaderValue } from "node:http";
 import { z } from "zod";
+import { resolveSaasMode } from "../../../../../aics/saas.ts";
+import { saasAssistantProviderCached } from "./aicsProvider";
 
 export const providerHeadersSchema = z.record(
   z.string().refine(name => {
@@ -81,6 +83,8 @@ export function getAccountToken() {
 }
 
 export function getAccountProvider() {
+  // SaaS mode: no ToonFlow cloud account exists (aics/README.md boundary 3).
+  if (resolveSaasMode(process.env).enabled) return undefined;
   const accountToken = getAccountToken();
   const parsed = accountProviderSchema.safeParse(conf.get("settings", {}).mymypandaProvider);
   return accountToken && parsed.success && parsed.data.token ? { ...parsed.data, apiKey: parsed.data.token } : undefined;
@@ -101,6 +105,14 @@ export function withOfficialBalanceHint(providerId: string, message: string) {
 }
 
 export function getConfiguredProviders() {
+  // SaaS mode (aics/README.md boundary 3): the studio is the only provider. The built-in
+  // "AI Content Studio" provider borrows the request's workspace bearer (aics/request-context.ts)
+  // and lists the studio's catalogue; settings.customProviders is NOT read, so a vendor key
+  // written there cannot become a route around the platform gateway.
+  if (resolveSaasMode(process.env).enabled) {
+    const provider = saasAssistantProviderCached();
+    return provider ? [provider] : [];
+  }
   const providers = conf.get("settings", {}).customProviders;
   const account = getAccountProvider();
   return [...(account ? [account] : []), ...(Array.isArray(providers) ? providers.filter(item => typeof item?.id !== "string" || item.id.toLowerCase() !== "toonflow") : [])];

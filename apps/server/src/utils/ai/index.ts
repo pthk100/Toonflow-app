@@ -16,6 +16,12 @@ import { platformModels, requireDirectModelAccess } from "@/utils/ai/platformMod
 import type { EmptyModelReporter, PlatformAttempt, PlatformExecution, TextUpstream } from "@/utils/ai/platformModels";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { createBillingUsageTracker } from "@/utils/ai/billingUsage";
+import {
+  AICS_ASSISTANT_PROVIDER_ID,
+  saasAssistantContext,
+  saasAssistantMode,
+  saasAssistantProvider,
+} from "@/utils/ai/aicsProvider";
 
 export { platformModels, requireDirectModelAccess } from "@/utils/ai/platformModels";
 export { fetchProviderModels } from "@/utils/ai/models";
@@ -24,6 +30,16 @@ export { listCliModels } from "@/utils/ai/cli";
 export { accountProviderSchema, getAccountProvider, getAccountToken, getConfiguredProviders, getModelLimits, getModelReasoning, localProviderSchema, providerSchema, reasoningEffortsSchema, withOfficialBalanceHint } from "@/utils/ai/provider";
 
 export async function getConfiguredModel(providerId: string, modelId: string) {
+  if (saasAssistantMode()) {
+    // SaaS mode (aics/README.md boundary 3): the studio is the only text provider. The request's
+    // workspace bearer reaches the studio's OpenAI-compatible endpoint; no vendor key exists here.
+    if (providerId !== AICS_ASSISTANT_PROVIDER_ID) {
+      throw Object.assign(new Error("SaaS mode serves only the built-in AI Content Studio provider (aics)"), { status: 400 });
+    }
+    const context = saasAssistantContext();
+    if (!context) throw Object.assign(new Error("this request carries no verified workspace token"), { status: 401 });
+    return buildConfiguredModel(providerId, modelId, undefined, undefined, await saasAssistantProvider(context));
+  }
   const execution = isEnabled() ? await platformModels().resolve("text", providerId, modelId) : undefined;
   // 多租户下先按权重最高的目标组装，创作端看到的能力与它一致；真正发请求时用 configureAttempt 按每次尝试的目标重新组装。
   const primary = execution && [...execution.targets].sort((left, right) => left.target.weight - right.target.weight)[0]!;
@@ -33,11 +49,11 @@ export async function getConfiguredModel(providerId: string, modelId: string) {
 type TextExecution = PlatformExecution<TextUpstream>;
 type TextAttempt = PlatformAttempt<TextUpstream>;
 
-function buildConfiguredModel(providerId: string, modelId: string, execution?: TextExecution, attempt?: TextAttempt) {
+function buildConfiguredModel(providerId: string, modelId: string, execution?: TextExecution, attempt?: TextAttempt, providerOverride?: unknown) {
   const resolved = attempt?.upstream;
   if (!execution && isProviderDisabled("text", providerId)) throw Object.assign(new Error("该供应商已停用，请在「文本模型」设置中启用"), { status: 400 });
   // 多租户路由只接受 HTTP 供应商；cli 协议仅来自本机自定义供应商。
-  const parsed = resolved ? providerSchema.safeParse(resolved.provider) : localProviderSchema.safeParse(getConfiguredProviders().find(item => item?.id === providerId));
+  const parsed = resolved ? providerSchema.safeParse(resolved.provider) : localProviderSchema.safeParse(providerOverride ?? getConfiguredProviders().find(item => item?.id === providerId));
   if (!parsed.success) {
     const official = providerId.toLowerCase() === "toonflow";
     throw Object.assign(new Error(official ? "请先登录 Toonflow 账号并刷新供应商" : "请先在设置中配置模型供应商"), { status: official ? 401 : 400 });
@@ -70,6 +86,21 @@ export function getLocalModelAuth({ provider, execution, baseUrl }: ConfiguredMo
 }
 
 export async function listAiModels(onEmpty?: EmptyModelReporter) {
+  if (saasAssistantMode()) {
+    // The studio's catalogue, not settings.customProviders: the models the studio's routing table
+    // serves and prices for the canvas assistant (0081).
+    const context = saasAssistantContext();
+    if (!context) return [];
+    const provider = await saasAssistantProvider(context);
+    return provider.models.filter(model => model.id.trim()).map(model => {
+      const limits = getModelLimits(provider.id, model);
+      return {
+        providerId: provider.id, providerLabel: provider.label, protocol: provider.protocol, modelId: model.id, label: model.label,
+        contextWindow: limits.contextWindow, maxOutputTokens: limits.maxTokens,
+        reasoningLevels: getModelReasoning(provider.id, model, provider).reasoningLevels,
+      };
+    });
+  }
   if (isEnabled()) return platformModels().textCatalog(onEmpty);
   return getConfiguredProviders().flatMap(item => {
     const parsed = localProviderSchema.and(z.object({ id: z.string().min(1), label: z.string() })).safeParse(item);

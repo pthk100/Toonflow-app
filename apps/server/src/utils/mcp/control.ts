@@ -68,7 +68,8 @@ export function authorizeMcp(req: Request) {
 // 认 x-mymypanda-mobile-link 与这个头任一个（mobileLink 的 assertMobileLinkControl）；远程连接的本机网关在 remoteConnection.ts
 // 里自己判断：移动端在设定数据目录之前就静态加载它，引入这里会连带按错误的目录初始化配置。
 export function hasAppMarker(req: Request) {
-  return isEnabled() || req.get("x-mymypanda-workspace") === "1";
+  // ACT: the node/ext builds and the studio pre-rebrand bundles still send the old header; accept both.
+  return isEnabled() || req.get("x-mymypanda-workspace") === "1" || req.get("x-toonflow-workspace") === "1";
 }
 
 // 请求来自 Toonflow 页面：同主机的页面来源，加上上面的页面标记。

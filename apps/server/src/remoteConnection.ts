@@ -122,7 +122,7 @@ export async function createRemoteConnection(directory: string, options: {
   router.get("/connection", (_request, response) => { response.json(status()); });
   router.use(express.json({ limit: "8kb" }));
   router.use((request, response, next) => {
-    if (request.get("x-mymypanda-workspace") !== "1") return void response.sendStatus(403);
+    if (request.get("x-mymypanda-workspace") !== "1" && request.get("x-toonflow-workspace") !== "1") return void response.sendStatus(403);
     if (changing) return void response.status(409).json({ message: translateMessage("正在切换连接，请稍候") });
     next();
   });

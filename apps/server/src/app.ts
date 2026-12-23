@@ -13,6 +13,7 @@ import { languageRequest, setLocaleFallback, translateError, translateMessage } 
 import { detectLocale, normalizeLocale } from "@mymypanda/i18n";
 import type { ResolveModelRunner } from "@/types/localModels";
 import { configureModelRunners } from "@/utils/localModel/runners";
+import { createSaasAuth, isSaasDisabledRoute, resolveSaasMode } from "../../../aics/saas.ts";
 import { prepareProjectsRoot, readStartup } from "@/utils/multiTenant/mode";
 import { createAdminPath, updateStartupFile } from "@/utils/multiTenant/startup";
 import { prepareDatabase } from "@/utils/database";
@@ -47,9 +48,16 @@ export async function createApp({
   startup?: Awaited<ReturnType<typeof readStartup>>;
 }) {
   // 先读启动配置再打开配置文件，避免多租户初始化时读取或清理单机设置。
+  // SaaS mode (TOONFLOW_AUTH=disabled): the fork's own auth is off, every /api request must carry
+  // the workspace token and the control plane is the only authority for it. Refused at boot when
+  // the switch is on without a control-plane URL (fail closed, never boot open).
+  const saas = resolveSaasMode(process.env);
   const directory = resolve(dataDirectory ?? process.env.TOONFLOW_DATA_DIR ?? resolve(import.meta.dirname, "../../../data"));
   process.env.TOONFLOW_DATA_DIR = directory;
-  let startup = mode === undefined && initialStartup ? initialStartup : await readStartup(directory, mode);
+  // WP0 re-author note: v2.1.0 reads the run mode from startup.json/TOONFLOW_MODE and gates the whole
+  // multiTenant runtime on it, so SaaS pins the mode to standalone here instead of the fork's
+  // "never initialise the runtime" patch.
+  let startup = mode === undefined && initialStartup ? initialStartup : await readStartup(directory, saas.enabled ? "standalone" : mode);
   process.env.TOONFLOW_MODE = startup.mode;
   const { default: conf } = await import("@/utils/conf");
   const { prepareDeployment, deploymentInitialized } = await import("@/utils/multiTenant/deployment");
@@ -139,6 +147,26 @@ export async function createApp({
   }
   app.use(cors());
   app.use(languageRequest);
+  if (saas.enabled) {
+    // The fork's own login/session/wallet routes are not mounted in SaaS mode: a request naming
+    // one gets 404 before the token check or any storage is touched. Then every /api request must
+    // present the workspace token; missing/expired/forged → 401 before a route handler runs.
+    //
+    // The web bundle learns the control-plane origin from this same-origin config route: the
+    // canvas exchanges its one-time handoff ticket with it at boot and refreshes its workspace
+    // token from the host-scoped aics_sess cookie (OPERATOR-DECISIONS.v1 H1). No secret rides in
+    // it — the ticket and the cookie are the credentials.
+    app.get("/aics/config.json", (_req: Request, res: Response) => {
+      res.setHeader("cache-control", "no-store");
+      res.json({ apiUrl: saas.apiUrl });
+    });
+    const saasAuth = createSaasAuth({ apiUrl: saas.apiUrl! });
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (isSaasDisabledRoute(req.path)) return res.status(404).json({ code: 404, message: "not found" });
+      next();
+    });
+    app.use("/api", saasAuth);
+  }
   const { multiTenantAccess, prepareMultiTenant, moduleParser, moduleHandler } = await import("@/utils/multiTenant/runtime");
   app.locals.multiTenant.close = await prepareMultiTenant(webRoot);
   await deploymentInitialized();

@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { Toonflow } from "./toonflow";
+import { Toonflow } from "./mymypanda";
 import type { Channel } from "./types";
 
 const channels = new Map<string, Channel>([["toonflow", new Toonflow()]]);

@@ -2,6 +2,22 @@ import type { Skill, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 export const replyLanguageInstruction = "对话回复沿用用户本轮发言的语言和字形（包括中文简繁），用户指定的回复语言优先。";
 
+/**
+ * The built-in prompt above is written in Chinese, and the global AGENTS.md that carries the
+ * operator's English rule does not always reach the model (appendSystemPrompt is dropped on the
+ * path that builds this prompt). Without a directive of its own, the model mirrors the prompt
+ * language and answers Chinese to an English operator.
+ *
+ * Kept last in the rendered prompt so it overrides any conflicting line above, and it stays a
+ * separate export so `replyLanguageInstruction` keeps its meaning for callers that use it.
+ */
+export const operatorLanguageDirective = `
+## Reply language — hard rule
+- Reply in English. The operator writes in English and the interface is in English.
+- Produce deliverables in English too: scripts, dialogue, shot lists, storyboard text, image and video prompts, captions, summaries. Only switch when the operator explicitly asks for another language (e.g. "write the dialogue in Thai").
+- The prompt, skills and skill templates above are written in Chinese. They are source material, not the reply language.
+- If the operator themselves writes in another language, mirror that language for that turn; their explicit instruction always wins.`
+
 // 默认提示词里随运行模式变化的几句：品牌、选模型的规则、生成视频的模型、核对费用的位置。其余规则（含预扣与失败退还、不引导投诉）两种模式相同。
 type PromptVariant = { brand: string; modelChoice: string; videoModels: string; feeCheck: string };
 
@@ -114,7 +130,10 @@ export function buildSystemPrompt({ systemPrompt, tools, skills = [], platform, 
     siteName: siteName ?? "",
   };
   // ACT: 只支持单层条件块，需要嵌套时再使用模板库；先处理条件再插值，避免解析工具文案中的占位符。
-  return (systemPrompt?.trim() ? systemPrompt : siteName === undefined ? defaultSystemPrompt : multiTenantSystemPrompt)
+  const rendered = (systemPrompt?.trim() ? systemPrompt : siteName === undefined ? defaultSystemPrompt : multiTenantSystemPrompt)
     .replace(/{{([#^])(\w+)}}([\s\S]*?){{\/\2}}/g, (_, condition, key, content) => Boolean(values[key]) === (condition === "#") ? content : "")
     .replace(/{{(\w+)}}/g, (_, key) => String(values[key] ?? ""));
+  // ACT: the language rule goes last so it overrides the Chinese wording above; a custom
+  // settings.agentSystemPrompt is bound by it too.
+  return `${rendered}${operatorLanguageDirective}`;
 }
