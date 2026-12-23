@@ -8,7 +8,7 @@
   </nodeSkeleton>
   <!-- ACT: 全屏 WebGL 忙时，离场动画等两帧就可能耗时数秒。关闭直接卸载，停止渲染并释放画布。 -->
   <el-dialog v-if="editing" :modelValue="true" class="trumanMapDialog" fullscreen appendToBody :showClose="false" :closeOnClickModal="false" :closeOnPressEscape="false" :beforeClose="closeEditor">
-    <sceneStudio ref="editor" v-model="document" :loadModel="loadModel" :prepareAsset="prepareAsset" :importModel="importModel" :saving="saving" :statusMessage="statusMessage" :error="errorMessage" :aiModels="aiModels" :modelsLoading="modelsLoading" :generateAi="getPlatformName() ? undefined : generateAi" :saveAi="saveAi" :generateText="generateText" :listSkills="listSkills" :conversationStore="conversationStore" :canSnapshotRuntime="canSnapshotRuntime" :exportCanvas="project ? undefined : exportCanvas" :exportAssets="project?.saveAssets" :chooseAssetFolder="project?.chooseAssetFolder" :upstreamText="upstreamText" :sceneTitle="project ? sceneTitle : ''" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
+    <sceneStudio ref="editor" v-model="document" :loadModel="loadModel" :prepareAsset="prepareAsset" :importModel="importModel" :saving="saving" :statusMessage="statusMessage" :error="errorMessage" :aiModels="aiModels" :modelsLoading="modelsLoading" :generateAi="getPlatformName() ? undefined : generateAi" :saveAi="saveAi" :generateText="generateText" :listSkills="listSkills" :conversationStore="conversationStore" :canSnapshotRuntime="canSnapshotRuntime" :exportCanvas="project ? undefined : exportCanvas" :exportAssets="project?.saveAssets" :chooseAssetFolder="project?.chooseAssetFolder" :upstreamText="upstreamText" :sceneTitle="project ? sceneTitle : ''" :workspaceDirectory="sceneDirectory" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
   </el-dialog>
 </template>
 
@@ -113,6 +113,8 @@ function findCanvasSpot(width: number, height: number, gap: number) {
 const editing = ref(false);
 /** 独立打开时的场景名（工作目录名），导出包命名用。 */
 const sceneTitle = ref("");
+/** 当前场景的工作目录：剧集清单（工作室记录）按这个目录绑定工作室项目。 */
+const sceneDirectory = ref("");
 const saving = ref(false);
 const statusMessage = ref("");
 const errorMessage = ref("");
@@ -273,9 +275,14 @@ async function openEditor() {
     if (!persistence) throw new Error(getPlatformName() ? "当前站点不支持保存画布，请联系管理员更新" : "当前宿主未提供画布保存能力，请更新 Toonflow 后重试");
     await loadScene();
     // 独立打开白模场景时，场景名就是工作目录名（首页里重命名改的也是它）。导出包的 ZIP 用它命名，不拿第一套景的模板名。
-    if (project) {
-      try { const { directory } = await workspace.list(); sceneTitle.value = directory.split(/[\\/]/).filter(Boolean).pop() ?? ""; }
-      catch { sceneTitle.value = ""; }
+    // 目录本身也给编辑器：工作室剧集清单（/api/ai/aics/previs-episode）按工作目录绑定工作室项目。
+    try {
+      const { directory } = await workspace.list();
+      sceneDirectory.value = directory;
+      if (project) sceneTitle.value = directory.split(/[\\/]/).filter(Boolean).pop() ?? "";
+    } catch {
+      sceneDirectory.value = "";
+      if (project) sceneTitle.value = "";
     }
     if (!disposed) editing.value = true;
   } catch (error) { reportError(error); }

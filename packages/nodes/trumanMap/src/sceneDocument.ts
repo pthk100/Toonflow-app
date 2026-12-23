@@ -2,6 +2,7 @@ import { markMessages } from "@mymypanda/i18n/vue";
 import type { ModelDefinition } from "./modelGeometry";
 import type { SceneLife, SceneNavigation } from "./lifeDocument";
 import type { SceneCamera } from "./cameraDocument";
+import type { SceneEpisodeSource } from "./studioEpisode";
 export type { SceneCamera } from "./cameraDocument";
 
 export type Vector3Value = { x: number; y: number; z: number };
@@ -147,6 +148,13 @@ export type SceneDocument = {
   time?: SceneTime;
   weather?: SceneWeather;
   life?: SceneLife;
+  /**
+   * scene.source — the studio episode record the scene was loaded from ("Load episode…"): the
+   * episode number, the cast record ids + sheet revisions and the location record ids + plate
+   * revisions that were applied. Only the reference is stored; the manifest itself is always
+   * re-read from the studio record (the "Using EP16 …" chip reads this back).
+   */
+  source?: SceneEpisodeSource;
 };
 export type EditorTool = "select" | "translate" | "rotate" | "scale";
 export function sharesSceneContent(a: SceneDocument, b: SceneDocument) {
