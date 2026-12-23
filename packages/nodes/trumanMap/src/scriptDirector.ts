@@ -1132,7 +1132,7 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
       firstPerson.set(id, { observer: eye.object, views });
     } else if (instruction?.to && !target && !instruction.blocking) throw new Error("找不到动作对象：" + instruction.to);
     const two = activeDoor.get(site.name) ?? (pairActors.length === 2 ? pairActors : leaders.length >= 2 ? leaders : adults.slice(0, 2));
-    const wide = (size = formations && !site.name ? 13.6 : Math.max(4.5, ...adults.map(p => distance(p.at, center) * 2 + 1))): ScriptFocus => ({ kind: "wide", from: offset(center, 0, 1.16, 0), size });
+    const wide = (size = Math.min(13.6, formations && !site.name ? 13.6 : Math.max(4.5, ...adults.map(p => distance(p.at, center) * 2 + 1)))): ScriptFocus => ({ kind: "wide", from: offset(center, 0, 1.16, 0), size });
     const framePair = (a: Player, b: Player, kind: "pair" | "hands" = "pair"): ScriptFocus => ({
       kind, from: offset(midpoint(a.at, b.at), 0, (kind === "hands" ? 1.17 : 1.29) * (local(a) + local(b)) / 2, 0),
       // 并肩同向时延续行进方向，避免前后脚的距离把正面双人镜偏成侧拍。
@@ -1540,7 +1540,8 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
     }
     if (heading && props.has(key("神像"))) focus = { kind: "wide", from: offset(center, 0, 1.7, -1.2), size: aspect < 1 ? 3.8 : 6.8, lift: 0.16 };
     if (suspended.has(site.name) && !focus) focus = suspended.get(site.name);
-    if (!focus && (heading || !note) && adults.length) {
+    // 没有专门规则的动作说明（“远处传来马蹄声”“院墙上一道影子闪过”）：按本场演员和站位算一台全景，不沿用布景自带的高处鸟瞰机位。
+    if (!focus && adults.length) {
       focus = adults.length === 2 && aspect < 1 ? { ...framePair(adults[0]!, adults[1]!), kind: "wide", size: distance(adults[0]!.at, adults[1]!.at) + 1.8, lift: 0.12 } : wide();
     }
     // 门前只有半米，正面反打会穿过门板。改从门外沿门扇横向拍两侧的反应。

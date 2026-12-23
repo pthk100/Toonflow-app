@@ -595,7 +595,10 @@ export function applySceneCoverage(document: SceneDocument, options: { view: Cam
   } else planned = createShotCoverage({ ...base, subject: subjects[0] ?? (automatic ? subjectOf(document, automatic) : undefined) });
   if (kept.length + planned.length > 24) throw new Error("本次分镜超过24个机位，请按场次分段预演或减少已占用的机位");
   const cameras = script ? fitPortrait(planned) : directCoverage(fitPortrait(planned));
-  return { cameras: [...kept, ...cameras], created: cameras };
+  // 一台镜头都没分到的机位不进分镜列表：10 个说话人时群戏全景一台镜头都没有，留在机位表里就是一台空转的死机位。
+  const live = cameras.filter(camera => (camera.shots?.length ?? 0) > 0);
+  const keptCameras = live.length ? live : cameras;
+  return { cameras: [...kept, ...keptCameras], created: keptCameras };
 }
 
 /** 竖屏（9:16）画面窄：全景、双人、群像机位焦段放宽到0.75倍，两三个人并排也收得进；单人近景、过肩不动。 */

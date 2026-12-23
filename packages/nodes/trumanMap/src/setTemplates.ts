@@ -1193,43 +1193,142 @@ const placeRules: [RegExp, string][] = [
   [/教堂|婚礼|礼拜/, "church"], [/病房|病床|ICU/i, "ward"], [/医院|诊室|急诊|门诊/, "hospitalCorridor"], [/便利店|超市|小卖部|商店|收银/, "convenienceStore"],
   [/酒吧|夜店|清吧|吧台/, "bar"], [/电梯/, "elevator"], [/地铁|站台|月台/, "subwayPlatform"], [/十字路口?|街道|马路|路口|街头|路边|人行道/, "modernStreet"],
 ];
+// 英文剧本的场次标题（“INT. BAR - NIGHT”“EXT. STREET”）：地点名词直接对到同一套模板，室内景排在它包含的词之前。
+const englishPlaceRules: [RegExp, string][] = [
+  [/\b(?:hotel|motel)\s*(?:corridor|hallway)\b|(?<!subway\s)\bhallway\b/, "hotelCorridor"],
+  [/\b(?:ceo|executive|corner)\s+office\b/, "ceoOffice"],
+  [/\b(?:hotel|motel)\s+(?:room|suite)\b|\bmotel\b/, "hotelRoom"],
+  [/\b(?:karaoke|ktv)\b|\bkaraoke\s+room\b/, "ktv"],
+  [/\b(?:private\s+dining|dining\s+room|banquet\s+hall|private\s+room)\b/, "privateDining"],
+  [/\bbedroom\b|\bsleeping\s+quarters\b/, "bedroom"],
+  [/\bkitchen\b/, "kitchen"],
+  [/\boperating\s+(?:room|theatre|theater)\b|\bsurgery\b/, "operatingRoom"],
+  [/\bguest\s+room\b|\binn\s+room\b/, "innRoom"],
+  [/\b(?:inn|lodging\s+house|guesthouse|tavern|alehouse)\b/, "inn"],
+  [/\bwedding\s+(?:hall|chapel)\b/, "weddingHall"],
+  [/\b(?:funeral\s+(?:hall|parlour|parlor)|morgue|mourning\s+hall)\b/, "mourningHall"],
+  [/\b(?:academy|schoolhouse|school\s+house|lecture\s+room)\b/, "academy"],
+  [/\b(?:tatami\s+room|tea\s+room)\b/, "tatamiRoom"],
+  [/\b(?:imperial\s+study|emperor'?s?\s+study)\b/, "imperialStudy"],
+  [/\bstudy\b/, "study"],
+  [/\b(?:teahouse|tea\s+house)\b/, "teahouse"],
+  [/\b(?:apothecary|herbal\s+shop|pharmacy|drugstore)\b/, "apothecary"],
+  [/\b(?:barber\s*shop|barbershop|hair\s+salon)\b/, "barberShop"],
+  [/\bbackstage\b/, "backstage"],
+  [/\b(?:martial\s+arts\s+hall|training\s+hall|dojo)\b/, "martialHall"],
+  [/\b(?:tomb|crypt|catacombs?|mausoleum|burial\s+chamber)\b/, "tomb"],
+  [/\bwarlord\s+(?:parlor|parlour|mansion)\b/, "warlordParlor"],
+  [/\b(?:bank\s+(?:hall|lobby)|bank)\b/, "bankHall"],
+  [/\b(?:newspaper\s+office|newsroom|press\s+room)\b/, "newspaperOffice"],
+  [/\b(?:ballroom|dance\s+hall|dancehall)\b/, "ballroom"],
+  [/\b(?:parking\s+garage|garage|car\s+park|parking\s+lot)\b/, "parkingGarage"],
+  [/\b(?:stairwell|staircase)\b/, "stairwell"],
+  [/\b(?:news\s+studio|broadcast\s+studio)\b/, "newsStudio"],
+  [/\b(?:gym|gymnasium|fitness\s+cent(?:re|er))\b/, "gym"],
+  [/\b(?:control\s+room|command\s+(?:center|centre)|operations\s+cent(?:re|er)|war\s+room)\b/, "commandCenter"],
+  [/\b(?:ransacked|trashed)\s+(?:room|apartment|flat)\b/, "ransackedRoom"],
+  [/\b(?:photo\s+studio|photography\s+studio)\b/, "photoStudio"],
+  [/\b(?:brothel|bordello|pleasure\s+house)\b/, "brothelHall"],
+  [/\b(?:consort'?s?\s+chamber|imperial\s+bedchamber)\b/, "consortChamber"],
+  [/\bboudoir\b/, "boudoir"],
+  [/\b(?:courtyard|quadrangle|yard|patio)\b/, "courtyard"],
+  [/\b(?:war\s+tent|command\s+tent|commander'?s?\s+tent)\b/, "warTent"],
+  [/\b(?:camp|encampment|barracks)\b/, "camp"],
+  [/\b(?:throne\s+room|palace\s+hall|great\s+hall|throne)\b/, "throneRoom"],
+  [/\b(?:meeting\s+room|conference\s+room|board\s*room)\b/, "meetingRoom"],
+  [/\b(?:office|workspace|cubicle\s+floor)\b/, "office"],
+  [/\b(?:lecture\s+hall|auditorium|conference\s+hall)\b/, "lectureHall"],
+  [/\b(?:courtroom|court\s+of\s+law|court\s+house|courthouse)\b/, "courtroom"],
+  [/\b(?:interrogation\s+room|interview\s+room)\b/, "interrogation"],
+  [/\b(?:police\s+station|police\s+office|precinct|sheriff'?s?\s+office)\b/, "policeOffice"],
+  [/\b(?:prison|jail|cell\s+block)\b/, "prison"],
+  [/\b(?:living\s+room|sitting\s+room|lounge|apartment|flat|residence)\b/, "livingRoom"],
+  [/\b(?:caf[eé]|coffee\s+(?:shop|house)|diner|restaurant|bistro|brasserie)\b/, "cafe"],
+  [/\bclass\s*room\b/, "classroom"],
+  [/\b(?:church|chapel|cathedral)\b/, "church"],
+  [/\b(?:hospital\s+ward|ward|icu)\b/, "ward"],
+  [/\b(?:hospital|clinic|infirmary|emergency\s+room)\b/, "hospitalCorridor"],
+  [/\b(?:convenience\s+store|corner\s+store|supermarket|grocery\s+store|shop|store)\b/, "convenienceStore"],
+  [/\b(?:bar|pub|saloon|speakeasy|nightclub)\b/, "bar"],
+  [/\b(?:elevator|lift)\b/, "elevator"],
+  [/\b(?:subway|metro|underground|station\s+platform|platform)\b/, "subwayPlatform"],
+  [/\b(?:street|alley|alleyway|sidewalk|avenue|road|crossroads|intersection|junction)\b/, "street"],
+  [/\b(?:forest|woods|woodland|grove|clearing)\b/, "woodland"],
+  [/\b(?:river|riverbank|creek|stream|river\s*bank)\b/, "streamBank"],
+  [/\b(?:farmhouse|farm\s+house|country\s+home|cottage)\b/, "familyHall"],
+];
 const ancientCues = /客官|在下|大人|姑娘|公子|江湖|阁下|本官|陛下|娘娘|掌柜|小二|老爷|夫人|兄台|少侠/;
-const headingWord = /^(?:第.{1,4}[场幕集]|(?:场景|场次)[一二三四五六七八九十百零〇两\d]*|内景|外景|内|外|日|夜|晨|昏|黄昏|傍晚|清晨|凌晨|深夜|白天|上午|下午|中午|晴天?|阴天?|多云|[大中小暴阵]?[雨雪]|雾|INT\.?|EXT\.?|DAY|NIGHT|DUSK|\d+(?:-\d+)*)$/i;
+const englishAncientCues = /\b(?:tavern|inn|alehouse|lodging\s+house|squire|knight|emperor|empress|sword|swordsman|blade|carriage|magistrate|monk|taoist|imperial|sheriff)\b/i;
+const headingWord = /^(?:第.{1,4}[场幕集]|(?:场景|场次)[一二三四五六七八九十百零〇两\d]*|内景|外景|内|外|日|夜|晨|昏|黄昏|傍晚|清晨|凌晨|深夜|白天|上午|下午|中午|晴天?|阴天?|多云|[大中小暴阵]?[雨雪]|雾|INT\.?|EXT\.?|INTERIOR|EXTERIOR|DAY|NIGHT|DUSK|DAWN|EVENING|MORNING|AFTERNOON|SUNSET|SUNRISE|CONTINUOUS|LATER|NOON|MOMENTS\s+LATER|\d+(?:-\d+)*)$/i;
 const placeTail = /^(?:房间|屋里|屋内|里面?|内|中|门口|门外|门前|大厅|大堂|厅|走廊|过道|楼道|一角|角落|外面?|前|后面?|旁边?|边|楼上|楼下|内部|现场)?$/;
+/** 外景/内景标题的判断：中文写“外景/内景”或标题末尾单写“外/内”，英文写 EXT./INT.。 */
+function isAncientScript(script: string) { return ancientCues.test(script) || englishAncientCues.test(script); }
+function streetTemplateId(script: string, night: boolean) {
+  return isAncientScript(script) ? night ? "nightMarket" : "ancientStreet" : "modernStreet";
+}
+export function headingExterior(heading: string) { return /外景|(?:^|\s)外(?:\s|$)/.test(heading) || /(?:^|\s)(?:EXT\.?|EXTERIOR)(?:\s|$)/i.test(heading); }
+export function headingInterior(heading: string) { return /内景|(?:^|\s)内(?:\s|$)/.test(heading) || /(?:^|\s)(?:INT\.?|INTERIOR)(?:\s|$)/i.test(heading); }
+/** 露天布景：标题写了外景、配到这些景就不算“外景配到室内景”。 */
+const outdoorTemplateIds = new Set(["ancientStreet", "nightMarket", "courtyard", "camp", "modernStreet", "villageSquare", "parkingGarage", "streamBank", "woodland"]);
 /** 地点里的中心词对应哪套景：关键词后面只能跟泛称，取最靠后的（中心词在后），一样靠后取更长的。 */
 function placeTemplateId(place: string, script: string, night: boolean) {
-  const street = ancientCues.test(script) ? night ? "nightMarket" : "ancientStreet" : "modernStreet";
   let best: { id: string; end: number; length: number } | undefined;
-  for (const [pattern, id] of [...placeRules, [/街|巷|集|市/, street] as [RegExp, string]]) {
+  for (const [pattern, id] of [...placeRules, [/街|巷|集|市/, "street"] as [RegExp, string]]) {
     for (const match of place.matchAll(new RegExp(pattern.source, pattern.flags + "g"))) {
       const end = match.index + match[0].length;
       if (!placeTail.test(place.slice(end).replace(/^的/, ""))) continue;
       if (!best || end > best.end || end === best.end && match[0].length > best.length) best = { id, end, length: match[0].length };
     }
   }
-  return best?.id === "modernStreet" ? street : best?.id;
+  return best?.id === "street" ? streetTemplateId(script, night) : best?.id;
 }
-export function matchSetTemplate(script: string): SetTemplate | undefined {
+/** 英文场次标题的地点词（“BAR”“POLICE STATION”）：整串按规则列表从上到下对，规则里单词间可带空格。 */
+function englishPlaceTemplate(place: string) {
+  if (!/[a-z]/i.test(place) || /[\u4e00-\u9fff]/.test(place)) return undefined;
+  const flat = place.toLowerCase().replace(/\s+/g, " ");
+  for (const [pattern, id] of englishPlaceRules) if (pattern.test(flat)) return id === "street" ? "street" : id;
+  return undefined;
+}
+/** 一个场次匹配到什么景、标题里写的地点是什么、标题是内景还是外景（给“没匹配到布景”和“两场配到同一套布景”的提示用）。 */
+export type SceneTemplateMatch = { template?: SetTemplate; heading: string; place: string; exterior: boolean; interior: boolean; /** 配到的景本身是露天的（街面、院子、营地……） */ outdoor: boolean };
+export function sceneTemplateMatch(script: string): SceneTemplateMatch {
   const lines = splitScenes(script).find(scene => !headingWord.test(scene))?.split("\n") ?? [];
   // 场次标题：“第3场 内景 客栈 夜”“场景：客栈大堂”“INT. BAR - NIGHT”这样的行；描写句不算。
   const heading = lines.slice(0, 3).find(line => scriptHeading(line) || !/[△▲：:]/.test(line) && /内景|外景|^(INT|EXT)\.?\s|(^|\s)(日|夜|内|外)(\s|$)/i.test(line)) ?? "";
-  const night = /夜|NIGHT/i.test(heading);
-  const place = heading.replace(/^(场景|场次)[：:]/, " ").replace(/【[^】]*(?:视角|视点|镜头)[^】]*】/g, "").split(/[\s·\-—/／|、，,（）()【】[\]]+/).filter(word => word && !headingWord.test(word)).join("");
-  if (/溪边|溪畔|溪流|小溪|河滩|河边田野/.test(place)) return streamSet;
-  if (/树林|森林|山林|林间|林地|林中|后山/.test(place)) return groveSet;
-  if (/正房|堂屋|农家内景|农舍|农家客厅/.test(place)) return familySet;
-  // 动作说明按小句看（“深夜的便利店，货架整齐”看“深夜的便利店”），不会因为“便利店的玻璃全碎了”就搭便利店。
-  const clauses = place ? [place] : lines.slice(0, 10).filter(line => /^[（(【[]/.test(line) || !/[：:]/.test(line)).flatMap(line => line.split(/[，。；、！？：:（）()【】[\]\s]+/)).filter(Boolean);
-  for (const clause of clauses) {
-    if (/(?:昏暗|阴暗|漆黑)的?(?:小房间|房间|屋子|房内)$/.test(clause)) return darkRoom;
-    if (/(?:基地|研究所|研究中心|实验室)的?(?:走廊|过道|通道)$/.test(clause)) return researchCorridor;
-    const id = placeTemplateId(clause, script, night);
-    if (id) return setTemplates.find(template => template.id === id);
+  const night = /夜|NIGHT|DUSK|EVENING|MIDNIGHT/i.test(heading);
+  const placeWords = heading.replace(/^(场景|场次)[：:]/, " ").replace(/【[^】]*(?:视角|视点|镜头)[^】]*】/g, "").split(/[\s·\-—/／|、，,（）()【】[\]]+/).filter(word => word && !headingWord.test(word));
+  const place = placeWords.join("");
+  const english = englishPlaceTemplate(placeWords.join(" "));
+  const exterior = headingExterior(heading), interior = headingInterior(heading);
+  let matched: SetTemplate | undefined;
+  const pick = (id: string | undefined) => {
+    if (!id) return undefined;
+    return id === "street" ? streetTemplateId(script, night) : id;
+  };
+  if (/溪边|溪畔|溪流|小溪|河滩|河边田野/.test(place)) matched = streamSet;
+  else if (/树林|森林|山林|林间|林地|林中|后山/.test(place)) matched = groveSet;
+  else if (/正房|堂屋|农家内景|农舍|农家客厅/.test(place)) matched = familySet;
+  if (!matched && english) {
+    const id = pick(english);
+    matched = setTemplates.find(template => template.id === id) ?? ([streamSet, groveSet, familySet] as SetTemplate[]).find(template => template.id === id);
   }
-  if (/(?:村[中里落内口子]?的?(?:空地|广场)|(?:祠堂|宗祠)(?:门口|门前|门外|前|外))$/.test(place)) return villageSquare;
-  if (/(?:祠堂|宗祠)(?:内|里|内部|正堂)?$/.test(place)) return /外景|(?:^|\s)外(?:\s|$)|^EXT\./i.test(heading) ? villageSquare : ancestralHall;
-  return undefined;
+  if (!matched) {
+    // 动作说明按小句看（“深夜的便利店，货架整齐”看“深夜的便利店”），不会因为“便利店的玻璃全碎了”就搭便利店。
+    const clauses = place ? [place] : lines.slice(0, 10).filter(line => /^[（(【[]/.test(line) || !/[：:]/.test(line)).flatMap(line => line.split(/[，。；、！？：:（）()【】[\]\s]+/)).filter(Boolean);
+    for (const clause of clauses) {
+      if (/(?:昏暗|阴暗|漆黑)的?(?:小房间|房间|屋子|房内)$/.test(clause)) { matched = darkRoom; break; }
+      if (/(?:基地|研究所|研究中心|实验室)的?(?:走廊|过道|通道)$/.test(clause)) { matched = researchCorridor; break; }
+      const id = placeTemplateId(clause, script, night) ?? (place ? pick(english) : undefined);
+      if (id) { matched = setTemplates.find(template => template.id === id); if (matched) break; }
+    }
+  }
+  if (!matched && /(?:村[中里落内口子]?的?(?:空地|广场)|(?:祠堂|宗祠)(?:门口|门前|门外|前|外))$/.test(place)) matched = villageSquare;
+  if (!matched && /(?:祠堂|宗祠)(?:内|里|内部|正堂)?$/.test(place)) matched = exterior ? villageSquare : ancestralHall;
+  // 英文地点按标题里的空格显示（“SPACESHIP COCKPIT”），中文地点连写（“客栈大堂”）。
+  const label = placeWords.length && /[a-z]/i.test(place) && !/[\u4e00-\u9fff]/.test(place) ? placeWords.join(" ") : place;
+  return { template: matched, heading, place: label, exterior, interior, outdoor: !!matched && outdoorTemplateIds.has(matched.id) };
 }
+export function matchSetTemplate(script: string): SetTemplate | undefined { return sceneTemplateMatch(script).template; }
 
 /** 整剧换景：在开场机位背后另搭一套景。每个地点只搭一次，回到同一地点复用原站位和人物。 */
 export async function stageScriptSets(base: SceneDocument, cameras: SceneCamera[], script: string, signal: AbortSignal, newIds: ReadonlySet<string> = new Set(), plans?: (ScriptSet | undefined)[]) {

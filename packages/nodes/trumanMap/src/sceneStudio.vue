@@ -282,7 +282,7 @@
             <div v-if="compacting && !aiController" class="compactionStatus" role="status"><el-icon class="is-loading" aria-hidden="true"><icon-loader-2 :size="14" /></el-icon><span>正在压缩上下文…</span><button type="button" aria-label="停止压缩" title="停止压缩" @click="compactionController?.abort()"><icon-x :size="12" /></button></div>
           </section>
         </transition>
-        <div v-if="!modelValue.objects.length && !isPerformanceConversation && !aiController" class="setTemplates" role="group" aria-label="一键布景"><el-popover v-if="!upstreamPrevis" trigger="click" placement="top-start" :width="320" popperClass="pasteScriptPopover"><template #reference><button type="button" class="scriptPaste" :disabled="locked" title="粘贴单场或多场剧本（“角色：台词”），按地点搭景、按角色站位、按对白分镜"><icon-movie :size="13" /><span>粘贴剧本</span></button></template><div class="pasteScript" @keydown.stop><textarea v-model="pastedScript" rows="7" :maxlength="maxScriptLength" aria-label="剧本" placeholder="第7场 客栈大堂 夜 内&#10;店小二：客官，小店打烊了。&#10;林冲（冷笑）：给我一壶酒。&#10;（店小二转身离去）" /><button type="button" :disabled="locked || !pastedScript.trim()" @click="previsFromScript(pastedScript)">一键预演</button></div></el-popover><button v-if="upstreamPrevis" type="button" class="scriptPrevis" :disabled="locked" :title="upstreamPrevis" @click="previsFromUpstream"><icon-movie :size="13" /><span>按剧本一键预演</span></button><span class="setGenres"><button v-for="genre in setTemplateGenres" :key="genre" type="button" :class="{ active: setGenre === genre }" :aria-pressed="setGenre === genre" :title="setGenre === genre ? '显示全部布景' : `只看${translate(genre)}布景`" @click="setGenre = setGenre === genre ? '' : genre"><component :is="setTemplateIcons[genre]" :size="12" /><span>{{ translate(genre) }}</span></button></span><button v-for="template in visibleSetTemplates" :key="template.id" type="button" :disabled="locked" :title="`一键搭好${translate(template.name)}（${translate(template.genre)}），每件都可再改`" @click="applySetTemplate(template)"><component :is="setTemplateIcons[template.genre]" :size="13" /><span>{{ translate(template.name) }}</span></button></div>
+        <div v-if="!modelValue.objects.length && !isPerformanceConversation && !aiController" class="setTemplates" role="group" aria-label="一键布景"><el-popover v-if="!upstreamPrevis" trigger="click" placement="top-start" :width="320" popperClass="pasteScriptPopover"><template #reference><button type="button" class="scriptPaste" :disabled="locked" title="粘贴单场或多场剧本（“角色：台词”），按地点搭景、按角色站位、按对白分镜"><icon-movie :size="13" /><span>粘贴剧本</span></button></template><div class="pasteScript" @keydown.stop><textarea v-model="pastedScript" rows="7" aria-label="剧本" placeholder="第7场 客栈大堂 夜 内&#10;店小二：客官，小店打烊了。&#10;林冲（冷笑）：给我一壶酒。&#10;（店小二转身离去）" /><div class="scriptCount" :class="{ over: pastedTooLong }" role="status"><span>{{ pastedScript.trim().length }} / {{ maxScriptLength }}</span><button type="button" :disabled="locked || !pastedScript.trim()" @click="previsFromScript(pastedScript)">一键预演</button></div></div></el-popover><button v-if="upstreamPrevis" type="button" class="scriptPrevis" :disabled="locked" :title="upstreamPrevis" @click="previsFromUpstream"><icon-movie :size="13" /><span>按剧本一键预演</span></button><span class="setGenres"><button v-for="genre in setTemplateGenres" :key="genre" type="button" :class="{ active: setGenre === genre }" :aria-pressed="setGenre === genre" :title="setGenre === genre ? '显示全部布景' : `只看${translate(genre)}布景`" @click="setGenre = setGenre === genre ? '' : genre"><component :is="setTemplateIcons[genre]" :size="12" /><span>{{ translate(genre) }}</span></button></span><button v-for="template in visibleSetTemplates" :key="template.id" type="button" :disabled="locked" :title="`一键搭好${translate(template.name)}（${translate(template.genre)}），每件都可再改`" @click="applySetTemplate(template)"><component :is="setTemplateIcons[template.genre]" :size="13" /><span>{{ translate(template.name) }}</span></button></div>
         <div v-if="isPerformanceConversation" class="promptAnchorRow"><span class="promptAnchorChip"><icon-heartbeat :size="14" /><span>演绎 · {{ performanceContextLabel }}</span><button type="button" :disabled="locked" aria-label="退出演绎对话" title="返回场景对话" @click="clearPerformanceConversation"><icon-x :size="13" /></button></span></div>
         <div v-if="sceneAnchor" class="promptAnchorRow"><span class="promptAnchorChip" :title="sceneAnchorTitle"><component :is="sceneAnchor.kind === 'object' ? IconPackage : IconFocusCentered" :size="14" /><span>{{ sceneAnchorName }}</span><small v-if="sceneAnchor.kind === 'point'">{{ sceneAnchorCoordinates }}</small><button type="button" aria-label="移除选中锚点" title="移除锚点" @click="clearSceneAnchor"><icon-x :size="13" /></button></span></div>
         <section v-if="promptQueue.length" class="promptQueue" aria-label="排队消息">
@@ -356,7 +356,7 @@ import { builtinAssets } from "./assetLibrary";
 import { getAssetSearchText, isCatalogDerivative, matchesSearchToken } from "./assetCatalog";
 import { summarizeScene, type StudioEventFile, type StudioEventInput, type StudioEventName } from "./editorEvents";
 import { createOccupancy, faceRotation, measureAssetFootprint, rectFor, rectsOverlap, replaceObjectsAsset } from "./setDressing";
-import { buildSetTemplate, findSetTemplateSpot, getWorldHalf, matchSetTemplate, setTemplates, stageScriptSets, type SetTemplate } from "./setTemplates";
+import { buildSetTemplate, findSetTemplateSpot, getWorldHalf, sceneTemplateMatch, setTemplates, stageScriptSets, type SetTemplate } from "./setTemplates";
 import { defaultWeather, moodFromHeading, moodPatch, moodPresets, type MoodPreset } from "./sceneMood";
 import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState, type NodeAiModel } from "@mymypanda/nodes-scaffold/runtime";
 import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
@@ -423,6 +423,8 @@ const props = defineProps<{
   chooseAssetFolder?: (defaultName: string) => Promise<string | undefined>;
   /** 画布上连进来的上游剧本文字。 */
   upstreamText?: string;
+  /** 独立打开时的场景名（工作目录名）：导出包和文件名用它，不拿第一套景的模板名当场景名。 */
+  sceneTitle?: string;
   generateAi?: (input: AiCreationInput) => Promise<{ document: SceneDocument; summary: string; changed?: boolean }>;
   saveAi?: () => Promise<boolean>;
   /** 不带工具的纯文本生成，压缩对话上下文时用。 */
@@ -1434,7 +1436,8 @@ function subjectSamples(objectId: string, shots: readonly { start: number; end: 
 }
 function clearCoverageCamera(camera: SceneCamera, ignore: string[], partners: readonly string[] = []): SceneCamera {
   // 单人分镜的全景沿用当前视角（fitCoverageWide单独处理）；双人、群戏全景是按人算出来的，窄走廊、小房间里会顶到墙，也要避让（转±80°以内仍在轴线同侧，不越轴）。
-  if (!viewport || camera.name === "分镜·全景") return camera;
+  // 群戏全景本身就是当前编辑视角（模板给每套景挑好的观察位），和单人分镜的全景一样沿用：从高处正面看景会被柜台、屋檐判成遮挡，一推进就贴到桌沿、地板上（实测机位压到 0.49 米高）。
+  if (!viewport || camera.name === "分镜·全景" || camera.name === "分镜·群戏全景") return camera;
   const frame = camera.frame, target = frame.target;
   const dx = frame.position.x - target.x, dz = frame.position.z - target.z;
   // 候选机位：原位，再绕主体水平转±40°、±80°（过肩机位只能原方向往前推，转了就不是过肩、还可能越轴）。
@@ -1696,14 +1699,15 @@ function castFromScript(script: string): { document: SceneDocument; ids: string[
 const upstreamPrevis = computed(() => {
   const full = props.upstreamText?.trim();
   if (!full || props.modelValue.objects.length) return "";
-  if (full.length > maxScriptLength) return t`剧本超过${maxScriptLength}字，请按场次分段预演`;
+  if (full.length > maxScriptLength) return t`剧本共${full.length}字，超过${maxScriptLength}字上限，请按场次分段预演`;
   const scenes = splitScenes(full);
-  const speakers = extractSpeakers(full), template = matchSetTemplate(scenes[0]!);
+  const speakers = extractSpeakers(full), template = sceneTemplateMatch(scenes[0]!).template;
   if (!speakers.length && !template && !/^[△▲]/m.test(full)) return "";
   return `按上游剧本${scenes.length > 1 ? `共${scenes.length}场依次分镜` : "一键分镜"}${template ? "，搭" + template.name : ""}${speakers.length ? "，按角色站位" : ""}`;
 });
 // 粘贴剧本（没连上游时的同一条路）：搭景、选角、定日夜、分镜并打开时间轴。
 const pastedScript = ref("");
+const pastedTooLong = computed(() => pastedScript.value.trim().length > maxScriptLength);
 async function previsFromScript(text: string) {
   const full = text.trim();
   if (!full || locked.value) return;
@@ -1713,23 +1717,43 @@ async function previsFromScript(text: string) {
 async function previsFromUpstream() {
   await previsFromScript(props.upstreamText ?? "");
 }
+/** 每个场次匹配到的布景、标题里的地点：给“没有匹配到布景”“两场配到同一套布景”“外景配到室内景”的提示用。 */
+function scriptSceneNotes(scenes: readonly string[]) {
+  const matches = scenes.map(scene => sceneTemplateMatch(scene));
+  const label = (index: number) => matches[index]!.place ? t`第${index + 1}场“${matches[index]!.place}”` : t`第${index + 1}场`;
+  const unmatched = matches.flatMap((info, index) => info.template || !info.place ? [] : [label(index)]);
+  const reused = matches.flatMap((info, index) => {
+    if (!info.template) return [];
+    const first = matches.findIndex((prev, at) => at < index && prev.template?.id === info.template!.id);
+    return first >= 0 && matches[first]!.place !== info.place ? [t`${label(index)}也配到同一套布景“${translate(info.template.name)}”`] : [];
+  });
+  const exterior = matches.flatMap((info, index) => info.template && info.exterior && !info.outdoor
+    ? [t`${label(index)}是外景，配到的“${translate(info.template.name)}”是室内景（模板库里没有这个地点的外景布景）`] : []);
+  return { matches, unmatched, reused, exterior };
+}
 async function coverScript(script?: string, pace?: number) {
   if (cameraLocked.value) return;
   notice.value = "";
-  if (script && script.length > maxScriptLength) return fail(new Error(t`剧本超过${maxScriptLength}字，请按场次分段预演`));
+  if (script && script.length > maxScriptLength) return fail(new Error(t`剧本共${script.length}字，超过${maxScriptLength}字上限，请按场次分段预演`));
   const scenes = script ? splitScenes(script) : [];
   const first = scenes[0];
-  const template = first && !props.modelValue.objects.length ? matchSetTemplate(first) : undefined;
+  const template = first && !props.modelValue.objects.length ? sceneTemplateMatch(first).template : undefined;
+  // 这次预演之前场景里已有哪些物体：按剧本刚搭好的那套景算“新搭的”（整场换景时才允许为下一套大景扩地形）。
+  const existingIds = new Set(props.modelValue.objects.map(object => object.id));
   if (template) {
     await applySetTemplate(template);
     if (disposed || !props.modelValue.objects.length) return;
     await nextTick();
   }
-  if (!await addShotCoverage(script, pace)) return;
+  if (!await addShotCoverage(script, pace, existingIds)) return;
+  const { unmatched, reused, exterior } = scriptSceneNotes(scenes);
   const sceneNote = scenes.length > 1 ? t`已排入${scenes.length}场，按场标切换已匹配的布景和天气` : "";
-  if (template || sceneNote) notice.value = [template ? t`按剧本搭了${translate(template.name)}` : "", notice.value, sceneNote].filter(Boolean).join(translate("；"));
+  const missingNote = unmatched.length ? t`未匹配到布景：${unmatched.join(translate("、"))}（模板库里没有这个地点，已在空地上分镜；可点上方布景模板手动搭景）` : "";
+  const reuseNote = reused.join(translate("；"));
+  const exteriorNote = exterior.join(translate("；"));
+  if (template || sceneNote || missingNote || reuseNote || exteriorNote) notice.value = [template ? t`按剧本搭了${translate(template.name)}` : "", notice.value, sceneNote, missingNote, exteriorNote, reuseNote].filter(Boolean).join(translate("；"));
 }
-async function addShotCoverage(script?: string, pace?: number) {
+async function addShotCoverage(script?: string, pace?: number, existingIds?: ReadonlySet<string>) {
   if (cameraLocked.value) return;
   try {
     // 演绎还没跑过一帧时先排好期，分镜按整段走位取样才准。
@@ -1756,7 +1780,7 @@ async function addShotCoverage(script?: string, pace?: number) {
     const mediumAt = raw.find(camera => camera.name.includes("中景"))?.frame.position;
     let created = raw.map(camera => single ? fitCoverageWide(camera, single, mediumAt) : camera).map(camera => clearCoverageCamera(camera, /过肩|全景|双人/.test(camera.name) ? subjects : camera.track?.objectId ? [camera.track.objectId] : [], subjects));
     let locations: Awaited<ReturnType<typeof stageScriptSets>>["locations"] | undefined;
-    const originalIds = new Set(props.modelValue.objects.map(object => object.id));
+    const originalIds = existingIds ?? new Set(props.modelValue.objects.map(object => object.id));
     const newIds = () => new Set(base.objects.filter(object => !originalIds.has(object.id)).map(object => object.id));
     if (script && (scenes.length > 1 || script.includes("【闪回】"))) {
       const before = props.modelValue;
@@ -2093,7 +2117,7 @@ async function runExport(items: readonly ExportItem[], destination: ExportDestin
   const videos = request.shot.length + request.scene.length > 0;
   if (videos && duration > previsMaxSeconds) { fail(new Error(`成片 ${Math.round(duration)} 秒，视频一次最多导出 ${previsMaxSeconds / 60} 分钟，请先缩短演绎时长`)); return; }
   // 存素材库：渲染前先选好位置和名称（默认同ZIP名），取消就不导出，免得渲染完才问。
-  let assetFolder = `分镜包${fileSceneName()}-${exportStamp()}`;
+  let assetFolder = `${translate("分镜包")}${fileSceneName()}-${exportStamp()}`;
   if (destination === "assets" && props.chooseAssetFolder) {
     const chosen = await props.chooseAssetFolder(assetFolder);
     if (!chosen || disposed || locked.value || !viewport) return;
@@ -2195,7 +2219,7 @@ async function runExport(items: readonly ExportItem[], destination: ExportDestin
     // 外部总Agent：每个文件单独存进工作区；只有一个文件直接下载；多个打成ZIP。
     if (fileSink) for (const entry of entries) deliverFile(entry.file);
     else if (entries.length === 1) deliverFile(entries[0]!.file);
-    else { advanceExport("打包", 0); deliverFile(new File([await createZip(entries, date, () => advanceExport("打包", 0.5))], `分镜包${sceneName}-${stamp}.zip`, { type: "application/zip" })); }
+    else { advanceExport("打包", 0); deliverFile(new File([await createZip(entries, date, () => advanceExport("打包", 0.5))], `${translate("分镜包")}${sceneName}-${stamp}.zip`, { type: "application/zip" })); }
     notice.value = entries.length === 1 ? t`已导出 ${entries[0]!.file.name} · ${megabytes} MB${issues}` : fileSink ? t`已导出 ${segments.length} 个镜头 · ${entries.length} 个文件 · ${megabytes} MB${issues}` : t`已导出 ${segments.length} 个镜头 · ${entries.length} 个文件（ZIP） · ${megabytes} MB${issues}`;
     return { fileCount: entries.length };
   } catch (error) { if (!disposed) fail(error); return undefined; }
@@ -2218,9 +2242,9 @@ function programIssues() {
   const parts = [axis.length ? t`第${[...new Set(axis)].join(translate("、"))}镜越轴` : "", long.length ? t`第${long.join(translate("、"))}镜台词说不完` : "", gaps.length ? t`黑场 ${gaps.slice(0, 3).join(translate("、"))}` : ""].filter(Boolean);
   return parts.length ? t`；检查：${parts.join(translate("；"))}` : "";
 }
-/** 导出文件名里的场景名：第一个成套景（模板集合）的名字，只留文字和数字，前面带“-”；没有就空。 */
+/** 导出文件名里的场景名：独立项目用工作目录名（首页「我的白模场景」里重命名改的就是它），画布里没有目录名时退回第一套成套景的名字；只留文字和数字，前面带“-”；没有就空。 */
 function fileSceneName() {
-  const name = (props.modelValue.objectGroups?.[0]?.name ?? "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 20);
+  const name = (props.sceneTitle || props.modelValue.objectGroups?.[0]?.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 20);
   return name ? `-${name}` : "";
 }
 function selectCamera(id: string | null, shotId?: string) {
@@ -3425,7 +3449,13 @@ function appendValidatedObjects(scene: SceneDocument, added: SceneObject[]) {
 }
 
 function sceneChangedSince(scene: SceneDocument, base: SceneDocument) {
-  return (!sharesSceneContent(scene, base) || scene.time !== base.time) && !sameSceneContent(scene, base);
+  if (sharesSceneContent(scene, base) || sameSceneContent(scene, base)) return false;
+  // 搭一套大景要几秒：这期间世界时钟走秒（time）和重力落地（群演、杯子掉到地面就位）会异步回写，不算用户改了场景。
+  const { time: _sceneTime, objects: sceneObjects, ...sceneRest } = scene, { time: _baseTime, objects: baseObjects, ...baseRest } = base;
+  if (!sameSceneContent(sceneRest as SceneDocument, baseRest as SceneDocument)) return true;
+  if (sceneObjects.length !== baseObjects.length) return true;
+  const settled = (object: SceneObject) => JSON.stringify({ ...object, position: null, rotation: null, scale: null, height: null, gravityEnabled: null });
+  return !baseObjects.every(item => { const next = sceneObjects.find(object => object.id === item.id); return !!next && settled(next) === settled(item); });
 }
 
 function commit(value: SceneDocument, remember = true) {
@@ -6128,6 +6158,7 @@ defineExpose({ flushView, stageProbe: () => viewport?.createStageProbe(), hostRe
 .pasteScriptPopover.el-popover.el-popper { padding: 10px; }
 .pasteScriptPopover .pasteScript { display: grid; gap: 8px;
   textarea { box-sizing: border-box; width: 100%; min-height: 120px; padding: 8px; border: 1px solid var(--el-border-color); border-radius: 6px; background: var(--el-fill-color-blank); color: var(--el-text-color-primary); font: inherit; font-size: 12px; line-height: 1.5; resize: vertical; outline: none; &:focus { border-color: var(--el-color-primary); } }
+  .scriptCount { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--el-text-color-secondary); font-variant-numeric: tabular-nums; &.over { color: var(--el-color-danger); } }
   button { justify-self: end; height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--el-color-primary); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; &:disabled { opacity: 0.5; cursor: default; } }
 }
 </style>
