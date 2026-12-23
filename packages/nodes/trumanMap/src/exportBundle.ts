@@ -1,10 +1,11 @@
 import { markMessages, t, translate } from "@mymypanda/i18n/vue";
+import { retiredDefaultExportPicks, retiredExportItemInfo, retiredExportItemKeys } from "./retiredExports";
 // ACT: 勾选式导出：右上角导出面板、外部总Agent的 editorExport 共用一套导出项；画布里按镜分行建节点，独立打开时打成一个 ZIP 下载。
 
 /** 视频的几路画面：color 成片画面，normWire 法线着色加线框，lineArt 线稿，depth 深度。 */
 export type CaptureLayer = "color" | "normWire" | "lineArt" | "depth";
 /** 导出项：每镜、整场各七样，内容一样（首帧、尾帧、精灵图、分镜视频、NormWire、线稿、深度视频），整场的按成片聚合成一份。layer 是视频取哪一路画面，图片没有。 */
-export const exportItemKeys = ["first", "last", "sprite", "clip", "normWire", "lineArt", "depth", "sceneFirst", "sceneLast", "sceneSprite", "sceneClip", "sceneNormWire", "sceneLineArt", "sceneDepth"] as const;
+export const exportItemKeys = ["first", "last", "sprite", "clip", "normWire", "lineArt", "depth", "sceneFirst", "sceneLast", "sceneSprite", "sceneClip", "sceneNormWire", "sceneLineArt", "sceneDepth", ...retiredExportItemKeys] as const;
 export type ExportItem = (typeof exportItemKeys)[number];
 export type ExportPicks = Record<ExportItem, boolean>;
 export const exportItemInfo: Record<ExportItem, { name: string; perShot: boolean; layer?: CaptureLayer; title: string }> = markMessages({
@@ -22,8 +23,9 @@ export const exportItemInfo: Record<ExportItem, { name: string; perShot: boolean
   sceneNormWire: { name: "NormWire 视频", perShot: false, layer: "normWire", title: "整场一段 NormWire 视频（法线着色叠三角线框）" },
   sceneLineArt: { name: "线稿视频", perShot: false, layer: "lineArt", title: "整场一段线稿视频" },
   sceneDepth: { name: "深度视频", perShot: false, layer: "depth", title: "整场一段深度视频" },
+  ...retiredExportItemInfo,
 });
-export const defaultExportPicks: ExportPicks = { first: true, last: true, sprite: false, clip: true, normWire: false, lineArt: false, depth: false, sceneFirst: false, sceneLast: false, sceneSprite: false, sceneClip: false, sceneNormWire: false, sceneLineArt: false, sceneDepth: false };
+export const defaultExportPicks: ExportPicks = { first: true, last: true, sprite: false, clip: true, normWire: false, lineArt: false, depth: false, sceneFirst: false, sceneLast: false, sceneSprite: false, sceneClip: false, sceneNormWire: false, sceneLineArt: false, sceneDepth: false, ...retiredDefaultExportPicks };
 /** 精灵图的格子：每行 columns 张、共 rows 行（各 1 到 10）。 */
 export type SpriteGrid = { columns: number; rows: number };
 export const spriteGridLimit = 10;

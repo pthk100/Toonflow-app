@@ -347,7 +347,8 @@ import { IconMicrophone, IconCheck, IconHeartbeat, IconRoute, IconMinimize, Icon
 import { applySceneCoverage, castOffsets, extractSpeakers, findAxisCrossings, getRouteAxes, maxScriptLength, moveCoverageCamera, routeAxis, scriptCast, splitScenes, withStageMoves, withTalkClips } from "./shotCoverage";
 import { directScript } from "./scriptDirector";
 import { stagePoseAt } from "./stageShots";
-import { IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconLayoutGrid, IconPolygon, IconScribble, IconPerspective } from "@tabler/icons-vue";
+import { IconPhotoScan, IconPlayerSkipBack, IconPlayerSkipForward, IconLayoutGrid, IconPolygon, IconScribble, IconPerspective, IconMap, IconFileText, IconVideo, IconTableExport, IconCut } from "@tabler/icons-vue";
+import { retiredExportItemKeys, runRetiredExports, type RetiredExportItem } from "./retiredExports";
 import { createYielder, createZip, defaultExportPicks, defaultSpriteGrid, encodeCanvas, exportEta, exportItemInfo, exportItemKeys, spriteGridLimit, yieldToBrowser, type CanvasExportBundle, type CaptureLayer, type ExportAsset, type ExportItem, type ExportPicks, type ExportProgress, type SpriteGrid } from "./exportBundle";
 import { programFrames, programTimeline, renderProgram, sampleFrames, type ProgramRequest } from "./exportRender";
 import { castInFrame, describeShotSize, lineOverrun, type ShotListRow } from "./shotList";
@@ -575,8 +576,8 @@ const exportMenuOpen = ref(false);
 const videoEdge = ref((() => { try { return localStorage.getItem("trumanMap.videoEdge") === "1920" ? 1920 : 1280; } catch { return 1280; } })());
 function setVideoEdge(value: number) { videoEdge.value = value; try { localStorage.setItem("trumanMap.videoEdge", String(value)); } catch { /* 存不下就只在本次生效 */ } }
 // ACT: 导出面板：勾选要导出的内容（每镜、整场各七样，同一样东西同一个图标），勾选、清晰度和精灵图格数记在本机，下次打开还是这样。
-const exportGroups: { name: string; perShot: boolean; keys: ExportItem[] }[] = markMessages([{ name: "每镜", perShot: true, keys: ["first", "last", "sprite", "clip", "normWire", "lineArt", "depth"] }, { name: "整场", perShot: false, keys: ["sceneFirst", "sceneLast", "sceneSprite", "sceneClip", "sceneNormWire", "sceneLineArt", "sceneDepth"] }]);
-const exportIcons = { first: IconPlayerSkipBack, last: IconPlayerSkipForward, sprite: IconLayoutGrid, clip: IconMovie, normWire: IconPolygon, lineArt: IconScribble, depth: IconPerspective, sceneFirst: IconPlayerSkipBack, sceneLast: IconPlayerSkipForward, sceneSprite: IconLayoutGrid, sceneClip: IconMovie, sceneNormWire: IconPolygon, sceneLineArt: IconScribble, sceneDepth: IconPerspective } satisfies Record<ExportItem, unknown>;
+const exportGroups: { name: string; perShot: boolean; keys: ExportItem[] }[] = markMessages([{ name: "每镜", perShot: true, keys: ["first", "last", "sprite", "clip", "normWire", "lineArt", "depth", "views"] }, { name: "整场", perShot: false, keys: ["sceneFirst", "sceneLast", "sceneSprite", "sceneClip", "sceneNormWire", "sceneLineArt", "sceneDepth", "overview", "script", "previs", "shotList", "edl"] }]);
+const exportIcons = { first: IconPlayerSkipBack, last: IconPlayerSkipForward, sprite: IconLayoutGrid, clip: IconMovie, normWire: IconPolygon, lineArt: IconScribble, depth: IconPerspective, sceneFirst: IconPlayerSkipBack, sceneLast: IconPlayerSkipForward, sceneSprite: IconLayoutGrid, sceneClip: IconMovie, sceneNormWire: IconPolygon, sceneLineArt: IconScribble, sceneDepth: IconPerspective, views: IconLayoutGrid, overview: IconMap, script: IconFileText, previs: IconVideo, shotList: IconTableExport, edl: IconCut } satisfies Record<ExportItem, unknown>;
 const spriteGrid = ref<SpriteGrid>((() => {
   try {
     const saved = JSON.parse(localStorage.getItem("trumanMap.spriteGrid") ?? "null") as Partial<SpriteGrid> | null;
@@ -2131,6 +2132,16 @@ async function runExport(items: readonly ExportItem[], destination: ExportDestin
         await slice();
       },
     });
+    // FORK (WP4 / D1): the six trumanMap exporters upstream 2.1.0 retired (overview, views, script, previs, shotList, edl) are a
+    // fork-only module (retiredExports.ts); this single hook is the only change to 2.1's export pipeline.
+    const retiredPicks = new Set(items.filter((key): key is RetiredExportItem => (retiredExportItemKeys as readonly string[]).includes(key)));
+    const retired = await runRetiredExports({
+      picks: retiredPicks, view, scene: props.modelValue, plan, timeline, width, signal,
+      filmFormat: filmFormat.value, sceneName, stamp, date, worldHour: worldTime.value.hour,
+      previsClipName: `预演小样${sceneName}.mp4`,
+      captureShot: (index, segment) => captureProgramShot(index, segment, plan.cameras, plan.range.start, width, false),
+      slice, advance: (phase, units) => advanceExport(phase, units), showPreview: showExportPreview,
+    });
     view.endCaptureBatch();
     view.seekPerformance(original, "start"); view.seekPerformance(original, "end");
     // 每镜一个文件夹（第01镜/首帧.jpg、尾帧.jpg、精灵图.jpg、分镜视频.mp4、NormWire.mp4…），整场的放“整场”文件夹，两边名字和顺序一样。
@@ -2160,15 +2171,18 @@ async function runExport(items: readonly ExportItem[], destination: ExportDestin
       pick.has("sceneLast") ? await overview("last", "尾帧") : undefined,
       pick.has("sceneSprite") ? image("整场", "精灵图", rendered.sprites.at(-1), `整场 · 精灵图 · ${gridLabel}`) : undefined,
       ...request.scene.map(layer => { const video = rendered.sceneVideos[layer]; return video && output("整场", layerNames[layer], video.extension, video.blob, video.mimeType, `整场 · ${layerNames[layer]} · ${segments.length} 个镜头 · ${Math.round(duration)} 秒`); }),
+      ...retired.scene,
     ].filter((entry): entry is Output => !!entry);
+    retired.shots.forEach((extra, index) => { const row = shots[index]; if (row && extra.length) row.push(...extra); });
     const issues = programIssues();
     if (target) {
       advanceExport("在画布上建节点", 0);
       const nodes = await target.deliver({ scene, shots: shots.filter(row => row.some(Boolean)) }, signal, () => advanceExport("在画布上建节点", 0.5));
-      notice.value = t`已在画布上建了 ${nodes} 个节点${issues}`;
-      return { nodes, fileCount: 0 };
+      for (const file of retired.docs) deliverFile(file);
+      notice.value = t`已在画布上建了 ${nodes} 个节点${issues}` + (retired.docs.length ? " · " + retired.docs.map(file => file.name).join(", ") : "");
+      return { nodes, fileCount: retired.docs.length };
     }
-    const entries = [...scene, ...shots.flat().filter((entry): entry is Output => !!entry)];
+    const entries = [...scene, ...shots.flat().filter((entry): entry is Output => !!entry), ...retired.docs.map(file => ({ path: file.name, file, label: file.name }))];
     if (!entries.length) throw new Error("没有可导出的内容");
     const megabytes = (entries.reduce((sum, entry) => sum + entry.file.size, 0) / 1048576).toFixed(1);
     // 白模预演：按打包的目录结构存进全局素材库里选好的文件夹。
