@@ -14,11 +14,11 @@ const scaffoldRoot = normalizePath(resolve(import.meta.dirname, "..")).toLowerCa
 // 构建时提示误引。企业 UMD 与页面同权，部署时仍需审核产物。
 function checkWebImport(id: string, root: string) {
   const path = normalizePath(id.split("?")[0]).toLowerCase();
-  if (path.startsWith("@/") || /^@toonflow\/(web|server)(\/|$)/.test(path)
+  if (path.startsWith("@/") || /^@mymypanda\/(web|server)(\/|$)/.test(path)
     || path.startsWith(normalizePath(resolve(import.meta.dirname, "../../../apps")).toLowerCase() + "/")) {
     throw new Error(`企业页面不能引用宿主内部文件：${id}`);
   }
-  if (path.startsWith("@mymypanda/multi-tenant-") && !/^@toonflow\/multi-tenant-scaffold\/(?:runtime|admin|member)(?:\/|$)/.test(path)
+  if (path.startsWith("@mymypanda/multi-tenant-") && !/^@mymypanda\/multi-tenant-scaffold\/(?:runtime|admin|member)(?:\/|$)/.test(path)
     || path.startsWith(modulesRoot) && !path.startsWith(normalizePath(root).toLowerCase() + "/")
     || path.startsWith(scaffoldRoot) && !/^(?:runtime\.ts$|admin\/|member\/)/.test(path.slice(scaffoldRoot.length))) {
     throw new Error("企业页面只能引用本模块和脚手架的 runtime、admin、member 页面接口：" + id);

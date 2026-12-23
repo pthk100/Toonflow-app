@@ -53,7 +53,7 @@ async function buildServer(config: TenantBuild, file: string) {
           if (adapter && (isBuiltin(path) || path.startsWith("@mymypanda/multi-tenant-scaffold/host/") ||
               ["express", "@mymypanda/file", "@mymypanda/multi-tenant-scaffold", "zod"].includes(path))) return { path, external: true };
           if (isBuiltin(path) || path.startsWith("bun:") || path.startsWith("@/") ||
-              /^@toonflow\/(web|server|multi-tenant-)/.test(path) && path !== "@mymypanda/multi-tenant-scaffold/runtime") {
+              /^@mymypanda\/(web|server|multi-tenant-)/.test(path) && path !== "@mymypanda/multi-tenant-scaffold/runtime") {
             throw new Error("独立服务包不支持该宿主依赖：" + path);
           }
         });

@@ -120,7 +120,7 @@ export async function createToolConfig(
       name: "toolI18n",
       setup(build) {
         // 服务端代码 import { t } from "@mymypanda/i18n" 时，使用工具自带字典，按当前请求语言翻译。
-        build.onResolve({ filter: /^@toonflow\/i18n$/ }, () => ({ path: "i18n", namespace: "toolI18n" }));
+        build.onResolve({ filter: /^@mymypanda\/i18n$/ }, () => ({ path: "i18n", namespace: "toolI18n" }));
         build.onLoad({ filter: /^i18n$/, namespace: "toolI18n" }, async () => ({
           contents: `module.exports = require("toonflow:tool-i18n").createTranslator(${JSON.stringify((await readPluginCatalogs(root))?.catalogs ?? {})});`,
           loader: "js",
