@@ -12,6 +12,8 @@
     <header class="worldHeader">
       <div class="worldInfo">
         <span>世界时间 {{ worldTimeLabel }}</span>
+        <button v-if="!episodeSource" type="button" class="episodeLoad" :disabled="locked" :title="translate('从工作室载入这一集：剧本、角色设定图和场景设定图，确认后再载入 3D 场景')" @click="openEpisodeDialog()"><icon-movie :size="13" /><span>载入剧集…</span></button>
+        <button v-else type="button" class="episodeChip" :title="translate('查看工作室里这一集的记录：剧本、角色设定图和场景设定图')" @click="openEpisodeDialog(episodeSource.episode)"><icon-movie :size="13" /><span>{{ episodeChipLabel }}</span></button>
       </div>
       <div class="worldActions">
         <span class="saveStatus" role="status">{{ busy || (aiController ? 'AI 正在创作' : statusMessage) }}</span>
@@ -41,6 +43,61 @@
       </div>
     </header>
 
+    <el-dialog v-model="episodeDialogOpen" class="episodeDialog" width="660px" append-to-body :close-on-click-modal="false" :title="translate('载入剧集 · 到 3D 预演')" @closed="episodeDialogClosed">
+      <div class="episodeBody" @keydown.stop>
+        <p class="episodeHint">{{ translate('读取工作室里这一集的记录 —— 剧本、角色设定图和场景设定图。勾选要用的部分，再载入 3D 场景。') }}</p>
+        <div class="episodePick">
+          <span class="episodeField"><span>{{ translate('集数') }}</span><el-input-number v-model="episodeNumber" :min="1" :max="500" :step="1" :precision="0" :disabled="episodeBusy" size="small" aria-label="集数" /></span>
+          <el-button size="small" :disabled="episodeBusy || !workspaceDirectory" :loading="episodeBusy" @click="fetchEpisode(episodeNumber)">{{ episodeBusy ? translate('读取中…') : translate('读取工作室记录') }}</el-button>
+          <span v-if="!workspaceDirectory" class="episodeWarn" role="status">{{ translate('场景还没有工作目录，无法绑定工作室项目') }}</span>
+        </div>
+        <p v-if="episodeError" class="episodeError" role="alert">{{ episodeError }}</p>
+        <template v-if="episodeManifest">
+          <p class="episodeSummary">{{ episodeSummary }}</p>
+          <p class="episodeBlockout">{{ episodeBlockoutLabel }}</p>
+          <section class="episodeSection" :aria-label="translate('剧本')">
+            <label class="episodeRow">
+              <el-checkbox v-model="episodePicks.script" :disabled="episodeApplyBusy || !episodeManifest.script.text" />
+              <span class="episodeRowTitle">{{ scriptLabel }}</span>
+              <span class="episodeRowMeta">{{ scriptMeta }}</span>
+            </label>
+            <pre v-if="episodeScriptPreview" class="episodeScriptPreview">{{ episodeScriptPreview }}</pre>
+          </section>
+          <section class="episodeSection" :aria-label="translate('角色设定图')">
+            <header class="episodeSectionHead">{{ translate('角色') }} — {{ episodeManifest.characters.length }}</header>
+            <p v-if="!episodeManifest.characters.length" class="episodeEmpty">{{ translate('这一集没有角色') }}</p>
+            <label v-for="character in episodeManifest.characters" :key="`c:${character.id ?? character.name}`" class="episodeRow">
+              <el-checkbox v-model="episodePicks.characters[character.id ?? character.name]" :disabled="episodeApplyBusy || !character.id" />
+              <img v-if="character.thumb" class="episodeThumb" :src="character.thumb" :alt="character.label" />
+              <span v-else class="episodeThumb missing" aria-hidden="true">{{ translate('无图') }}</span>
+              <span class="episodeRowTitle">{{ character.label }}</span>
+              <span class="episodeRowMeta">{{ sheetMeta(character) }}</span>
+              <span class="episodeState" :class="character.state">{{ sheetStateLabel(character.state) }}</span>
+            </label>
+          </section>
+          <section class="episodeSection" :aria-label="translate('场景设定图')">
+            <header class="episodeSectionHead">{{ translate('场景') }} — {{ episodeManifest.locations.length }}</header>
+            <p v-if="!episodeManifest.locations.length" class="episodeEmpty">{{ translate('这一集没有场景') }}</p>
+            <label v-for="location in episodeManifest.locations" :key="`l:${location.id ?? location.name}`" class="episodeRow">
+              <el-checkbox v-model="episodePicks.locations[location.id ?? location.name]" :disabled="episodeApplyBusy || !location.id" />
+              <img v-if="location.thumb" class="episodeThumb wide" :src="location.thumb" :alt="location.label" />
+              <span v-else class="episodeThumb missing" aria-hidden="true">{{ translate('无图') }}</span>
+              <span class="episodeRowTitle">{{ location.label }}</span>
+              <span class="episodeRowMeta">{{ sheetMeta(location) }}</span>
+              <span class="episodeState" :class="location.state">{{ sheetStateLabel(location.state) }}</span>
+              <span class="episodeSet" :class="{ unmatched: !locationSet(location).template }">{{ locationSetLabel(location) }}</span>
+            </label>
+          </section>
+          <footer class="episodeFooter">
+            <span v-if="episodeApplyNote" class="episodeApplyNote" role="status">{{ episodeApplyNote }}</span>
+            <span v-else-if="episodeUnapproved" class="episodeApplyWarn" role="status">{{ episodeUnapprovedLabel }}</span>
+            <span v-else class="episodeApplyNote" role="status">{{ translate('写入场景的 source，标题栏显示“使用 EP”标签') }}</span>
+            <el-button size="small" :disabled="episodeApplyBusy" @click="episodeDialogOpen = false">{{ translate('取消') }}</el-button>
+            <el-button type="primary" size="small" :loading="episodeApplyBusy" :disabled="episodeApplyBusy || !episodePickCount" @click="applyEpisode">{{ episodeApplyBusy ? translate('载入中…') : translate('载入 3D') }}</el-button>
+          </footer>
+        </template>
+      </div>
+    </el-dialog>
     <p v-if="filmPreview && programCaption" class="filmCaption" :class="{ portrait: filmAspectValue < 1 }">{{ programCaption }}</p>
     <transition v-bind="panelTransition">
       <div v-if="filmPreview" class="filmPreviewBar floatingPanel" aria-label="全屏预演"><i class="cameraDot" :style="{ backgroundColor: monitorCamera ? cameraColor(monitorCamera.id) : undefined }" /><span>{{ monitorCamera && monitorCamera.id === programCamera?.id ? programLabel : monitorCamera?.name }}</span><button type="button" title="退出预演（Esc）" @click="setFilmPreview(false)"><icon-minimize :size="15" /><kbd>Esc</kbd></button></div>
@@ -282,7 +339,7 @@
             <div v-if="compacting && !aiController" class="compactionStatus" role="status"><el-icon class="is-loading" aria-hidden="true"><icon-loader-2 :size="14" /></el-icon><span>正在压缩上下文…</span><button type="button" aria-label="停止压缩" title="停止压缩" @click="compactionController?.abort()"><icon-x :size="12" /></button></div>
           </section>
         </transition>
-        <div v-if="!modelValue.objects.length && !isPerformanceConversation && !aiController" class="setTemplates" role="group" aria-label="一键布景"><el-popover v-if="!upstreamPrevis" trigger="click" placement="top-start" :width="320" popperClass="pasteScriptPopover"><template #reference><button type="button" class="scriptPaste" :disabled="locked" title="粘贴单场或多场剧本（“角色：台词”），按地点搭景、按角色站位、按对白分镜"><icon-movie :size="13" /><span>粘贴剧本</span></button></template><div class="pasteScript" @keydown.stop><textarea v-model="pastedScript" rows="7" aria-label="剧本" placeholder="第7场 客栈大堂 夜 内&#10;店小二：客官，小店打烊了。&#10;林冲（冷笑）：给我一壶酒。&#10;（店小二转身离去）" /><div class="scriptCount" :class="{ over: pastedTooLong }" role="status"><span>{{ pastedScript.trim().length }} / {{ maxScriptLength }}</span><button type="button" :disabled="locked || !pastedScript.trim()" @click="previsFromScript(pastedScript)">一键预演</button></div></div></el-popover><button v-if="upstreamPrevis" type="button" class="scriptPrevis" :disabled="locked" :title="upstreamPrevis" @click="previsFromUpstream"><icon-movie :size="13" /><span>按剧本一键预演</span></button><span class="setGenres"><button v-for="genre in setTemplateGenres" :key="genre" type="button" :class="{ active: setGenre === genre }" :aria-pressed="setGenre === genre" :title="setGenre === genre ? '显示全部布景' : `只看${translate(genre)}布景`" @click="setGenre = setGenre === genre ? '' : genre"><component :is="setTemplateIcons[genre]" :size="12" /><span>{{ translate(genre) }}</span></button></span><button v-for="template in visibleSetTemplates" :key="template.id" type="button" :disabled="locked" :title="`一键搭好${translate(template.name)}（${translate(template.genre)}），每件都可再改`" @click="applySetTemplate(template)"><component :is="setTemplateIcons[template.genre]" :size="13" /><span>{{ translate(template.name) }}</span></button></div>
+        <div v-if="!modelValue.objects.length && !isPerformanceConversation && !aiController" class="setTemplates" role="group" aria-label="一键布景"><button v-if="!episodeSource" type="button" class="episodeLoad" :disabled="locked" :title="translate('从工作室载入这一集：剧本、角色设定图和场景设定图，确认后再载入 3D 场景')" @click="openEpisodeDialog()"><icon-movie :size="13" /><span>载入剧集…</span></button><el-popover v-if="!upstreamPrevis" trigger="click" placement="top-start" :width="320" popperClass="pasteScriptPopover"><template #reference><button type="button" class="scriptPaste" :disabled="locked" title="粘贴单场或多场剧本（“角色：台词”），按地点搭景、按角色站位、按对白分镜"><icon-movie :size="13" /><span>粘贴剧本</span></button></template><div class="pasteScript" @keydown.stop><textarea v-model="pastedScript" rows="7" aria-label="剧本" placeholder="第7场 客栈大堂 夜 内&#10;店小二：客官，小店打烊了。&#10;林冲（冷笑）：给我一壶酒。&#10;（店小二转身离去）" /><div class="scriptCount" :class="{ over: pastedTooLong }" role="status"><span>{{ pastedScript.trim().length }} / {{ maxScriptLength }}</span><button type="button" :disabled="locked || !pastedScript.trim()" @click="previsFromScript(pastedScript)">一键预演</button></div></div></el-popover><button v-if="upstreamPrevis" type="button" class="scriptPrevis" :disabled="locked" :title="upstreamPrevis" @click="previsFromUpstream"><icon-movie :size="13" /><span>按剧本一键预演</span></button><span class="setGenres"><button v-for="genre in setTemplateGenres" :key="genre" type="button" :class="{ active: setGenre === genre }" :aria-pressed="setGenre === genre" :title="setGenre === genre ? '显示全部布景' : `只看${translate(genre)}布景`" @click="setGenre = setGenre === genre ? '' : genre"><component :is="setTemplateIcons[genre]" :size="12" /><span>{{ translate(genre) }}</span></button></span><button v-for="template in visibleSetTemplates" :key="template.id" type="button" :disabled="locked" :title="`一键搭好${translate(template.name)}（${translate(template.genre)}），每件都可再改`" @click="applySetTemplate(template)"><component :is="setTemplateIcons[template.genre]" :size="13" /><span>{{ translate(template.name) }}</span></button></div>
         <div v-if="isPerformanceConversation" class="promptAnchorRow"><span class="promptAnchorChip"><icon-heartbeat :size="14" /><span>演绎 · {{ performanceContextLabel }}</span><button type="button" :disabled="locked" aria-label="退出演绎对话" title="返回场景对话" @click="clearPerformanceConversation"><icon-x :size="13" /></button></span></div>
         <div v-if="sceneAnchor" class="promptAnchorRow"><span class="promptAnchorChip" :title="sceneAnchorTitle"><component :is="sceneAnchor.kind === 'object' ? IconPackage : IconFocusCentered" :size="14" /><span>{{ sceneAnchorName }}</span><small v-if="sceneAnchor.kind === 'point'">{{ sceneAnchorCoordinates }}</small><button type="button" aria-label="移除选中锚点" title="移除锚点" @click="clearSceneAnchor"><icon-x :size="13" /></button></span></div>
         <section v-if="promptQueue.length" class="promptQueue" aria-label="排队消息">
@@ -338,7 +395,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
-import { ElButton, ElCheckbox, ElIcon, ElInputNumber, ElPopover, ElProgress, ElSlider, ElSwitch } from "element-plus";
+import { ElButton, ElCheckbox, ElDialog, ElIcon, ElInputNumber, ElPopover, ElProgress, ElSlider, ElSwitch } from "element-plus";
 import { markMessages, t, translate } from "@mymypanda/i18n/vue";
 import { cameraCoveragePrefix, cameraShotPrefix, dialogueTrackPrefix, manualCameraName, manualCameraNumber, nameIs, nameStartsWith, stripNamePrefix } from "./dataNameI18n";
 import { IconDownload, IconX, IconSparkles, IconPackage, IconArrowUp, IconArrowBackUp, IconArrowForwardUp, IconPlayerPause, IconCopy, IconTrash, IconLoader2, IconFocusCentered, IconChevronUp, IconChevronDown, IconChevronLeft, IconChevronRight, IconRotate, IconTiltShift, IconArrowsDiagonal, IconArrowBarDown, IconFeather, IconEye, IconEyeOff } from "@tabler/icons-vue";
@@ -358,6 +415,7 @@ import { getAssetSearchText, isCatalogDerivative, matchesSearchToken } from "./a
 import { summarizeScene, type StudioEventFile, type StudioEventInput, type StudioEventName } from "./editorEvents";
 import { createOccupancy, faceRotation, measureAssetFootprint, rectFor, rectsOverlap, replaceObjectsAsset } from "./setDressing";
 import { buildSetTemplate, findSetTemplateSpot, getWorldHalf, sceneTemplateMatch, setTemplates, stageScriptSets, type SetTemplate } from "./setTemplates";
+import { fetchStudioEpisode, locationSetInfo, type SceneEpisodeSource, type StudioEpisodeEntry, type StudioEpisodeManifest } from "./studioEpisode";
 import { defaultWeather, moodFromHeading, moodPatch, moodPresets, type MoodPreset } from "./sceneMood";
 import { createBrowserAsr, isBrowserAsrSupported, type BrowserAsrState, type NodeAiModel } from "@mymypanda/nodes-scaffold/runtime";
 import { getPlatformName } from "@mymypanda/node-shared/groupNodeModels";
@@ -426,6 +484,8 @@ const props = defineProps<{
   upstreamText?: string;
   /** 独立打开时的场景名（工作目录名）：导出包和文件名用它，不拿第一套景的模板名当场景名。 */
   sceneTitle?: string;
+  /** 场景的工作目录：工作室剧集清单（/api/ai/aics/previs-episode）按它绑定工作室项目。 */
+  workspaceDirectory?: string;
   generateAi?: (input: AiCreationInput) => Promise<{ document: SceneDocument; summary: string; changed?: boolean }>;
   saveAi?: () => Promise<boolean>;
   /** 不带工具的纯文本生成，压缩对话上下文时用。 */
@@ -1718,6 +1778,203 @@ async function previsFromScript(text: string) {
 }
 async function previsFromUpstream() {
   await previsFromScript(props.upstreamText ?? "");
+}
+// ---- 工作室剧集清单：“载入剧集…”读工作室记录里的这一集（剧本、角色设定图、场景设定图），勾选后载入 3D 场景 ----
+// 场景里只记“从哪一集载入”（modelValue.episode）；清单本身每次都回工作室记录重读，不从场景反推。
+const episodeSource = computed(() => props.modelValue.source ?? null);
+const episodeDialogOpen = ref(false);
+const episodeBusy = ref(false);
+const episodeApplyBusy = ref(false);
+const episodeError = ref("");
+const episodeApplyNote = ref("");
+const episodeNumber = ref(16);
+const episodeManifest = shallowRef<StudioEpisodeManifest | null>(null);
+const episodePicks = ref<{ script: boolean; characters: Record<string, boolean>; locations: Record<string, boolean> }>({ script: true, characters: {}, locations: {} });
+const episodeChipLabel = computed(() => {
+  const source = episodeSource.value;
+  if (!source) return "";
+  return source.script
+    ? t`使用 EP${source.episode} · 剧本 · ${source.cast.length} 个角色 · ${source.locations.length} 个地点`
+    : t`使用 EP${source.episode} · ${source.cast.length} 个角色 · ${source.locations.length} 个地点`;
+});
+const episodeSummary = computed(() => {
+  const manifest = episodeManifest.value;
+  if (!manifest) return "";
+  return t`EP${manifest.episode.number} · ${manifest.episode.duration} 秒 · ${manifest.episode.shots} 镜 · ${manifest.episode.scenes.length} 场`;
+});
+const scriptLabel = computed(() => {
+  const manifest = episodeManifest.value;
+  return manifest ? t`EP${manifest.episode.number} 剧本` : "";
+});
+const scriptMeta = computed(() => {
+  const manifest = episodeManifest.value;
+  const script = manifest?.script;
+  if (!manifest || !script) return "";
+  const lines = script.text.split("\n").filter(line => line.trim() && !/^(INT|EXT)[.\s]/i.test(line.trim())).length;
+  return t`${lines} 句 · ${script.chars} 字 · rev ${script.rev.slice(0, 8)}`;
+});
+const episodeUnapprovedLabel = computed(() => translate("部分设定图还没批准：可以先载入摆位，关键帧发布会拒绝"));
+const episodeScriptPreview = computed(() => {
+  const text = episodeManifest.value?.script.text ?? "";
+  const lines = text.split("\n").slice(0, 10).join("\n");
+  return lines.length > 700 ? `${lines.slice(0, 697)}…` : lines;
+});
+const episodeBlockoutLabel = computed(() => {
+  const manifest = episodeManifest.value;
+  if (!manifest) return "";
+  const imports = manifest.blockout?.imports ?? [];
+  if (!imports.length) return translate("预演台还没有导入这一集的 blockout");
+  const list = imports.map(item => t`${item.sceneId} ${item.shots} 镜 ${item.seconds} 秒`).join(translate("、"));
+  return t`预演台已导入 ${imports.length} 处 blockout：${list}`;
+});
+const episodePickCount = computed(() => {
+  const manifest = episodeManifest.value;
+  if (!manifest) return 0;
+  const characters = manifest.characters.filter(item => item.id && episodePicks.value.characters[item.id]).length;
+  const locations = manifest.locations.filter(item => item.id && episodePicks.value.locations[item.id]).length;
+  return (episodePicks.value.script && manifest.script.text ? 1 : 0) + characters + locations;
+});
+function sheetStateLabel(state: string): string {
+  return state === "approved" ? translate("已批准") : state === "draft" ? translate("草稿") : translate("未建");
+}
+function sheetMeta(entry: StudioEpisodeEntry): string {
+  const revision = (entry.sheet?.revision ?? entry.rev ?? "").slice(0, 8);
+  if (!entry.sheet && !revision) return translate("没有设定图");
+  return entry.kind === "character"
+    ? t`角色设定图 rev ${revision || "—"}`
+    : t`场景设定图 rev ${revision || "—"}`;
+}
+/** 这个地点按这一集的场次标题配到哪套景（配不到是 undefined，只保留设定图作参考，不猜）。 */
+function locationSet(location: StudioEpisodeEntry) {
+  return locationSetInfo(location, episodeManifest.value?.scenes ?? []);
+}
+function locationSetLabel(location: StudioEpisodeEntry): string {
+  const template = locationSet(location).template;
+  return template ? t`布景：${translate(template.name)}` : translate("没有匹配的布景（仅用场景图作参考）");
+}
+/** 未批准的设定图（draft / none）：能载入（3D 摆位不花钱），但清单里要看得见，关键帧发布仍会拒。 */
+const episodeUnapproved = computed(() => {
+  const manifest = episodeManifest.value;
+  if (!manifest) return 0;
+  const characters = manifest.characters.filter(item => item.id && episodePicks.value.characters[item.id] && item.state !== "approved").length;
+  const locations = manifest.locations.filter(item => item.id && episodePicks.value.locations[item.id] && item.state !== "approved").length;
+  return characters + locations;
+});
+function setTemplateBuilt(templateId: string): boolean {
+  return (props.modelValue.objectGroups ?? []).some(group => group.id.startsWith(`set-${templateId}-`));
+}
+/** 角色设定图 → 场景里的骨骼人物：按角色名，剧本预演已经建好的不再添；空地和朝向沿用剧本选角的同一套逻辑。 */
+function addEpisodeCharacters(names: string[]): number {
+  const people = props.modelValue.objects.filter(object => object.visible && /person/i.test(object.asset.shape ?? ""));
+  const missing = names.map(name => name.trim()).filter(name => name && !people.some(object => object.name === name || object.name.includes(name) || name.includes(object.name)));
+  if (!missing.length) return 0;
+  const cast = castFromScript(["INT. CAST", ...missing.map(name => `${name}: (standing by)`)].join("\n"));
+  if (!cast) throw new Error(t`空地不够，放不下${missing.join(translate("、"))}，请调整站位后再试`);
+  if (cast.ids.length) commit(cast.document);
+  return cast.ids.length;
+}
+async function openEpisodeDialog(number?: number) {
+  if (locked.value) return;
+  episodeError.value = "";
+  episodeApplyNote.value = "";
+  episodeNumber.value = number && number > 0 ? number : episodeSource.value?.episode ?? 16;
+  episodeDialogOpen.value = true;
+  await fetchEpisode(episodeNumber.value);
+}
+function episodeDialogClosed() {
+  episodeManifest.value = null;
+  episodeError.value = "";
+  episodeApplyNote.value = "";
+  episodeBusy.value = false;
+  episodeApplyBusy.value = false;
+}
+async function fetchEpisode(episode: number) {
+  const directory = props.workspaceDirectory;
+  if (!directory) { episodeError.value = translate("场景还没有工作目录，无法绑定工作室项目"); return; }
+  if (!Number.isFinite(episode) || episode < 1) { episodeError.value = translate("请填写要载入的集数"); return; }
+  episodeBusy.value = true;
+  episodeError.value = "";
+  episodeApplyNote.value = "";
+  try {
+    const manifest = await fetchStudioEpisode(directory, Math.round(episode));
+    if (disposed) return;
+    episodeManifest.value = manifest;
+    episodeNumber.value = manifest.episode.number;
+    const source = episodeSource.value;
+    const sameEpisode = !!source && source.projectId === manifest.projectId && source.episode === manifest.episode.number;
+    const characterIds = new Set(sameEpisode ? source!.cast.map(item => item.recordId) : manifest.characters.filter(item => item.id).map(item => item.id as string));
+    const locationIds = new Set(sameEpisode ? source!.locations.map(item => item.recordId) : manifest.locations.filter(item => item.id).map(item => item.id as string));
+    episodePicks.value = {
+      script: sameEpisode ? !!source!.script && manifest.script.text.length > 0 : manifest.script.text.length > 0,
+      characters: Object.fromEntries(manifest.characters.filter(item => item.id).map(item => [item.id as string, characterIds.has(item.id as string)])),
+      locations: Object.fromEntries(manifest.locations.filter(item => item.id).map(item => [item.id as string, locationIds.has(item.id as string)])),
+    };
+  } catch (error) {
+    if (disposed) return;
+    episodeManifest.value = null;
+    episodeError.value = (error as { code?: string }).code === "studio_unavailable"
+      ? translate("当前运行环境没有连接工作室（ToonFlow 需以 SaaS 模式运行并配置 AICS_API_URL），无法载入剧集")
+      : t`读取剧集失败：${error instanceof Error ? error.message : String(error)}`;
+  } finally { if (!disposed) episodeBusy.value = false; }
+}
+async function applyEpisode() {
+  const manifest = episodeManifest.value;
+  if (!manifest || episodeApplyBusy.value || locked.value) return;
+  episodeApplyBusy.value = true;
+  episodeError.value = "";
+  episodeApplyNote.value = "";
+  try {
+    const characters = manifest.characters.filter(item => item.id && episodePicks.value.characters[item.id]);
+    const locations = manifest.locations.filter(item => item.id && episodePicks.value.locations[item.id]);
+    const wantScript = episodePicks.value.script && manifest.script.text.trim().length > 0;
+    if (!wantScript && !characters.length && !locations.length) { episodeApplyNote.value = translate("先勾选要载入的内容"); return; }
+    // 1) 剧本：同“粘贴剧本 → 一键预演”那条路（按场次标题搭景、按台词选角站位、按对白分镜）
+    if (wantScript) {
+      await previsFromScript(manifest.script.text);
+      if (disposed) return;
+    }
+    // 2) 场景设定图：按这一集的场次标题匹配整套景；匹配不到的只保留场景图作参考，不猜
+    const unmatched: string[] = [];
+    let sets = 0;
+    for (const location of locations) {
+      const template = locationSet(location).template;
+      if (!template) { unmatched.push(location.label); continue; }
+      if (setTemplateBuilt(template.id)) continue;
+      await applySetTemplate(template);
+      if (disposed) return;
+      sets += 1;
+    }
+    // 3) 角色设定图：按角色名站进场景的骨骼人物（剧本预演已经建好的不再重复）
+    const cast = addEpisodeCharacters(characters.map(item => item.label));
+    if (disposed) return;
+    // 4) 场景记下从哪一集载入（标题栏的常驻标签 + 再看同一份清单；清单本身仍以工作室记录为准）
+    const stamp: SceneEpisodeSource = {
+      projectId: manifest.projectId,
+      episode: manifest.episode.number,
+      title: manifest.episode.title,
+      script: wantScript ? { takes: manifest.episode.shots, rev: manifest.script.rev || null, chars: manifest.script.text.length } : null,
+      cast: characters.map(item => ({ name: item.label, recordId: item.id as string, sheetRevision: item.sheet?.revision ?? item.rev, state: item.state })),
+      locations: locations.map(item => ({
+        name: item.label,
+        recordId: item.id as string,
+        plateRevision: item.plateRev ?? item.rev,
+        set: locationSet(item).template?.id ?? null,
+        state: item.state,
+      })),
+      loadedAt: new Date().toISOString(),
+    };
+    commit({ ...props.modelValue, source: stamp });
+    notice.value = [
+      t`已载入工作室 EP${manifest.episode.number}`,
+      wantScript ? t`剧本 ${manifest.script.text.length} 字` : "",
+      cast ? t`角色 ${characters.length} 个` : "",
+      sets ? t`布景 ${sets} 套` : "",
+      unmatched.length ? t`没匹配到布景：${unmatched.join(translate("、"))}（仅保留场景图作参考）` : "",
+    ].filter(Boolean).join(translate("；"));
+    episodeDialogOpen.value = false;
+  } catch (error) {
+    if (!disposed) episodeError.value = t`载入失败：${error instanceof Error ? error.message : String(error)}`;
+  } finally { if (!disposed) episodeApplyBusy.value = false; }
 }
 /** 每个场次匹配到的布景、标题里的地点：给“没有匹配到布景”“两场配到同一套布景”“外景配到室内景”的提示用。 */
 function scriptSceneNotes(scenes: readonly string[]) {
@@ -5894,6 +6151,13 @@ defineExpose({ flushView, stageProbe: () => viewport?.createStageProbe(), hostRe
   .worldHeader .worldInfo, .worldDock { transition: opacity 200ms ease; }
   .worldHeader { position: absolute; z-index: 4; inset: 16px 16px auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none;
     .worldInfo { display: flex; flex-direction: column; flex-shrink: 0; gap: 3px; color: #fff; font-size: 13px; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 1px 2px rgb(0 0 0 / 55%), 0 0 8px rgb(0 0 0 / 25%); }
+    // 工作室剧集：“载入剧集…”按钮 / 已载入时的常驻标签（用的是工作室记录里的哪一集）
+    .worldInfo > button { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: 1px solid rgb(255 255 255 / 30%); border-radius: 999px; background: rgb(15 17 22 / 55%); color: #fff; font-size: 11px; font-weight: 500; white-space: nowrap; text-shadow: none; pointer-events: auto; cursor: pointer;
+      &:hover:not(:disabled) { border-color: var(--el-color-primary); color: var(--el-color-primary); }
+      &:disabled { opacity: 0.55; cursor: default; }
+      > svg { flex-shrink: 0; }
+      &.episodeChip { border-color: rgb(94 106 210 / 80%); background: rgb(94 106 210 / 34%); }
+    }
     .worldActions { display: flex; align-items: center; min-height: 40px; padding: 4px 8px; border-radius: 12px; background: var(--studioGlassBackground); box-shadow: var(--studioShadow); pointer-events: auto; }
     // 分好镜还没导出时，右上角导出按钮呼吸提示。
     .exportHint { animation: exportHint 1.6s ease-in-out infinite; }
@@ -6087,7 +6351,7 @@ defineExpose({ flushView, stageProbe: () => viewport?.createStageProbe(), hostRe
     .voiceStatus { color: var(--el-color-primary); }
     .imagePicker { display: none; }
     .promptImages { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 3px; .promptImage { position: relative; width: 72px; height: 64px; border-radius: var(--el-border-radius-base); background: var(--studioControlBackground); > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; } > span, > button { background: var(--studioGlassBackground); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); } > span { position: absolute; left: 3px; bottom: 3px; min-width: 16px; padding: 0 4px; border-radius: 4px; color: var(--el-text-color-primary); font-size: 10px; text-align: center; font-variant-numeric: tabular-nums; } > button { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; padding: 3px; border: 1px solid var(--studioBorderColor); border-radius: 50%; &:hover:not(:disabled) { background: var(--studioHoverBackground); } } } }
-    .setTemplates { display: flex; flex-wrap: wrap; gap: 5px; max-height: min(28vh, 116px); overflow-y: auto; padding: 0 2px; > button.scriptPaste { color: var(--el-color-primary); font-weight: 600; > svg { color: var(--el-color-primary); } }
+    .setTemplates { display: flex; flex-wrap: wrap; gap: 5px; max-height: min(28vh, 116px); overflow-y: auto; padding: 0 2px; > button.scriptPaste { color: var(--el-color-primary); font-weight: 600; > svg { color: var(--el-color-primary); } } > button.episodeLoad { color: var(--el-color-primary); font-weight: 600; > svg { color: var(--el-color-primary); } }
       > button.scriptPrevis { background: var(--el-color-primary); color: #fff; font-weight: 600; > svg { color: #fff; } &:hover:not(:disabled) { color: #fff; filter: brightness(1.08); } }
       > .setGenres { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--studioControlBackground); > button { display: inline-flex; align-items: center; gap: 3px; min-height: 20px; padding: 1px 7px; border-radius: 10px; color: var(--el-text-color-secondary); font-size: 11px; &.active { background: var(--el-color-primary); color: #fff; } &:hover:not(.active) { color: var(--el-color-primary); } } } > button { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 3px 8px; border-radius: 12px; background: var(--studioControlBackground); color: var(--el-text-color-regular); font-size: 11px; > svg { flex-shrink: 0; color: var(--el-color-primary); } &:hover:not(:disabled) { color: var(--el-color-primary); } } }
     .promptAnchorRow { display: flex; align-items: center; min-width: 0; padding: 1px 3px 0; }
@@ -6158,6 +6422,41 @@ defineExpose({ flushView, stageProbe: () => viewport?.createStageProbe(), hostRe
 <style lang="scss">
 /* 粘贴剧本弹层（Element Plus 弹层挂在 body 上，不能用 scoped 样式）。 */
 .pasteScriptPopover.el-popover.el-popper { padding: 10px; }
+
+/* “从工作室载入剧集”对话框：工作室记录里的这一集 —— 剧本、角色设定图、场景设定图 */
+.episodeDialog .el-dialog__body { padding-top: 4px; }
+.episodeDialog .episodeBody { display: grid; gap: 10px; font-size: 13px; color: var(--el-text-color-primary); }
+.episodeDialog .episodeHint { margin: 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.5; }
+.episodeDialog .episodePick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.episodeDialog .episodeField { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.episodeDialog .episodeWarn, .episodeDialog .episodeError { margin: 0; color: var(--el-color-danger); font-size: 12px; }
+.episodeDialog .episodeSummary { margin: 0; font-weight: 600; }
+.episodeDialog .episodeBlockout { margin: 0; color: var(--el-text-color-secondary); font-size: 12px; }
+.episodeDialog .episodeSection { display: grid; gap: 6px; padding: 8px 0 2px; border-top: 1px solid var(--el-border-color-lighter); }
+.episodeDialog .episodeSectionHead { display: flex; align-items: baseline; gap: 6px; font-weight: 600; font-size: 12px; color: var(--el-text-color-regular);
+  > small { color: var(--el-text-color-secondary); font-weight: 500; }
+}
+.episodeDialog .episodeEmpty { margin: 0; color: var(--el-text-color-secondary); font-size: 12px; }
+.episodeDialog .episodeRow { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 3px 6px; border-radius: 8px; cursor: pointer;
+  &:hover { background: var(--el-fill-color-light); }
+}
+.episodeDialog .episodeRowTitle { flex-shrink: 0; font-weight: 600; }
+.episodeDialog .episodeRowMeta { color: var(--el-text-color-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.episodeDialog .episodeState { padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 18px; background: var(--el-fill-color); color: var(--el-text-color-secondary);
+  &.approved { background: var(--el-color-success-light-9); color: var(--el-color-success); }
+  &.draft, &.none { background: var(--el-color-warning-light-9); color: var(--el-color-warning); }
+}
+.episodeDialog .episodeSet { margin-left: auto; font-size: 12px; color: var(--el-color-primary);
+  &.unmatched { color: var(--el-text-color-secondary); font-style: italic; }
+}
+.episodeDialog .episodeThumb { width: 30px; height: 44px; flex-shrink: 0; border-radius: 4px; object-fit: contain; background: var(--el-fill-color);
+  &.wide { width: 52px; height: 30px; }
+  &.missing { display: inline-flex; align-items: center; justify-content: center; color: var(--el-text-color-secondary); font-size: 10px; }
+}
+.episodeDialog .episodeScriptPreview { margin: 0; max-height: 150px; overflow: auto; padding: 8px; border-radius: 8px; background: var(--el-fill-color-lighter); color: var(--el-text-color-regular); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+.episodeDialog .episodeFooter { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.episodeDialog .episodeApplyNote { margin-right: auto; color: var(--el-text-color-secondary); font-size: 12px; }
+.episodeDialog .episodeApplyWarn { margin-right: auto; color: var(--el-color-warning); font-size: 12px; }
 .pasteScriptPopover .pasteScript { display: grid; gap: 8px;
   textarea { box-sizing: border-box; width: 100%; min-height: 120px; padding: 8px; border: 1px solid var(--el-border-color); border-radius: 6px; background: var(--el-fill-color-blank); color: var(--el-text-color-primary); font: inherit; font-size: 12px; line-height: 1.5; resize: vertical; outline: none; &:focus { border-color: var(--el-color-primary); } }
   .scriptCount { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--el-text-color-secondary); font-variant-numeric: tabular-nums; &.over { color: var(--el-color-danger); } }

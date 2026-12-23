@@ -255,6 +255,7 @@ import routeAicsRender from "./routes/ai/aics/render";
 import routeAicsCanvas from "./routes/ai/aics/canvas";
 import routeAicsCanvasShots from "./routes/ai/aics/canvasShots";
 import routeAicsWorkspace from "./routes/ai/aics/workspace";
+import routeAicsPrevisEpisode from "./routes/ai/aics/previsEpisode";
 
 export default (app: Express) => {
   const saas = resolveSaasMode(process.env);
@@ -524,5 +525,8 @@ export default (app: Express) => {
     mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
     mount("/api/ai/aics/canvas", routeAicsCanvas);
     mount("/api/ai/aics/workspace", routeAicsWorkspace);
+    // The 3D previs studio's episode manifest (script text + cast sheets + location plates) for the
+    // project the workspace directory is bound to — a studio read, never a write.
+    mount("/api/ai/aics/previs-episode", routeAicsPrevisEpisode);
   }
 }

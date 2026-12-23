@@ -198,6 +198,29 @@ const documentSchema = z.strictObject({
     if (terrain.removedTrees?.some(index => index >= count)) context.addIssue({ code: "custom", path: ["removedTrees"], message: "移除的树木索引超出地形范围" });
   })).optional(),
   time: sceneTimeSchema.optional(),
+  // scene.source — the studio episode record the scene was loaded from (SceneDocument.source): the
+  // reference only (episode number, cast record ids + sheet revisions, location record ids + plate
+  // revisions). The manifest itself is re-read from the studio, never stored in the scene.
+  source: z.strictObject({
+    projectId: identifier,
+    episode: z.number().int().min(1).max(500),
+    title: z.string().max(200).optional(),
+    script: z.strictObject({ takes: z.number().int().min(0), rev: z.string().max(64).nullable(), chars: z.number().int().min(0) }).nullable(),
+    cast: z.array(z.strictObject({
+      name: z.string().min(1).max(160),
+      recordId: identifier,
+      sheetRevision: z.string().max(64).nullable(),
+      state: z.string().max(16).optional(),
+    })).max(64),
+    locations: z.array(z.strictObject({
+      name: z.string().min(1).max(160),
+      recordId: identifier,
+      plateRevision: z.string().max(64).nullable(),
+      set: z.string().max(160).nullable(),
+      state: z.string().max(16).optional(),
+    })).max(64),
+    loadedAt: z.string().min(1).max(64),
+  }).optional(),
   weather: z.strictObject({
     condition: z.enum(["clear", "cloudy", "rain", "snow", "fog"]),
     timeOfDay: z.enum(["day", "sunset", "night"]),

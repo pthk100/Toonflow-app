@@ -109,6 +109,72 @@ export interface WorkspaceUsageReport {
   [key: string]: unknown;
 }
 
+/** A cast/place need of an episode (GET /v1/projects/:id/previs): the record it resolves to + sheet state. */
+export interface PrevisNeed {
+  kind: "character" | "location";
+  label: string;
+  name: string;
+  recordId: string | null;
+  state: "approved" | "draft" | "none";
+  sheetRevision: string | null;
+  sheetApprovedAt: string | null;
+}
+
+/** One reference a previs shot cites: the approved master view / plate of a record. */
+export interface PrevisRef {
+  recordId: string;
+  kind: "character" | "location";
+  label: string;
+  name: string;
+  role: string;
+  objectKey: string;
+  sha256: string;
+  revision: string;
+  approvedAt: string | null;
+}
+
+export interface PrevisShot {
+  shotId: string;
+  sceneId: string;
+  sceneHeading: string;
+  ordinal: number;
+  duration: number;
+  prompt: string;
+  refs: PrevisRef[];
+  state: string;
+  locked: boolean;
+}
+
+/** GET /v1/projects/:id/previs?episode=N — the director's slate for one episode (0083). */
+export interface PrevisView {
+  projectId: string;
+  episode: { index: number; id: string; duration: number; shots: number; sceneIds: string[]; cast: string[]; locations: string[] };
+  aspect: string;
+  targetSeconds: number;
+  needs: PrevisNeed[];
+  cast: Array<{ recordId: string; label: string; name: string }>;
+  shots: PrevisShot[];
+  totals: { shots: number; seconds: number; framed: number; approved: number };
+  blockout?: { scenes: unknown[]; imports: Array<{ sceneId: string; sceneKey: string; shots: number; seconds: number; docSha256: string }> };
+}
+
+/** The stored script.v1 document (GET /v1/projects/:id/script, 0071 project_scripts). */
+export interface ScriptDocument {
+  schemaVersion?: string;
+  beats?: Array<{ id: string; sceneId?: string; kind?: string; text?: string; speakerTag?: string; cueModifier?: string; deleted?: boolean }>;
+  shots?: Array<{ id?: string; beatIds?: string[]; textSpan?: { start?: number; end?: number } }>;
+  scenes?: Array<{ id?: string; heading?: string }>;
+  entities?: Array<{ tag?: string; name?: string; kind?: string }>;
+  [key: string]: unknown;
+}
+
+/** GET /v1/projects/:id/records — the script revision joined with the record rows. */
+export interface ProjectRecords {
+  script: { sha256: string; updatedAt: string } | null;
+  characters: Array<{ id: string; name: string; tag: string; sheetRevision: string | null; sheetApprovedAt: string | null; scenes?: string[] }>;
+  locations: Array<{ id: string; name: string; tag: string; sheetRevision: string | null; sheetApprovedAt: string | null; scenes?: string[] }>;
+}
+
 export class AicsClient {
   private readonly baseUrl: string;
   private readonly authorization: string;
@@ -234,5 +300,41 @@ export class AicsClient {
     input: { expectedRevision: number; shots: CanvasShotInput[] },
   ): Promise<{ key: string; revision: number; shots: CanvasShotRow[] }> {
     return this.call("POST", `/v1/projects/${projectId}/canvas/shots`, input);
+  }
+
+  /**
+   * The project's stored script.v1 document (0071 project_scripts). The trumanMap episode text is
+   * cut from it with the slate's own shot→beat map — the same reading the studio's previs desk does.
+   */
+  getScript(projectId: string): Promise<ScriptDocument> {
+    return this.call<ScriptDocument>("GET", `/v1/projects/${projectId}/script`);
+  }
+
+  /** The records read model: the stored script revision joined with the character/location/prop rows. */
+  getRecords(projectId: string): Promise<ProjectRecords> {
+    return this.call<ProjectRecords>("GET", `/v1/projects/${projectId}/records`);
+  }
+
+  /** The director's per-shot previs slate for one episode (0083): needs, shots with refs, blockout. */
+  getPrevis(projectId: string, episode: number): Promise<PrevisView> {
+    return this.call<PrevisView>("GET", `/v1/projects/${projectId}/previs?episode=${encodeURIComponent(String(episode))}`);
+  }
+
+  /**
+   * Raw bytes of a studio media route (a sheet view thumbnail) with the workspace token forwarded
+   * unchanged. Read-only, tenant-scoped on the studio side like every other call in this client.
+   */
+  async getMedia(path: string): Promise<{ contentType: string; bytes: Uint8Array }> {
+    const response = await this.doFetch(`${this.baseUrl}${path}`, {
+      method: "GET",
+      headers: { authorization: this.authorization, accept: "image/*" },
+    });
+    if (!response.ok) {
+      throw new ControlPlaneError(response.status, "media_failed", `studio media ${path} answered ${response.status}`);
+    }
+    return {
+      contentType: response.headers.get("content-type") || "application/octet-stream",
+      bytes: new Uint8Array(await response.arrayBuffer()),
+    };
   }
 }
