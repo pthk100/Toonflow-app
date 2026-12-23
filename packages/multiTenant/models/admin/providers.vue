@@ -21,7 +21,7 @@
           <div class="officialMark" aria-hidden="true"><img class="officialLogo" :src="mymypandaLogo" alt="" /></div>
           <div class="officialInfo">
             <div class="officialHeading">
-              <el-text class="officialName" tag="strong">Toonflow</el-text>
+              <el-text class="officialName" tag="strong">MyMyPanda</el-text>
               <el-tag size="small" type="success" effect="dark">{{ translate("官方") }}</el-tag>
             </div>
             <div class="officialMeta">
@@ -99,7 +99,7 @@
 import { computed, h, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue";
 import { t, translate } from "@mymypanda/i18n/vue";
 import { IconPencil, IconPlus, IconRefresh, IconSearch } from "@tabler/icons-vue";
-import mymypandaLogo from "@mymypanda/assets/logo.svg";
+import mymypandaLogo from "@mymypanda/assets/mymypanda-logo.png";
 import { ElAlert, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSpace, ElTabPane, ElTabs, ElTag, ElText, vLoading } from "element-plus";
 import providerEditor from "./providerEditor.vue";
 import type { ProviderConfiguration, ProviderDescription, ProviderInspection, ProviderKind, ProviderPreset } from "./providerTypes";
