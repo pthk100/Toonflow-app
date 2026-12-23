@@ -26,7 +26,7 @@ export async function fetchProviderModels({ apiUrl, protocol, apiKey, headers: c
   const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
   while (true) {
     const response = await fetch(url, { headers, signal: requestSignal, redirect: "error" });
-    if (!response.ok) throw new Error(t`模型列表获取失败（HTTP ${response.status}），请检查 API 地址、连接协议和密钥是否正确。`);
+    if (!response.ok) throw new Error(t`Failed to fetch the model list (HTTP ${response.status}); check that the API address, connection protocol and key are correct.`);
     const result = z.object({
       data: z.array(modelSchema),
       has_more: z.boolean().optional(), last_id: z.string().nullable().optional(),

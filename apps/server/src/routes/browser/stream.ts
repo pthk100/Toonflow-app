@@ -7,17 +7,17 @@ import u from "@/utils";
 import { getRuntimePlatform } from "@/lib/platform";
 
 const inputSchema = z.object({ directory: z.string().min(1).max(4096).optional(), toolSessionId: z.uuid().optional(), sessionId: z.uuid() })
-  .refine(input => !!input.directory !== !!input.toolSessionId, "请提供工作目录或临时对话身份，不能同时提供");
+  .refine(input => !!input.directory !== !!input.toolSessionId, "Provide either a working directory or a temporary conversation identity, not both");
 
 export default Router().get("/", validateFields(inputSchema.shape, "query"), async (req, res) => {
   u.mcpControl.assertAppRequest(req);
-  if (!getRuntimePlatform().browserSupported) throw Object.assign(new Error("浏览器画面仅在桌面客户端中可用"), { status: 404 });
+  if (!getRuntimePlatform().browserSupported) throw Object.assign(new Error("Browser view is only available in the desktop client"), { status: 404 });
   const input = inputSchema.parse(req.query);
   if (!input.toolSessionId) u.singleAgent.assertWorkspaceBrowserAccess(input.sessionId);
   const cwd = input.toolSessionId
     ? u.singleAgent.getBrowserScope(input.toolSessionId, input.sessionId)
     : await u.workspace.resolveWorkspace(req, input.directory!);
-  if (!u.browser.browserRuntime.getSession(cwd, input.sessionId)) throw Object.assign(new Error("浏览器会话不存在或已关闭"), { status: 404 });
+  if (!u.browser.browserRuntime.getSession(cwd, input.sessionId)) throw Object.assign(new Error("The browser session does not exist or is closed"), { status: 404 });
   res.set({ "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" });
   res.flushHeaders();
   let blocked = false;
@@ -74,7 +74,7 @@ export default Router().get("/", validateFields(inputSchema.shape, "query"), asy
       if (!blocked && !res.destroyed) blocked = !res.write("\n");
     }, 1000);
   } catch (error) {
-    write({ type: "error", message: error instanceof Error ? errorFromCause(error).message : "浏览器画面连接失败" });
+    write({ type: "error", message: error instanceof Error ? errorFromCause(error).message : "Failed to connect to the browser view" });
     if (!res.writableEnded) res.end();
     close();
   }

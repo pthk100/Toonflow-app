@@ -213,7 +213,7 @@ export function useCanvasHistory(flow: ReturnType<typeof useVueFlow>, isPersiste
   }
 
   async function batch(action: () => Promise<void>) {
-    if (!binding() || applying.value) throw new Error("画布尚未就绪");
+    if (!binding() || applying.value) throw new Error("The canvas is not ready");
     record.cancel();
     commit();
     const currentRevision = revision;

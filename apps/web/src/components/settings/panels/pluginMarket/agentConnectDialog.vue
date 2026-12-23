@@ -7,7 +7,7 @@
       <el-alert v-if="error" :title="error" type="error" :closable="false" showIcon />
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
       <el-button type="primary" :loading="saving" :disabled="!name.trim() || !cardUrl.trim()" @click="connect">连接</el-button>
     </template>
   </el-dialog>

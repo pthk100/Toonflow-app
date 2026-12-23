@@ -2,7 +2,7 @@ import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 
 export default createNodeConfig({
   name: "audioGenerationNode",
-  displayName: "音频生成",
-  author: "Toonflow",
+  displayName: "Audio generation",
+  author: "MyMyPanda",
   github: "https://github.com/HBAI-Ltd/Toonflow-app",
 }, import.meta.url);

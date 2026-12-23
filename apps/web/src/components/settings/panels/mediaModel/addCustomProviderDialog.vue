@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="providerDialog"
-    :title="provider ? `编辑供应商代码：${provider.label}` : '添加媒体供应商'"
+    :title="provider ? `Edit provider code: ${provider.label}` : 'Add media provider'"
     :width="provider ? 'min(760px, calc(100vw - 32px))' : 'min(960px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
@@ -111,7 +111,7 @@
       </el-scrollbar>
     </div>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
       <el-button type="primary" :loading="saving" :disabled="loadingSource || (!!provider && !revision) || !(isUrlImport ? sourceUrl : source).trim()" @click="addProvider">{{ provider ? '保存修改' : '添加供应商' }}</el-button>
     </template>
   </el-dialog>
@@ -244,7 +244,7 @@ async function openAgent() {
     const browser = data.data.tools.find(tool => tool.name === "browser");
     if (!browser) throw new Error("未安装网页浏览器工具，请在「插件市场」的「工具」中安装");
     if (!browser.enabled) throw new Error("网页浏览器工具已停用，请在「插件市场」的「工具」中启用");
-    if (browser.loadError) throw new Error(`浏览器工具加载失败：${browser.loadError}`);
+    if (browser.loadError) throw new Error(`Failed to load the browser tool: ${browser.loadError}`);
     askUserEnabled.value = data.data.tools.some(tool => tool.name === "askUser" && tool.enabled && !tool.loadError);
     providerAgentDialog.value ??= defineAsyncComponent(() => import("./providerAgentDialog.vue"));
     agentVisible.value = true;
@@ -332,7 +332,7 @@ async function addProvider() {
     visible.value = false;
   } catch (error) {
     const message = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : provider ? translate("保存失败，请重试") : translate("添加失败，请重试");
-    formError.value = addedProvider.value ? `供应商已添加，连接配置未保存：${message}。填写内容已保留，请重试。` : message;
+    formError.value = addedProvider.value ? `Provider added, but the connection settings were not saved: ${message}. Your entries have been kept. Try again.` : message;
   } finally {
     saving.value = false;
   }

@@ -144,7 +144,7 @@ export async function create(options: {
           || (typeof reference === "string" && (nodeServices ??= await listNodeServerTools()).some(service => service.name === pluginName))) loaded = await loadNodeServerTool(pluginName);
         else {
           const info = available.get(pluginName);
-          if (!info?.enabled) throw Object.assign(new Error(t`工具插件 ${pluginName} 未安装或未启用`), { status: 400 });
+          if (!info?.enabled) throw Object.assign(new Error(t`Tool plugin ${pluginName} is not installed or not enabled`), { status: 400 });
           if (info.loadError) throw new Error(info.loadError);
           const tool = await loadTool(pluginName);
           loaded = { ...tool, config: validateToolConfig(tool.plugin, info.config) };
@@ -152,7 +152,7 @@ export async function create(options: {
         const { plugin, metadata } = loaded;
         definitions = await plugin.createTools({ ...context, config: loaded.config });
         const selected = typeof reference === "string" ? undefined : reference.names;
-        if (selected?.some(name => !definitions.some(tool => tool.name === name))) throw Object.assign(new Error(t`插件 ${pluginName} 未提供所选工具`), { status: 400 });
+        if (selected?.some(name => !definitions.some(tool => tool.name === name))) throw Object.assign(new Error(t`Plugin ${pluginName} does not provide the selected tool`), { status: 400 });
         definitions = definitions.filter(tool => !selected || selected.includes(tool.name)).map(tool => ({
           ...tool, promptGuidelines: [...(metadata.prompt ? [metadata.prompt] : []), ...(tool.promptGuidelines ?? [])],
         }));
@@ -161,7 +161,7 @@ export async function create(options: {
         if (!tool.name || typeof tool.execute !== "function") throw new Error("插件返回了无效的工具");
         const owner = names.get(tool.name);
         const duplicate = `${tool.name} ("${owner}", "${label}")`;
-        if (owner) throw Object.assign(new Error(t`工具名称重复：${duplicate}`), { status: 400 });
+        if (owner) throw Object.assign(new Error(t`Duplicate tool name: ${duplicate}`), { status: 400 });
         names.set(tool.name, label);
         session.tools.push(tool);
       }
@@ -231,7 +231,7 @@ export async function run(options: {
       retry: { enabled: true, maxRetries: 3, baseDelayMs: 2000, provider: { maxRetries: 0 } },
     });
     const agentDir = join(state.cwd, ".agent");
-    const systemPrompt = [...new Set([state.systemPrompt || "请根据用户要求完成当前任务，按需使用提供的工具。", ...tools.flatMap(tool => tool.promptGuidelines ?? [])])].filter(Boolean).join("\n\n");
+    const systemPrompt = [...new Set([state.systemPrompt || "Complete the current task as the user requested, using the provided tools as needed.", ...tools.flatMap(tool => tool.promptGuidelines ?? [])])].filter(Boolean).join("\n\n");
     const resourceLoader = new DefaultResourceLoader({
       cwd: state.cwd, agentDir, settingsManager,
       noExtensions: true, noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true,
@@ -273,7 +273,7 @@ export async function run(options: {
     session.subscribe(event => {
       if (event.type === "compaction_start" || event.type === "compaction_end") {
         send({ type: "compaction", active: event.type === "compaction_start" });
-        if (event.type === "compaction_end") compactionError = event.errorMessage ? t`上下文压缩失败：${event.errorMessage}` : undefined;
+        if (event.type === "compaction_end") compactionError = event.errorMessage ? t`Context compaction failed: ${event.errorMessage}` : undefined;
       }
       if (event.type === "message_start" && event.message.role === "assistant") messageIndex++;
       if (event.type === "message_update") {

@@ -177,7 +177,7 @@ async function executeClientTool(event: Extract<SingleAgentEvent, { type: "clien
   let updates = Promise.resolve();
   let acceptingUpdates = true;
   try {
-    if (!tool) throw new Error(`未找到工具：${event.name}`);
+    if (!tool) throw new Error(`Tool not found: ${event.name}`);
     const result = await tool.execute(event.toolCallId, event.args, signal, partial => {
       if (!acceptingUpdates || signal.aborted) return;
       updates = updates.then(() => sendResult({ result: partial, partial: true }));
@@ -237,8 +237,8 @@ async function send(content = draft.value) {
       if (event.type === "text" || event.type === "thinking" || event.type === "tool" || event.type === "question" || event.type === "retry") stream.receive(event);
       if (event.type === "question" && !signal.aborted && !notifiedQuestions.has(event.callId)) {
         notifiedQuestions.add(event.callId);
-        void showNotification({ title: brandName.value, body: translate("工具正在等待你的确认") })
-          .catch(error => console.warn("系统通知发送失败", error));
+        void showNotification({ title: brandName.value, body: translate("A tool is waiting for your confirmation") })
+          .catch(error => console.warn("Failed to send system notification", error));
       }
       if (event.type === "status") changeStatus(event.status);
       if (event.type === "tool" || event.type === "toolResult" || event.type === "clientTool") emit("toolEvent", event);
@@ -247,8 +247,8 @@ async function send(content = draft.value) {
         stream.finish();
         if (!notifiedCompletion && !signal.aborted) {
           notifiedCompletion = true;
-          void showNotification({ title: brandName.value, body: translate("Agent 已完成回复") })
-            .catch(error => console.warn("系统通知发送失败", error));
+          void showNotification({ title: brandName.value, body: translate("Agent finished replying") })
+            .catch(error => console.warn("Failed to send system notification", error));
         }
         emit("complete", { text: event.text, toolResults: event.toolResults, messages: JSON.parse(JSON.stringify(msgList.value)) });
       }

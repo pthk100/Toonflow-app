@@ -19,7 +19,7 @@
         <homeAdvertisement :advertisement="advertisement" :placement="placement" @activate="emit('activate', $event)" @close="closedAdvertisements.add(advertisement)" @imageError="failedImages.add(advertisement.imageUrl)" />
       </el-carousel-item>
     </el-carousel>
-    <button v-if="placement === 'sidebar' && visibleAdvertisements.length > 1 && !reduceMotion" class="rotationToggle" type="button" :aria-label="paused ? '播放轮播' : '暂停轮播'" :title="paused ? '播放轮播' : '暂停轮播'" @click="paused = !paused">
+    <button v-if="placement === 'sidebar' && visibleAdvertisements.length > 1 && !reduceMotion" class="rotationToggle" type="button" :aria-label="paused ? 'Play carousel' : 'Pause carousel'" :title="paused ? 'Play carousel' : 'Pause carousel'" @click="paused = !paused">
       <icon-player-play v-if="paused" :size="12" aria-hidden="true" />
       <icon-player-pause v-else :size="12" aria-hidden="true" />
     </button>

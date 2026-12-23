@@ -7,6 +7,7 @@ import { currentIdentity } from "@/utils/multiTenant/context";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { withWorkspaceWrite } from "./projects";
 import { t } from "@/lib/i18n";
+import { canvasMarkerHeader, isCanvasDocument } from "@mymypanda/contracts/canvasDocument";
 
 export async function writeWorkspaceFile(path: string, content: string | Uint8Array, exclusive = false) {
   // ACT: 目标已是文件夹时，rename 在 Windows 上会重试 5 秒再抛 EPERM、在 Linux/macOS 抛 EISDIR；仅新建写入仍返回 EEXIST。
@@ -75,7 +76,7 @@ export async function renameWorkspaceFile(source: string, target: string) {
   // ACT: 目标完整写入后才移除源文件；移除失败只回滚本次目标。
   try { await unlink(source); }
   catch (err) {
-    await unlink(target).catch(error => console.warn(`重命名回滚失败：${target}`, error));
+    await unlink(target).catch(error => console.warn(`Failed to roll back the rename: ${target}`, error));
     throw err;
   }
 }
@@ -99,8 +100,8 @@ async function hasCanvasFile(path: string, excludedPath?: string): Promise<boole
     const header = buffer.toString("utf8", 0, bytesRead);
     if (!/^\s*\{/.test(header)) return false;
     // ACT: 与前端一致，只快速识别根对象首字段；其他顺序完整解析，避免嵌套标记误判。
-    if (/^\s*\{\s*"mymypandaCanvas"\s*:\s*true\s*[,}]/.test(header)) return true;
-    return JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart())?.mymypandaCanvas === true;
+    if (canvasMarkerHeader.test(header)) return true;
+    return isCanvasDocument(JSON.parse((bytesRead < buffer.length ? header : await file.readFile("utf8")).trimStart()));
   } catch (error) {
     if (error instanceof SyntaxError) return false;
     throw error;
@@ -120,7 +121,7 @@ export async function removeWorkspaceFile(directory: string, path: string, recur
   deletingCanvases.add(key);
   try {
     if (!await hasCanvasFile(directory, path)) {
-      throw Object.assign(new Error("项目里需要保留至少一个画布。你可以先新建一个，再删除这个画布。"), { status: 409, code: "ELASTCANVAS" });
+      throw Object.assign(new Error("A project needs at least one canvas. Create a new one before deleting this canvas."), { status: 409, code: "ELASTCANVAS" });
     }
     await rm(path, { recursive });
   } finally { deletingCanvases.delete(key); }

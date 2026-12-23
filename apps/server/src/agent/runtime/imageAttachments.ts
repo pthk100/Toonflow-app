@@ -10,7 +10,7 @@ export type AgentImageReference = { id: string; path: string; sourcePath: string
 export type AgentImagePart = TextContent & { mymypandaImage: AgentImageReference };
 
 export function getOffloadedImageText(reference: AgentImageReference) {
-  return `图片已移出本次模型上下文，附件保留在 ${reference.sourcePath}；需要查看时可用 read 重新读取。`;
+  return `The image was removed from this model context; the attachment remains at ${reference.sourcePath}. Use read to load it again when you need to view it.`;
 }
 
 const imagePathPattern = /^\.agent\/attachments\/([a-f0-9]{64})\.[a-z0-9][a-z0-9.+-]{0,127}$/;
@@ -51,7 +51,7 @@ async function saveImageBytes(cwd: string, bytes: Uint8Array, mimeType: string, 
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     const saved = await readFile((await resolveWorkspacePath(cwd, relativePath)).path, { signal });
-    if (imageHash(saved) !== hash) throw new Error(t`图片附件内容校验失败：${relativePath}`);
+    if (imageHash(saved) !== hash) throw new Error(t`Image attachment content validation failed: ${relativePath}`);
   }
   signal?.throwIfAborted();
   return relativePath;
@@ -65,7 +65,7 @@ export async function readAgentImage(cwd: string, reference: AgentImageReference
   const bytes = await readFile(target.path, { signal });
   signal?.throwIfAborted();
   if (bytes.byteLength !== checked.bytes || imageHash(bytes) !== imagePathPattern.exec(checked.path)![1]) {
-    throw new Error(t`图片附件内容校验失败：${checked.path}`);
+    throw new Error(t`Image attachment content validation failed: ${checked.path}`);
   }
   return { type: "image", mimeType: checked.mimeType, data: bytes.toString("base64") };
 }
@@ -111,7 +111,7 @@ export async function saveAgentImage(cwd: string, image: ImageContent, id: strin
   signal?.throwIfAborted();
   return {
     type: "text",
-    text: `[图片附件已保存；需要时可 read 原图：${sourcePath}]${cached.note ? `\n${cached.note}` : ""}`,
+    text: `[Image attachment saved; use read to load the original when needed: ${sourcePath}]${cached.note ? `\n${cached.note}` : ""}`,
     mymypandaImage: { id, ...cached },
   };
 }

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="marketPlugin ? '重新提交插件' : '上传插件到市场'" width="min(520px, calc(100vw - 32px))" alignCenter appendToBody :closeOnClickModal="false" @closed="emit('closed')">
+  <el-dialog v-model="visible" :title="marketPlugin ? 'Resubmit plugin' : 'Upload plugin to market'" width="min(520px, calc(100vw - 32px))" alignCenter appendToBody :closeOnClickModal="false" @closed="emit('closed')">
     <el-form :id="formId" class="uploadForm" labelPosition="top" :disabled="uploading" @submit.prevent="upload">
       <el-form-item label="插件名称" required>
         <el-input v-model="form.name" :maxlength="200" autocomplete="off" />
@@ -53,7 +53,7 @@
       <el-alert v-if="uploadError" :title="uploadError" type="error" :closable="false" showIcon />
     </el-form>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
+      <el-button @click="visible = false">Cancel</el-button>
       <el-button type="primary" nativeType="submit" :form="formId" :loading="uploading" :disabled="!ready">{{ marketPlugin ? '重新提交审核' : '上传并提交审核' }}</el-button>
     </template>
   </el-dialog>
@@ -104,7 +104,7 @@ const uploadError = ref("");
 const formError = computed(() => {
   for (const [value, label, limit] of [[form.name, "插件名称", 200], [form.identifier, "插件标识", 200],
     [form.version, "版本号", 128], [form.desc, "描述", 20000]] as const) {
-    if (value.trim().length > limit) return t`${translate(label)}不能超过 ${limit} 个字符`;
+    if (value.trim().length > limit) return t`${translate(label)} cannot exceed ${limit} characters`;
   }
   return "";
 });
@@ -159,9 +159,9 @@ async function loadFile() {
 
 function validateFile(value: Blob, name: string) {
   if (!name.trim() || name.trim().length > 255) return translate("插件文件名须为 1 至 255 个字符");
-  if (!name.trim().toLowerCase().endsWith(fileExtension.value)) return t`此类插件只支持 ${fileExtension.value} 文件`;
+  if (!name.trim().toLowerCase().endsWith(fileExtension.value)) return t`This type of plugin only supports ${fileExtension.value} files`;
   if (!value.size) return translate("插件文件内容为空");
-  if (value.size > maxFileMegabytes.value * 1024 * 1024) return t`插件文件不能超过 ${maxFileMegabytes.value} MB`;
+  if (value.size > maxFileMegabytes.value * 1024 * 1024) return t`Plugin file cannot exceed ${maxFileMegabytes.value} MB`;
   return "";
 }
 
@@ -265,7 +265,7 @@ function selectMedia(event: Event) {
   }
   const maxMegabytes = video ? 100 : 10;
   if (!selected.size || selected.size > maxMegabytes * 1024 * 1024 || selected.name.length > 255) {
-    ElMessage.warning(`素材不能为空、不能超过 ${maxMegabytes} MB，文件名不能超过 255 个字符`);
+    ElMessage.warning(`The asset cannot be empty, cannot exceed ${maxMegabytes} MB, and the file name cannot exceed 255 characters.`);
     return;
   }
   clearMedia();

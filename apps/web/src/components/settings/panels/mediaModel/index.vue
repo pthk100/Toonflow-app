@@ -2,7 +2,7 @@
   <div class="providerList">
     <div class="itemList">
       <mymypandaProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
-        <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
+        <template #actions><providerCostSettings providerId="toonflow" providerLabel="MyMyPanda" /></template>
       </mymypandaProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
@@ -27,14 +27,14 @@
           </div>
           <el-space class="itemActions" wrap>
             <providerCostSettings v-if="!item.loadError" :key="item.id" :providerId="item.id" :providerLabel="item.label" />
-            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版代码覆盖此供应商，自行修改的代码和模型不会保留，连接配置保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="取消" @confirm="upgradeProvider(item)">
+            <el-popconfirm v-if="upgradeVersion(item)" title="升级会用新版代码覆盖此供应商，自行修改的代码和模型不会保留，连接配置保留。确定升级？" width="280" confirmButtonText="升级" cancelButtonText="Cancel" @confirm="upgradeProvider(item)">
               <template #reference><el-button text type="warning" :icon="IconArrowUp" :loading="upgradingFile === item.fileName" :disabled="busy || !item.revision">升级</el-button></template>
             </el-popconfirm>
             <el-button v-if="item.modelsUrl" text :icon="IconDownload" :loading="fetchingFile === item.fileName" :disabled="busy || !!item.loadError || !item.revision" @click="fetchModels(item)">获取模型</el-button>
             <el-button text :icon="IconPencil" :disabled="busy || !!item.loadError" @click="editProvider(item)">编辑模型</el-button>
             <el-button text :icon="IconCode" :disabled="busy || !item.revision" @click="editProviderCode(item)">编辑代码</el-button>
-            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="删除" cancelButtonText="取消" @confirm="deleteProvider(item)">
-              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingFile === item.fileName" :disabled="busy || !item.revision">删除</el-button></template>
+            <el-popconfirm title="确定删除此供应商及其模型？" confirmButtonText="Delete" cancelButtonText="Cancel" @confirm="deleteProvider(item)">
+              <template #reference><el-button text type="danger" :icon="IconTrash" :loading="deletingFile === item.fileName" :disabled="busy || !item.revision">Delete</el-button></template>
             </el-popconfirm>
           </el-space>
         </div>
@@ -150,7 +150,7 @@ async function upgradeProvider(provider: MediaProvider) {
     if (data.code !== 200 || !data.data) throw new Error(data.message || "升级失败，请重试");
     saveProviderItem(data.data);
     invalidateNodeModels("media");
-    ElMessage.success(`${data.data.label}已更新`);
+    ElMessage.success(`${data.data.label} updated`);
   } catch (error) {
     ElMessage.error(axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "升级失败，请重试");
   } finally { upgradingFile.value = ""; }
@@ -175,7 +175,7 @@ async function deleteProvider(provider: MediaProvider) {
     });
   } catch (error) {
     const message = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : translate("删除失败，请重试");
-    ElMessage.error(deleted ? `供应商已删除，但相关连接配置清理失败：${message}` : message);
+    ElMessage.error(deleted ? `Provider deleted, but its connection settings could not be cleaned up: ${message}` : message);
   } finally { deletingFile.value = ""; }
 }
 

@@ -17,7 +17,7 @@
         <el-button :icon="IconTrash" text title="移除节点" aria-label="移除节点" @click.stop="removeNodes(node.id)" />
       </div>
     </div>
-    <p>{{ error || runtimeError || "远程节点未加载，请确认插件已安装并启用" }}</p>
+    <p>{{ error || runtimeError || "Remote nodes are not loaded. Check that the plugin is installed and enabled." }}</p>
   </el-card>
 </template>
 
@@ -45,7 +45,7 @@ onScopeDispose(() => nodeMounts.delete(node));
 
 onErrorCaptured(error => {
   runtimeError.value = error instanceof Error ? error.message : String(error);
-  console.error(`远程节点 ${node.type} (${node.id}) 运行失败`, error);
+  console.error(`Remote node ${node.type} (${node.id}) failed to run`, error);
   return false;
 });
 // ACT: 插件可在组件上声明 load()，首次渲染该类型节点时才加载主体（白模预演解包约 2.5 秒同步阻塞）；

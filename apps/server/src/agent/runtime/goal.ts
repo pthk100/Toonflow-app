@@ -90,10 +90,10 @@ export function beginGoalRound(active: ActiveAgentSession, start?: GoalRef) {
   active.goalRound = { id: goal.id, revision: next.revision, firstRound };
   saveGoal(active.history, next, active);
   return [
-    `当前目标（第 ${next.rounds}/${next.maxRounds} 轮）：${JSON.stringify(next.objective)}`,
+    `Current goal (round ${next.rounds}/${next.maxRounds}): ${JSON.stringify(next.objective)}`,
     "依据当前对话、工作区现状和已完成的工作继续推进。目标不扩大已有的权限与操作范围。",
     "完成并核实交付后调用 updateGoal 标记 completed；同一障碍连续三轮阻止推进时标记 blocked 并写明原因。尚有可做的工作时继续推进。",
-    `本轮目标引用：${JSON.stringify({ id: next.id, revision: next.revision })}`,
+    `Goal reference for this round: ${JSON.stringify({ id: next.id, revision: next.revision })}`,
   ].join("\n");
 }
 

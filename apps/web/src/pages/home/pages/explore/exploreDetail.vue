@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :modelValue="true" class="exploreDetailDialog" :title="detail?.title || '作品详情'" width="min(1200px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="!cloning" :closeOnPressEscape="!cloning" :showClose="false" @update:modelValue="!$event && emit('close')">
+  <el-dialog :modelValue="true" class="exploreDetailDialog" :title="detail?.title || 'Work details'" width="min(1200px, 94vw)" alignCenter appendToBody destroyOnClose :closeOnClickModal="!cloning" :closeOnPressEscape="!cloning" :showClose="false" @update:modelValue="!$event && emit('close')">
     <div class="projectDetail">
       <div class="videoStage" :class="{ videoReady: detail?.videoUrl && !videoFailed }">
         <div class="viewerNavigation">

@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="providerDialog"
-    :title="provider ? '编辑供应商' : '添加供应商'"
+    :title="provider ? 'Edit provider' : 'Add provider'"
     :width="provider ? 'min(760px, calc(100vw - 32px))' : 'min(960px, calc(100vw - 32px))'"
     alignCenter
     appendToBody
@@ -154,7 +154,7 @@
                         <el-input
                           :modelValue="getReasoningValue(item, level)"
                           :placeholder="level === 'off' ? '留空使用协议默认值' : '接口值，例如 ' + level"
-                          :aria-label="level + ' 接口值'"
+                          :aria-label="level + ' API value'"
                           @update:modelValue="setReasoningValue(item, level, $event)" />
                       </div>
                     </div>
@@ -170,7 +170,7 @@
       </el-scrollbar>
     </div>
     <template #footer>
-      <el-button :disabled="saving || builtinSaving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving || builtinSaving" @click="visible = false">Cancel</el-button>
       <el-button type="primary" :loading="saving || builtinSaving" :disabled="!provider && addMode === 'builtin' ? !builtinForm?.canSubmit : fetching" @click="submitProvider">
         {{ provider ? "保存修改" : "添加供应商" }}
       </el-button>
@@ -195,7 +195,7 @@
     </div>
     <el-text type="info">{{ filteredModels.length }} 个结果，已勾选 {{ selectedIds.size }} 个</el-text>
     <template #footer>
-      <el-button @click="resultsVisible = false">取消</el-button>
+      <el-button @click="resultsVisible = false">Cancel</el-button>
       <el-button type="primary" :disabled="!selectedIds.size" @click="addSelectedModels">添加勾选的模型（{{ selectedIds.size }}）</el-button>
     </template>
   </el-dialog>
@@ -257,7 +257,7 @@ const resultColumns = computed<Column[]>(() => [
       h(ElCheckbox, {
         modelValue: selectedIds.value.has(rowData.id),
         disabled: addedIds.value.has(rowData.id),
-        ariaLabel: t`选择 ${rowData.id}`,
+        ariaLabel: t`Select ${rowData.id}`,
         onChange: (value: boolean | string | number) => {
           if (value) selectedIds.value.add(rowData.id);
           else selectedIds.value.delete(rowData.id);

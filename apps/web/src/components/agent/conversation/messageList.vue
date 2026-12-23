@@ -7,11 +7,11 @@
             <div class="welcomeHeader">
               <span class="welcomeIcon" aria-hidden="true"><span class="welcomeLogo" :style="{ maskImage: `url(${logoUrl})` }" /></span>
               <div>
-                <p class="welcomeLabel">你好，我是 {{ brandName }} 助手</p>
-                <h3>从一个想法开始</h3>
+                <p class="welcomeLabel">Hello, I am {{ brandName }} Assistant</p>
+                <h3>Start with an idea</h3>
               </div>
             </div>
-            <p class="welcomeDescription">聊聊你的故事、画面或镜头，让我们一起把想法落到画布上。</p>
+            <p class="welcomeDescription">Talk about your story, image or shot, and let's put your ideas on canvas together.</p>
             <div class="welcomeSuggestions">
               <el-button v-for="item in welcomeSuggestions" :key="item.label" class="welcomeSuggestion" text bg :disabled="locked" :aria-label="`填入提示：${item.label}`" @click="emit('fillPrompt', item.prompt)">
                 <component :is="item.icon" :size="19" aria-hidden="true" />
@@ -19,7 +19,7 @@
                 <icon-arrow-up-right class="suggestionArrow" :size="15" aria-hidden="true" />
               </el-button>
             </div>
-            <p class="welcomeHint">点击填入提示，也可以直接输入，或添加图片、视频和文档。</p>
+            <p class="welcomeHint">Click to fill in a prompt, type your own, or add images, videos, and documents.</p>
           </section>
         </template>
       </chat-item>
@@ -40,7 +40,7 @@
             <template #content>
               <div class="messageContent">
                 <div v-if="item.automation" class="automationLabel"><icon-calendar-clock :size="14" aria-hidden="true" /><span>自动化任务</span><bdi :title="item.automation.name">{{ item.automation.name }}</bdi></div>
-                <span v-if="item.role === 'user' && item.delivery?.mode === 'steer'" class="steeringLabel" title="当前任务的补充引导，已完成的操作不会撤销"><icon-corner-down-right :size="14" aria-hidden="true" />引导</span>
+                <span v-if="item.role === 'user' && item.delivery?.mode === 'steer'" class="steeringLabel" title="当前任务的补充引导，已完成的操作不会撤销"><icon-corner-down-right :size="14" aria-hidden="true" />Guide</span>
                 <div v-if="item.report" class="reportHeader"><icon-users-group :size="14" />{{ item.report.name }} 上报</div>
                 <div v-if="item.agentMessage" class="reportHeader"><icon-users-group :size="14" />来自 {{ item.agentMessage.fromName }} 的消息</div>
                 <template v-for="part in item.parts" :key="part.id">
@@ -66,7 +66,7 @@
           </chat-item>
           <div v-if="!item.streaming" class="messageActions">
             <template v-if="editingId === item.id">
-              <el-button text size="small" :disabled="busy || deletingId !== undefined || voiceActive" @click="emit('cancelEdit')"><icon-x :size="14" />取消</el-button>
+              <el-button text size="small" :disabled="busy || deletingId !== undefined || voiceActive" @click="emit('cancelEdit')"><icon-x :size="14" />Cancel</el-button>
               <span class="editingHint">正在下方编辑</span>
             </template>
             <template v-else>
@@ -91,7 +91,7 @@
 import { computed, nextTick, onUpdated, ref, watch, type ComponentPublicInstance } from "vue";
 import { defaultRangeExtractor, observeElementRect, useVirtualizer } from "@tanstack/vue-virtual";
 import { IconArrowDown, IconArrowFork, IconArrowUpRight, IconAtom, IconCalendarClock, IconChevronDown, IconChevronRight, IconCopy, IconCornerDownRight, IconMovie, IconPencil, IconPhoto, IconRefresh, IconTrash, IconUsersGroup, IconVector, IconX } from "@tabler/icons-vue";
-import logoUrl from "@mymypanda/assets/logo.svg";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import browserPanel from "@mymypanda/tool-browser/panel";
 import { isBrowserTool } from "@mymypanda/tool-browser/client";
 import type { AgentToolCall } from "@mymypanda/contracts/agent/types";
@@ -231,9 +231,9 @@ watch([() => props.active, messageList], async ([active, element]) => {
   messageListInitialized = true;
 }, { immediate: true, flush: "post" });
 const welcomeSuggestions = [
-  { label: "搭建创作画布", description: "把创意串成清晰的节点流程", icon: IconVector, prompt: "帮我搭建一个创作画布，先和我确认需要的节点与流程。" },
-  { label: "梳理故事分镜", description: "拆解故事，安排画面与镜头", icon: IconMovie, prompt: "帮我把故事整理成分镜，先和我确认故事内容、时长和画面风格。" },
-  { label: "生成图片素材", description: "为角色和场景寻找视觉方向", icon: IconPhoto, prompt: "帮我生成图片素材，先和我确认画面内容、风格和使用的模型。" },
+  { label: "搭建创作画布", description: "把创意串成清晰的节点流程", icon: IconVector, prompt: "Help me build a creative canvas — confirm the nodes and flow with me first." },
+  { label: "梳理故事分镜", description: "拆解故事，安排画面与镜头", icon: IconMovie, prompt: "Help me turn the story into a storyboard — confirm the story, the runtime and the visual style with me first." },
+  { label: "生成图片素材", description: "为角色和场景寻找视觉方向", icon: IconPhoto, prompt: "Help me generate picture assets — confirm the subject, the style and which model to use with me first." },
 ];
 </script>
 

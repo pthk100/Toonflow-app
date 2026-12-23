@@ -88,7 +88,7 @@ export function useMcpControl() {
           body: JSON.stringify({ connectionId, ...(path === "state" ? { revision: ++revision } : {}), ...body }), signal,
         });
         if (path === "result" && response.status === 404 && callSignal?.aborted) return;
-        if (!response.ok) throw new Error(`MCP ${path} 请求失败（${response.status}）`);
+        if (!response.ok) throw new Error(`MCP ${path} request failed (${response.status})`);
       }
       let stopState = () => {};
       const connectionCalls = new Map<string, AbortController>();
@@ -188,7 +188,7 @@ export function useMcpControl() {
           method: "POST", headers: { ...headers, "Content-Type": "application/json", "Accept-Language": locale.value },
           body: JSON.stringify({ connectionId, stream }), signal,
         });
-        if (!response.ok) throw new Error(`MCP 连接失败（${response.status}）`);
+        if (!response.ok) throw new Error(`MCP connection failed (${response.status})`);
         stopState = watch(() => JSON.stringify(getState()), state => {
           void post("state", { state: JSON.parse(state) }).catch(error => { if (!signal.aborted) connection.abort(error); });
         }, { immediate: true, flush: "post" });
@@ -199,7 +199,7 @@ export function useMcpControl() {
           else signal.addEventListener("abort", done, { once: true });
         });
       } catch (error) {
-        if (!signal.aborted) console.warn("MCP 控制连接已中断", error);
+        if (!signal.aborted) console.warn("MCP control connection was interrupted", error);
       } finally {
         stopEvents();
         stopState();

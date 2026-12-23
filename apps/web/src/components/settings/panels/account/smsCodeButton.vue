@@ -13,7 +13,7 @@
         :disabled="disabled || visible === false || !phone.trim() || countdown > 0 || sending"
         :loading="loading || sending"
         @keydown.esc="closeCaptcha">
-        {{ countdown > 0 ? `${countdown}s 后重试` : "获取验证码" }}
+        {{ countdown > 0 ? `Retry in ${countdown}s` : "获取验证码" }}
       </el-button>
     </template>
   </el-popover>

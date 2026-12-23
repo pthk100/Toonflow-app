@@ -64,7 +64,7 @@
       <el-button text :icon="IconCopyPlus" :disabled="busy || disabled" @click="operate('duplicate')">创建副本</el-button>
       <el-button text :icon="IconFolderPlus" :disabled="busy || disabled" @click="operate('group')">打组</el-button>
       <el-button text :icon="IconFolderOff" :disabled="busy || disabled || !hasGroup" @click="operate('ungroup')">解组</el-button>
-      <el-button text :icon="IconTrash" :disabled="busy || disabled || !canDelete" @click="emit('deleteSelection')">删除</el-button>
+      <el-button text :icon="IconTrash" :disabled="busy || disabled || !canDelete" @click="emit('deleteSelection')">Delete</el-button>
     </div>
   </el-card>
 </template>
@@ -176,7 +176,7 @@ async function duplicateNodes(selection: GraphNode[], signal: AbortSignal, withE
     copy.parentNode = ids.get(saved.parentNode ?? "") ?? saved.parentNode;
     copy.position = positions ? { ...positions.get(node.id)! }
       : { x: saved.position.x + (rootsIds.has(node.id) ? bounds.width + 64 : 0), y: saved.position.y };
-    copy.data = { ...copy.data, label: `${copy.data?.label || "未命名节点"} - 副本` };
+    copy.data = { ...copy.data, label: `${copy.data?.label || "Untitled node"} - copy` };
     return copy;
   }));
   signal.throwIfAborted();

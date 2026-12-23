@@ -49,7 +49,7 @@ const resultList = ref<HTMLElement>();
 const results = computed(() => {
   const keyword = query.value.trim().toLocaleLowerCase();
   return flow.getNodes.value.filter(node => !node.hidden).map(node => ({
-    node, label: String(node.data.label || node.type || translate("未命名节点")),
+    node, label: String(node.data.label || node.type || translate("Untitled node")),
   })).filter(item => `${item.label} ${item.node.type} ${item.node.id}`.toLocaleLowerCase().includes(keyword));
 });
 watch(query, () => { activeIndex.value = 0; });

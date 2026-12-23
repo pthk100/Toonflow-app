@@ -45,7 +45,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
     const { files, total } = u.workspaceArchive.readProjectArchive(bytes, maxBytes);
     signal.throwIfAborted();
     let name = input.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/[. ]+$/, "").slice(0, 80);
-    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "Toonflow";
+    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "MyMyPanda";
     if (projectId) {
       // 按解压后的实际总字节数核对一次，写入期间不重复计算尚未登记的目录。
       finishWrite = await u.workspace.beginWorkspaceWrite({ bytes: total });
@@ -76,7 +76,7 @@ export default Router().post("/", validateFields(inputSchema.shape), async (req,
           || actual !== directory || !u.workspaceFile.isWithin(parent, actual) || directory === parent) throw new Error("项目目录已变更，未自动删除");
         await rm(directory, { recursive: true });
       } catch (cleanupError) {
-        throw new Error(t`项目克隆失败，未能清理下载目录 ${directory}：${cleanupError instanceof Error ? translateError(cleanupError) : translateMessage("请检查目录权限")}`, { cause: error });
+        throw new Error(t`Project clone failed and the download directory ${directory} could not be cleaned up: ${cleanupError instanceof Error ? translateError(cleanupError) : translateMessage("check directory permissions")}`, { cause: error });
       }
     }
     if (signal.aborted && !controller.signal.aborted) throw Object.assign(new Error("项目克隆超时（5 分钟），请检查网络后重试", { cause: error }), { status: 504 });

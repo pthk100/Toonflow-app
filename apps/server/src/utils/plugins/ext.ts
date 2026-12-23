@@ -127,11 +127,11 @@ export function validateExtConfig(rules: z.infer<typeof configRulesSchema>, conf
     const label = typeof rule.title === "string" && rule.title.trim() ? rule.title : rule.field;
     let message = "";
     if (rule.type === "inputNumber") {
-      if (typeof value !== "number" || !Number.isFinite(value)) message = t`${label}必须为数字`;
-      else if (typeof props.min === "number" && value < props.min) message = t`${label}不能小于${props.min}`;
-      else if (typeof props.max === "number" && value > props.max) message = t`${label}不能大于${props.max}`;
+      if (typeof value !== "number" || !Number.isFinite(value)) message = t`${label} must be a number`;
+      else if (typeof props.min === "number" && value < props.min) message = t`${label} cannot be less than ${props.min}`;
+      else if (typeof props.max === "number" && value > props.max) message = t`${label} cannot be greater than ${props.max}`;
     } else if (rule.type === "switch" && value !== (props.activeValue ?? true) && value !== (props.inactiveValue ?? false)) {
-      message = t`${label}的开关值无效`;
+      message = t`${label} has an invalid toggle value`;
     }
     // ACT: 仅校验已支持的标准控件；自定义控件保留其值，新增控件时再补对应规则。
     if (message) throw Object.assign(new Error(message), { status: 400 });

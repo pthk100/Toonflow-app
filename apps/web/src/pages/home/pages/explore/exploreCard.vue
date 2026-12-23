@@ -1,5 +1,5 @@
 <template>
-  <button class="exploreCard" type="button" :aria-label="`查看作品：${item.title}，作者 ${item.author.name}`">
+  <button class="exploreCard" type="button" :aria-label="`View work: ${item.title}, by ${item.author.name}`">
     <img v-if="item.coverUrl" class="cardCover" :src="item.coverUrl" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
     <span class="cardShade" />
     <span class="cardFooter">
@@ -8,7 +8,7 @@
         <strong class="projectTitle">{{ item.title }}</strong>
       </span>
       <span class="cardStats">
-        <span :aria-label="`${item.likeCount} 次点赞`"><icon-heart :size="14" aria-hidden="true" />{{ item.likeCount }}</span>
+        <span :aria-label="`${item.likeCount} likes`"><icon-heart :size="14" aria-hidden="true" />{{ item.likeCount }}</span>
       </span>
     </span>
   </button>

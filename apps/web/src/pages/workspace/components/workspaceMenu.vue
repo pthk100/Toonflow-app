@@ -5,7 +5,7 @@
         <el-button class="toolButton" text aria-label="退出项目" title="退出项目" @click="exitProject">
           <icon-logout :size="18" aria-hidden="true" />
         </el-button>
-        <el-button class="toolButton" text :aria-label="hasDesktopUpdate ? '设置，有新版本可用' : '设置'" title="设置" @click="emit('openSettings')">
+        <el-button class="toolButton" text :aria-label="hasDesktopUpdate ? 'Settings, a new version is available' : 'Settings'" title="设置" @click="emit('openSettings')">
           <el-badge isDot :hidden="!hasDesktopUpdate">
             <icon-settings :size="18" aria-hidden="true" />
           </el-badge>

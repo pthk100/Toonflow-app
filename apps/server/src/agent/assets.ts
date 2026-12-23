@@ -43,7 +43,7 @@ export function createAssetContext(cwd: string): NonNullable<ToolContext["assets
           ...(isDocument ? { contentType: "text/markdown" } : {}) };
         const isImage = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"].includes(mimeType);
         if (dataType !== "STRING" && !isImage && !isDocument) {
-          return { content: [{ type: "text", text: `${JSON.stringify(details)}\n此格式不直接展示内容；使用 import 复制到工作区后预览或交给相应节点。` }], details };
+          return { content: [{ type: "text", text: `${JSON.stringify(details)}\nThis format does not display its content directly; use import to copy it into the workspace, then preview it or pass it to the appropriate node.` }], details };
         }
         const { directory: root, path: absolutePath } = await resolveAssetPath(file.path);
         const allowSnapshot = (candidate: string) => {
@@ -66,7 +66,7 @@ export function createAssetContext(cwd: string): NonNullable<ToolContext["assets
         const { mimeType, dataType } = mentionAssetType(imported.path);
         const details = { ...imported, mimeType };
         const url = imported.workspacePath.split("/").map(encodeURIComponent).join("/");
-        const preview = dataType === "IMAGE" ? `\n![导入素材](<${url}>)` : "";
+        const preview = dataType === "IMAGE" ? `\n![Imported asset](<${url}>)` : "";
         return { content: [{ type: "text", text: `${JSON.stringify(details)}${preview}` }], details };
       } else {
         if (action === "mkdir") await createAssetDirectory(path!);

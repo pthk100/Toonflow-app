@@ -49,7 +49,7 @@ export function registerDesktopProtocol() {
       if (typeof data.data?.name !== "string" || !data.data.name.trim()) throw new Error("安装接口未返回有效的插件名称，请先检查插件列表，确认插件是否已安装。");
       if (request.type === "provider") invalidateNodeModels("media");
       notifyPluginChange(request.type, data.data.name, "installed", data.data.revision);
-      ElMessage({ type: "success", message: `${pluginTypeLabels[request.type]}已安装` });
+      ElMessage({ type: "success", message: `${pluginTypeLabels[request.type]} is installed` });
     } catch (error) {
       let message = error instanceof Error ? error.message : translate("安装失败，请稍后重试");
       if (axios.isAxiosError(error)) {
@@ -63,10 +63,10 @@ export function registerDesktopProtocol() {
         } else if (!response) {
           message = translate("无法连接 Toonflow 本机服务，请确认应用已正常运行后重试。");
         } else {
-          message = t`安装接口返回异常（HTTP ${response.status}），请重启或更新 Toonflow 后重试。`;
+          message = t`The installation interface returned an error (HTTP ${response.status}). Restart or update MyMyPanda and try again.`;
         }
       }
-      ElMessage({ type: "error", message: `${pluginTypeLabels[request.type]}“${request.fileName}”安装失败：${message}`, duration: 10000, showClose: true });
+      ElMessage({ type: "error", message: `${pluginTypeLabels[request.type]} “${request.fileName}” installation failed: ${message}`, duration: 10000, showClose: true });
     } finally {
       loading.close();
     }

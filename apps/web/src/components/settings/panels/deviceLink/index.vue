@@ -2,7 +2,7 @@
   <div v-loading="loading" class="deviceLink">
     <section v-if="isRemoteConnection" class="remoteConnection" aria-label="当前连接设备">
       <el-tag :type="mobileConnection.online === true ? mobileConnectionVersionWarning ? 'warning' : 'success' : mobileConnection.online === false ? 'danger' : 'info'">{{ mobileConnectionLabel }}</el-tag>
-      <h3>{{ mobileConnection.name || 'Toonflow' }}</h3>
+      <h3>{{ mobileConnection.name || 'MyMyPanda' }}</h3>
       <code>{{ mobileConnection.url }}</code>
       <p class="description">当前使用这个设备的项目与配置。断开后恢复独立运行，才可以允许其他设备连接。</p>
       <el-alert v-if="mobileConnectionVersionWarning" :title="mobileConnectionVersionWarning" type="warning" :closable="false" showIcon />
@@ -14,7 +14,7 @@
       <div class="sectionHeader">
         <div class="settingInfo">
           <h3 id="deviceLinkTitle">允许其他设备连接</h3>
-          <p class="description">其他电脑、安卓设备可使用这里的项目与配置。连接时请保持 Toonflow 运行。</p>
+          <p class="description">其他电脑、安卓设备可使用这里的项目与配置。连接时请保持 MyMyPanda 运行。</p>
         </div>
         <el-switch :modelValue="form.enabled" :disabled="busy || !status" aria-label="允许其他设备连接" @change="value => saveConfig(value === true)" />
       </div>
@@ -43,14 +43,14 @@
             <span>连接地址</span>
             <div class="fieldValue">
               <code dir="ltr">{{ pairing.url }}</code>
-              <el-button type="primary" link aria-label="复制地址" @click="copyConnectionInfo(pairing.url)">复制</el-button>
+              <el-button type="primary" link aria-label="复制地址" @click="copyConnectionInfo(pairing.url)">Copy</el-button>
             </div>
           </div>
           <div class="manualField">
             <span>12 位配对码</span>
             <div class="fieldValue">
               <code class="manualCode" dir="ltr">{{ formattedManualCode }}</code>
-              <el-button type="primary" link aria-label="复制配对码" @click="copyConnectionInfo(formattedManualCode)">复制</el-button>
+              <el-button type="primary" link aria-label="复制配对码" @click="copyConnectionInfo(formattedManualCode)">Copy</el-button>
             </div>
           </div>
         </div>
@@ -88,8 +88,8 @@
               <el-select v-if="(status?.addresses.length ?? 0) > 1" v-model="selectedAddress" aria-label="局域网地址">
                 <el-option v-for="address in status?.addresses ?? []" :key="address" :label="address" :value="address" />
               </el-select>
-              <code v-else class="connectionAddress">{{ selectedAddress || '未找到可用地址' }}</code>
-              <p class="description">无法连接时可尝试其他地址，并检查电脑防火墙是否允许 Toonflow 联网。</p>
+              <code v-else class="connectionAddress">{{ selectedAddress || 'No available address found' }}</code>
+              <p class="description">无法连接时可尝试其他地址，并检查电脑防火墙是否允许 MyMyPanda 联网。</p>
             </el-form-item>
             <el-form-item v-if="addressMode === 'public'" label="公网 HTTPS 地址">
               <el-input v-model="form.publicUrl" placeholder="https://toonflow.example.com" aria-label="公网 HTTPS 地址" />
@@ -175,13 +175,13 @@ let polling = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 
 function errorMessage(cause: unknown) {
-  return axios.isAxiosError<{ message?: string }>(cause) ? cause.response?.data?.message || cause.message : cause instanceof Error ? cause.message : translate("操作失败，请重试");
+  return axios.isAxiosError<{ message?: string }>(cause) ? cause.response?.data?.message || cause.message : cause instanceof Error ? cause.message : translate("Action failed. Please try again.");
 }
 
 async function copyConnectionInfo(value: string) {
   try {
     await writeClipboardText(value);
-    ElMessage.success("已复制");
+    ElMessage.success("Copied");
   } catch {
     ElMessage.error("复制失败，请手动选择并复制");
   }
@@ -321,7 +321,7 @@ async function revokeDevice(id: string) {
   revoking.value = true;
   error.value = "";
   try {
-    await ElMessageBox.confirm("撤销后，这个设备将无法继续访问当前 Toonflow。", "撤销设备授权", { confirmButtonText: "撤销授权", cancelButtonText: "取消", type: "warning" });
+    await ElMessageBox.confirm("撤销后，这个设备将无法继续访问当前 Toonflow。", "撤销设备授权", { confirmButtonText: "撤销授权", cancelButtonText: "Cancel", type: "warning" });
     const { data } = await axios.post<ApiResponse<unknown>>("/api/mobileLink/revoke", { id }, { headers });
     if (data.code !== 200) throw new Error(data.message || "撤销授权失败");
     await loadStatus(false);

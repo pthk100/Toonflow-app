@@ -30,7 +30,7 @@ async function answer(decision: "approve" | "reject" | "discuss") {
     emit("answered", props.question.callId);
   } catch (error) {
     submitted.value = false;
-    ElMessage.error(error instanceof Error ? error.message : "请求失败");
+    ElMessage.error(error instanceof Error ? error.message : "Request failed");
   }
 }
 </script>

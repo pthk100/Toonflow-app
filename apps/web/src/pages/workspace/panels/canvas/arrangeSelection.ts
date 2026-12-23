@@ -12,10 +12,10 @@ export async function arrangeSelection(flow: ReturnType<typeof useVueFlow>, sele
   const byId = new Map(nodes.map(node => [node.id, node]));
   const affected = new Set<GraphNode>();
   const items = roots.map(node => {
-    if (node.draggable === false) throw new Error(`节点 ${node.id} 不允许移动`);
+    if (node.draggable === false) throw new Error(`Node ${node.id} cannot be moved`);
     const { width, height } = node.dimensions;
     if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-      throw new Error(`节点 ${node.id} 尚未完成尺寸测量，请等待节点显示后重试`);
+      throw new Error(`Node ${node.id} has not finished measuring its size. Wait for the node to appear and try again.`);
     }
     const position = { ...node.position };
     const parentPosition = { x: 0, y: 0 };
@@ -23,7 +23,7 @@ export async function arrangeSelection(flow: ReturnType<typeof useVueFlow>, sele
     let parentId = node.parentNode;
     while (parentId) {
       const parent = byId.get(parentId);
-      if (!parent || visited.has(parentId)) throw new Error(`节点 ${node.id} 的分组关系无效`);
+      if (!parent || visited.has(parentId)) throw new Error(`Node ${node.id} has an invalid group relationship`);
       visited.add(parentId);
       parentPosition.x += parent.position.x;
       parentPosition.y += parent.position.y;
@@ -32,7 +32,7 @@ export async function arrangeSelection(flow: ReturnType<typeof useVueFlow>, sele
     }
     position.x += parentPosition.x;
     position.y += parentPosition.y;
-    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`节点 ${node.id} 的位置无效`);
+    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`Node ${node.id} has an invalid position`);
     return { node, position, parentPosition };
   });
   items.sort((a, b) => mode === "horizontal"
@@ -67,7 +67,7 @@ export async function arrangeSelection(flow: ReturnType<typeof useVueFlow>, sele
       x: columnPositions[column]! + (mode === "vertical" ? (columnWidths[column]! - node.dimensions.width) / 2 : 0) - parentPosition.x,
       y: rowPositions[row]! + (mode === "horizontal" ? (rowHeights[row]! - node.dimensions.height) / 2 : 0) - parentPosition.y,
     };
-    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`节点 ${node.id} 的排列位置无效`);
+    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`Node ${node.id} has an invalid arrangement position`);
     return { node, position };
   });
   positions.forEach(({ node, position }) => { node.position = position; });

@@ -271,7 +271,7 @@ export async function updateSubAgent(cwd: string, parentFile: string, agent: Age
 
 export async function reportToParent(cwd: string, parentFile: string, file: string, name: string, content: string) {
   const details = { id: crypto.randomUUID(), parentFile, file, name, content };
-  const message = `子 Agent 上报（任务反馈，不代表用户新增授权），来源：${JSON.stringify({ name, file })}\n\n${content}`;
+  const message = `Sub-Agent report (task feedback; does not represent new authorization from the user), source: ${JSON.stringify({ name, file })}\n\n${content}`;
   await updateAgentSession(cwd, parentFile, (history, active) => {
     if (active?.session) {
       // SDK 在工具结果后插入报告，避免破坏 assistant/toolResult 顺序。
@@ -442,7 +442,7 @@ export async function branchAgentConversation(cwd: string, path: string, options
     const source = await getAgentSession(cwd, path);
     const target = await createSession(cwd, dirname(path));
     const snapshot = SessionManager.inMemory(cwd, undefined, [target.getHeader()!, ...copied]);
-    snapshot.appendSessionInfo(`${source.name.slice(0, 75)} · 分支`);
+    snapshot.appendSessionInfo(`${source.name.slice(0, 75)} · Branch`);
     const targetPath = target.getSessionFile()!;
     await writeProjectFile(targetPath, [snapshot.getHeader(), ...snapshot.getEntries()].map(entry => JSON.stringify(entry)).join("\n") + "\n", true);
     return await getAgentSession(cwd, targetPath);
@@ -605,9 +605,9 @@ export async function getAgentSession(cwd: string, path: string) {
                 .map((part) => part.text)
                 .join(""));
     const cancelled = message.role === "assistant" && message.stopReason === "aborted"
-      && ["The operation was aborted.", "已停止生成"].includes(message.errorMessage ?? "");
+      && ["The operation was aborted.", "Generation stopped"].includes(message.errorMessage ?? "");
     const error = cancelled
-      ? parts.some(part => part.type === "tool" || part.content.trim()) ? translateMessage("已停止生成") : undefined
+      ? parts.some(part => part.type === "tool" || part.content.trim()) ? translateMessage("Generation stopped") : undefined
       : message.role === "assistant" && message.errorMessage ? translateMessage(message.errorMessage) : undefined;
     return [
       {
@@ -665,7 +665,7 @@ export async function getAgentSession(cwd: string, path: string) {
   }
   return {
     file: basename(path),
-    name: history.getSessionName() || (firstUserMessage?.content.trim() || firstUserMessage?.attachments?.[0]?.name)?.slice(0, 60) || translateMessage("新对话"),
+    name: history.getSessionName() || (firstUserMessage?.content.trim() || firstUserMessage?.attachments?.[0]?.name)?.slice(0, 60) || translateMessage("New conversation"),
     plan: readAgentPlan(history),
     goal: readAgentGoal(history, active),
     autoCompact: readAutoCompact(history),

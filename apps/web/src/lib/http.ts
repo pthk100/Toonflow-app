@@ -100,7 +100,7 @@ export default async function http<T>(config: HttpRequestConfig): Promise<T> {
       headers: { ...config.headers, "x-mymypanda-workspace": "1" },
     });
     if (!data || typeof data.code !== "number") throw new Error("接口响应格式不正确");
-    if (data.code !== 200) throw Object.assign(new Error(data.message || "请求失败"), { status: data.code });
+    if (data.code !== 200) throw Object.assign(new Error(data.message || "Request failed"), { status: data.code });
     // ACT: 退出登录的各个入口都经这里发请求、成功后整页刷新；刷新前轮询等请求收到的 401 是退出造成的，不当作会话失效。
     if (config.url === "/api/multiTenant/logout") {
       loggedOut = true;

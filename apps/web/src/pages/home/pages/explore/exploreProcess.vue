@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="exploreProcessDialog"
-    :title="title || '制作过程'"
+    :title="title || 'Creation process'"
     width="min(1440px, 96vw)"
     alignCenter
     appendToBody
@@ -15,7 +15,7 @@
       <div class="processHeader">
         <el-button class="headerButton" text :icon="IconArrowLeft" :disabled="busy" aria-label="返回作品详情" title="返回作品详情" @click="visible = false" />
         <div class="processTitle">
-          <h2 :id="titleId" :title="title || '制作过程'">{{ title || "制作过程" }}</h2>
+          <h2 :id="titleId" :title="title || 'Creation process'">{{ title || "制作过程" }}</h2>
           <span class="readOnlyLabel"><icon-lock :size="12" aria-hidden="true" />只读</span>
         </div>
         <div class="processHeaderActions"><slot name="footer" /></div>

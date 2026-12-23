@@ -15,7 +15,7 @@
         :min="50"
         :max="100"
         :step="5"
-        :marks="{ 50: '50%', 75: '75%（默认）', 100: '100%' }"
+        :marks="{ 50: '50%', 75: '75% (default)', 100: '100%' }"
         showStops
         aria-label="界面缩放"
         @change="value => typeof value === 'number' && updateUiSettings({ mobileScale: value })" />
@@ -101,7 +101,7 @@
         :min="85"
         :max="125"
         :step="5"
-        :marks="{ 85: '较小', 100: '默认', 125: '较大' }"
+        :marks="{ 85: 'Smaller', 100: 'Default', 125: 'Larger' }"
         aria-label="字体大小"
         @change="(value) => typeof value === 'number' && updateUiSettings({ fontScale: value })" />
     </section>
@@ -120,7 +120,7 @@
         :min="0"
         :max="16"
         :step="2"
-        :marks="{ 0: '直角', 8: '默认', 16: '圆润' }"
+        :marks="{ 0: 'Square corners', 8: 'Default', 16: 'Rounded' }"
         aria-label="界面圆角"
         @change="(value) => typeof value === 'number' && updateUiSettings({ radius: value })" />
     </section>
@@ -199,7 +199,7 @@ async function resetAppearance() {
   if (isAdmin.value) {
     try {
       await ElMessageBox.confirm(translate("你的界面外观将恢复默认，当前语言会保留。"), translate("恢复界面默认设置"), {
-        confirmButtonText: translate("恢复默认"), cancelButtonText: translate("取消"), closeOnClickModal: false,
+        confirmButtonText: translate("恢复默认"), cancelButtonText: translate("Cancel"), closeOnClickModal: false,
       });
     } catch { return; }
   }

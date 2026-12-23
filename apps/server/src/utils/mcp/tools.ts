@@ -157,9 +157,9 @@ export async function getMcpTools(): Promise<McpTool[]> {
       return { connections: listConnections(), workspaceRoot, ...(pluginError ? { pluginError } : {}) };
     },
   }];
-  tools.push(wrapTool("searchPluginMarket", t`搜索 Toonflow 插件市场，返回可用于申请安装的插件 ID。`, z.toJSONSchema(searchPluginMarketSchema, { io: "input" }), async (args, _target, signal) =>
+  tools.push(wrapTool("searchPluginMarket", t`搜索 MyMyPanda 插件市场，返回可用于申请安装的插件 ID。`, z.toJSONSchema(searchPluginMarketSchema, { io: "input" }), async (args, _target, signal) =>
     searchPluginMarket(args, signal)));
-  tools.push(wrapTool("installMarketPlugin", t`按市场插件 ID 向目标 Toonflow 页面请求安装，用户允许后下载并安装。`, z.toJSONSchema(installMarketPluginSchema), async (args, target, signal) => {
+  tools.push(wrapTool("installMarketPlugin", t`按市场插件 ID 向目标 MyMyPanda 页面请求安装，用户允许后下载并安装。`, z.toJSONSchema(installMarketPluginSchema), async (args, target, signal) => {
     const page = await getInstallTarget(target, signal);
     const plugin = resolveMarketPlugin(args, page.signal);
     const source = [t`插件市场`, plugin.supplier, plugin.fileName].filter(Boolean).join(" · ");
@@ -185,7 +185,7 @@ export async function getMcpTools(): Promise<McpTool[]> {
   });
   for (const definition of definitions) {
     if (definition.name === "searchPluginMarket" || definition.name === "installMarketPlugin") continue;
-    if (tools.some(tool => tool.name === definition.name)) throw new Error(t`MCP 工具名称重复：${definition.name}`);
+    if (tools.some(tool => tool.name === definition.name)) throw new Error(t`Duplicate MCP tool name: ${definition.name}`);
     tools.push(wrapTool(definition.name, [definition.description, ...(definition.promptGuidelines ?? [])].join("\n"), definition.parameters, async (args, target, signal) => {
       if (definition.name === "developPlugin" && localMcpRequest.getStore() && !target.connectionId && !target.canvasId
         && (args.action === "guide" || (args.action === "build" && target.directory))) {
@@ -206,7 +206,7 @@ export async function getMcpTools(): Promise<McpTool[]> {
       if (!current) throw new Error("工具已禁用，或所需 Toonflow 页面未连接，请重新读取工具列表");
       // ACT: 现有插件依赖 createTools 注入的宿主能力；MCP 没有 Pi 对话，访问会话能力时明确报错。
       const context = new Proxy({ cwd: directory, mode: "rpc", hasUI: false, model: undefined, signal }, {
-        get(value, key) { if (Reflect.has(value, key)) return Reflect.get(value, key); throw new Error(t`MCP 不提供内置 Agent 会话能力：${String(key)}`); },
+        get(value, key) { if (Reflect.has(value, key)) return Reflect.get(value, key); throw new Error(t`MCP does not provide built-in Agent session capabilities: ${String(key)}`); },
       }) as unknown as ExtensionContext;
       return current.execute(crypto.randomUUID(), args, signal, undefined, context);
     }));

@@ -122,7 +122,7 @@ export async function run(
   signal?.throwIfAborted();
   const active = sessionPath ? getActiveAgentSession(sessionPath) : undefined;
   if (scheduled && active) throw Object.assign(new Error("对话正在运行，请选择排队或引导"), { status: 409, code: "EBUSY" });
-  if (operation && active) throw Object.assign(new Error("请先停止当前回复"), { status: 409 });
+  if (operation && active) throw Object.assign(new Error("Stop the current reply first"), { status: 409 });
   if ((active && active.runId !== expectedRunId) || (expectedRunId && !active) || active?.signal.aborted) {
     throw Object.assign(new Error("当前任务已变化或正在停止，请刷新对话后重试"), { status: 409 });
   }
@@ -176,7 +176,7 @@ export async function run(
     const automation = scheduled === "delegated" ? undefined : scheduled;
     if ((operation || automation) && parentFile) throw Object.assign(new Error("请在主对话中使用此命令"), { status: 400 });
     if (operation && !history.getBranch().some(entry => entry.type === "message")) {
-      throw Object.assign(new Error("暂无可压缩的上下文"), { status: 400 });
+      throw Object.assign(new Error("No context to compact"), { status: 400 });
     }
     const { provider, runtime, runtimeModel, effectiveThinkingLevel } = await createAgentModel(providerId, modelId, thinkingLevel);
     if (goalStart && parentFile) throw Object.assign(new Error("请在主对话中启动目标"), { status: 400 });
@@ -195,7 +195,7 @@ export async function run(
       runId: runId ?? crypto.randomUUID(), history, send, tools: liveTools,
       signal, scheduled: !!scheduled, queueRevision: 0,
       entryOffset: history.getEntries().length,
-      abort: () => { controller.abort(new DOMException("已停止生成", "AbortError")); onCancel?.(); return finished.promise; },
+      abort: () => { controller.abort(new DOMException("Generation stopped", "AbortError")); onCancel?.(); return finished.promise; },
     };
     unregister = registerAgentSession(history.getSessionFile()!, active);
     if (!runId) unregisterRun = registerAgentRun({ runId: active.runId, directory: Promise.resolve(cwd), abort: active.abort, finished: finished.promise });
@@ -223,7 +223,7 @@ export async function run(
         } finally { active.waitingForAgent = undefined; }
       });
       for (const tool of teamTools) {
-        if (tools.some(existing => existing.name === tool.name)) throw new Error(t`工具名称 ${tool.name} 已被内置团队通讯工具占用`);
+        if (tools.some(existing => existing.name === tool.name)) throw new Error(t`The tool name ${tool.name} is already taken by the built-in team communication tool`);
         tools.push(tool);
       }
       tools.push(await createSubAgentTool({
@@ -239,13 +239,13 @@ export async function run(
           modeTools.push(createAutomationTool(cwd, { providerId, modelId, thinkingLevel }, file, timeZone, () => readAgentPlan(history).active));
         }
         for (const tool of modeTools) {
-          if (tools.some(existing => existing.name === tool.name)) throw new Error(t`工具名称 ${tool.name} 已被内置会话工具占用`);
+          if (tools.some(existing => existing.name === tool.name)) throw new Error(t`The tool name ${tool.name} is already taken by the built-in session tool`);
           tools.push(tool);
         }
       }
     }
     const instructions = child
-      ? `## 子 Agent 职责\n你正在执行委派任务：${JSON.stringify({ file, name: child.name, task: child.task })}。遵守当前工作区规则与授权，用户可以进入此子会话补充要求。需要其他 Agent 配合时使用 listAgents 与 sendAgentMessage 直接沟通。重要进展与最终结论使用 report 上报父 Agent。`
+      ? `## Sub-Agent responsibilities\nYou are executing a delegated task: ${JSON.stringify({ file, name: child.name, task: child.task })}. Follow the current workspace rules and authorization; the user can enter this sub-session to add requirements. When you need other Agents to work with you, communicate directly with listAgents and sendAgentMessage. Report important progress and final conclusions to the parent Agent with report.`
       : "";
     const settings = SettingsManager.inMemory(autoCompactSettings(readAutoCompact(history), runtimeModel.contextWindow));
     const resources = await createAgentResources(cwd, tools, settings, [instructions, scheduled
@@ -401,7 +401,7 @@ export async function run(
         history.appendSessionInfo((automation?.name || prompt.trim().replace(/\{\{mention:([^{}]+)\}\}/g, (text, id: string) => {
           const mention = mentions.find(item => item.id === id);
           return mention ? `@${mention.label}` : text;
-        }) || attachments[0]?.name || mentions[0]?.label || "新对话").slice(0, 60));
+        }) || attachments[0]?.name || mentions[0]?.label || "New conversation").slice(0, 60));
       }
       const original = getAgentUserMessage(history, entry.id);
       if (active.goalRound && original?.delivery?.mode === "followUp") active.goalRound.handlingFollowUp = true;
@@ -432,7 +432,7 @@ export async function run(
       if (event.type === "compaction_start" || event.type === "compaction_end") {
         send({ type: "compaction", active: event.type === "compaction_start" });
         if (event.type === "compaction_end" && event.errorMessage) {
-          compactionError = t`上下文压缩失败：${event.errorMessage}`;
+          compactionError = t`Context compaction failed: ${event.errorMessage}`;
         }
       }
       if (event.type === "message_start" && event.message.role === "assistant") {
@@ -556,8 +556,8 @@ export async function run(
         } catch (error) {
           signal.throwIfAborted();
           const reason = error instanceof Error ? error.message : String(error);
-          if (reason === "Already compacted" || reason === "Nothing to compact (session too small)") throw new Error("暂无可压缩的上下文");
-          throw new Error(t`上下文压缩失败：${reason}`, { cause: error });
+          if (reason === "Already compacted" || reason === "Nothing to compact (session too small)") throw new Error("No context to compact");
+          throw new Error(t`Context compaction failed: ${reason}`, { cause: error });
         }
         return;
       }

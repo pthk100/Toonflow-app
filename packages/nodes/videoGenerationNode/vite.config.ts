@@ -2,7 +2,7 @@ import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 
 export default createNodeConfig({
   name: "videoGenerationNode",
-  displayName: "视频生成",
-  author: "Toonflow",
+  displayName: "Video generation",
+  author: "MyMyPanda",
   github: "https://github.com/HBAI-Ltd/Toonflow-app",
 }, import.meta.url);

@@ -3,7 +3,7 @@
     <div v-if="visible" class="loadingPage" role="status" aria-label="正在加载项目">
       <div class="logoWrap" :class="{ drawn, filling }" aria-hidden="true">
         <div class="logoOutline" @animationend="finishDrawing">
-          <div ref="logoElement" class="logoPulse" v-html="logoSvg" />
+          <img class="logoPulse" :src="logoUrl" alt="" />
         </div>
         <img class="logoFill" :src="logoUrl" alt="" @animationend="finishFilling" />
       </div>
@@ -13,26 +13,11 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
-import logoRaw from "@mymypanda/assets/logo.svg?raw";
-import logoUrl from "@mymypanda/assets/logo.svg";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 
 const props = defineProps<{ active: boolean }>();
 const visible = defineModel<boolean>("visible", { default: false });
 const drawn = defineModel<boolean>("drawn", { default: false });
-const logoDocument = new DOMParser().parseFromString(logoRaw, "image/svg+xml");
-// ACT: 仅拆分当前 Logo 的绝对 M 轮廓；相对路径需解析命令，填充始终复用原图。
-for (const [index, path] of [...logoDocument.querySelectorAll("path")].entries()) {
-  const contours = path.getAttribute("d")!.match(/M[^M]*/g)!;
-  path.replaceWith(...contours.map(contour => {
-    const outline = path.cloneNode(false) as SVGPathElement;
-    outline.setAttribute("d", contour);
-    outline.setAttribute("pathLength", "1");
-    outline.setAttribute("data-part", String(index));
-    return outline;
-  }));
-}
-const logoSvg = new XMLSerializer().serializeToString(logoDocument.documentElement);
-const logoElement = ref<HTMLElement>();
 const filling = ref(false);
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reducedMotion = ref(motionPreference.matches);
@@ -59,8 +44,8 @@ watch([() => props.active, reducedMotion], ([active, reducedMotion]) => {
   }
 }, { immediate: true });
 
-function finishDrawing(event: AnimationEvent) {
-  if (event.target !== logoElement.value?.querySelector("path:last-of-type")) return;
+function finishDrawing() {
+  // No outline to draw on a raster lockup: the pulse animation on the wrapper is the cue.
   drawn.value = true;
   if (!props.active) filling.value = true;
 }
@@ -94,8 +79,8 @@ function finishFilling() {
     position: absolute;
     top: 50dvh;
     left: 50vw;
-    width: 96px;
-    aspect-ratio: 1;
+    width: min(260px, 46vw);
+    aspect-ratio: auto;
     transform: translate(-50%, -50%);
 
     // 先沿轮廓投出黑色阴影再整体反相，暗色主题下即为亮色边缘辉光；描边与填充共用。

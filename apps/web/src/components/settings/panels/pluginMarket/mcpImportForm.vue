@@ -106,7 +106,7 @@ async function selectFile(event: Event) {
   reading.value = true;
   try {
     const maxBytes = (mode === "json" ? 1 : 50) * 1024 * 1024;
-    if (!file.size || file.size > maxBytes) throw new Error(`请选择非空且不超过 ${mode === "json" ? 1 : 50} MB 的文件`);
+    if (!file.size || file.size > maxBytes) throw new Error(`Choose a non-empty file no larger than ${mode === "json" ? 1 : 50} MB`);
     if (mode === "json") {
       if (!/\.json$/i.test(file.name)) throw new Error("请选择 .json 配置文件");
       const content = await file.text();
@@ -154,7 +154,7 @@ function readUserConfig() {
       : field.type === "number" ? field.numberValue
       : field.multiple ? field.textValue.split(/\r?\n/).filter(line => line.trim()) : field.textValue;
     const missing = value === undefined || value === "" || (Array.isArray(value) && !value.length);
-    if (missing && field.required) throw new Error(`请填写${field.title}`);
+    if (missing && field.required) throw new Error(`Please fill in ${field.title}`);
     return value === undefined ? [] : [[field.key, value]];
   }));
 }

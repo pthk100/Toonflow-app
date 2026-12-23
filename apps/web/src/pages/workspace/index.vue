@@ -171,7 +171,7 @@ provide("performWorkspaceFileAction", (directory: string, action: "copy" | "rena
 
 const controlLifetime = new AbortController();
 onScopeDispose(() => {
-  controlLifetime.abort(new Error("工作区已关闭"));
+  controlLifetime.abort(new Error("Workspace closed"));
   // 离开守卫已完成保存，先释放文档观察者，避免画布卸载被当成节点删除。
   documentPanelRef.value?.cancelSave();
 });
@@ -310,49 +310,49 @@ async function switchPanel(value: string | number | boolean) {
 }
 
 function readDocumentNode(directory: string, canvasPath: string, nodeId: string) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.readDocumentNode(directory, canvasPath, nodeId);
 }
 
 function readDocumentNodes(directory: string, options?: DocumentNodeOptions) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.readDocumentNodes(directory, options);
 }
 
 async function focusDocumentNode(directory: string, canvasPath: string, nodeId: string) {
   if (!directory || project.value?.directory !== directory) throw new Error("工作目录已切换，请重新选择节点");
   if (!await switchPanel("canvas")) throw new Error("画布面板无法打开");
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   await canvasPanelRef.value.focusDocumentNode(directory, canvasPath, nodeId);
 }
 
 function mountDocumentNode(directory: string, canvasPath: string, nodeId: string, target: HTMLElement) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.mountDocumentNode(directory, canvasPath, nodeId, target);
 }
 
 function resolveDocumentNodeFile(directory: string, path: string) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.resolveDocumentNodeFile(directory, path);
 }
 
 function observeDocumentNode(directory: string, canvasPath: string, nodeId: string, onState: (state: { dirty: boolean; error: string; deleted: boolean }) => void) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.observeDocumentNode(directory, canvasPath, nodeId, onState);
 }
 
 async function flushDocumentNodes() {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   await canvasPanelRef.value.flushSave();
 }
 
 function performFileAction(directory: string, action: "copy" | "rename" | "move" | "delete", path: string, target?: string, nodeId?: string) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.performFileAction(directory, action, path, target, nodeId);
 }
 
 function saveDocumentNode(directory: string, canvasPath: string, nodeId: string, handleId: string, text: string, expectedText?: string) {
-  if (!canvasPanelRef.value) throw new Error("画布尚未就绪");
+  if (!canvasPanelRef.value) throw new Error("The canvas is not ready");
   return canvasPanelRef.value.saveDocumentNode(directory, canvasPath, nodeId, handleId, text, expectedText);
 }
 </script>

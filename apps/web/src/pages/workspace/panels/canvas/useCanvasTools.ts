@@ -58,7 +58,7 @@ export function useCanvasTools(options: {
 
   function findNode(nodeId: string) {
     const node = options.findNode(nodeId);
-    if (!node) throw new Error(`节点不存在：${nodeId}`);
+    if (!node) throw new Error(`Node does not exist: ${nodeId}`);
     return node;
   }
 
@@ -174,7 +174,7 @@ export function useCanvasTools(options: {
       case "developPlugin": {
         const args = pluginDevelopmentSchema.parse(request.args);
         const directory = project.value?.directory;
-        if (!directory) throw new Error("请先选择工作目录");
+        if (!directory) throw new Error("Select a working directory first");
         const develop = <T>(action: typeof args.action | "previewInstall" = args.action, installDigest?: string) =>
           http<T>({ method: "POST", url: "/api/plugins/develop", data: { directory, ...args, action, installDigest }, signal, timeout: 360000 });
         if (args.action === "upload") return openPluginUpload(() => develop<PluginUploadDraft>(), signal);
@@ -201,7 +201,7 @@ export function useCanvasTools(options: {
         const { path, lang } = asrRequestSchema.parse(request.args);
         if (!isBrowserAudioAsrSupported()) throw new Error("当前浏览器或 WebView 不支持音频文件语音识别");
         const directory = project.value?.directory;
-        if (!directory) throw new Error("请先选择工作目录");
+        if (!directory) throw new Error("Select a working directory first");
         const content = await useWorkspaceFiles(directory).read(path);
         signal.throwIfAborted();
         if (!content.byteLength || content.byteLength > 100 * 1024 * 1024) throw new Error("音频不能为空且不能超过 100 MB");
@@ -232,7 +232,7 @@ export function useCanvasTools(options: {
       case "addNode": {
         const args = canvasSchemas.addNode.parse(request.args);
         const type = options.availableNodes.value.find(node => node.type === args.type);
-        if (!type) throw new Error("节点类型未启用或尚未加载，请先查询 getCanvas");
+        if (!type) throw new Error("The node type is not enabled or not loaded. Call getCanvas first.");
         const id = crypto.randomUUID();
         flow.addNodes({ id, type: type.type, position: nodePosition(args.position), data: { label: args.label ?? type.label } });
         await mountRemoteNode(flow, flow.findNode(id));
@@ -244,11 +244,11 @@ export function useCanvasTools(options: {
         const idSet = new Set(nodeIds);
         const nodes = nodeIds.map(findNode);
         nodes.forEach(node => {
-          if (node.deletable === false) throw new Error(`节点不允许删除：${node.id}`);
+          if (node.deletable === false) throw new Error(`This node cannot be deleted: ${node.id}`);
           if (flow.getNodes.value.some(item => item.parentNode === node.id && !idSet.has(item.id))) {
-            throw new Error(`请先删除此节点的子节点：${node.id}`);
+            throw new Error(`Delete the child nodes of this node first: ${node.id}`);
           }
-          if (flow.getConnectedEdges(node.id).some(edge => edge.deletable === false)) throw new Error(`节点存在不可删除的连接：${node.id}`);
+          if (flow.getConnectedEdges(node.id).some(edge => edge.deletable === false)) throw new Error(`The node has a connection that cannot be deleted: ${node.id}`);
         });
         for (const node of nodes) {
           await useNodeEvent(node.id, flow).emit("delete");
@@ -262,7 +262,7 @@ export function useCanvasTools(options: {
       }
       case "moveNodes": {
         const { moves } = canvasSchemas.moveNodes.parse(request.args);
-        moves.forEach(move => { if (findNode(move.nodeId).draggable === false) throw new Error(`节点不允许移动：${move.nodeId}`); });
+        moves.forEach(move => { if (findNode(move.nodeId).draggable === false) throw new Error(`This node cannot be moved: ${move.nodeId}`); });
         moves.forEach(move => flow.updateNode(move.nodeId, { position: nodePosition(move.position) }));
         await nextTick();
         return { nodes: moves.map(move => nodeInfo(move.nodeId)) };
@@ -281,13 +281,13 @@ export function useCanvasTools(options: {
           const sourceNode = findNode(connection.source);
           const targetNode = findNode(connection.target);
           if (!flow.nodesConnectable.value || !canConnectNode(sourceNode) || !canConnectNode(targetNode)) {
-            throw new Error(`节点不允许连接：${connection.source} -> ${connection.target}`);
+            throw new Error(`This node cannot be connected: ${connection.source} -> ${connection.target}`);
           }
           const existing = edges.find(edge => edge.source === connection.source && edge.target === connection.target
             && edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
           if (existing) return { id: existing.id, connection, isNew: false };
           if (!validateConnection(connection, { sourceNode, targetNode, nodes: flow.getNodes.value, edges })) {
-            throw new Error(`连接无效：${connection.source} -> ${connection.target}，请检查端口方向、数据类型以及目标节点的连接规则`);
+            throw new Error(`Invalid connection: ${connection.source} -> ${connection.target}. Check the port direction, data types, and the target node's connection rules`);
           }
           const id = crypto.randomUUID();
           // ACT: 候选边只参与本批校验，全部通过后再一次提交画布。
@@ -306,8 +306,8 @@ export function useCanvasTools(options: {
         const { edgeIds } = canvasSchemas.deleteEdges.parse(request.args);
         edgeIds.forEach(edgeId => {
           const edge = flow.findEdge(edgeId);
-          if (!edge) throw new Error(`连线不存在：${edgeId}`);
-          if (edge.deletable === false) throw new Error(`连线不允许删除：${edgeId}`);
+          if (!edge) throw new Error(`Connection does not exist: ${edgeId}`);
+          if (edge.deletable === false) throw new Error(`This connection cannot be deleted: ${edgeId}`);
         });
         const nodeIds = [...new Set(edgeIds.flatMap(id => {
           const edge = flow.findEdge(id)!;
@@ -345,10 +345,10 @@ export function useCanvasTools(options: {
       }
       case "nodeTools": {
         const args = canvasSchemas.nodeTools.parse(request.args);
-        if (!isNodeToolAllowed(args.name, agentNodeToolPermissions.value)) throw new Error(`Agent 已禁止调用节点函数 ${args.name}，请在顶部节点工具控制中调整权限`);
+        if (!isNodeToolAllowed(args.name, agentNodeToolPermissions.value)) throw new Error(`The Agent is not allowed to call the node function ${args.name}. Adjust permissions in the node tool controls at the top`);
         return getNodeTools().call(args, signal);
       }
-      default: throw new Error(`未知画布操作：${request.name}`);
+      default: throw new Error(`Unknown canvas operation: ${request.name}`);
     }
   }
 }

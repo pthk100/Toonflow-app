@@ -58,7 +58,7 @@
         </div>
         <div class="updateSourceEditor">
           <el-input v-model="customUpdateUrl" placeholder="https://example.com/desktopUpdates" aria-label="自定义更新源目录地址" clearable :disabled="savingUpdateUrl" @keyup.enter="saveCustomUpdateUrl" />
-          <el-button type="primary" :loading="savingUpdateUrl" @click="saveCustomUpdateUrl">保存</el-button>
+          <el-button type="primary" :loading="savingUpdateUrl" @click="saveCustomUpdateUrl">Save</el-button>
         </div>
       </div>
       <el-text v-if="!isRemoteConnection && updateUrlError" type="danger" role="alert">{{ updateUrlError }}</el-text>
@@ -77,7 +77,7 @@
         <input ref="fileInput" class="fileInput" type="file" :accept="selectedInstaller.accept" @change="installFile" />
         <el-button :icon="IconFolderOpen" :loading="installing === 'file'" :disabled="!!installing" @click="fileInput?.click()">选择本地{{ selectedInstaller.label }}文件</el-button>
         <div class="urlInstaller">
-          <el-input v-model="pluginUrl" :disabled="!!installing" :placeholder="`https://example.com/${selectedInstaller.example}`" :aria-label="`${selectedInstaller.label}文件地址`" clearable @keyup.enter="installUrl" />
+          <el-input v-model="pluginUrl" :disabled="!!installing" :placeholder="`https://example.com/${selectedInstaller.example}`" :aria-label="`${selectedInstaller.label} file path`" clearable @keyup.enter="installUrl" />
           <el-button type="primary" :icon="IconDownload" :loading="installing === 'url'" :disabled="!!installing || !pluginUrl.trim()" @click="installUrl">从 URL 安装</el-button>
         </div>
         <el-text v-if="installError" type="danger" role="alert">{{ installError }}</el-text>
@@ -102,19 +102,19 @@
           <div class="storageHeader">
             <span class="storageKey">{{ entry.key || '（空键名）' }}</span>
             <div class="storageActions">
-              <el-button :icon="IconPencil" text :disabled="storageBusy" :aria-label="`修改 ${entry.key}`" @click="editStorage(entry)">修改</el-button>
-              <el-popconfirm title="确定删除这条缓存？" confirmButtonText="删除" cancelButtonText="取消" @confirm="writeStorage(entry, null)">
+              <el-button :icon="IconPencil" text :disabled="storageBusy" :aria-label="`Edit ${entry.key}`" @click="editStorage(entry)">修改</el-button>
+              <el-popconfirm title="确定删除这条缓存？" confirmButtonText="Delete" cancelButtonText="Cancel" @confirm="writeStorage(entry, null)">
                 <template #reference>
-                  <el-button :icon="IconTrash" type="danger" text :disabled="storageBusy" :aria-label="`删除 ${entry.key}`">删除</el-button>
+                  <el-button :icon="IconTrash" type="danger" text :disabled="storageBusy" :aria-label="`Delete ${entry.key}`">Delete</el-button>
                 </template>
               </el-popconfirm>
             </div>
           </div>
           <template v-if="editingKey === entry.key">
-            <el-input v-model="storageValue" type="textarea" :rows="5" :disabled="storageBusy" :aria-label="`${entry.key} 的值`" />
+            <el-input v-model="storageValue" type="textarea" :rows="5" :disabled="storageBusy" :aria-label="`${entry.key} value`" />
             <div class="storageActions">
-              <el-button :disabled="storageBusy" @click="editingKey = null">取消</el-button>
-              <el-button type="primary" :loading="writingStorage" :disabled="storageBusy" @click="writeStorage(entry, storageValue)">保存</el-button>
+              <el-button :disabled="storageBusy" @click="editingKey = null">Cancel</el-button>
+              <el-button type="primary" :loading="writingStorage" :disabled="storageBusy" @click="writeStorage(entry, storageValue)">Save</el-button>
             </div>
           </template>
           <div v-else class="storageValue">{{ entry.value }}</div>
@@ -290,12 +290,12 @@ async function importStorage(event: Event) {
   try {
     const data: unknown = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
     if (!data || typeof data !== "object" || Array.isArray(data) || Object.values(data).some(value => typeof value !== "string")) {
-      throw new Error("请选择键值均为字符串的 JSON 对象，例如 {\"key\":\"value\"}。");
+      throw new Error("Please select a JSON object whose keys and values are strings, for example {“key”: “value”}.");
     }
     const entries = Object.entries(data) as [string, string][];
     saveStorage(entries);
     loadStorage();
-    storageMessage.value = msg`已导入 ${entries.length} 项，重新加载页面后生效。`;
+    storageMessage.value = msg`Imported ${entries.length} entries. Reload the page to apply the changes.`;
   } catch (err) {
     storageError.value = err instanceof Error ? err.message : "导入缓存失败";
   } finally {

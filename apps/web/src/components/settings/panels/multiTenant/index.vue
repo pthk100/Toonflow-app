@@ -86,7 +86,7 @@ async function cancel() {
     ElMessage.success(translate("已取消"));
     await load();
   } catch (cause) {
-    if (!controller.signal.aborted) ElMessage.error(cause instanceof Error ? cause.message : translate("操作失败，请重试"));
+    if (!controller.signal.aborted) ElMessage.error(cause instanceof Error ? cause.message : translate("Action failed. Please try again."));
   } finally { saving.value = false; }
 }
 
@@ -95,14 +95,14 @@ async function relaunch() {
   if (relaunching.value) return;
   try {
     await ElMessageBox.confirm(translate("重启后，正在运行的任务将被中断。确定立即重启？"), translate("立即重启"), {
-      type: "warning", confirmButtonText: translate("重启"), cancelButtonText: translate("取消"), closeOnClickModal: false,
+      type: "warning", confirmButtonText: translate("重启"), cancelButtonText: translate("Cancel"), closeOnClickModal: false,
     });
   } catch { return; }
   relaunching.value = true;
   try {
     await http({ method: "POST", url: "/api/desktop/relaunch", headers: { "x-mymypanda-desktop": "1" }, signal: controller.signal });
   } catch (cause) {
-    if (!controller.signal.aborted) ElMessage.error(cause instanceof Error ? cause.message : translate("操作失败，请重试"));
+    if (!controller.signal.aborted) ElMessage.error(cause instanceof Error ? cause.message : translate("Action failed. Please try again."));
     relaunching.value = false;
   }
 }

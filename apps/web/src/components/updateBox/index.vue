@@ -10,7 +10,7 @@
     :beforeClose="dismiss">
     <template #header="{ titleId }">
       <header class="releaseHeader">
-        <svg class="buildArtwork" viewBox="0 0 600 200" role="img" :aria-label="`构建 ${buildCode} 的色块图`">
+        <svg class="buildArtwork" viewBox="0 0 600 200" role="img" :aria-label="`Color block chart for build ${buildCode}`">
           <g v-for="(tile, index) in buildTiles" :key="index" :transform="`translate(${index % 6 * 100} ${Math.floor(index / 6) * 100})`">
             <rect width="100" height="100" :fill="tile.background" />
             <g :transform="`rotate(${tile.rotation} 50 50)`" :fill="tile.foreground">
@@ -23,7 +23,7 @@
         </svg>
         <div class="versionInfo">
           <div class="releaseIdentity">
-            <h2 :id="titleId">更新说明</h2><span dir="ltr">Toonflow v{{ version }}</span>
+            <h2 :id="titleId">更新说明</h2><span dir="ltr">MyMyPanda v{{ version }}</span>
           </div>
           <div class="buildInfo"><span>构建代码</span><code dir="ltr">{{ buildCode }}</code></div>
         </div>

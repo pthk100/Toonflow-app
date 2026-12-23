@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="`${providerLabel} 费用提醒`" class="generationCostDialog" width="min(400px, calc(100vw - 32px))"
+  <el-dialog v-model="visible" :title="`${providerLabel} cost alert`" class="generationCostDialog" width="min(400px, calc(100vw - 32px))"
     alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!editingAmount" :showClose="!savingAmount"
     @opened="!editingAmount && cancelButton?.ref?.focus()">
     <div class="costBody">
@@ -17,11 +17,11 @@
         <label :for="amountId">提醒值</label>
         <el-input :id="amountId" ref="amountInput" v-model="amountText" class="reminderInput" type="number" min="0" step="any" inputmode="decimal" size="small"
           :disabled="savingAmount" :aria-invalid="!validAmount" :aria-describedby="!validAmount || saveFailed ? errorId : undefined" @input="saveFailed = false" />
-        <el-button link type="primary" nativeType="submit" :disabled="!validAmount" :loading="savingAmount">确定</el-button>
-        <el-button link :disabled="savingAmount" @click="closeEditor">取消</el-button>
+        <el-button link type="primary" nativeType="submit" :disabled="!validAmount" :loading="savingAmount">OK</el-button>
+        <el-button link :disabled="savingAmount" @click="closeEditor">Cancel</el-button>
       </form>
       <div v-else class="reminderRow">
-        <span>{{ `单次报价超过 ${currentAmount} 时提醒` }}</span>
+        <span>{{ `Warn when a single quote exceeds ${currentAmount}` }}</span>
         <el-button ref="editButton" link type="primary" aria-label="修改提醒值" @click="editAmount">编辑</el-button>
       </div>
       <p v-if="editingAmount && !validAmount" :id="errorId" class="amountError" role="alert">请输入大于或等于 0 的数值。</p>
@@ -31,7 +31,7 @@
       <div class="costActions">
         <el-checkbox v-model="skipReminder" :disabled="editingAmount">不再提醒此供应商</el-checkbox>
         <div class="actionButtons">
-          <el-button ref="cancelButton" :disabled="savingAmount" @click="visible = false">取消</el-button>
+          <el-button ref="cancelButton" :disabled="savingAmount" @click="visible = false">Cancel</el-button>
           <el-button type="primary" :disabled="editingAmount" @click="emit('confirm', skipReminder)">继续生成</el-button>
         </div>
       </div>

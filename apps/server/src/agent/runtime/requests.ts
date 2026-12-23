@@ -210,7 +210,7 @@ export function configureAgentRequests(session: AgentSession, limits?: { maxRequ
               const key = contentHash(image.data);
               imageQueue.set(key, [...(imageQueue.get(key) ?? []), reference]);
               const text = part.type === "text" ? part.text
-                : `[图片附件：${reference.sourcePath}]${reference.note ? `\n${reference.note}` : ""}`;
+                : `[Image attachment: ${reference.sourcePath}]${reference.note ? `\n${reference.note}` : ""}`;
               content.push({ type: "text", text }, image);
             }
             messages.push({ ...message, content });

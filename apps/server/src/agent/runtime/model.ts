@@ -13,7 +13,7 @@ export async function getAgentModelConfiguration(providerId: string, modelId: st
   // ACT: 旧版用 off 保存默认档位；模型未声明关闭能力时按默认处理，显式支持 off 的模型仍可关闭。
   if (thinkingLevel === "off" && !configured.model.reasoningLevels.includes("off")) thinkingLevel = undefined;
   if (thinkingLevel !== undefined && !configured.model.reasoningLevels.includes(thinkingLevel)) {
-    throw Object.assign(new Error(t`模型 ${configured.model.label} 不支持推理等级 ${thinkingLevel}`), { status: 400, code: "UNSUPPORTED_REASONING_EFFORT" });
+    throw Object.assign(new Error(t`Model ${configured.model.label} does not support reasoning level ${thinkingLevel}`), { status: 400, code: "UNSUPPORTED_REASONING_EFFORT" });
   }
   return { ...configured, actor, thinkingLevel, effectiveThinkingLevel: thinkingLevel ?? "off" };
 }

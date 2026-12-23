@@ -19,7 +19,7 @@
           :key="column.id"
           class="menuCard"
           :class="{ dropAtEnd: dropTarget?.parentId === column.id && dropTarget?.mode === 'end' }"
-          :aria-label="`${levelNames[column.depth - 1]}菜单`"
+          :aria-label="`${levelNames[column.depth - 1]} menu`"
           :data-menu-id="column.id || 'root'"
           @dragover="previewDrop($event, column)"
           @drop="dropItem($event, column)">
@@ -48,7 +48,7 @@
               @dragend="endDrag"
               @dragover.stop="previewDrop($event, column, item)"
               @drop.stop="dropItem($event, column, item)">
-              <button class="itemSelect" type="button" :aria-label="`选择${item.label}`" :aria-pressed="selectedId === item.id" @click="selectItem(item)">
+              <button class="itemSelect" type="button" :aria-label="`Select ${item.label}`" :aria-pressed="selectedId === item.id" @click="selectItem(item)">
                 <component :is="item.children ? openGroups.includes(item.id) ? IconFolderOpen : IconFolder : nodeIcons[item.type ?? ''] ?? IconBox" class="itemIcon" :size="18" aria-hidden="true" />
                 <span class="itemLabel" :title="item.label">{{ item.label }}</span>
                 <span v-if="item.type && disabledTypes.has(item.type)" class="itemStatus" title="已停用">停用</span>
@@ -74,7 +74,7 @@
                   @update:visible="visible => setEditingVisible(item.id, visible)"
                   @afterEnter="focusName">
                   <template #reference>
-                    <button class="rowAction" type="button" :aria-label="`编辑${item.label}`" title="编辑" @click.stop>
+                    <button class="rowAction" type="button" :aria-label="`Edit ${item.label}`" title="编辑" @click.stop>
                       <icon-pencil :size="14" aria-hidden="true" />
                     </button>
                   </template>
@@ -88,7 +88,7 @@
                         maxlength="40"
                         size="small"
                         :placeholder="originalName"
-                        :aria-label="editing.item.children ? '分组名称' : '节点别名'"
+                        :aria-label="editing.item.children ? 'Group name' : 'Node alias'"
                         @blur="renameItem"
                         @keydown.enter.prevent="renameItem" />
                     </label>
@@ -98,21 +98,21 @@
                   class="rowAction visibilityButton"
                   :class="{ isHidden: item.hidden }"
                   type="button"
-                  :aria-label="`${item.hidden ? '显示' : '隐藏'}${item.label}`"
-                  :title="item.hidden ? '显示' : '隐藏'"
+                  :aria-label="`${item.hidden ? 'Show' : 'Hide'}${item.label}`"
+                  :title="item.hidden ? 'Show' : 'Hide'"
                   :aria-pressed="!item.hidden"
                   @click.stop="setVisible(item, item.hidden)"
                   @keydown.stop>
                   <icon-eye-off v-if="item.hidden" :size="14" aria-hidden="true" />
                   <icon-eye v-else :size="14" aria-hidden="true" />
                 </button>
-                <button v-if="item.children" class="rowAction deleteButton" type="button" :aria-label="`移除${item.label}菜单`" title="移除菜单，保留子项" @click.stop="removeGroup(item.id)">
+                <button v-if="item.children" class="rowAction deleteButton" type="button" :aria-label="`Remove ${item.label} menu`" title="移除菜单，保留子项" @click.stop="removeGroup(item.id)">
                   <icon-folder-minus :size="14" aria-hidden="true" />
                 </button>
               </div>
               <icon-chevron-right v-if="item.children" class="submenuArrow" :size="14" aria-hidden="true" />
             </div>
-            <div v-if="!column.items.length" class="emptyDrop" :aria-label="`${levelNames[column.depth - 1]}菜单空白投放区`">
+            <div v-if="!column.items.length" class="emptyDrop" :aria-label="`${levelNames[column.depth - 1]} menu empty drop area`">
               <icon-drag-drop :size="22" aria-hidden="true" />
               <span>拖入节点{{ column.depth < 3 ? "或子菜单" : "" }}</span>
             </div>
@@ -311,8 +311,8 @@ function addGroup(parentId: string) {
   const parent = menuEntries.value.find(entry => entry.item.id === parentId);
   if (parentId && (!parent?.item.children || parent.depth >= 2)) return;
   const labels = new Set(menuEntries.value.filter(entry => entry.item.children).map(entry => entry.item.label));
-  let label = "新分组";
-  for (let index = 2; labels.has(label); index++) label = `新分组 ${index}`;
+  let label = "New group";
+  for (let index = 2; labels.has(label); index++) label = `New group ${index}`;
   const group = { id: `group:${crypto.randomUUID()}`, label, hidden: false, children: [] };
   (parent?.item.children ?? menuItems.value).push(group);
   selectItem(group);
@@ -374,7 +374,7 @@ async function loadNodes() {
     });
     if (request !== loadRequest) return;
     if (data.code !== 200 || !Array.isArray(data.data) || data.data.some(node => !node || typeof node.name !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(node.name))) {
-      throw new Error("节点列表格式错误");
+      throw new Error("Invalid node list format");
     }
     installedNodes.value = data.data.map(node => ({ type: `remote-${node.name}`, label: typeof node.displayName === "string" && node.displayName ? node.displayName : node.name, enabled: node.enabled !== false }));
     loadError.value = "";

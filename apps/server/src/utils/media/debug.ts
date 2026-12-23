@@ -59,12 +59,12 @@ export async function runProviderSource(
     return (JSON.stringify(value, (key, item) => {
       if (secretFields.test(key)) return "••••••";
       if (typeof item !== "string") return item;
-      return item.length > 4000 ? t`[${item.length} 个字符]` : redactText(item);
+      return item.length > 4000 ? t`[${item.length} characters]` : redactText(item);
     }, 2) ?? "").slice(0, 16000);
   }
   function bodyText(body: unknown) {
     if (typeof body !== "string") return body ? t`[二进制或表单请求体]` : "";
-    if (body.length > 1024 * 1024) return t`[请求体 ${body.length} 个字符]`;
+    if (body.length > 1024 * 1024) return t`[request body ${body.length} characters]`;
     try { return redact(JSON.parse(body)); }
     catch { return redact(body); }
   }
@@ -96,7 +96,7 @@ export async function runProviderSource(
             body += decoder.decode(value.subarray(0, Math.max(0, 16000 - (size - value.byteLength))), { stream: true });
           }
           body += decoder.decode();
-          if (size >= 16000) body += t`\n…响应已截断`;
+          if (size >= 16000) body += t`\n…response truncated`;
         } catch { requestSignal.throwIfAborted(); }
         finally { clearTimeout(timer); void reader.cancel().catch(() => {}); }
       }

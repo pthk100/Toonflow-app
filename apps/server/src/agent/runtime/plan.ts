@@ -4,7 +4,7 @@ import type { QuestionContext } from "@mymypanda/tools-scaffold/runtime";
 import type { AgentPlan } from "@/agent/runtime/types";
 import { translateMessage } from "@/lib/i18n";
 
-export const planInstructions = "计划模式已开启。先了解用户的目标，可以读取资料、检查画布并提问。此阶段仅做探索和方案设计，不修改工作区、画布、素材或设置，不启动生成，也不委派这些操作。方案完整后单独调用 exit_plan_mode，用 Markdown 提交计划供用户评审。用户批准后才执行，要求继续规划时根据反馈修订。";
+export const planInstructions = "Plan mode is on. First understand what the user wants; you may read materials, inspect the canvas, and ask questions. In this phase only explore and design: do not modify the workspace, canvas, assets, or settings, do not start generation, and do not delegate those operations. When the plan is complete, call exit_plan_mode separately and submit the plan as Markdown for the user to review. Execute only after the user approves; if the user asks to continue planning, revise the plan based on the feedback.";
 
 export function readAgentPlan(history: SessionManager): AgentPlan {
   const entry = history.getBranch().findLast(item => item.type === "custom" && item.customType === "mymypandaPlanMode");
@@ -39,7 +39,7 @@ export function createPlanTool(history: SessionManager, question: QuestionContex
       signal?.throwIfAborted();
       if (answer.values?.decision !== "approve") {
         const feedback = answer.values?.feedback;
-        throw new Error(typeof feedback === "string" && feedback ? `用户要求继续规划。反馈：${feedback}` : "该计划尚未获批，请修订计划后重新提交。");
+        throw new Error(typeof feedback === "string" && feedback ? `The user asked to continue planning. Feedback: ${feedback}` : "该计划尚未获批，请修订计划后重新提交。");
       }
       publish(setAgentPlan(history, false));
       return { content: [{ type: "text", text: "用户已批准此计划，计划模式已关闭。请开始执行获批的计划。" }], details: { approved: true } };

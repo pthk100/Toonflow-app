@@ -5,10 +5,10 @@
         <template #move>
           <el-popover v-model:visible="moveVisible" trigger="hover" placement="right-start" :width="220" :offset="0" :showArrow="false" :showAfter="0" :hideAfter="150" appendTo=".assetActionMenu">
             <template #reference>
-              <span class="moveTrigger"><span class="moveLabel">移动到</span><icon-chevron-right :size="14" /></span>
+              <span class="moveTrigger"><span class="moveLabel">Move to</span><icon-chevron-right :size="14" /></span>
             </template>
-            <div class="moveDestinations" role="menu" aria-label="移动到目录" @click.stop @keydown.stop>
-              <el-button text :icon="IconFolderPlus" :disabled="busy" role="menuitem" @click="createMoveFolder">新建文件夹</el-button>
+            <div class="moveDestinations" role="menu" aria-label="Move to folder" @click.stop @keydown.stop>
+              <el-button text :icon="IconFolderPlus" :disabled="busy" role="menuitem" @click="createMoveFolder">New folder</el-button>
               <el-scrollbar maxHeight="260px">
                 <el-button v-for="item in moveFolders" :key="item.path" text :icon="IconFolder" :disabled="busy || destinationDisabled(item.path)" role="menuitem" :title="item.label" @click="moveTo(item.path)">{{ item.label }}</el-button>
               </el-scrollbar>
@@ -36,8 +36,8 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="busy" @click="markVisible = false">取消</el-button>
-      <el-button type="primary" :loading="busy" @click="saveMark">保存</el-button>
+      <el-button :disabled="busy" @click="markVisible = false">Cancel</el-button>
+      <el-button type="primary" :loading="busy" @click="saveMark">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -69,7 +69,7 @@ const moveFolders = computed(() => {
       ...flatten(item.children ?? []),
     ]);
   }
-  return [{ label: translate("素材库根目录"), path: "." }, ...flatten(props.entries)];
+  return [{ label: translate("Asset library root"), path: "." }, ...flatten(props.entries)];
 });
 
 // 本地素材与远端文件夹之间不支持移动，只允许在同一侧内选择目标。
@@ -129,13 +129,13 @@ async function createMoveFolder() {
   const root = remoteRoot(entry.path);
   closeMenu();
   try {
-    const { value } = await ElMessageBox.prompt(root ? `新文件夹将创建在远端文件夹“${root}”中` : "新文件夹将创建在素材库根目录", "新建文件夹", {
-      inputValue: "新建文件夹",
+    const { value } = await ElMessageBox.prompt(root ? `新文件夹将创建在远端文件夹“${root}”中` : "The new folder will be created in the asset library root", "New folder", {
+      inputValue: "New folder",
       inputPattern: /^[^\\/]+$/,
-      inputValidator: value => !!value?.trim() || "请输入文件夹名称",
-      inputErrorMessage: "名称不能包含斜杠",
-      confirmButtonText: "创建并移动",
-      cancelButtonText: "取消",
+      inputValidator: value => !!value?.trim() || "Enter a folder name",
+      inputErrorMessage: "The name cannot contain slashes",
+      confirmButtonText: "Create and move",
+      cancelButtonText: "Cancel",
     });
     const path = root ? `${root}/${value.trim()}` : value.trim();
     await axios.post("/api/assets/mkdir", { path });
@@ -203,18 +203,18 @@ async function handleCommand(command: string) {
         .then(({ data, headers }) => new Blob([data], { type: String(headers["content-type"] || "") })), entry.name);
     }
     if (command === "rename") {
-      const { value } = await ElMessageBox.prompt("名称", "重命名", {
+      const { value } = await ElMessageBox.prompt("Name", "Rename", {
         inputValue: entry.name,
         inputPattern: /^[^\\/]+$/,
-        inputValidator: value => !!value?.trim() || "请输入名称",
-        inputErrorMessage: "名称不能包含斜杠",
-        confirmButtonText: "保存",
-        cancelButtonText: "取消",
+        inputValidator: value => !!value?.trim() || "Enter a name",
+        inputErrorMessage: "The name cannot contain slashes",
+        confirmButtonText: "Save",
+        cancelButtonText: "Cancel",
       });
       await relocate(entry, parent === "." ? value.trim() : parent + "/" + value.trim());
     }
     if (command === "removeRemote") {
-      await ElMessageBox.confirm(`移除后素材库不再显示远端文件夹“${entry.name}”，远端的文件不会被删除。`, "移除远端文件夹", { confirmButtonText: "移除", cancelButtonText: "取消" });
+      await ElMessageBox.confirm(`移除后素材库不再显示远端文件夹“${entry.name}”，远端的文件不会被删除。`, "移除远端文件夹", { confirmButtonText: "移除", cancelButtonText: "Cancel" });
       busy.value = true;
       try {
         await axios.delete("/api/assets/remotes/remove", { data: { name: entry.name }, headers: { "x-mymypanda-workspace": "1" } });
@@ -225,8 +225,8 @@ async function handleCommand(command: string) {
     }
     if (command === "delete") {
       await ElMessageBox.confirm(entry.type === "directory"
-        ? `确定删除文件夹“${entry.name}”及其全部内容？此操作无法撤销。`
-        : "确定删除“" + entry.name + "”？", "删除素材", { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" });
+        ? `Delete the folder “${entry.name}” and all its contents? This cannot be undone.`
+        : "Delete “" + entry.name + "”？", "Delete asset", { type: "warning", confirmButtonText: "Delete", cancelButtonText: "Cancel" });
       busy.value = true;
       try {
         await axios.delete("/api/assets/remove", { data: { path: entry.path } });

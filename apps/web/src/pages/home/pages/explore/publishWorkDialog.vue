@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" class="publishWorkDialog" :title="projectPickerVisible ? '选择项目' : '发布作品'" width="min(960px, calc(100vw - 32px))" alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!submitting" :showClose="!submitting" :beforeClose="close" @closed="emit('closed')">
+  <el-dialog v-model="visible" class="publishWorkDialog" :title="projectPickerVisible ? 'Select project' : 'Publish work'" width="min(960px, calc(100vw - 32px))" alignCenter appendToBody destroyOnClose :closeOnClickModal="false" :closeOnPressEscape="!submitting" :showClose="!submitting" :beforeClose="close" @closed="emit('closed')">
     <template #header="{ titleId, titleClass }">
       <div class="publishHeader">
         <el-button v-if="projectPickerVisible" ref="backButton" class="backButton" text circle :icon="IconArrowLeft" aria-label="返回发布作品" @click="projectPickerVisible = false" />
@@ -26,7 +26,7 @@
         </el-form-item>
         <el-form-item label="上传封面" required>
           <input ref="coverInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" :disabled="submitting" hidden @change="selectMediaInput($event, 'cover')" />
-          <button class="coverUpload" type="button" :disabled="submitting" :aria-label="cover ? '更换封面' : '上传封面'" @click="coverInput?.click()" @dragover.prevent @drop.prevent="selectMedia($event.dataTransfer?.files[0], 'cover')">
+          <button class="coverUpload" type="button" :disabled="submitting" :aria-label="cover ? 'Change cover' : 'Upload cover'" @click="coverInput?.click()" @dragover.prevent @drop.prevent="selectMedia($event.dataTransfer?.files[0], 'cover')">
             <span class="coverPreview">
               <img v-if="cover" :src="cover.url" alt="封面预览" />
               <icon-photo-plus v-else :size="27" stroke="1.5" aria-hidden="true" />
@@ -48,7 +48,7 @@
           <el-input v-model="description" type="textarea" placeholder="请输入作品描述" :rows="5" :maxlength="500" showWordLimit resize="none" />
         </el-form-item>
         <el-form-item label="公开项目">
-          <button ref="projectSelectButton" class="projectSelect" type="button" :disabled="submitting" :aria-label="selectedProject ? '更换项目' : '选择项目'" @click="projectPickerVisible = true">
+          <button ref="projectSelectButton" class="projectSelect" type="button" :disabled="submitting" :aria-label="selectedProject ? 'Change project' : 'Select project'" @click="projectPickerVisible = true">
             <icon-folder :size="24" stroke="1.5" aria-hidden="true" />
             <span>{{ selectedProject?.name || '选择项目' }}</span>
             <icon-plus :size="18" aria-hidden="true" />
@@ -63,7 +63,7 @@
     </div>
     <el-alert v-if="uploadError" :title="uploadError" type="error" :closable="false" showIcon />
     <template #footer>
-      <el-button :disabled="submitting" @click="close()">{{ projectPickerVisible ? '返回' : '取消' }}</el-button>
+      <el-button :disabled="submitting" @click="close()">{{ projectPickerVisible ? '返回' : 'Cancel' }}</el-button>
       <el-button v-if="!projectPickerVisible" type="primary" :loading="submitting" @click="publishWork">发布作品</el-button>
     </template>
   </el-dialog>
@@ -185,7 +185,7 @@ async function prepareProject(project: NonNullable<typeof selectedProject.value>
 
 async function uploadFile(file: File, kind: ExploreUploadSignatureParams["kind"], headers: Record<string, string> | undefined, signal: AbortSignal): Promise<string> {
   signal.throwIfAborted();
-  uploadStatus.value = kind === "cover" ? "正在上传封面…" : kind === "video" ? "正在上传作品视频…" : "正在上传项目…";
+  uploadStatus.value = kind === "cover" ? "Uploading cover…" : kind === "video" ? "Uploading work video…" : "Uploading project…";
   uploadProgress.value = 0;
   const signature = await http<ExploreUploadSignature>({
     method: "POST", url: "/api/channel/community/getExploreUploadSignature", data: { kind, fileName: file.name },
@@ -221,13 +221,13 @@ async function publishWork() {
   submitting.value = true;
   uploadError.value = "";
   uploadProgress.value = null;
-  uploadStatus.value = project ? "正在打包项目…" : "正在准备上传…";
+  uploadStatus.value = project ? "Packaging project…" : "Preparing upload…";
   try {
     const archive = project ? await prepareProject(project, signal) : undefined;
     const coverKey = await uploadFile(image, "cover", headers, signal);
     const videoKey = await uploadFile(video, "video", headers, signal);
     const downloadKey = archive ? await uploadFile(archive, "download", headers, signal) : undefined;
-    uploadStatus.value = "正在提交审核…";
+    uploadStatus.value = "Submitting for review…";
     uploadProgress.value = null;
     signal.throwIfAborted();
     await http<ExploreSubmission>({

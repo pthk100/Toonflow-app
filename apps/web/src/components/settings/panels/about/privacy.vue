@@ -24,7 +24,7 @@
 
     <section class="settingSection" aria-labelledby="anonymousIdTitle">
       <h3 id="anonymousIdTitle">匿名 ID</h3>
-      <code class="anonymousId">{{ privacySettings.anonymousId || "开启后自动生成" }}</code>
+      <code class="anonymousId">{{ privacySettings.anonymousId || "Auto-generated when enabled" }}</code>
     </section>
   </div>
 </template>

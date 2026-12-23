@@ -23,22 +23,22 @@
       @cancelEdit="input?.cancelEdit()" />
     <div v-if="compacting" class="compactionStatus" role="status">
       <el-icon class="is-loading" aria-hidden="true"><icon-loader-2 :size="14" /></el-icon>
-      <span>正在压缩上下文…</span>
+      <span>Compacting context…</span>
     </div>
     <goalBar v-if="goal && goal.status !== 'completed'" :goal="goal" :disabled="queueLocked" :busy="busy || remoteRunning" @command="applyCommand($event)" />
     <automationBar v-if="active && !disabled && !initialSession?.parentFile && !reviewQuestion && automations.length"
       :tasks="automations" :sessionFile="sessionFile" :cancelling="cancellingAutomation" @open="openAutomations(false)" @cancel="emit('cancelAutomation', $event)" />
-    <section v-if="queuedMessages.length" class="messageQueue" aria-label="排队消息">
+    <section v-if="queuedMessages.length" class="messageQueue" aria-label="Queued messages">
       <div v-for="message in queuedMessages" :key="message.id" class="queueMessage">
         <icon-list-details class="queueIcon" :size="14" aria-hidden="true" />
         <p class="queueContent" :title="message.content">{{ message.content }}</p>
         <div class="queueActions">
-          <el-button class="queueSteer" text size="small" :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'steer'" title="发送引导，按这条消息继续当前任务，已完成的操作不会撤销" @click="updateQueuedMessage(message, 'steer')">
+          <el-button class="queueSteer" text size="small" :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'steer'" title="Send as guidance to continue the current task with this message; completed steps are not undone" @click="updateQueuedMessage(message, 'steer')">
             <icon-corner-down-right v-if="!(queueAction?.id === message.id && queueAction.type === 'steer')" :size="14" aria-hidden="true" />
-            <span>引导</span>
+            <span>Guide</span>
           </el-button>
-          <el-button class="queueIconButton" text circle :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'delete'" aria-label="删除排队消息" title="删除" @click="updateQueuedMessage(message, 'delete')"><icon-trash v-if="!(queueAction?.id === message.id && queueAction.type === 'delete')" :size="14" /></el-button>
-          <el-button class="queueIconButton" text circle :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'edit'" aria-label="编辑排队消息" title="编辑，暂时移出队列" @click="updateQueuedMessage(message, 'edit')"><icon-pencil v-if="!(queueAction?.id === message.id && queueAction.type === 'edit')" :size="14" /></el-button>
+          <el-button class="queueIconButton" text circle :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'delete'" aria-label="Delete queued message" title="Delete" @click="updateQueuedMessage(message, 'delete')"><icon-trash v-if="!(queueAction?.id === message.id && queueAction.type === 'delete')" :size="14" /></el-button>
+          <el-button class="queueIconButton" text circle :disabled="queueLocked" :loading="queueAction?.id === message.id && queueAction.type === 'edit'" aria-label="Edit queued message" title="Edit, removing it from the queue for now" @click="updateQueuedMessage(message, 'edit')"><icon-pencil v-if="!(queueAction?.id === message.id && queueAction.type === 'edit')" :size="14" /></el-button>
         </div>
       </div>
     </section>
@@ -320,11 +320,11 @@ function submitMessage(mode?: "steer" | "followUp") {
     const arg = match[2]?.trim() ?? "";
     const hasFiles = !!(draft?.attachments.length || draft?.mentionedIds.length);
     if (match[1] === "compact") {
-      if (hasFiles) return ElMessage.warning("此命令仅支持文字");
+      if (hasFiles) return ElMessage.warning("This command only supports text");
       return compactContext(draft?.prompt, arg);
     }
     if (match[1] === "autocompact") {
-      if (hasFiles) return ElMessage.warning("此命令仅支持文字");
+      if (hasFiles) return ElMessage.warning("This command only supports text");
       if (!arg) return ElMessage.info(t`当前对话在上下文用到 ${autoCompact.value}% 时自动压缩，输入 /autocompact 和百分比修改`);
       const percent = Number(arg.replace(/[%％]$/, ""));
       if (!Number.isInteger(percent) || percent < autoCompactPercent.min || percent > autoCompactPercent.max) {
@@ -334,17 +334,17 @@ function submitMessage(mode?: "steer" | "followUp") {
     }
     const current = goal.value;
     if (match[1] === "plan") {
-      if (arg === "off" && hasFiles) return ElMessage.warning("此命令仅支持文字");
-      return applyCommand({ action: "plan", enabled: arg !== "off" }, true, arg && arg !== "off" ? arg : hasFiles ? translate("请根据附件制定计划") : undefined);
+      if (arg === "off" && hasFiles) return ElMessage.warning("This command only supports text");
+      return applyCommand({ action: "plan", enabled: arg !== "off" }, true, arg && arg !== "off" ? arg : hasFiles ? translate("Make a plan based on the attachments") : undefined);
     }
-    if (!arg) return ElMessage.info(current?.objective ?? translate("输入 /goal 和目标内容来创建目标"));
+    if (!arg) return ElMessage.info(current?.objective ?? translate("Type /goal and the objective to create a goal"));
     if (["pause", "resume", "clear"].includes(arg) || /^edit(?:\s|$)/.test(arg)) {
-      if (!current) return ElMessage.warning("当前会话没有目标");
-      if (hasFiles) return ElMessage.warning("此命令仅支持文字");
+      if (!current) return ElMessage.warning("This conversation has no goal");
+      if (hasFiles) return ElMessage.warning("This command only supports text");
       const target = { id: current.id, revision: current.revision };
       if (arg === "pause" || arg === "resume" || arg === "clear") return applyCommand({ action: arg, ...target }, true);
       const objective = arg.slice(4).trim();
-      if (!objective) return ElMessage.warning("请输入目标内容");
+      if (!objective) return ElMessage.warning("Enter the objective");
       return applyCommand({ action: "edit", objective, ...target }, true);
     }
     return applyCommand({ action: "create", objective: arg }, true);
@@ -355,9 +355,9 @@ function submitMessage(mode?: "steer" | "followUp") {
 
 async function compactContext(tokenToClear?: string, instructions = "") {
   if (queueLocked.value || props.initialSession?.parentFile || !directory) return;
-  if (busy.value || remoteRunning.value) return ElMessage.warning("请先停止当前回复");
+  if (busy.value || remoteRunning.value) return ElMessage.warning("Stop the current reply first");
   const sessionFile = props.sessionFile;
-  if (!sessionFile || !messages.value.length) return ElMessage.info("暂无可压缩的上下文");
+  if (!sessionFile || !messages.value.length) return ElMessage.info("No context to compact");
   if (!selectedModelChoice.value) return ElMessage.warning(missingModelHint.value);
 
   const request = new AbortController();
@@ -387,9 +387,9 @@ async function compactContext(tokenToClear?: string, instructions = "") {
     }
     if (runId !== requestRunId || request.signal.aborted) return;
     await input.value?.clearCommandText(tokenToClear);
-    if (props.active) ElMessage.success("上下文已压缩");
+    if (props.active) ElMessage.success("Context compacted");
   } catch (error) {
-    if (props.active && !request.signal.aborted && !stopping.value && !projectStops.value) ElMessage.error(error instanceof Error ? error.message : "请求失败");
+    if (props.active && !request.signal.aborted && !stopping.value && !projectStops.value) ElMessage.error(error instanceof Error ? error.message : "Request failed");
   } finally {
     pendingRunIds.delete(requestRunId);
     if (runId === requestRunId) {
@@ -406,7 +406,7 @@ async function compactContext(tokenToClear?: string, instructions = "") {
 async function applyCommand(command: AgentCommand, fromInput = false, planPrompt?: string) {
   if (!directory || !input.value || queueLocked.value || props.initialSession?.parentFile) return;
   const startsGoal = command.action === "create" || command.action === "resume";
-  if ((startsGoal || planPrompt) && (busy.value || remoteRunning.value)) return ElMessage.warning("请先停止当前回复");
+  if ((startsGoal || planPrompt) && (busy.value || remoteRunning.value)) return ElMessage.warning("Stop the current reply first");
   const draft = input.value.getDraft();
   const saveGoalOnly = command.action === "create" && !selectedModelChoice.value && !draft.attachments.length && !draft.mentionedIds.length;
   if ((startsGoal || planPrompt) && !selectedModelChoice.value && !saveGoalOnly) return ElMessage.warning(missingModelHint.value);
@@ -434,7 +434,7 @@ async function applyCommand(command: AgentCommand, fromInput = false, planPrompt
     if (fromInput && !start && !planPrompt) await input.value?.clearDraft();
   } catch (error) {
     if (!request.signal.aborted) {
-      ElMessage.error(error instanceof Error ? error.message : "请求失败");
+      ElMessage.error(error instanceof Error ? error.message : "Request failed");
       if ((error as { status?: number }).status === 409 && file) {
         try {
           const session = await http<AgentConversation>({ method: "GET", url: "/api/agent/get", params: { directory, sessionFile: file }, signal: request.signal });
@@ -465,8 +465,8 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
   const sessionFile = props.sessionFile;
   if (!props.active || props.disabled || submitting.value || stopping.value || projectStops.value > 0 || compacting.value
     || deletingId.value || restoringAttachment.value || voiceActive.value || editingId.value || !instance || !draft || !prompt) return;
-  if (draft.attachments.length || draft.mentionedIds.length) return ElMessage.warning("生成中的排队和引导仅支持文字，附件和提及请在本轮结束后发送");
-  if (!directory || !sessionFile || !expectedRunId) return ElMessage.warning("对话正在准备，请稍后发送");
+  if (draft.attachments.length || draft.mentionedIds.length) return ElMessage.warning("Queued messages and guidance during generation only support text; send attachments and mentions after this run");
+  if (!directory || !sessionFile || !expectedRunId) return ElMessage.warning("The conversation is still preparing. Please send shortly.");
   if (!model) return ElMessage.warning(missingModelHint.value);
   const requestController = new AbortController();
   const requestRunId = crypto.randomUUID();
@@ -496,17 +496,17 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
         await instance.clearDraft();
       }
     }
-    if (!accepted) throw new Error("服务端未确认接收，请重试");
+    if (!accepted) throw new Error("The server did not confirm receipt. Please try again.");
   } catch (error) {
     if (!accepted && !requestController.signal.aborted) {
-      let message = error instanceof Error ? error.message : "发送失败，请重试";
+      let message = error instanceof Error ? error.message : "Send failed. Please try again.";
       let refreshed = false;
       if ((error as { terminal?: boolean })?.terminal && !controller && !busy.value && runId === expectedRunId) {
         try {
           const { data } = await axios.get<{ code: number; data: AgentConversation; message?: string }>("/api/agent/get", {
             params: { directory, sessionFile }, headers: { "x-mymypanda-workspace": "1" }, signal: requestController.signal, timeout: 10000,
           });
-          if (data.code !== 200) throw new Error(data.message || "读取对话失败");
+          if (data.code !== 200) throw new Error(data.message || "Could not read the conversation");
           const session = data.data;
           if (!requestController.signal.aborted && !controller && !busy.value && runId === expectedRunId && props.sessionFile === sessionFile
             && input.value === instance && (!session.running || session.runId !== expectedRunId)) {
@@ -521,11 +521,11 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
             compacting.value = false;
             queue.value = session.queue ?? { runId: session.runId ?? "", revision: 0, steering: [], followUp: [] };
             for (const message of queue.value.steering) showSteeringMessage(message);
-            message = "会话状态已更新，草稿已保留，请重新发送";
+            message = "The conversation was updated and your draft was kept. Please send again.";
             refreshed = true;
           }
         } catch {
-          message += "；读取最新会话状态失败，请重新打开对话";
+          message += "; could not read the latest conversation state. Reopen the conversation.";
         }
       }
       if (!requestController.signal.aborted) {
@@ -543,9 +543,9 @@ async function sendQueuedMessage(streamingBehavior: "steer" | "followUp") {
 async function copyMessage(content: string) {
   try {
     await writeClipboardText(content);
-    ElMessage.success("已复制");
+    ElMessage.success("Copied");
   } catch {
-    ElMessage.error("复制失败，请重试");
+    ElMessage.error("Copy failed. Please try again.");
   }
 }
 
@@ -555,7 +555,7 @@ async function updateQueuedMessage(message: AgentQueuedMessage, action: "steer" 
   const queueRunId = queue.value.runId;
   if (queueLocked.value || !instance || !draft || !directory || !props.sessionFile || !queueRunId || queueRunId !== runId) return;
   if (action === "edit" && (draft.prompt.trim() || draft.attachments.length || draft.mentionedIds.length)) {
-    return ElMessage.warning("请先发送或清空输入框，再编辑排队消息");
+    return ElMessage.warning("Send or clear the input before editing queued messages");
   }
   submitting.value = true;
   queueAction.value = { id: message.id, type: action };
@@ -570,7 +570,7 @@ async function updateQueuedMessage(message: AgentQueuedMessage, action: "steer" 
       headers: { "x-mymypanda-workspace": "1" },
       timeout: 10000,
     });
-    if (data.code !== 200) throw new Error(data.message || "操作排队消息失败");
+    if (data.code !== 200) throw new Error(data.message || "Could not update the queued message");
     applyQueue(data.data.queue);
     if (action === "steer") showSteeringMessage(data.data.message ?? message);
     if (action === "edit") await instance.fillQueuedMessage(data.data.message?.content ?? message.content);
@@ -578,11 +578,11 @@ async function updateQueuedMessage(message: AgentQueuedMessage, action: "steer" 
     if (axios.isAxiosError(error) && !error.response) {
       if (action === "edit") {
         await instance.fillQueuedMessage(message.content);
-        ElMessage.warning("取回结果未确认，文字已保留到输入框；原消息可能仍会执行，请核对对话后再发送");
-      } else ElMessage.warning("操作结果未确认，请核对队列状态后重试");
+        ElMessage.warning("The recall was not confirmed and the text was kept in the input. The original message may still run, so check the conversation before sending.");
+      } else ElMessage.warning("The result was not confirmed. Check the queue status and try again.");
     } else {
       const detail = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
-      ElMessage.error(detail || (error instanceof Error ? error.message : "操作排队消息失败"));
+      ElMessage.error(detail || (error instanceof Error ? error.message : "Could not update the queued message"));
     }
   } finally {
     queueAction.value = undefined;
@@ -603,7 +603,7 @@ async function deleteMessage(item: AgentMessage) {
   deletingId.value = item.id;
   try {
     if (item.entryId || item.replyTo) {
-      if (!directory || !props.sessionFile) throw new Error("请重新打开对话后再删除");
+      if (!directory || !props.sessionFile) throw new Error("Reopen the conversation before deleting");
       const { data } = await axios.delete<{ code: number; data: AgentConversation; message?: string }>("/api/agent/message", {
         data: {
           directory, sessionFile: props.sessionFile,
@@ -611,7 +611,7 @@ async function deleteMessage(item: AgentMessage) {
         },
         headers: { "x-mymypanda-workspace": "1" },
       });
-      if (data.code !== 200) throw new Error(data.message || "删除消息失败");
+      if (data.code !== 200) throw new Error(data.message || "Could not delete the message");
       stats.value = data.data.stats;
       contextUsage.value = data.data.contextUsage;
     }
@@ -619,7 +619,7 @@ async function deleteMessage(item: AgentMessage) {
       !(item.replyTo && message.role === "assistant" && !message.report && !message.agentMessage && message.replyTo === item.replyTo));
   } catch (error) {
     const message = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
-    ElMessage.error(message || (error instanceof Error ? error.message : "删除消息失败"));
+    ElMessage.error(message || (error instanceof Error ? error.message : "Could not delete the message"));
   } finally {
     deletingId.value = undefined;
   }
@@ -669,7 +669,7 @@ async function stopMessage() {
     if ((!runId || runIds.includes(runId)) && !controller && !receivingForwardedStream) receiveEvent({ type: "done" });
   } catch (error) {
     remoteRunning.value = !!runId || pendingRunIds.size > 0;
-    ElMessage.error(error instanceof Error ? error.message : "停止生成失败，请重试");
+    ElMessage.error(error instanceof Error ? error.message : "Could not stop generation. Please try again.");
   } finally {
     stopping.value = false;
   }
@@ -696,13 +696,13 @@ async function sendCanvasResult(event: Extract<AgentEvent, { type: "canvasCall" 
   let body: string;
   try {
     signal.throwIfAborted();
-    if (!canvasContext) throw Object.assign(new Error("当前页面没有激活的画布"), { code: "CANVAS_UNAVAILABLE" });
+    if (!canvasContext) throw Object.assign(new Error("No canvas is active on this page"), { code: "CANVAS_UNAVAILABLE" });
     const result = await canvasContext.call(event, signal);
     body = JSON.stringify({ directory, callId: event.callId, result: result ?? null });
   } catch (error) {
     body = JSON.stringify({
       directory, callId: event.callId,
-      error: (error instanceof Error && error.message ? error.message : translate("画布操作失败")).slice(0, 8000),
+      error: (error instanceof Error && error.message ? error.message : translate("Canvas operation failed")).slice(0, 8000),
       unavailable: (error as { code?: string })?.code === "CANVAS_UNAVAILABLE",
       workspaceUnavailable: (error as { code?: string })?.code === "WORKSPACE_UNAVAILABLE",
     });
@@ -710,7 +710,7 @@ async function sendCanvasResult(event: Extract<AgentEvent, { type: "canvasCall" 
   const cancelled = signal.aborted;
   if (cancelled) {
     const timedOut = signal.reason?.name === "TimeoutError";
-    body = JSON.stringify({ directory, callId: event.callId, error: timedOut ? translate("画布操作超时") : translate("画布操作已取消"), cancelled: !timedOut });
+    body = JSON.stringify({ directory, callId: event.callId, error: timedOut ? translate("Canvas operation timed out") : translate("Canvas operation cancelled"), cancelled: !timedOut });
   }
   try {
     const response = await fetch("/api/agent/canvasResult", {
@@ -722,7 +722,7 @@ async function sendCanvasResult(event: Extract<AgentEvent, { type: "canvasCall" 
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
-      throw new Error(error?.message || "画布操作结果回传失败");
+      throw new Error(error?.message || "Could not send back the canvas operation result");
     }
   } catch (error) {
     // 局部停止也可能发生在回传途中，不能因此断开父任务的流。
@@ -740,14 +740,14 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
     : draft?.mentionedIds ?? [];
   const references = source && !editing ? source.mentions ?? [] : draft?.mentions ?? [];
   const mentions = references.filter(mention => mentionedIds.includes(mention.id)).map(mention => ({ ...mention }));
-  if (mentionedIds.some(id => !mentions.some(mention => mention.id === id))) return ElMessage.warning("存在无法读取的提及，请删除后重新选择");
+  if (mentionedIds.some(id => !mentions.some(mention => mention.id === id))) return ElMessage.warning("Some mentions could not be read. Remove them and select again.");
   if (!source && editingId.value !== undefined) return;
   const resendIndex = source ? messages.value.findIndex(item => item.id === source.id) : -1;
   if (source && (source.role !== "user" || resendIndex < 0)) return;
   const resendFrom = source ? source.entryId ?? messages.value.slice(resendIndex + 1).find(item => item.role === "user" && item.entryId)?.entryId : undefined;
   if (locked.value || !instance || (!prompt && !attachments.length)) return;
   const model = selectedModelChoice.value;
-  if (!directory) return ElMessage.warning("请先打开项目");
+  if (!directory) return ElMessage.warning("Open a project first");
   if (!model) return ElMessage.warning(missingModelHint.value);
 
   const requestController = new AbortController();
@@ -775,7 +775,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
       if (!props.active || props.sessionFile !== session || instance !== input.value) return;
       prepared = true;
     } catch (error) {
-      if (!requestController.signal.aborted) ElMessage.error(error instanceof Error ? error.message : translate("发送失败，请重试"));
+      if (!requestController.signal.aborted) ElMessage.error(error instanceof Error ? error.message : translate("Send failed. Please try again."));
       return;
     } finally {
       if (!prepared) pendingDraft.value = undefined;
@@ -869,8 +869,8 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
         if (!notifiedQuestions.has(toolEvent.callId) && !stopping.value && !projectStops.value
           && !requestController.signal.aborted && !canvasRunIds.some(id => stoppedRunIds.has(id))) {
           notifiedQuestions.add(toolEvent.callId);
-          void showNotification({ title: brandName.value, body: translate("工具正在等待你的确认") })
-            .catch(error => console.warn("系统通知发送失败", error));
+          void showNotification({ title: brandName.value, body: translate("A tool is waiting for your confirmation") })
+            .catch(error => console.warn("Failed to send system notification", error));
         }
       }
       if (toolEvent.type === "tool" && toolEvent.tool.status !== "running") {
@@ -885,7 +885,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
         }
       }
       if (toolEvent.type === "canvasCall") {
-        if (handledCanvasCalls.has(toolEvent.callId)) throw new Error("收到重复的画布调用");
+        if (handledCanvasCalls.has(toolEvent.callId)) throw new Error("Duplicate canvas call received");
         handledCanvasCalls.add(toolEvent.callId);
         const callId = toolEvent.callId;
         const callController = new AbortController();
@@ -895,7 +895,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
         const promise = sendCanvasResult(toolEvent, canvasContext, callSignal)
           .catch(error => {
             if (requestController.signal.aborted) return;
-            canvasError = error instanceof Error ? error : new Error("画布操作结果回传失败");
+            canvasError = error instanceof Error ? error : new Error("Could not send back the canvas operation result");
             requestController.abort(canvasError);
           })
           .finally(() => canvasCalls.delete(callId));
@@ -962,13 +962,13 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
     }
     pendingRunIds.delete(requestRunId);
     if (runId === requestRunId) runId = undefined;
-    if (source && !accepted) throw new Error("服务端未确认重发，请重新打开对话后重试");
+    if (source && !accepted) throw new Error("The server did not confirm the resend. Reopen the conversation and try again.");
     finishStats("success");
-    emit("sent", mentionPlainText(prompt, mentions) || attachments[0]?.name || "新对话");
+    emit("sent", mentionPlainText(prompt, mentions) || attachments[0]?.name || "New conversation");
     if (accepted && ownsStream && !forwarded && !isSuperseded() && !props.initialSession?.parentFile && !stopping.value && !projectStops.value
       && !requestController.signal.aborted && !stoppedRunIds.has(requestRunId)) {
-      void showNotification({ title: brandName.value, body: translate("Agent 已完成回复") })
-        .catch(error => console.warn("系统通知发送失败", error));
+      void showNotification({ title: brandName.value, body: translate("Agent finished replying") })
+        .catch(error => console.warn("Failed to send system notification", error));
     }
   } catch (error) {
     error = canvasError ?? error;
@@ -983,7 +983,7 @@ async function sendMessage(source?: AgentMessage, command?: { prompt: string; go
     const cancelled = !canvasError && requestController.signal.aborted;
     finishStats(cancelled ? "cancelled" : "failed");
     const responseMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-    const message = cancelled || stoppedRunIds.has(requestRunId) ? translate("已停止生成") : responseMessage || (error instanceof Error ? error.message : translate("发送失败，请重试"));
+    const message = cancelled || stoppedRunIds.has(requestRunId) ? translate("Generation stopped") : responseMessage || (error instanceof Error ? error.message : translate("Send failed. Please try again."));
     if ((source && !accepted) || !ownsStream) { userMessage.error = message; ElMessage.error(message); }
     else if (isSuperseded()) {
       reply.error = message;

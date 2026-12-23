@@ -105,7 +105,7 @@ export async function loadToolModule(path: string, metadata: ToolMetadata, owner
   const module = await import(pathToFileURL(path).href) as { default: ToolPlugin; [key: string]: unknown };
   const plugin = module.default;
   if (typeof plugin?.createTools !== "function" || typeof plugin.validateConfig !== "function") {
-    throw Object.assign(new Error(t`${metadata.displayName} 未导出有效的工具插件`), { status: 400 });
+    throw Object.assign(new Error(t`${metadata.displayName} does not export a valid tool plugin`), { status: 400 });
   }
   const { createPluginModelContext } = await import("./modelContext");
   const model = createPluginModelContext(owner);

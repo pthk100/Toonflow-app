@@ -182,7 +182,7 @@ export const mymypandaAccountToken = computed(() => {
 export const customProviders = computed<CustomProvider[]>(() => {
   const providers = Array.isArray(settings.value.customProviders) ? [...settings.value.customProviders] : [];
   const accountProvider = settings.value.mymypandaProvider as CustomProvider | null | undefined;
-  if (mymypandaAccountToken.value && (accountProvider?.id === "Toonflow" || accountProvider?.id === "toonflow")) providers.unshift(accountProvider);
+  if (mymypandaAccountToken.value && (accountProvider?.id === "MyMyPanda" || accountProvider?.id === "toonflow")) providers.unshift(accountProvider);
   return providers.filter((item): item is CustomProvider => !!item && typeof item.id === "string" && typeof item.label === "string" && Array.isArray(item.models)
     && item.models.every((model: CustomProviderModel) => !!model && typeof model.id === "string" && typeof model.label === "string"));
 });
@@ -210,7 +210,7 @@ export async function refreshToonflowProvider() {
       "/api/providers/account/install", { sources, token },
       { signal: request.signal, headers: { "x-mymypanda-workspace": "1", Authorization: `Bearer ${token}` }, timeout: 45000 },
     );
-    if (data.code !== 200 || data.data?.provider?.id !== "Toonflow") throw new Error(data.message || "安装账号供应商失败");
+    if (data.code !== 200 || data.data?.provider?.id !== "MyMyPanda") throw new Error(data.message || "安装账号供应商失败");
     await saveSettings(() => request.signal.aborted || publicWeb.value || mymypandaAccountToken.value !== token
       ? undefined : { mymypandaProvider: data.data.provider }, request.signal);
   } catch (error) {
@@ -237,7 +237,7 @@ export const modelChoicesStatus = computed(() => {
   return !modelChoices.value.length && modelLoadFailed.value ? translate("读取模型失败，请稍后重试") : "";
 });
 export const missingModelHint = computed(() => modelChoicesStatus.value || (publicWeb.value && !modelChoices.value.length
-  ? emptyModelHint("text") : translate("请先选择模型")));
+  ? emptyModelHint("text") : translate("Select a model first")));
 
 export async function refreshModelChoices(signal?: AbortSignal) {
   // 后台只读个人偏好，模型管理走模块自己的接口，不加载创作端的模型选择器。

@@ -34,9 +34,9 @@ export function configureAgentDelivery(session: AgentSession, initial?: UserMess
       queueId: queuedModes.has(message) ? getQueuedMessageId(message) : undefined };
     if (mode === "steer") {
       if (!taskMessageId) throw new Error("无法找到引导所属的当前任务");
-      const guidance = "[当前任务中的引导]\n"
+      const guidance = "[Guidance within the current task]\n"
         + "这条消息是在当前任务执行过程中补充的引导。结合此前已接收的引导、已完成的工作和工具结果继续，不要把原任务当成已结束的上一轮。"
-        + "如果用户提出简短问题，先回答，再继续本轮尚未完成的工作。若用户明确取消、替换或暂停原任务，按最新要求处理。不要重复已经完成的操作。\n用户本次补充：";
+        + "If the user asks a brief question, answer it first, then continue the work of this turn that is not yet finished. If the user explicitly cancels, replaces, or pauses the original task, follow the latest request. Do not repeat operations that are already complete.\nThe user adds:";
       message.content = [{ type: "text", text: guidance }, ...(typeof message.content === "string"
         ? [{ type: "text" as const, text: message.content }] : message.content)];
       details.delivery = { mode, taskMessageId };

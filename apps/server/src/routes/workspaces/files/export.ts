@@ -70,5 +70,5 @@ export default router.get("/", validateFields({ directory: z.string().min(1).max
     });
   });
   if (bytes.byteLength > maxBytes) throw Object.assign(new Error("项目 ZIP 文件不能超过 1 GB"), { status: 413 });
-  res.set("Cache-Control", "no-store").attachment(`${basename(directory) || "项目"}.zip`).send(Buffer.from(bytes));
+  res.set("Cache-Control", "no-store").attachment(`${basename(directory) || "project"}.zip`).send(Buffer.from(bytes));
 });

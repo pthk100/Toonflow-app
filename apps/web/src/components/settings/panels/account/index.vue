@@ -2,7 +2,7 @@
   <div class="accountPanel">
     <div v-if="account" class="overview" :aria-busy="overviewLoading">
       <section class="profileCard" aria-label="当前账户">
-        <div class="profileIcon"><img :src="logoUrl" alt="Toonflow" /></div>
+        <div class="profileIcon"><img :src="logoUrl" alt="MyMyPanda" /></div>
         <div class="profileInfo">
           <h3>{{ account.nickname || "Toonflow 账号" }}</h3>
           <p v-if="account.contact">{{ account.contact }}</p>
@@ -95,10 +95,10 @@
     <section v-else class="authSection" aria-label="登录与注册">
       <div class="authContent">
         <header class="authHeader">
-          <div class="authLogo"><img :src="logoUrl" alt="Toonflow" /></div>
+          <div class="authLogo"><img :src="logoUrl" alt="MyMyPanda" /></div>
           <div class="authInfo">
-            <h3>Toonflow</h3>
-            <p>登录后直接使用 Toonflow</p>
+            <h3>MyMyPanda</h3>
+            <p>登录后直接使用 MyMyPanda</p>
           </div>
           <el-segmented v-model="authTab" class="authTabs" :options="authOptions" :disabled="submitting" block aria-label="登录或注册" />
         </header>
@@ -133,7 +133,7 @@
           <el-form-item label="密码">
             <el-input v-model="registerForm.password" type="password" autocomplete="new-password" showPassword placeholder="请输入密码" />
           </el-form-item>
-          <el-form-item label="确认密码" :error="registerForm.confirmPassword && registerForm.confirmPassword !== registerForm.password ? '两次输入的密码不一致' : ''">
+          <el-form-item label="确认密码" :error="registerForm.confirmPassword && registerForm.confirmPassword !== registerForm.password ? 'The passwords do not match' : ''">
             <el-input v-model="registerForm.confirmPassword" type="password" autocomplete="new-password" showPassword placeholder="请再次输入密码" />
           </el-form-item>
           <el-form-item label="短信验证码">
@@ -155,7 +155,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { translate } from "@mymypanda/i18n/vue";
 import { IconChartBar, IconCreditCard, IconExternalLink, IconGift, IconLogout, IconRefresh, IconWallet } from "@tabler/icons-vue";
-import logoUrl from "@mymypanda/assets/logo.svg";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import type { Captcha, Login, PreviewData, UsageStatistics } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
 import { refreshToonflowProvider, saveSettings, settings, mymypandaProviderError, mymypandaProviderLoading } from "@/stores/settings";

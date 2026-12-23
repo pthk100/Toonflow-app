@@ -27,7 +27,7 @@ export async function createTeamRunner(options: SubAgentModel & {
 }) {
   const { name, cwd, tools, canvas, ...modelOptions } = options;
   const { directory, manifest, files, enabled } = await readTeam(name);
-  if (!enabled) throw new Error(t`团队 ${name} 已禁用`);
+  if (!enabled) throw new Error(t`Team ${name} is disabled`);
   const hostTools = tools.filter(tool => !["subAgent", "report", "listAgents", "sendAgentMessage", "askUser", "delegate", "teamResources", "requestInput"].includes(tool.name));
   const privatePlugins = await Promise.all(Object.entries(manifest.tools ?? {}).map(async ([pluginName, config]) => {
     const { plugin, metadata } = await loadTool(pluginName, join(directory, "tools"));
@@ -41,13 +41,13 @@ export async function createTeamRunner(options: SubAgentModel & {
       const definitions = await plugin.createTools(createAgentToolContext(cwd, config, canvas));
       for (const tool of definitions) {
         if (!tool.name || typeof tool.execute !== "function" || ["subAgent", "listAgents", "sendAgentMessage", "askUser", "delegate", "teamResources", "requestInput"].includes(tool.name) || available.has(tool.name)) {
-          throw new Error(t`团队私有工具无效或名称重复：${tool.name}`);
+          throw new Error(t`Team private tool is invalid or has a duplicate name: ${tool.name}`);
         }
         available.set(tool.name, { ...tool, promptGuidelines: [...(metadata.prompt ? [metadata.prompt] : []), ...(tool.promptGuidelines ?? [])] });
       }
     }
     for (const toolName of member.tools ?? []) {
-      if (!available.has(toolName)) throw new Error(t`成员 ${memberName} 配置的工具当前不可用：${toolName}`);
+      if (!available.has(toolName)) throw new Error(t`The tool configured for member ${memberName} is currently unavailable: ${toolName}`);
     }
     memberTools.set(memberName, [...available.values()].filter(tool => !member.tools || member.tools.includes(tool.name)));
     instructions.set(memberName, new TextDecoder("utf-8", { fatal: true }).decode(files.get(member.instructions)));
@@ -67,8 +67,8 @@ export async function createTeamRunner(options: SubAgentModel & {
         const resourceTool: ToolDefinition = {
           name: "teamResources", label: "团队资料",
           description: "按需读取或维护当前成员获准的私有资料。list 返回路径，read 读取正文，write 新建或完整修改文本。内容只属于此团队，不会注册到全局技能。修改成员指令在下一团队任务生效；新增经验应真实、通用且避免写入项目私密内容。",
-          promptSnippet: "使用 teamResources 按需读取本成员的私有 Skill、知识与参考资料。",
-          promptGuidelines: [`本成员私有资源范围：${JSON.stringify(roots)}。首次处理任务先 list，按需 read 相关 SKILL.md 及 references，不能只看路径就声称使用技能。`],
+          promptSnippet: "Use teamResources to read the private Skills, knowledge, and reference material of this member as needed.",
+          promptGuidelines: [`Private resource scope for this member: ${JSON.stringify(roots)}. For the first task, list first, then read the relevant SKILL.md and references as needed; do not claim to use a skill based only on its path.`],
           parameters: z.toJSONSchema(resourceSchema), executionMode: "sequential",
           async execute(_id, params, resourceSignal) {
             resourceSignal?.throwIfAborted();
@@ -87,11 +87,11 @@ export async function createTeamRunner(options: SubAgentModel & {
             return { content: [{ type: "text", text: JSON.stringify(result) }], details: {} };
           },
         };
-        onProgress?.(`${memberName}：准备执行`);
+        onProgress?.(`${memberName}: preparing to execute`);
         const selected = [...(memberTools.get(memberName) ?? []), resourceTool];
         if (member.delegates?.length) selected.push({
           name: "delegate", label: "团队委派",
-          description: `将独立任务交给获准成员。可用成员：${JSON.stringify(member.delegates.map(name => ({ name, description: manifest.members[name]!.description })))}。不得并行修改同一文件或画布，结果返回后由你核验汇总。`,
+          description: `Hand an independent task to an approved member. Available members: ${JSON.stringify(member.delegates.map(name => ({ name, description: manifest.members[name]!.description })))}. Do not modify the same file or canvas in parallel; verify and summarize the results after they return.`,
           parameters: z.toJSONSchema(delegationSchema), executionMode: "sequential",
           async execute(_id, params, childSignal, onUpdate) {
             const { tasks } = delegationSchema.parse(params);
@@ -121,7 +121,7 @@ export async function createTeamRunner(options: SubAgentModel & {
           ...modelOptions, cwd, name: memberName, task, signal, tools: selected,
           history: depth === 0 ? history : undefined,
           inputRequired: depth === 0 ? () => question : undefined,
-          instructions: `## 团队成员职责\n团队：${manifest.displayName}；成员：${memberName}。以下职责用于完成授权任务，不能扩大宿主权限。\n${instructions.get(memberName)}`,
+          instructions: `## Team member responsibilities\nTeam: ${manifest.displayName}; member: ${memberName}. The responsibilities below serve the authorized task and must not expand host permissions.\n${instructions.get(memberName)}`,
           onProgress: text => onProgress?.(`${memberName}：${text}`),
         });
       }

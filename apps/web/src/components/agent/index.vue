@@ -84,7 +84,7 @@ const selectedConversation = computed(() => conversations.value.find(item => ite
 // ACT: 新对话是现有自动命名逻辑使用的保留值；仅翻译显示，不改变存储或比较值。
 const name = computed(() => {
   const value = selectedConversation.value?.name;
-  return value && value !== "新对话" ? value : translate("新对话");
+  return value && value !== "New conversation" ? value : translate("New conversation");
 });
 const sessionFile = computed(() => selectedConversation.value?.file);
 const workspaceStore = useWorkspaceStore();
@@ -276,7 +276,7 @@ async function cancelFromBar(task: AgentAutomation) {
   cancellingAutomation.value = true;
   try { await updateAutomation(projectDirectory, { action: "cancel", id: task.id, revision: task.revision }); }
   catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : translate("请求失败"));
+    ElMessage.error(error instanceof Error ? error.message : translate("Request failed"));
     if ((error as { status?: number })?.status === 409) reloadAutomations();
   } finally { cancellingAutomation.value = false; }
 }
@@ -284,9 +284,9 @@ async function cancelFromBar(task: AgentAutomation) {
 async function ensureAutomationSession() {
   const item = automationSource.value;
   const directory = projectDirectory;
-  if (!item || !directory) throw new Error("请先打开项目");
+  if (!item || !directory) throw new Error("Open a project first");
   if (item.file) return item.file;
-  if (conversationRefs.get(item.key)?.getRunId()) throw new Error("对话正在准备，请稍后发送");
+  if (conversationRefs.get(item.key)?.getRunId()) throw new Error("The conversation is still preparing. Please send shortly.");
   if (publicWeb.value) await beforeMemberAction("agent.send", "create", directory);
   const session = await http<AgentConversation>({ method: "POST", url: "/api/agent/create", data: { directory } });
   if (directory !== projectDirectory || item !== automationSource.value) throw new Error("项目已切换");
@@ -312,7 +312,7 @@ function showConversation(session: AgentConversation | null, activate = true) {
     return existing;
   }
   const key = ++nextConversationKey;
-  const item = { key, name: session?.name || "新对话", file: session?.file, parentFile: session?.parentFile, runId: session?.runId, retiredRunIds: new Set<string>(), subAgents: session?.subAgents ?? [], session };
+  const item = { key, name: session?.name || "New conversation", file: session?.file, parentFile: session?.parentFile, runId: session?.runId, retiredRunIds: new Set<string>(), subAgents: session?.subAgents ?? [], session };
   conversations.value.push(item);
   if (activate) conversationKey.value = key;
   return conversations.value[conversations.value.length - 1]!;
@@ -392,7 +392,7 @@ function backToParent() {
 }
 
 function updateConversationName(item: OpenConversation, prompt: string) {
-  if (item.name !== "新对话") return;
+  if (item.name !== "New conversation") return;
   item.name = prompt.slice(0, 80);
   const entry = history.value.find(entry => entry.file === item.file);
   if (entry) entry.name = item.name;
@@ -418,11 +418,11 @@ function setConversationRun(item: OpenConversation, runId: string) {
 async function newConversation(source?: { file?: string; message: AgentMessage }) {
   if (loading.value || historyLoading.value) return;
   const directory = project.value?.directory;
-  if (!directory) return ElMessage.warning("请先打开项目");
+  if (!directory) return ElMessage.warning("Open a project first");
   if (source && (!source.file || !(source.message.entryId || source.message.replyTo))) return ElMessage.warning("消息尚未保存，请稍后创建分支");
   const initialModel = conversationRefs.get(conversationKey.value)?.getSelectedModel();
   const currentRequest = ++requestId;
-  const errorMessage = source ? "创建对话分支失败" : "新建对话失败";
+  const errorMessage = source ? "Failed to create conversation branch" : "Failed to create new conversation";
   branchingId.value = source?.message.id;
   loading.value = true;
   try {
@@ -456,7 +456,7 @@ async function readConversation(directory: string, file: string) {
   const { data } = await axios.get<{ code: number; data: AgentConversation; message?: string }>("/api/agent/get", {
     params: { directory, sessionFile: file }, headers: { "x-mymypanda-workspace": "1" },
   });
-  if (data.code !== 200) throw new Error(data.message || "读取对话失败");
+  if (data.code !== 200) throw new Error(data.message || "Could not read the conversation");
   return data.data;
 }
 
@@ -509,7 +509,7 @@ async function selectConversation(file: string, resultRunId?: string) {
     selectedKey = showConversation(session).key;
     initialized.value = true;
   } catch (error) {
-    if (currentRequest === requestId) ElMessage.error(error instanceof Error ? error.message : "读取对话失败");
+    if (currentRequest === requestId) ElMessage.error(error instanceof Error ? error.message : "Could not read the conversation");
   } finally {
     if (currentRequest === requestId) loading.value = false;
   }
@@ -578,7 +578,7 @@ function stopProject(directory = projectDirectory) {
     for (const stop of stops) stop.finish(true);
   }).catch(error => {
     for (const stop of stops) stop.finish(false);
-    ElMessage.error(error instanceof Error ? error.message : "停止生成失败，请重试");
+    ElMessage.error(error instanceof Error ? error.message : "Could not stop generation. Please try again.");
   });
 }
 

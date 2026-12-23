@@ -17,8 +17,8 @@
       <div class="dialogFooter">
         <el-button :disabled="loading || !!loadError || saving" @click="draft = defaultSystemPrompt">恢复默认</el-button>
         <div>
-          <el-button :disabled="saving" @click="visible = false">取消</el-button>
-          <el-button type="primary" :loading="saving" :disabled="loading || !!loadError || !maxLength || draft.length > maxLength" @click="save">保存</el-button>
+          <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+          <el-button type="primary" :loading="saving" :disabled="loading || !!loadError || !maxLength || draft.length > maxLength" @click="save">Save</el-button>
         </div>
       </div>
     </template>

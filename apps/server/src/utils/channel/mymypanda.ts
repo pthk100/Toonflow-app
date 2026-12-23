@@ -606,7 +606,7 @@ export class Toonflow implements Channel {
     if (!pluginTypes.includes(params.type)) fail("不支持的插件类型");
     if (params.desc !== undefined && typeof params.desc !== "string") fail("插件描述格式不正确");
     const extension = params.type === "skill" || params.type === "agent" ? ".zip" : ".js";
-    if (!params.fileName.trim().toLowerCase().endsWith(extension)) fail(t`此类插件只支持 ${extension} 文件`);
+    if (!params.fileName.trim().toLowerCase().endsWith(extension)) fail(t`This plugin type only supports ${extension} files`);
     const data = await this.request<string>({
       ...authenticated(options), method: "POST", path: "/web/web/plugIn/uploadPlugin", timeout: 60000,
       data: {

@@ -56,7 +56,7 @@ export function useMediaPrice(
     const inputs = getInputs();
     const requests: NodeMediaPriceRequest[] = keys.map((item, index) => ({ ...JSON.parse(item), outputDirectory: inputs[index]!.outputDirectory }));
     const directory = requests[0]?.directory;
-    state.value = { supported, loading: !!directory, price: null, error: requests.length && !directory ? "请先选择工作目录" : "" };
+    state.value = { supported, loading: !!directory, price: null, error: requests.length && !directory ? "Select a working directory first" : "" };
     if (!directory) return;
     const controller = new AbortController();
     let started = false;

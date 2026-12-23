@@ -33,8 +33,8 @@
           <el-button
             text
             circle
-            :aria-label="docked ? '切换为悬浮' : '停靠到右侧'"
-            :title="docked ? '切换为悬浮' : '停靠到右侧'"
+            :aria-label="docked ? 'Switch to floating' : 'Dock to the right'"
+            :title="docked ? 'Switch to floating' : 'Dock to the right'"
             @click="docked = !docked">
             <icon-app-window-bottom-right v-if="docked" :size="17" aria-hidden="true" />
             <icon-layout-sidebar-right v-else :size="17" aria-hidden="true" />

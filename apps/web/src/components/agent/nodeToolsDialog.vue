@@ -37,8 +37,8 @@
     </div>
     <template #footer>
       <el-alert v-if="saveError" class="saveError" :title="saveError" type="error" :closable="false" showIcon />
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="saveConfig">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" :loading="saving" @click="saveConfig">Save</el-button>
     </template>
   </el-dialog>
 </template>
@@ -54,9 +54,9 @@ import { agentNodeToolPermissions, saveSettings } from "@/stores/settings";
 const visible = defineModel<boolean>({ default: false });
 const controlId = useId();
 const groups = [
-  { enabledKey: "allowImage", namesKey: "imageToolNames", name: "generateImage", label: "图片生成", description: "允许 Agent 通过节点生成图片", get additionalLabel() { return translate("追加图片工具"); } },
-  { enabledKey: "allowVideo", namesKey: "videoToolNames", name: "generateVideo", label: "视频生成", description: "允许 Agent 通过节点生成视频", get additionalLabel() { return translate("追加视频工具"); } },
-  { enabledKey: "allowAudio", namesKey: "audioToolNames", name: "generateAudio", label: "音频生成", description: "允许 Agent 通过节点生成音频", get additionalLabel() { return translate("追加音频工具"); } },
+  { enabledKey: "allowImage", namesKey: "imageToolNames", name: "generateImage", label: "Image generation", description: "允许 Agent 通过节点生成图片", get additionalLabel() { return translate("追加图片工具"); } },
+  { enabledKey: "allowVideo", namesKey: "videoToolNames", name: "generateVideo", label: "Video generation", description: "允许 Agent 通过节点生成视频", get additionalLabel() { return translate("追加视频工具"); } },
+  { enabledKey: "allowAudio", namesKey: "audioToolNames", name: "generateAudio", label: "Audio generation", description: "允许 Agent 通过节点生成音频", get additionalLabel() { return translate("追加音频工具"); } },
 ] as const;
 const draft = ref(nodeToolPermissionsSchema.parse({}));
 const expanded = ref(false);

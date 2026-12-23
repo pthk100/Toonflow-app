@@ -41,7 +41,7 @@ const status = computed(() => {
 const label = computed(() => [
   translate("自动化任务"), task.value?.name, status.value,
   dueAt.value && translate("下次运行") + " " + new Date(dueAt.value).toLocaleString(locale.value),
-  eligible.value.length > 1 && t`另有 ${eligible.value.length - 1} 项任务`,
+  eligible.value.length > 1 && t`${eligible.value.length - 1} more tasks`,
 ].filter(Boolean).join(" · "));
 
 watch(dueAt, (at, _, onCleanup) => {

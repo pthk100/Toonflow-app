@@ -31,7 +31,7 @@
             </div>
             <span v-else-if="model.billing.type === 1" class="fixedPrice">{{ formatPrice(model.billing.fixedPrice, model) }}</span>
           </div>
-          <el-button class="detailsButton" link type="primary" :aria-label="`查看 ${model.name} 的详情`" @click="openDetails(model)">
+          <el-button class="detailsButton" link type="primary" :aria-label="`View details for ${model.name}`" @click="openDetails(model)">
             查看详情<icon-chevron-right :size="14" aria-hidden="true" />
           </el-button>
         </footer>
@@ -109,10 +109,10 @@ const models = ref<ModelData[]>([]);
 const errorMessage = ref("");
 const selectedModel = ref<ModelData>();
 const detailsVisible = ref(false);
-const typeLabels: Record<ModelType, string> = { text: "文本", image: "图片", video: "视频", audio: "音频" };
+const typeLabels: Record<ModelType, string> = { text: "Text", image: "Image", video: "Video", audio: "Audio" };
 const typeOptions = computed(() => [{ label: translate("全部"), value: "all" }, ...Object.entries(typeLabels)
   .filter(([value]) => props.scope !== "media" || value !== "text").map(([value, label]) => ({ value, label }))]);
-const billingLabels: Record<number, string> = { 0: "按 Token 计费", 1: "按次计费", 3: "阶梯计费", 4: "规则计费", 5: "分时计费" };
+const billingLabels: Record<number, string> = { 0: "Token-based billing", 1: "Per-request billing", 3: "Tiered billing", 4: "Rule-based billing", 5: "Time-of-day billing" };
 const numberFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 8 });
 const filteredModels = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase();

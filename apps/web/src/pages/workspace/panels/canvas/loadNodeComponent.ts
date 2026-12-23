@@ -63,7 +63,7 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
     }
     const scriptUrl = force ? `${url}${url.includes("?") ? "&" : "?"}reload=${crypto.randomUUID()}` : url;
     const response = await fetch(scriptUrl);
-    if (!response.ok) throw new Error(`节点脚本加载失败（HTTP ${response.status}）`);
+    if (!response.ok) throw new Error(`Failed to load the node script (HTTP ${response.status})`);
     const code = await response.text();
     if (code.includes("mymypandaTiptapHost") || code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
     // ACT: the script text is already fetched; a <script src> to /api cannot carry Authorization
@@ -86,7 +86,7 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
         URL.revokeObjectURL(blobUrl);
         const component = nodeWindow.mymypandaNodes?.[name];
         if (!Object.hasOwn(nodeWindow.mymypandaNodes ?? {}, name) || !component || (typeof component !== "object" && typeof component !== "function")) {
-          reject(new Error(`节点脚本未导出 ${name} 组件`));
+          reject(new Error(`The node script does not export the ${name} component`));
           return;
         }
         resolve(component);

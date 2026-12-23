@@ -17,6 +17,7 @@ import { useNodeEvent } from "@mymypanda/nodes-scaffold/nodeEvent";
 import { useNodeToolsContext } from "@mymypanda/nodes-scaffold/nodeTools";
 import { uploadNodeFile } from "@mymypanda/nodes-scaffold/workspaceFiles";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
+import { isCanvasDocument } from "@mymypanda/contracts/canvasDocument";
 import { publicWeb } from "@/stores/multiTenant";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { loadNodeComponent, unloadNodeComponent } from "@/pages/workspace/panels/canvas/loadNodeComponent";
@@ -29,7 +30,7 @@ export type SceneRequest = { prompt: string; images: File[]; model: string; reas
 const props = defineProps<{ nodeName: string; directory: string; request?: SceneRequest; creating: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 // 项目文件沿用画布格式，场景数据由插件写在同一目录的 assets/节点ID/ 下；同一文件夹也能作为普通项目打开。
-const projectPath = "白模预演.json";
+const projectPath = "WhiteModelPreview.json";
 const nodeName = props.nodeName;
 const nodeType = `remote-${nodeName}`;
 const flowId = `trumanMap-${crypto.randomUUID()}`;
@@ -60,12 +61,12 @@ async function saveBeforeChange() {
 defineExpose({ saveBeforeChange });
 
 function showError(error: unknown) {
-  ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "操作失败，请重试");
+  ElMessage.error(axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "Action failed. Please try again.");
 }
 
 function saveProject() {
   const task = saving.then(() => {
-    if (!files || !project) throw new Error("请先选择工作目录");
+    if (!files || !project) throw new Error("Select a working directory first");
     const data = flow.findNode(nodeId.value)?.data;
     return files.writeJson(projectPath, { ...project, nodes: project.nodes.map(item => item.id === nodeId.value && data ? { ...item, data } : item) });
   });
@@ -74,11 +75,11 @@ function saveProject() {
 }
 
 provide("workspaceFiles", () => {
-  if (!files) throw new Error("请先选择工作目录");
+  if (!files) throw new Error("Select a working directory first");
   return files;
 });
 provide("workspaceDirectory", () => {
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   return directory;
 });
 provide("nodePersistence", (): NodePersistenceContext | undefined => directory ? {
@@ -134,7 +135,7 @@ onMounted(async () => {
   try {
     const { data } = await axios.get<{ data: { name: string; url: string; enabled?: boolean; revision?: string }[] }>("/api/nodes/get", { headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" } });
     const plugin = data.data.find(item => item.name === nodeName && item.enabled !== false && item.url === `/api/nodes/files?name=${nodeName}`);
-    if (!plugin) throw new Error("远程节点未加载，请确认插件已安装并启用");
+    if (!plugin) throw new Error("Remote nodes are not loaded. Check that the plugin is installed and enabled.");
     // 不支持独立项目的旧版插件挂上去不会打开编辑器，只会一直等：先查声明；页面里缓存的可能是更新前的脚本，重新拉一次最新安装的再判断。
     const supportsProject = (value: unknown) => (value as { nodeProject?: unknown }).nodeProject === true;
     let component = await loadNodeComponent(nodeName, plugin.url, false, plugin.revision);
@@ -154,7 +155,7 @@ onMounted(async () => {
     else {
       if (publicWeb.value && !props.creating) {
         const confirmed = await ElMessageBox.confirm("该项目还没有白模场景，要在这个项目中创建吗？", "新建白模场景", {
-          confirmButtonText: "新建场景", cancelButtonText: "取消",
+          confirmButtonText: "新建场景", cancelButtonText: "Cancel",
         }).then(() => true, () => false);
         if (!confirmed) return emit("close");
         lifetime.signal.throwIfAborted();
@@ -162,7 +163,7 @@ onMounted(async () => {
       saved = { mymypandaCanvas: true, nodes: [{ id: crypto.randomUUID(), type: nodeType, position: { x: 0, y: 0 }, data: { label: nodeName } }], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
       await target.writeJson(projectPath, saved, true);
     }
-    const node = saved?.mymypandaCanvas === true && Array.isArray(saved.nodes) ? saved.nodes.find(item => item?.type === nodeType && typeof item.id === "string") : undefined;
+    const node = isCanvasDocument(saved) && Array.isArray(saved.nodes) ? saved.nodes.find(item => item?.type === nodeType && typeof item.id === "string") : undefined;
     if (!node) throw new Error(publicWeb.value ? "该项目里的“白模预演.json”不是白模预演场景，请选择其他项目" : "该文件夹里的“白模预演.json”不是白模预演场景，请换一个文件夹");
     lifetime.signal.throwIfAborted();
     workspaceStore.addScene(listing.directory, listing.name);

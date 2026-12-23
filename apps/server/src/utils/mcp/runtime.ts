@@ -99,7 +99,7 @@ export function reloadMcpRuntime() {
         removeRuntime(current.file);
         return;
       }
-      throw messageError(msg`MCP 端口 ${preferredPort}–${Math.min(preferredPort + 31, 65535)} 均已占用，请修改首选端口`);
+      throw messageError(msg`All MCP ports ${preferredPort}–${Math.min(preferredPort + 31, 65535)} are in use; change the preferred port`);
     } catch (error) {
       server.close();
       removeRuntime(file);
@@ -118,8 +118,8 @@ export function getMcpRuntime() {
     preferredPort,
     port: runtime?.port ?? null,
     error: runtime?.error ? runtime.error.keepAddress
-      ? t`MCP 端口切换失败，继续使用原地址：${translateError(runtime.error.cause)}`
-      : t`MCP 端口切换失败：${translateError(runtime.error.cause)}` : null,
+      ? t`Failed to switch the MCP port; continuing on the original address: ${translateError(runtime.error.cause)}`
+      : t`Failed to switch the MCP port: ${translateError(runtime.error.cause)}` : null,
     stdio: runtime?.file && existsSync(runtime.entry)
       ? { command: runtime.command, args: [runtime.entry, "--runtime", runtime.file] }
       : null,

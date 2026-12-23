@@ -66,7 +66,7 @@
       <background v-if="canvasId" :gap="16" patternColor="var(--el-border-color)" />
       <alignmentGuides :lines="nodeAlignment.lines" />
       <div v-if="!canvasId" class="canvasOverlay" role="status" @contextmenu.prevent @dragover.prevent @drop.prevent>
-        {{ canvasMenuRef?.loadError || "从左上角打开一个画布，就可以开始创作啦" }}
+        {{ canvasMenuRef?.loadError || "Open a canvas from the top left to start creating" }}
       </div>
       <canvasEmpty
         v-if="active && !settingsVisible && project?.directory && canvasReady && !flow.getNodes.value.length"
@@ -124,14 +124,14 @@
       <nodeSearch ref="nodeSearchRef" :disabled="!active || settingsVisible || !canvasId || !project?.directory" />
       <collabOverlay v-if="collab.room && canvasId" :canvasId="canvasId" :clients="collab.room.clients" />
     </vue-flow>
-    <el-dialog v-if="!publicWeb" :modelValue="!!(assetSelection || assetPick)" class="referenceAssetDialog" title="全局素材库" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
+    <el-dialog v-if="!publicWeb" :modelValue="!!(assetSelection || assetPick)" class="referenceAssetDialog" title="Global asset library" width="min(1200px, 88vw)" alignCenter appendToBody destroyOnClose @update:modelValue="finishAssetSelection(); finishAssetPick()">
       <assetLibrary :modelValue="!!(assetSelection || assetPick)" expanded :canSelect="canSelectAsset" :selecting="assetSelecting"
         :accept="assetPick?.accept" :selectionOrder="selectionOrder" @select="selectAsset" />
       <template v-if="assetPick?.multiple" #footer>
         <div class="assetPickFooter">
-          <span aria-live="polite">{{ t`已选 ${pickedEntries.length} 项` }}</span>
-          <el-button @click="finishAssetPick()">取消</el-button>
-          <el-button type="primary" :loading="assetSelecting" :disabled="!pickedEntries.length" @click="readPickedAssets(assetPick, pickedEntries)">确定</el-button>
+          <span aria-live="polite">{{ t`${pickedEntries.length} selected` }}</span>
+          <el-button @click="finishAssetPick()">Cancel</el-button>
+          <el-button type="primary" :loading="assetSelecting" :disabled="!pickedEntries.length" @click="readPickedAssets(assetPick, pickedEntries)">OK</el-button>
         </div>
       </template>
     </el-dialog>
@@ -141,8 +141,8 @@
         class="edgeDisconnect"
         type="danger"
         circle
-        aria-label="断开连接"
-        title="断开连接"
+        aria-label="Disconnect"
+        title="Disconnect"
         :style="{ left: `${edgeDisconnect.x}px`, top: `${edgeDisconnect.y}px` }"
         @click.stop="
           removeEdges(edgeDisconnect.id);
@@ -158,6 +158,7 @@
 <script setup lang="ts">
 import { notifyPluginChange } from "@/lib/pluginChanges";
 import { t, translate } from "@mymypanda/i18n/vue";
+import { isCanvasDocument } from "@mymypanda/contracts/canvasDocument";
 import { computed, defineComponent, h, inject, markRaw, nextTick, onBeforeUnmount, onMounted, onScopeDispose, provide, ref, shallowReactive, shallowRef, watch, type Component, type Ref } from "vue";
 import axios from "axios";
 import { debounce } from "lodash-es";
@@ -388,13 +389,13 @@ const getNodeTools = useNodeToolsContext();
 const { addNodes, addEdges, removeEdges, findEdge, findNode, toObject, viewport, screenToFlowCoordinate } = flow;
 provide("copyNodeToClipboard", async (node: Parameters<typeof copyNodeToClipboard>[0]) => {
   const directory = project.value?.directory;
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   await copyNodeToClipboard(node, directory);
 });
 provide("canCopyAssetToClipboard", (output: NodeOutput) => !!clipboardContent([output]));
 provide("copyAssetToClipboard", async (output: NodeOutput) => {
   const directory = project.value?.directory;
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   if (!await copyAssets(directory, [output])) throw new Error("该素材不能复制到剪贴板");
 });
 provide("retainNodeFiles", true);
@@ -414,7 +415,7 @@ provide("saveNodeToAssets", publicWeb.value ? undefined : (label: string, output
 function saveSelectionToAssets(selection: GraphNode[]) {
   const nodes = getSelectionTree(selection, flow.getNodes.value).flatMap(node => {
     const outputs = getAssetOutputs(node.data ?? {});
-    return outputs.length ? [{ label: String(node.data?.label || "未命名节点"), outputs }] : [];
+    return outputs.length ? [{ label: String(node.data?.label || "Untitled node"), outputs }] : [];
   });
   if (nodes.length) void assetLibraryRef.value?.openSave(nodes);
 }
@@ -556,7 +557,7 @@ async function selectAsset(entry: PickedEntry) {
         await useNodeEvent(importedId, flow).emit("save");
         selection.signal.throwIfAborted();
         const connection = assetConnection(created.type ?? "", selection, created);
-        if (!connection) throw new Error("当前节点无法引用该素材");
+        if (!connection) throw new Error("This node cannot reference that asset");
         const width = created.dimensions.width || 360;
         created.position.x = target.computedPosition.x - width - 80;
         addEdges(connection);
@@ -588,7 +589,7 @@ const { createCanvasContext, getNodeRevision } = useCanvasTools({
     if (type === "node") await loadRemoteNodes(name, true);
   },
   menu() {
-    if (!canvasMenuRef.value) throw new Error("画布菜单尚未就绪");
+    if (!canvasMenuRef.value) throw new Error("The canvas menu is not ready");
     return canvasMenuRef.value;
   },
   getCanvasBinding: () => ({ id: canvasId.value, signal: canvasController.signal }),
@@ -691,7 +692,7 @@ provide("nodePersistence", () => {
     canvasPath,
     async save(signal?: AbortSignal) {
       signal?.throwIfAborted();
-      if (project.value?.directory !== directory || canvasId.value !== canvasPath) throw new Error("画布已切换，无法保存节点任务");
+      if (project.value?.directory !== directory || canvasId.value !== canvasPath) throw new Error("The canvas changed; could not save the node task");
       let abort = () => {};
       try {
         const saving = flushCanvasSave();
@@ -701,14 +702,14 @@ provide("nodePersistence", () => {
         })]) : saving);
       } finally { signal?.removeEventListener("abort", abort); }
       signal?.throwIfAborted();
-      if (project.value?.directory !== directory || canvasId.value !== canvasPath) throw new Error("画布已切换，无法确认节点任务保存结果");
+      if (project.value?.directory !== directory || canvasId.value !== canvasPath) throw new Error("The canvas changed; could not confirm that the node task was saved");
     },
   };
 });
 defineExpose({ canvasId, canvasReady, assetsVisible, collabCursor, collabConnecting, selectedNodeIds, getCanvasContext, addNodeAtPointer, readDocumentNode, saveDocumentNode, mountDocumentNode, observeDocumentNode, prepareCanvasDelete, flushSave: flushCanvasSave, cancelSave: cancelCanvasSave,
   openNodeSearch: () => nodeSearchRef.value?.open(),
   getCanvases: (signal?: AbortSignal) => {
-    if (!canvasMenuRef.value) throw new Error("画布菜单尚未就绪");
+    if (!canvasMenuRef.value) throw new Error("The canvas menu is not ready");
     return canvasMenuRef.value.getCanvases(signal);
   },
   syncCanvasPath: (previous: string, target: string) => canvasMenuRef.value?.syncCanvasPath(previous, target),
@@ -727,7 +728,7 @@ async function prepareCanvasDelete() {
   function checkCanvas() {
     signal.throwIfAborted();
     if (!directory || directory !== project.value?.directory || !fileName || fileName !== canvasId.value) {
-      throw new Error("工作区或画布已切换，请重新删除");
+      throw new Error("The workspace or canvas changed. Please delete again.");
     }
   }
   checkCanvas();
@@ -735,25 +736,25 @@ async function prepareCanvasDelete() {
   checkCanvas();
   // 宿主已暂停画布保存；这里只执行节点生命周期，文件删除成功后由宿主取消保存并卸载。
   for (const node of nodes) {
-    if (flow.findNode(node.id) !== node) throw new Error("画布节点已变化，请重新删除");
+    if (flow.findNode(node.id) !== node) throw new Error("The canvas node changed. Please delete again.");
     await useNodeEvent(node.id, flow).emit("delete");
     checkCanvas();
-    if (flow.findNode(node.id) !== node) throw new Error("画布节点已变化，请重新删除");
+    if (flow.findNode(node.id) !== node) throw new Error("The canvas node changed. Please delete again.");
   }
   if (persistentNodes.value.length !== nodes.length || nodes.some(node => flow.findNode(node.id) !== node)) {
-    throw new Error("画布节点已变化，请重新删除");
+    throw new Error("The canvas node changed. Please delete again.");
   }
 }
 
 type DocumentNodeData = { label?: string; handles?: NodeHandle[]; outputs?: Record<string, NodeOutput | undefined>; textPath?: string };
 
 function checkDocumentDirectory(directory: string) {
-  if (!directory || directory !== project.value?.directory) throw new Error("工作目录已切换，请重新打开节点");
+  if (!directory || directory !== project.value?.directory) throw new Error("The working directory changed. Reopen the node.");
 }
 
 function observeDocumentNode(directory: string, canvasPath: string, nodeId: string, onState: (state: NodeDocumentState) => void) {
   checkDocumentDirectory(directory);
-  if (canvasId.value !== canvasPath || !findNode(nodeId)) throw new Error("节点不存在，请刷新文件树");
+  if (canvasId.value !== canvasPath || !findNode(nodeId)) throw new Error("Node not found. Refresh the file tree.");
   const stop = watch((): NodeDocumentState => {
     const node = findNode(nodeId);
     const state = nodeDocument.states.get(nodeId);
@@ -767,7 +768,7 @@ function observeDocumentNode(directory: string, canvasPath: string, nodeId: stri
     release,
     async flushSave() {
       checkDocumentDirectory(directory);
-      if (!findNode(nodeId)) throw new Error("节点已删除，请刷新文件树");
+      if (!findNode(nodeId)) throw new Error("The node was deleted. Refresh the file tree.");
       await flushCanvasSave();
     },
   };
@@ -775,20 +776,20 @@ function observeDocumentNode(directory: string, canvasPath: string, nodeId: stri
 
 async function mountDocumentNode(directory: string, canvasPath: string, nodeId: string, target: HTMLElement) {
   checkDocumentDirectory(directory);
-  if (canvasId.value !== canvasPath) throw new Error("画布已切换，请重新打开节点");
+  if (canvasId.value !== canvasPath) throw new Error("The canvas changed. Reopen the node.");
   await deferredNodes.mount([nodeId]);
   await nextTick();
   checkDocumentDirectory(directory);
   const node = findNode(nodeId);
-  if (!node) throw new Error("节点已删除，请刷新文件树");
+  if (!node) throw new Error("The node was deleted. Refresh the file tree.");
   if (nodeErrors.value[node.type]) throw new Error(nodeErrors.value[node.type]);
   const mount = nodeDocument.mounts.get(nodeId);
-  if (!mount) throw new Error("当前节点未提供文档视图，请确认节点正常加载并更新节点插件");
+  if (!mount) throw new Error("This node has no document view. Check that it loads correctly and update the node plugin.");
   const release = mount(target);
   try {
     await nextTick();
     checkDocumentDirectory(directory);
-    if (!target.isConnected || !target.querySelector(".documentNode")) throw new Error("节点文档视图加载失败，请重新打开节点");
+    if (!target.isConnected || !target.querySelector(".documentNode")) throw new Error("Could not load the node document view. Reopen the node.");
     return release;
   } catch (error) {
     release();
@@ -815,17 +816,17 @@ async function readDocumentCanvas(directory: string, canvasPath: string, nodeId:
   const files = useWorkspaceFiles(directory);
   const session = activeAicsCanvasSession(directory);
   const canvas = session
-    ? ((await session.load()).document as { mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] } | null)
-    : await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
+    ? ((await session.load()).document as { mymypandaCanvas?: boolean; toonflowCanvas?: boolean; nodes?: Node<DocumentNodeData>[] } | null)
+    : await files.readJson<{ mymypandaCanvas?: boolean; toonflowCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
   checkDocumentDirectory(directory);
-  if (!canvas) throw new Error("文件不是有效画布");
-  if (!session && canvas.mymypandaCanvas !== true) throw new Error("文件不是有效画布");
-  if (!Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
+  if (!canvas) throw new Error("The file is not a valid canvas");
+  if (!session && !isCanvasDocument(canvas)) throw new Error("The file is not a valid canvas");
+  if (!Array.isArray(canvas.nodes)) throw new Error("The file is not a valid canvas");
   const node = canvas.nodes.find((item) => item && item.id === nodeId);
-  if (!node) throw new Error("节点已删除，请刷新文件树");
-  if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("节点数据无效");
+  if (!node) throw new Error("The node was deleted. Refresh the file tree.");
+  if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("Invalid node data");
   const liveNode = canvasId.value === canvasPath ? findNode(nodeId) : undefined;
-  if (canvasId.value === canvasPath && !liveNode) throw new Error("节点已删除，请刷新文件树");
+  if (canvasId.value === canvasPath && !liveNode) throw new Error("The node was deleted. Refresh the file tree.");
   const textPath = node.data?.textPath;
   if (
     textPath !== undefined &&
@@ -835,7 +836,7 @@ async function readDocumentCanvas(directory: string, canvasPath: string, nodeId:
       textPath.includes("\0") ||
       textPath.split(/[\\/]/).includes(".."))
   )
-    throw new Error("文本文件路径必须位于工作区内");
+    throw new Error("Text file paths must be inside the workspace");
   return { files, canvas, node, liveNode, textPath, session };
 }
 
@@ -864,11 +865,11 @@ async function saveDocumentNode(directory: string, canvasPath: string, nodeId: s
   checkDocumentDirectory(directory);
   await flushCanvasSave(async () => {
     const { files, canvas, node, liveNode, textPath, session } = await readDocumentCanvas(directory, canvasPath, nodeId);
-    if (!documentHandles(liveNode ?? node).some((handle) => handle.id === handleId)) throw new Error("文本输出已删除，请重新打开节点");
+    if (!documentHandles(liveNode ?? node).some((handle) => handle.id === handleId)) throw new Error("The text output was deleted. Reopen the node.");
     if (expectedText !== undefined) {
       const output = (liveNode ?? node).data?.outputs?.[handleId];
       const currentText = output?.dataType === "STRING" && typeof output.value === "string" ? output.value : textPath === undefined ? "" : await files.readText(textPath);
-      if (currentText !== expectedText) throw new Error("文档内容已变化，请重新读取后编辑");
+      if (currentText !== expectedText) throw new Error("The document changed. Reload it before editing.");
     }
     if (liveNode?.type === "remote-textNode") {
       await getNodeTools().call({ nodeId, name: "node:setText", args: { text } }, canvasController.signal);
@@ -915,7 +916,7 @@ async function dropFiles(event: DragEvent) {
   try {
     await canvasHistory.batch(() => dropCanvasFiles(event, { directory, availableNodes: availableNodes.value, signal: canvasController.signal, flow }));
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "文件导入失败");
+    ElMessage.error(error instanceof Error ? error.message : "File import failed");
   }
 }
 
@@ -932,7 +933,7 @@ function selectFiles(position: { x: number; y: number }) {
     try {
       await canvasHistory.batch(async () => { await importCanvasFiles(files, position, context); });
     } catch (error) {
-      ElMessage.error(error instanceof Error ? error.message : "文件导入失败");
+      ElMessage.error(error instanceof Error ? error.message : "File import failed");
     }
   };
   input.click();
@@ -1065,7 +1066,7 @@ async function changeHistory(direction: "undo" | "redo") {
         ? error.response?.data.message || error.message
         : error instanceof Error
         ? error.message
-        : "恢复画布失败"
+        : "Could not restore the canvas"
     );
   }
 }
@@ -1112,8 +1113,8 @@ function beforeUnload(event: BeforeUnloadEvent) {
 }
 
 function mergeSnapshot(snapshot: TextSnapshot, reconnecting = false) {
-  const remote = JSON.parse(snapshot.text) as { mymypandaCanvas?: boolean; nodes?: Node[]; edges?: Edge[] } | null;
-  if (remote?.mymypandaCanvas !== true || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
+  const remote = JSON.parse(snapshot.text) as { mymypandaCanvas?: boolean; toonflowCanvas?: boolean; nodes?: Node[]; edges?: Edge[] } | null;
+  if (!isCanvasDocument(remote) || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
   const base = diskText ? JSON.parse(diskText) : { nodes: [], edges: [] };
   const conflicts = collab.merge(base, JSON.parse(mediaResults.serialize()), { nodes: remote.nodes, edges: remote.edges }, reconnecting);
   if (conflicts) ElMessage.warning({ message: `${conflicts} 个节点或连线同时在其他窗口或设备上修改过，已保留当前窗口的版本`, grouping: true });
@@ -1186,7 +1187,7 @@ const saveCanvas = debounce((directory: string, fileName: string) => {
             return;
           }
           saveError = err;
-          canvasSaveError.value = err instanceof Error ? err.message : "画布保存失败";
+          canvasSaveError.value = err instanceof Error ? err.message : "Could not save the canvas";
           ElMessage.error({ message: canvasSaveError.value, grouping: true });
         }
         return;
@@ -1213,7 +1214,7 @@ const saveCanvas = debounce((directory: string, fileName: string) => {
       saveError = err;
       // 没收到响应（断网、超时）时不知道服务端写没写进去，之后不再按上次的内容跳过。
       if (!axios.isAxiosError(err) || !err.response) savedText = undefined;
-      const message = axios.isAxiosError<{ message?: string }>(err) ? err.response?.data.message || err.message : err instanceof Error ? err.message : "画布保存失败";
+      const message = axios.isAxiosError<{ message?: string }>(err) ? err.response?.data.message || err.message : err instanceof Error ? err.message : "Could not save the canvas";
       // 同一原因只提示一次，保存成功或原因变化后才再提示；没保存上的状态由画布顶部的“未保存”标记常驻显示。
       // 提示和“未保存”标记、离开弹窗用同一个原因：没有响应时 http.ts 已把 axios 的原文换成当前界面语言的说明。
       if (message !== canvasSaveError.value) ElMessage.error({ message, grouping: true });
@@ -1383,7 +1384,7 @@ watch(
   [() => project.value?.directory, canvasId],
   ([directory, fileName], [previousDirectory, previousFileName]) => {
     if (directory !== previousDirectory) {
-      workspaceController.abort(new Error("工作区已切换，本轮画布操作已停止"));
+      workspaceController.abort(new Error("The workspace changed; this canvas operation was stopped"));
       workspaceController = new AbortController();
     }
     edgeDisconnect.value = undefined;
@@ -1393,7 +1394,7 @@ watch(
     // 同一实例只在重新装载画布时失效；重命名仅更新保存路径。
     if (directory !== previousDirectory || !fileName || !previousFileName) {
       mediaResults.cancelAll();
-      canvasController.abort(new Error("画布已重新加载，本次画布调用已停止"));
+      canvasController.abort(new Error("The canvas was reloaded; this call was stopped"));
       canvasController = new AbortController();
       // 画布内容已放入、节点已挂载：此刻的内容就是磁盘上的内容，装载过程中的改动标记作废。
       // ACT: 每次打开画布多序列化一次，几千个节点时约多 26ms。
@@ -1419,7 +1420,7 @@ watch(() => props.active, (active) => {
 function flushCanvasSave(action?: () => Promise<void>): Promise<void> {
   // ACT: 完整保存及其文件操作串行执行，重命名暂停期间的显式保存也必须等待。
   const next = flushing.then(() => saveCanvasState(action)).then(() => { canvasSaveError.value = ""; }, error => {
-    canvasSaveError.value = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data.message || error.message : error instanceof Error ? error.message : "画布保存失败";
+    canvasSaveError.value = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data.message || error.message : error instanceof Error ? error.message : "Could not save the canvas";
     throw error;
   });
   flushing = next.catch(() => {});
@@ -1427,17 +1428,17 @@ function flushCanvasSave(action?: () => Promise<void>): Promise<void> {
 }
 
 async function saveCanvasState(action?: () => Promise<void>) {
-  if (saveCancelled) throw new Error("画布保存已取消");
+  if (saveCancelled) throw new Error("Canvas save cancelled");
   if (collabPaused.value) throw new Error("协同连接已中断，画布已暂停保存");
   await Promise.all(persistentNodes.value.map((node) => useNodeEvent(node.id, flow).emit("save")));
   await nextTick();
-  if (saveCancelled) throw new Error("画布保存已取消");
+  if (saveCancelled) throw new Error("Canvas save cancelled");
   if (saveError && project.value?.directory && canvasId.value) saveCanvas(project.value.directory, canvasId.value);
   if (action) savePaused = true;
   try {
     let changed: boolean;
     do {
-      if (saveCancelled) throw new Error("画布保存已取消");
+      if (saveCancelled) throw new Error("Canvas save cancelled");
       const revision = saveRevision;
       if (changedWhilePaused && project.value?.directory && canvasId.value) {
         saveCanvas(project.value.directory, canvasId.value);
@@ -1454,7 +1455,7 @@ async function saveCanvasState(action?: () => Promise<void>) {
       await Promise.all(persistentNodes.value.map((node) => useNodeEvent(node.id, flow).emit("save")));
       await nextTick();
     } while (changed);
-    if (saveCancelled) throw new Error("画布保存已取消");
+    if (saveCancelled) throw new Error("Canvas save cancelled");
     await action?.();
   } finally {
     if (action && !saveCancelled) {
@@ -1548,7 +1549,7 @@ async function copySelectedNodes(only?: "assets" | "nodes") {
         textCopies.set(node, await copyNodeData(flow, node));
       }));
       signal.throwIfAborted();
-      if (nodes.some(node => findNode(node.id) !== node)) throw new Error("节点已变化，请重新复制");
+      if (nodes.some(node => findNode(node.id) !== node)) throw new Error("The node changed. Please copy again.");
     }
     const copied = only === "nodes" ? 0 : await copyAssets(directory, nodes.flatMap(nodeAssets));
     if (copied) {
@@ -1568,12 +1569,12 @@ async function copySelectedNodes(only?: "assets" | "nodes") {
         position: parentNode ? { ...saved.position } : { x: node.computedPosition.x, y: node.computedPosition.y } };
     }));
     signal.throwIfAborted();
-    if (nodes.some(node => findNode(node.id) !== node || !isNodeReady(node))) throw new Error("节点已变化，请重新复制");
+    if (nodes.some(node => findNode(node.id) !== node || !isNodeReady(node))) throw new Error("The node changed. Please copy again.");
     const edges = snapshot.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target));
     await copyNodesToClipboard(copies, edges, directory);
     if (!signal.aborted) ElMessage.success("已复制节点");
   } catch (error) {
-    if (!signal.aborted) ElMessage.error(error instanceof Error ? error.message : "节点复制失败");
+    if (!signal.aborted) ElMessage.error(error instanceof Error ? error.message : "Could not copy the node");
   } finally {
     copyingNodes = false;
   }
@@ -1593,7 +1594,7 @@ async function pasteNode(event: ClipboardEvent) {
   // ACT: 部分 WebView 不向 paste 事件暴露剪贴板文件，桌面端回退到原生剪贴板读取。
   if (!files.length && actualPlatform.isDesktop) files = await readClipboardFiles().catch(() => []);
   if (canvasSignal.aborted) return;
-  if (!files.length && text.trim()) files = [new File([text], "粘贴文本.txt", { type: "text/plain" })];
+  if (!files.length && text.trim()) files = [new File([text], "Pasted text.txt", { type: "text/plain" })];
   if (!files.length) return;
   event.preventDefault();
   const position = pastePosition();
@@ -1622,7 +1623,7 @@ async function importCanvasContent(files: File[], position: { x: number; y: numb
     await canvasHistory.batch(async () => { await importCanvasFiles(files, position, { directory, availableNodes: availableNodes.value, signal: canvasSignal, flow }); });
     return true;
   } catch (error) {
-    if (!canvasSignal.aborted) ElMessage.error(error instanceof Error ? error.message : "剪贴板内容导入失败");
+    if (!canvasSignal.aborted) ElMessage.error(error instanceof Error ? error.message : "Could not import the clipboard contents");
     return false;
   }
 }
@@ -1637,7 +1638,7 @@ async function pasteClipboardNode(position: { x: number; y: number }, command?: 
     if (canvasSignal.aborted) return false;
     if (snapshot) {
       if (snapshot.nodes.some(node => node.type !== "canvasGroup" && !availableNodes.value.some(item => item.type === node.type))) {
-        throw new Error("请先安装并启用对应的节点插件");
+        throw new Error("Install and enable the matching node plugin first");
       }
       const ids = new Map(snapshot.nodes.map(node => [node.id, crypto.randomUUID()]));
       for (const node of snapshot.nodes) remapNodeReferences(node, ids);
@@ -1659,17 +1660,17 @@ async function pasteClipboardNode(position: { x: number; y: number }, command?: 
       throw error;
     });
     if (canvasSignal.aborted) return false;
-    if (!files.length && text.trim()) files.push(new File([text], "粘贴文本.txt", { type: "text/plain" }));
-    if (!files.length) throw new Error("剪贴板中没有可粘贴的节点、文本、图片、视频或音频");
+    if (!files.length && text.trim()) files.push(new File([text], "Pasted text.txt", { type: "text/plain" }));
+    if (!files.length) throw new Error("The clipboard contains no nodes, text, images, video or audio to paste");
     return await importCanvasContent(files, position);
   } catch (error) {
     const pasteShortcut = generalSettings.value.canvasShortcuts.paste;
     const clipboardMessage = getShortcutBindings(pasteShortcut).some(binding => /^(Ctrl|Meta)\+KeyV$/.test(binding))
-      ? t`无法读取剪贴板，请在画布上按 ${shortcutLabel(pasteShortcut)} 粘贴`
-      : translate("无法读取剪贴板，请允许浏览器访问剪贴板");
+      ? t`Could not read the clipboard. Press ${shortcutLabel(pasteShortcut)} on the canvas to paste.`
+      : translate("Could not read the clipboard. Allow the browser to access it.");
     if (!canvasSignal.aborted)
       ElMessage.error(
-        error instanceof DOMException && error.name === "NotAllowedError" ? clipboardMessage : error instanceof Error ? error.message : "剪贴板内容粘贴失败"
+        error instanceof DOMException && error.name === "NotAllowedError" ? clipboardMessage : error instanceof Error ? error.message : "Could not paste the clipboard contents"
       );
     return false;
   }
@@ -1738,7 +1739,7 @@ async function deleteSelectedNodes() {
   try {
     await canvasHistory.batch(() => menu.deleteSelection(nodes));
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "节点删除失败");
+    ElMessage.error(error instanceof Error ? error.message : "Could not delete the node");
   }
 }
 
@@ -1889,8 +1890,8 @@ onBeforeUnmount(() => {
   document.removeEventListener("copy", copyNode);
   document.removeEventListener("beforecopy", beforeClipboard);
   document.removeEventListener("beforepaste", beforeClipboard);
-  workspaceController.abort(new Error("工作区已关闭"));
-  canvasController.abort(new Error("画布已关闭"));
+  workspaceController.abort(new Error("Workspace closed"));
+  canvasController.abort(new Error("Canvas closed"));
   mediaResults.cancelAll();
   saveCanvas.flush();
   loadRequest++;
@@ -1915,17 +1916,17 @@ provide("nodeModelMemory", {
 });
 provide("workspaceFiles", () => {
   const directory = project.value?.directory;
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   return useWorkspaceFiles(directory);
 });
 provide("workspaceDirectory", () => {
   const directory = project.value?.directory;
-  if (!directory) throw new Error("请先选择工作目录");
+  if (!directory) throw new Error("Select a working directory first");
   return directory;
 });
 provide("reloadRemoteNode", (type: string) => {
   const name = type.replace(/^remote-/, "");
-  if (!type.startsWith("remote-") || !/^[a-z][a-zA-Z0-9]*$/.test(name)) throw new Error("节点类型无效");
+  if (!type.startsWith("remote-") || !/^[a-z][a-zA-Z0-9]*$/.test(name)) throw new Error("Invalid node type");
   return loadRemoteNodes(name, true);
 });
 
@@ -2005,13 +2006,13 @@ async function loadRemoteNodes(reloadName?: string, requireReload = false) {
       { headers: { "Cache-Control": "no-cache", "x-mymypanda-workspace": "1" } }
     );
     if (requestId !== loadRequest) {
-      if (requireReload) throw new Error("画布正在加载或编辑，请稍后重试");
+      if (requireReload) throw new Error("The canvas is loading or being edited. Please try again shortly.");
       return;
     }
-    if (data.code !== 200 || !Array.isArray(data.data)) throw new Error("节点列表格式错误");
+    if (data.code !== 200 || !Array.isArray(data.data)) throw new Error("Invalid node list format");
     const nodes = data.data.filter(node => {
       if (!node || typeof node.name !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(node.name) || node.url !== `/api/nodes/files?name=${node.name}`) {
-        console.error("节点地址无效", node);
+        console.error("Invalid node address", node);
         return false;
       }
       return true;
@@ -2023,10 +2024,10 @@ async function loadRemoteNodes(reloadName?: string, requireReload = false) {
       .sort((left, right) => left.type.localeCompare(right.type));
     await retireMissingNodes(new Set(enabledNodes.map(node => node.name)), requestId);
     if (requestId !== loadRequest) {
-      if (requireReload) throw new Error("画布正在加载或编辑，请稍后重试");
+      if (requireReload) throw new Error("The canvas is loading or being edited. Please try again shortly.");
       return;
     }
-    if (requireReload && !enabledNodes.some(node => node.name === reloadName)) throw new Error("节点类型未启用或尚未加载，请先查询 getCanvas");
+    if (requireReload && !enabledNodes.some(node => node.name === reloadName)) throw new Error("The node type is not enabled or not loaded. Call getCanvas first.");
     // ACT: 安装事件合并到最新列表请求，避免连续更新不同节点时丢失较早的刷新名称。
     const reloadNames = new Set(nodeReloads);
     nodeReloads.clear();
@@ -2040,21 +2041,21 @@ async function loadRemoteNodes(reloadName?: string, requireReload = false) {
           await loadNode(node.name, node.url, reloadNames.has(node.name), revision, requestId);
         } catch (error) {
           if (requireReload && node.name === reloadName) throw error;
-          console.error("加载远端节点失败", node, error);
+          console.error("Failed to load remote nodes", node, error);
           // 保存拒绝时旧组件仍可用，不从节点菜单中移除；脚本加载错误仍排除。
           if (nodeTypes.value[nodeType] && !nodeErrors.value[nodeType]) {
             if (reloadNames.has(node.name) && !signal.aborted) ElMessage.warning({
-              message: `${node.displayName}已安装，但当前节点无法刷新。请等待任务结束后，点击节点右上角的刷新按钮。`,
+              message: `${node.displayName} was installed, but this node could not refresh. Wait for the task to finish, then click the refresh button at the top right of the node.`,
               grouping: true,
             });
           }
         }
       })
     ).finally(releaseNodeTypes);
-    if (requireReload && !availableNodes.value.some(node => node.type === `remote-${reloadName}`)) throw new Error("远程节点未加载，请确认插件已安装并启用");
+    if (requireReload && !availableNodes.value.some(node => node.type === `remote-${reloadName}`)) throw new Error("Remote nodes are not loaded. Check that the plugin is installed and enabled.");
   } catch (error) {
     if (requireReload) throw error;
-    if (requestId === loadRequest) console.error("获取远端节点列表失败", error);
+    if (requestId === loadRequest) console.error("Failed to get remote node list", error);
   } finally {
     clearTimeout(releaseTimer);
     // 列表读取失败等提前结束的情况在这里放行；被新一次请求取代时由新请求放行。

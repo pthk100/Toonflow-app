@@ -49,7 +49,7 @@ const server = app.listen({ port: listenPort, host }, async (error?: Error) => {
   }
   console.log(`[服务启动成功]: ${site?.url ?? `http://localhost:${listenPort}`}${multiTenant.enabled ? "（多租户模式）" : ""}`);
   if (multiTenant.enabled) console.log("[多租户] 成员访问站点根地址，管理后台路径请查看数据目录下 startup.json 的 adminPath");
-  console.log(`[启动耗时]: ${(Date.now() - startTime).toFixed(2)}ms`);
+  console.log(`[Startup time]: ${(Date.now() - startTime).toFixed(2)}ms`);
 });
 
 if (runtime && multiTenant.enabled) {

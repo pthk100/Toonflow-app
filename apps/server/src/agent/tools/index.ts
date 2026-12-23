@@ -46,7 +46,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
           // 节点函数的开关保存在单机设置里；多租户下开关在各账号的个人偏好里，由执行画布工具的前端（useCanvasTools）按它拦截，这里不读单机设置、按默认规则处理。
           const permissions = nodeToolPermissionsSchema.parse(isMultiTenantEnabled() ? {} : conf.get("settings", {}).agentNodeTools ?? {});
           if (!isNodeToolAllowed(name, permissions)) {
-            throw new Error(t`Agent 已禁用节点函数 ${name}，请在顶部节点工具控制中开启后再调用`);
+            throw new Error(t`The Agent has disabled node function ${name}; enable it in the node tool controls at the top before calling it`);
           }
         }
         return sourceCanvas.call(request, signal);
@@ -200,7 +200,7 @@ export function createAgentToolContext(cwd: string, config: Record<string, unkno
           ...operations,
           readFile: async path => readDocument(path, await operations.readFile(path)),
         } });
-        return { ...tool, description: `${tool.description}\nHTML、Markdown、JSON、XML、配置和代码文件读取原文；Office、OpenDocument、RTF、EPUB、CSV、PDF 在本地解析为 Markdown。offset/limit 对应读取后的行。扫描 PDF 需要先做 OCR。` };
+        return { ...tool, description: `${tool.description}\nHTML, Markdown, JSON, XML, configuration, and code files are read verbatim; Office, OpenDocument, RTF, EPUB, CSV, and PDF files are parsed locally into Markdown. offset/limit refer to lines after conversion. Scanned PDFs require OCR first.` };
       },
       detectSupportedImageMimeTypeFromFile: path => files.detectImageMimeType(path, true),
     },
@@ -219,7 +219,7 @@ export async function createAgentTools(cwd: string, canvas?: CanvasContext, ques
   const context = createAgentToolContext(cwd, {}, canvas, question);
   type Source = { kind: "node" | "tool" | "mcp"; name: string; revision: string; loadError?: string };
   const batches: { source: Source; definitions: ToolDefinition[] }[] = [];
-  const owners = new Map<string, string[]>(tools.map(tool => [tool.name, ["Toonflow"]]));
+  const owners = new Map<string, string[]>(tools.map(tool => [tool.name, ["MyMyPanda"]]));
   function report(source: Source, message = "") {
     if (source.kind === "mcp") {
       if (message) console.warn("MCP", message);
@@ -237,7 +237,7 @@ export async function createAgentTools(cwd: string, canvas?: CanvasContext, ques
       if (!Array.isArray(definitions)) throw new Error("工具声明无效");
       const checked = Array.from(definitions, tool => {
         if (!tool || typeof tool.name !== "string" || !tool.name.trim() || typeof tool.execute !== "function") {
-          throw new Error(t`${label} 返回了无效的工具`);
+          throw new Error(t`${label} returned an invalid tool`);
         }
         return { ...tool, promptGuidelines: [...(prompt ? [prompt] : []), ...(tool.promptGuidelines ?? [])] };
       });
@@ -279,7 +279,7 @@ export async function createAgentTools(cwd: string, canvas?: CanvasContext, ques
     const conflict = definitions.find(tool => (owners.get(tool.name)?.length ?? 0) > 1);
     if (conflict) {
       const duplicate = conflict.name + " (" + owners.get(conflict.name)?.join(", ") + ")";
-      report(source, t`工具名称重复：${duplicate}`);
+      report(source, t`Duplicate tool name: ${duplicate}`);
       continue;
     }
     report(source);

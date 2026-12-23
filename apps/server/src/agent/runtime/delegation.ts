@@ -34,7 +34,7 @@ export async function runDelegatedAgent(run: typeof import("./index").run, optio
       trackAgentEvent(cwd, child.file, event);
       options.send({ type: "subAgentEvent", file: child.file, runId, event });
       if (event.type === "agentMessage" && event.id === message?.id) options.onReady?.();
-      if (event.type === "tool" && event.tool.status === "running") onProgress?.(`正在调用 ${event.tool.name}`);
+      if (event.type === "tool" && event.tool.status === "running") onProgress?.(`Calling ${event.tool.name}`);
     };
     const bridge = canvas ? createCanvasContext(cwd, canvas, send, reason => {
       controller.abort(reason);

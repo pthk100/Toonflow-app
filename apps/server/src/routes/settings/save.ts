@@ -14,7 +14,7 @@ const revision = z.number().int().min(0).max(2147483646);
 // 多租户只收个人偏好，白名单外的字段保存时丢弃，不按单机字段校验；版本号必填，用来做条件更新。
 const multiTenantFields = validateFields({ expectedRevision: revision, settings: z.record(z.string(), z.json()).and(z.object({ agentNodeTools: nodeToolPermissionsSchema.optional() })) });
 const standaloneFields = validateFields({ expectedRevision: revision.optional(), settings: z.record(z.string(), z.json()).and(z.object({
-  agentSystemPrompt: z.string().max(maxSystemPromptLength, { error: () => t`系统提示词不能超过 ${maxSystemPromptLength} 个字符` }).optional(),
+  agentSystemPrompt: z.string().max(maxSystemPromptLength, { error: () => t`The system prompt cannot exceed ${maxSystemPromptLength} characters` }).optional(),
   agentNodeTools: nodeToolPermissionsSchema.optional(),
   customProviders: z.array(localProviderSchema.and(z.object({
     id: z.string().min(1).refine(value => value.toLowerCase() !== "toonflow", "toonflow 为账号供应商保留 ID"), label: z.string(),

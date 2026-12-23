@@ -48,7 +48,7 @@
             command="deleteSelection"
             :icon="IconTrash"
             :disabled="selectionBusy || deleting || !selectedNodes.some((node) => node.deletable !== false)">
-            {{ deleting ? "删除中…" : `删除选中节点（${selectedNodes.length}）` }}
+            {{ deleting ? "删除中…" : `Delete selected nodes (${selectedNodes.length})` }}
           </el-dropdown-item>
           <el-dropdown-item divided command="copySelectionAssets" :icon="IconCopy" :disabled="selectionBusy || deleting || !canCopySelectionAssets">
             复制素材到剪贴板
@@ -76,7 +76,7 @@
           <el-dropdown-item command="redo" :icon="IconArrowForwardUp" :disabled="!canRedo">重做</el-dropdown-item>
           <el-divider />
           <el-dropdown-item command="paste" :icon="IconClipboard" :disabled="!pasteNode || pasting">
-            {{ pasting ? "粘贴中…" : "粘贴" }}
+            {{ pasting ? "粘贴中…" : "Paste" }}
           </el-dropdown-item>
           <extensionMenu v-if="target" point="canvas.context" :target="canvasTarget" @close="menu?.handleClose()" />
         </template>
@@ -368,7 +368,7 @@ async function handleCommand(command: unknown) {
     try {
       await batchHistory(() => runCommand(command));
     } catch (error) {
-      ElMessage.error(error instanceof Error ? error.message : "画布操作失败");
+      ElMessage.error(error instanceof Error ? error.message : "Canvas operation failed");
     }
     return;
   }

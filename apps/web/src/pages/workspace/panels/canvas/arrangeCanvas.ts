@@ -41,13 +41,13 @@ export async function arrangeCanvas(flow: ReturnType<typeof useVueFlow>, signal?
   const snapshot = nodes.map((node) => ({ id: node.id, position: { ...node.position } }));
   if (!nodes.length) return { snapshot, viewport: { ...flow.viewport.value }, arrangedNodeIds: [] };
   for (const node of nodes) {
-    if (node.draggable === false) throw new Error(`节点 ${node.id} 不允许移动`);
+    if (node.draggable === false) throw new Error(`Node ${node.id} cannot be moved`);
     const { width, height } = node.dimensions;
     if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-      throw new Error(`节点 ${node.id} 尚未完成尺寸测量，请等待节点显示后重试`);
+      throw new Error(`Node ${node.id} has not finished measuring its size. Wait for the node to appear and try again.`);
     }
     if (!Number.isFinite(node.position.x) || !Number.isFinite(node.position.y)) {
-      throw new Error(`节点 ${node.id} 的位置无效`);
+      throw new Error(`Node ${node.id} has an invalid position`);
     }
   }
 
@@ -100,7 +100,7 @@ export async function arrangeCanvas(flow: ReturnType<typeof useVueFlow>, signal?
     const result = group.ids.map(id => {
       const node = group.graph.node(id);
       const position = { x: origin.x + x + node.x - node.width / 2, y: origin.y + y + node.y - node.height / 2 };
-      if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`节点 ${id} 的排列位置无效`);
+      if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) throw new Error(`Node ${id} has an invalid arrangement position`);
       return { id, position };
     });
     x += group.width + groupGap;

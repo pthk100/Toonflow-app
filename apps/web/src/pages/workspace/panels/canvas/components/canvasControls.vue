@@ -30,7 +30,7 @@
                 </el-popover>
               </span>
             </el-tooltip>
-            <el-tooltip :showArrow="false" :content="showMap ? '隐藏地图' : '显示地图'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
+            <el-tooltip :showArrow="false" :content="showMap ? 'Hide minimap' : 'Show minimap'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
               <el-button
                 class="toolButton"
                 text
@@ -41,7 +41,7 @@
                 <icon-map :size="16" />
               </el-button>
             </el-tooltip>
-            <el-tooltip :showArrow="false" :content="snapEnabled ? '关闭网格吸附' : '开启网格吸附'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
+            <el-tooltip :showArrow="false" :content="snapEnabled ? 'Turn off snap to grid' : 'Turn on snap to grid'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
               <el-button
                 class="toolButton"
                 text
@@ -52,7 +52,7 @@
                 <icon-magnet :size="16" />
               </el-button>
             </el-tooltip>
-            <el-tooltip :showArrow="false" :content="showEdges ? '隐藏连线' : '显示连线'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
+            <el-tooltip :showArrow="false" :content="showEdges ? 'Hide connections' : 'Show connections'" placement="top" :hideAfter="0" :enterable="false" :triggerKeys="[]">
               <el-button
                 class="toolButton"
                 text

@@ -41,7 +41,7 @@ async function notifyDesktopReady(failed = false) {
     headers: { "x-mymypanda-desktop": "1", "Content-Type": "application/json", "Accept-Language": locale.value },
     body: JSON.stringify({ failed }),
   });
-  if (!response.ok) throw new Error((await response.json()).message || `通知桌面就绪失败（${response.status}）`);
+  if (!response.ok) throw new Error((await response.json()).message || `Failed to notify the desktop that the app is ready (${response.status})`);
 }
 
 // ACT: 已安装客户端的自动更新不经过 NSIS；启动时阻止缺少所需 API 的旧 WebView2 进入业务页面。
@@ -75,7 +75,7 @@ async function initialize() {
 }
 
 void initialize().catch(async (error) => {
-  console.error("页面初始化失败：", error);
+  console.error("Page initialization failed:", error);
   if (isMounted) app?.unmount();
   const disconnecting = ref(false);
   const recoveryError = ref("");
@@ -112,5 +112,5 @@ void initialize().catch(async (error) => {
   }).mount("#app");
   await nextTick();
   // ACT: 错误页也要结束启动动画，但不能消费尚未注册监听的安装请求。
-  await notifyDesktopReady(true).catch((error) => console.error("显示启动错误页失败：", error));
+  await notifyDesktopReady(true).catch((error) => console.error("Failed to show startup error page:", error));
 });

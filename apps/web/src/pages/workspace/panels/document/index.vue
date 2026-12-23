@@ -83,7 +83,7 @@ try { savedLayout = JSON.parse(settingsStorage.getItem(layoutKey) ?? "null") ?? 
 if (savedLayout?.treeWidth && Number.isFinite(savedLayout.treeWidth)) treeWidth = Math.max(180, Math.min(600, savedLayout.treeWidth));
 // 画布 JSON 不经文件扩展，在标签里按节点卡片预览；点卡片打开对应节点。没有文件路径的是总览标签，显示全部画布。
 const canvasExtension: ExtDefinition = {
-  id: "canvasCards", displayName: "画布", resourceKind: "file", extensions: ["json"],
+  id: "canvasCards", displayName: "Canvas", resourceKind: "file", extensions: ["json"],
   load: async () => ({ default: (view: { context: ExtContext }) => h(canvasCards, {
     directory: view.context.resource.directory, canvasPath: view.context.resource.path || undefined, revision: nodesRevision.value, readNodes: props.readNodes, open: openCard,
   }) }),
@@ -106,7 +106,7 @@ function updateTabDescriptions() {
   for (const [id, session] of sessions) {
     const resource = session.context.resource;
     const duplicate = uniqueSessions().some(other => other !== session && other.context.resource.label === resource.label);
-    views.get(id)!.description = duplicate ? (resource.kind === "canvasNode" ? resource.path : resource.path.split("/").slice(0, -1).join("/") || t`工作区`) : "";
+    views.get(id)!.description = duplicate ? (resource.kind === "canvasNode" ? resource.path : resource.path.split("/").slice(0, -1).join("/") || t`Workspace`) : "";
   }
 }
 
@@ -168,7 +168,7 @@ async function restoreLayout() {
 
 async function chooseExtension(resource: ExtResource, force: boolean) {
   const options = await extensionCandidates(resource);
-  if (!options.length) throw new Error(`尚未启用支持此文件的扩展，请到插件市场安装或启用：${resource.label}`);
+  if (!options.length) throw new Error(`No enabled extension supports this file. Install or enable one in the plugin market: ${resource.label}`);
   const key = resource.kind === "canvasNode" ? "canvasNode" : resource.path.split(".").at(-1)!.toLowerCase();
   const associations = settings.value.documentExtensions as Record<string, string> | undefined;
   const defaultId = options.find(option => option.id === associations?.[key])?.id;
@@ -268,7 +268,7 @@ async function openSelectionNow(selection: TreeSelection, signal: AbortSignal, f
   const revision = fileRevision;
   signal.throwIfAborted();
   if (changingFiles) throw new Error("文件操作尚未完成，请稍后再打开");
-  if (!directory || project.value?.directory !== directory) throw new Error("工作目录已切换");
+  if (!directory || project.value?.directory !== directory) throw new Error("The working directory changed");
   const api = await waitForControlValue(() => editorApi.value, signal);
   const overview = "filePath" in selection && !selection.filePath;
   const resource: ExtResource = overview ? { kind: "file", directory, path: "", label: t`总览` }
@@ -473,7 +473,7 @@ async function writeDocument(args: Record<string, unknown>, signal: AbortSignal)
   signal.throwIfAborted();
   if (currentSession() !== session) throw new Error("文档已切换，请重新读取");
   if (session.closing || session.context.loading) throw new Error("文档正在关闭或加载，请稍后再试");
-  if (session.context.text !== args.expectedText) throw new Error("文档内容已变化，请重新读取后编辑");
+  if (session.context.text !== args.expectedText) throw new Error("The document changed. Reload it before editing.");
   const resource = session.context.resource;
   if (resource.kind === "canvasNode") {
     if (!session.handleId) throw new Error("当前节点没有可编辑的文本输出");
@@ -535,7 +535,7 @@ async function refreshExtensions() {
       if (!enabled.has(session.extension.id)) {
         session.extensionDisabled = true;
         try { await closeEditor(id); }
-        catch (error) { session.context.error = t`扩展已停用；为保留未保存内容，此标签仍保持打开。${documentError(error)}`; reportError(error); }
+        catch (error) { session.context.error = t`The extension is disabled. This tab stays open to preserve unsaved content. ${documentError(error)}`; reportError(error); }
       } else {
         session.extensionDisabled = false;
         if (extensionVersions.get(id) !== extensionRevision(session.extension.id)) session.extensionChanged = true;
@@ -545,7 +545,7 @@ async function refreshExtensions() {
 }
 
 async function executeFileAction(action: FileAction, item: FileTreeItem, target?: string) {
-  if (!directory || project.value?.directory !== directory) throw new Error("工作目录已切换");
+  if (!directory || project.value?.directory !== directory) throw new Error("The working directory changed");
   if (action === "openWith") {
     await openSelection({ filePath: item.path, label: item.name }, lifetime.signal, true);
     return;
@@ -614,7 +614,7 @@ async function executeFileAction(action: FileAction, item: FileTreeItem, target?
   ensureOverview();
 }
 async function performFileAction(currentDirectory: string, action: "copy" | "rename" | "move" | "delete", path: string, target?: string, entryType: "canvas" | "directory" = "canvas") {
-  if (currentDirectory !== directory) throw new Error("工作目录已切换");
+  if (currentDirectory !== directory) throw new Error("The working directory changed");
   await executeFileAction(action, { key: path, path, name: path.split(/[\\/]/).at(-1)!, type: entryType }, target);
   refreshFileTree();
 }

@@ -31,6 +31,7 @@ import { waitForControlValue } from "@/lib/mcpControl";
 import { connectCollab } from "@/lib/collab";
 import canvasPanel from "./index.vue";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
+import { isCanvasDocument } from "@mymypanda/contracts/canvasDocument";
 import { useWorkspaceProject } from "@/stores/workspace";
 import { generalSettings, settings, mymypandaAccountToken } from "@/stores/settings";
 import { publicWeb } from "@/stores/multiTenant";
@@ -81,7 +82,7 @@ watch(canvases, (current, previous) => {
   });
   if (!entries.value.some(entry => entry.key === activeKey.value)) activeKey.value = entries.value[0]?.key ?? "";
 }, { flush: "sync" });
-onScopeDispose(() => lifetime.abort(new Error("工作区已关闭")));
+onScopeDispose(() => lifetime.abort(new Error("Workspace closed")));
 
 // 宿主按项目目录重建，一个项目一条协同连接；光标与选中节点只取当前显示的画布。
 const collab = project.value?.directory ? connectCollab(project.value.directory) : undefined;
@@ -172,8 +173,8 @@ async function ensureCanvas(fileName: string, signal?: AbortSignal, activate = f
     const data = await useWorkspaceFiles(directory).readJson<{ mymypandaCanvas?: boolean; nodes?: unknown[]; edges?: unknown[]; viewport?: { x: number; y: number; zoom: number } }>(fileName);
     checkDirectory(directory);
     callSignal.throwIfAborted();
-    if (data?.mymypandaCanvas !== true || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
-      || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("画布文件格式无效");
+    if (!isCanvasDocument(data) || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+      || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("Invalid canvas file format");
     fileName = canonicalCanvasPath(fileName);
     if (!canvases.value.some(canvas => canvas.id === fileName)) canvases.value = [...canvases.value, { id: fileName, name: canvasName(fileName) }];
   }
@@ -216,10 +217,10 @@ async function focusDocumentNode(directory: string, canvasPath: string, nodeId: 
   checkDirectory(directory);
   await nextTick();
   const node = panel.findMentionNode(nodeId);
-  if (!node) throw new Error("节点已删除，请刷新文件树");
+  if (!node) throw new Error("The node was deleted. Refresh the file tree.");
   if (node.hidden) throw new Error("节点已隐藏，无法在画布上聚焦");
   const context = panel.getCanvasContext();
-  if (!context) throw new Error("画布尚未就绪");
+  if (!context) throw new Error("The canvas is not ready");
   await context.call({ name: "selectNodes", args: { nodeIds: [nodeId] } }, lifetime.signal);
   const result = await context.call({ name: "fitCanvas", args: { nodeIds: [nodeId] } }, lifetime.signal) as { fitted: boolean };
   checkDirectory(directory);
@@ -228,9 +229,9 @@ async function focusDocumentNode(directory: string, canvasPath: string, nodeId: 
 
 async function mountDocumentNode(directory: string, canvasPath: string, nodeId: string, target: HTMLElement) {
   if (fileActionBusy) throw new Error("工作区文件正在操作，请稍后重试");
-  if (!directory || project.value?.directory !== directory) throw new Error("工作目录已切换，请重新打开节点");
+  if (!directory || project.value?.directory !== directory) throw new Error("The working directory changed. Reopen the node.");
   const panel = await ensureCanvas(canvasPath);
-  if (project.value?.directory !== directory) throw new Error("工作目录已切换，请重新打开节点");
+  if (project.value?.directory !== directory) throw new Error("The working directory changed. Reopen the node.");
   return panel.mountDocumentNode(directory, panel.canvasId, nodeId, target);
 }
 
@@ -338,7 +339,7 @@ function checkNodeResources(path: string) {
         if (typeof reference !== "string" || !reference || /^(?:[a-z][a-z\d+.-]*:|[\\/])/i.test(reference)) continue;
         const resource = reference.replaceAll("\\", "/").split("/").filter(part => part && part !== ".").join("/").toLowerCase();
         // ACT: 包含撤销历史，并保守合并大小写；节点资源仍被运行时持有时拒绝移动，避免后台生成写回旧路径。
-        if (containsPath(requested, resource) || containsPath(resource, requested)) throw new Error(`“${path}”仍被画布“${panel.canvasId}”中的节点使用，无法重命名或移动`);
+        if (containsPath(requested, resource) || containsPath(resource, requested)) throw new Error(`“${path}” is still used by a node on canvas “${panel.canvasId}” and cannot be renamed or moved`);
       }
     }
   }
@@ -362,7 +363,7 @@ async function performFileAction(directory: string, action: "copy" | "rename" | 
       const panel = await ensureCanvas(path);
       checkDirectory(directory);
       const context = panel.getCanvasContext();
-      if (!context) throw new Error("画布尚未就绪");
+      if (!context) throw new Error("The canvas is not ready");
       await context.call({ name: "deleteNodes", args: { nodeIds: [nodeId] } }, lifetime.signal);
       checkDirectory(directory);
       return;
@@ -376,7 +377,7 @@ async function performFileAction(directory: string, action: "copy" | "rename" | 
       if (stored.length) {
         const replacement = await findRemainingCanvas(files, path, lifetime.signal);
         checkDirectory(directory);
-        if (!replacement) throw new Error("项目里需要保留至少一个画布。你可以先新建一个，再删除这个画布。");
+        if (!replacement) throw new Error("A project needs at least one canvas. Create a new one before deleting this canvas.");
         if (!canvases.value.some(canvas => canvas.id === replacement.id)) canvases.value = [...canvases.value, replacement];
       }
       for (const canvas of stored) {

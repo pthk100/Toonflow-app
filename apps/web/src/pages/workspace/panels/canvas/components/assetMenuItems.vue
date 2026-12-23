@@ -4,12 +4,12 @@
     <template v-else>
       <el-dropdown-item v-if="canInsert" command="insert">插入到画布</el-dropdown-item>
       <el-dropdown-item command="move" :disabled="busy" :divided="canInsert">
-        <slot name="move"><span class="moveLabel">移动到<icon-chevron-right :size="14" aria-hidden="true" /></span></slot>
+        <slot name="move"><span class="moveLabel">Move to<icon-chevron-right :size="14" aria-hidden="true" /></span></slot>
       </el-dropdown-item>
       <el-dropdown-item v-if="isFile" command="mark" :disabled="busy" divided>标签与评级</el-dropdown-item>
       <el-dropdown-item v-if="isFile" command="download">下载</el-dropdown-item>
-      <el-dropdown-item command="rename" :disabled="busy">重命名</el-dropdown-item>
-      <el-dropdown-item class="deleteAction" command="delete" :disabled="busy">删除</el-dropdown-item>
+      <el-dropdown-item command="rename" :disabled="busy">Rename</el-dropdown-item>
+      <el-dropdown-item class="deleteAction" command="delete" :disabled="busy">Delete</el-dropdown-item>
     </template>
   </el-dropdown-menu>
 </template>

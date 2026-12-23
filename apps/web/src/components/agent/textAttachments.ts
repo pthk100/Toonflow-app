@@ -13,6 +13,6 @@ export function createPastedTextFile(text: string): File | undefined {
 
 export async function readTextAttachment(attachment: AgentAttachment, directory?: string) {
   if (attachment.file) return decodeTextFile(new Uint8Array(await attachment.file.arrayBuffer()));
-  if (!directory) throw new Error(translate("请先打开项目"));
+  if (!directory) throw new Error(translate("Open a project first"));
   return decodeTextFile(new Uint8Array(await useWorkspaceFiles(directory).read(attachment.path)));
 }

@@ -10,8 +10,8 @@
         <el-table-column label="默认扩展">
           <template #default="{ row }">
             <el-select :modelValue="extensionAssociations[row.suffix] ?? ''" placeholder="自动选择 / 每次询问" clearable
-              :disabled="saving" :aria-label="`${row.suffix} 默认扩展`" @change="id => save(row.suffix, id)">
-              <el-option v-if="row.unavailable" :value="row.unavailable" :label="`${row.unavailable}（不可用）`" disabled />
+              :disabled="saving" :aria-label="`${row.suffix} default extension`" @change="id => save(row.suffix, id)">
+              <el-option v-if="row.unavailable" :value="row.unavailable" :label="`${row.unavailable} (unavailable)`" disabled />
               <el-option v-for="extension in row.candidates" :key="extension.id" :value="extension.id" :label="`${extension.displayName} · ${extension.id}`" />
             </el-select>
           </template>

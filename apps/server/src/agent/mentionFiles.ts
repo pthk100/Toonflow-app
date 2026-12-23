@@ -6,6 +6,7 @@ import { createCanvasMention, mentionAssetType, mentionNodeOutputs, mentionRecor
   type MentionCanvasNode, type MentionQuery } from "./mentionSources";
 import type { AgentMention } from "./runtime/types";
 import { decodeTextFile } from "@/lib/documentFormats";
+import { canvasMarkerToken, isCanvasDocument } from "@mymypanda/contracts/canvasDocument";
 export { queryAssets as queryMentionAssets } from "@/utils/assets";
 
 type StoredCanvas = { revision: string; nodes: MentionCanvasNode[]; byId: Map<string, MentionCanvasNode> };
@@ -37,7 +38,7 @@ async function readCanvas(directory: string, canvasId: string) {
     const canvas: unknown = JSON.parse(await readFile(path, "utf8"));
     const latest = await stat(path);
     if (latest.mtimeMs !== info.mtimeMs || latest.size !== info.size) throw Object.assign(new Error("画布正在保存，请重试"), { status: 409 });
-    if (!mentionRecord(canvas) || canvas.mymypandaCanvas !== true || !Array.isArray(canvas.nodes)) throw Object.assign(new Error("文件不是有效画布"), { status: 400 });
+    if (!mentionRecord(canvas) || !isCanvasDocument(canvas) || !Array.isArray(canvas.nodes)) throw Object.assign(new Error("文件不是有效画布"), { status: 400 });
     const nodes = canvas.nodes.filter((node): node is MentionCanvasNode => mentionRecord(node) && typeof node.id === "string");
     return { revision, nodes, byId: new Map(nodes.map(node => [node.id, node])) };
   })();
@@ -71,7 +72,8 @@ export async function listMentionCanvases(directory: string, signal: AbortSignal
       try {
         const header = Buffer.alloc(4096);
         const { bytesRead } = await file.read(header, 0, header.length, 0);
-        if (/^\s*\{/.test(header.toString("utf8", 0, bytesRead)) && /"mymypandaCanvas"\s*:\s*true\s*[,}]/.test(header.toString("utf8", 0, bytesRead))) {
+        const head = header.toString("utf8", 0, bytesRead);
+        if (/^\s*\{/.test(head) && canvasMarkerToken.test(head)) {
           canvases.push({ id: relativePath, name: relativePath.slice(0, -5) });
         }
       } finally { await file.close(); }

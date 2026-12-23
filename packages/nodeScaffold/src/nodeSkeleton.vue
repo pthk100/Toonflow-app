@@ -18,10 +18,10 @@
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item v-if="assetOutputs.length && saveNodeToAssets" command="saveAsset" :icon="IconLibraryPlus">保存到素材库</el-dropdown-item>
-          <el-dropdown-item :divided="!!(assetOutputs.length && saveNodeToAssets)" command="rename" :icon="IconPencil">重命名</el-dropdown-item>
+          <el-dropdown-item :divided="!!(assetOutputs.length && saveNodeToAssets)" command="rename" :icon="IconPencil">Rename</el-dropdown-item>
           <el-dropdown-item command="copy" :icon="IconCopy">复制节点</el-dropdown-item>
           <el-dropdown-item command="duplicate" :icon="IconCopyPlus">创建副本</el-dropdown-item>
-          <el-dropdown-item command="delete" :icon="IconTrash">删除节点</el-dropdown-item>
+          <el-dropdown-item command="delete" :icon="IconTrash">Delete node</el-dropdown-item>
           <el-dropdown-item divided command="clipboardAsset" :icon="IconCopy" :disabled="!copyAssetToClipboard || !clipboardAsset || copyingToClipboard">
             复制素材到剪贴板
           </el-dropdown-item>
@@ -128,7 +128,7 @@
           @click.stop="reloadNode" />
         <slot name="titleActions" />
         <el-button :icon="IconTrash" text title="移除节点" aria-label="移除节点" @click.stop="deleteNode" :loading="deleting" />
-        <el-button class="moreAction" :icon="IconDots" text title="更多操作" aria-label="更多操作" aria-haspopup="menu" @click.stop="openMenu" />
+        <el-button class="moreAction" :icon="IconDots" text title="More actions" aria-label="More actions" aria-haspopup="menu" @click.stop="openMenu" />
       </div>
     </div>
     <div
@@ -258,7 +258,7 @@ const props = withDefaults(
     }
   >(),
   {
-    label: "未命名节点",
+    label: "Untitled node",
     handles: () => [],
     outputs: () => ({}),
     processing: false,
@@ -601,7 +601,7 @@ async function deleteNode() {
     removeNodes(nodeId);
   } catch (error) {
     const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-    ElMessage.error(message || (error instanceof Error ? error.message : "节点删除失败"));
+    ElMessage.error(message || (error instanceof Error ? error.message : "Could not delete the node"));
   } finally {
     deleting.value = false;
   }
@@ -642,7 +642,7 @@ async function handleCommand(command: string) {
       await copyNodeToClipboard({ type: node.type, data });
       ElMessage.success("已复制到剪贴板");
     } catch (error) {
-      ElMessage.error(error instanceof Error ? error.message : "节点复制失败");
+      ElMessage.error(error instanceof Error ? error.message : "Could not copy the node");
     } finally {
       copyingToClipboard.value = false;
     }
@@ -654,7 +654,7 @@ async function handleCommand(command: string) {
       const patch = await nodeEvent.emit("copy");
       data = JSON.parse(JSON.stringify({ ...node.data, ...patch }));
     } catch (error) {
-      ElMessage.error(error instanceof Error ? error.message : "节点复制失败");
+      ElMessage.error(error instanceof Error ? error.message : "Could not copy the node");
       return;
     }
     if (findNode(nodeId) !== node) return;
@@ -679,7 +679,7 @@ async function handleCommand(command: string) {
       zIndex: node.zIndex,
       type: node.type,
       position: copyPosition,
-      data: { ...data, label: `${props.label} - 副本` },
+      data: { ...data, label: `${props.label} - copy` },
       parentNode: node.parentNode,
     });
     await nextTick();

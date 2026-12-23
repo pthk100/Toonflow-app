@@ -23,8 +23,8 @@
             <div class="credentialCell">
               <code>{{ shownCredentials.has(row.id) ? row.credential : '••••••••••••' }}</code>
               <div class="credentialActions">
-                <el-button link :icon="shownCredentials.has(row.id) ? IconEyeOff : IconEye" :aria-label="`${shownCredentials.has(row.id) ? '隐藏' : '显示'} ${row.name} 的凭证`" @click="toggleCredential(row.id)" />
-                <el-button link :icon="IconCopy" :aria-label="`复制 ${row.name} 的凭证`" @click="copyCredential(row as SubAccount)" />
+                <el-button link :icon="shownCredentials.has(row.id) ? IconEyeOff : IconEye" :aria-label="`${shownCredentials.has(row.id) ? 'Hide' : 'Show'} credential for ${row.name}`" @click="toggleCredential(row.id)" />
+                <el-button link :icon="IconCopy" :aria-label="`Copy credentials for ${row.name}`" @click="copyCredential(row as SubAccount)" />
               </div>
             </div>
           </template>
@@ -38,9 +38,9 @@
         <el-table-column label="状态" width="85">
           <template #default="{ row }"><el-tag :type="row.state === 1 ? 'success' : 'info'" size="small">{{ stateLabel(row.state) }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="操作" width="70" align="right">
+        <el-table-column label="Actions" width="70" align="right">
           <template #default="{ row }">
-            <el-button link type="danger" :loading="deletingId === row.id" :disabled="mutationBusy" :aria-label="`删除凭证 ${row.name}`" @click="removeAccount(row as SubAccount)">删除</el-button>
+            <el-button link type="danger" :loading="deletingId === row.id" :disabled="mutationBusy" :aria-label="`Delete credentials for ${row.name}`" @click="removeAccount(row as SubAccount)">Delete</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -81,8 +81,8 @@
         <el-alert v-if="createError" :title="createError" type="error" :closable="false" showIcon />
       </div>
       <template #footer>
-        <el-button :disabled="creating" @click="createVisible = false">取消</el-button>
-        <el-button type="primary" nativeType="submit" :form="createFormId" :loading="creating" :disabled="!createReady">创建</el-button>
+        <el-button :disabled="creating" @click="createVisible = false">Cancel</el-button>
+        <el-button type="primary" nativeType="submit" :form="createFormId" :loading="creating" :disabled="!createReady">Create</el-button>
       </template>
     </el-dialog>
   </section>
@@ -146,7 +146,7 @@ function expirationLabel(account: SubAccount) {
 }
 
 function stateLabel(state: number) {
-  return state === 1 ? translate("启用") : state === 0 ? translate("停用") : t`状态 ${state}`;
+  return state === 1 ? translate("启用") : state === 0 ? translate("停用") : t`Status ${state}`;
 }
 
 function requestError(error: unknown, fallback: string) {
@@ -267,8 +267,8 @@ async function removeAccount(account: SubAccount) {
   deleteConfirmation = request;
   deletingId.value = account.id;
   try {
-    await ElMessageBox.confirm(`删除凭证“${account.name}”后，该凭证将无法继续使用。`, "删除凭证", {
-      confirmButtonText: "删除", cancelButtonText: "取消", type: "warning",
+    await ElMessageBox.confirm(`Deleting the credential “${account.name}” will make it unusable.`, "删除凭证", {
+      confirmButtonText: "Delete", cancelButtonText: "Cancel", type: "warning",
     });
     if (deleteConfirmation === request) deleteConfirmation = undefined;
     if (request.signal.aborted || props.token !== token || !props.visible) return;

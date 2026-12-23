@@ -169,7 +169,7 @@ function createMediaTools(fetcher: typeof fetch = fetch): ProviderTools["media"]
     if (input.type === "base64") return Buffer.from(input.data.replace(/^data:[^;]+;base64,/, ""), "base64");
     if (input.type === "binary") return Buffer.from(input.data);
     const response = await fetcher(input.url);
-    if (!response.ok) throw new Error(t`读取图片失败：HTTP ${response.status}`);
+    if (!response.ok) throw new Error(t`Failed to read the image: HTTP ${response.status}`);
     return Buffer.from(await response.arrayBuffer());
   }
 
@@ -355,14 +355,14 @@ function usesImports(program: object) {
 }
 
 function requireTerminalConfirmation(label: string): never {
-  throw Object.assign(new Error(t`供应商“${label}”包含调用本机命令行（终端）的代码`), { status: 428, code: "PROVIDER_TERMINAL_CONFIRM" });
+  throw Object.assign(new Error(t`Provider "${label}" contains code that invokes the local command line (terminal)`), { status: 428, code: "PROVIDER_TERMINAL_CONFIRM" });
 }
 
 function parseProvider(source: string, accountLanguage = false) {
   if (Buffer.byteLength(source, "utf8") > 2 * 1024 * 1024) invalid("供应商文件不能超过 2 MB");
   let module: ReturnType<typeof parse>;
   try { module = parse(source, { sourceType: "module", plugins: ["typescript"] }); }
-  catch (err) { return invalid(t`供应商 TypeScript 语法错误：${err instanceof Error ? err.message : String(err)}`); }
+  catch (err) { return invalid(t`Provider TypeScript syntax error: ${err instanceof Error ? err.message : String(err)}`); }
   const exported = module.program.body.find(item => item.type === "ExportDefaultDeclaration");
   if (!exported || exported.type !== "ExportDefaultDeclaration") {
     const legacy = module.program.body.some(item => {
@@ -383,13 +383,13 @@ function parseProvider(source: string, accountLanguage = false) {
     const property = entries.get(name);
     if (!property) return undefined;
     const allowConstant = name === "version" || name === "rules";
-    if (property.type !== "ObjectProperty" || (property.shorthand && !allowConstant)) invalid(t`${name} 必须直接使用字面量`);
+    if (property.type !== "ObjectProperty" || (property.shorthand && !allowConstant)) invalid(t`${name} must use a literal directly`);
     let expression = unwrap(property.value as Expression);
     if (allowConstant && expression.type === "Identifier") {
       const identifier = expression.name;
       const declaration = module.program.body.flatMap(item => item.type === "VariableDeclaration" && item.kind === "const" ? item.declarations : [])
         .find(item => item.id.type === "Identifier" && item.id.name === identifier);
-      if (!declaration?.init) invalid(t`${name} 必须使用字面量或顶层 const 常量`);
+      if (!declaration?.init) invalid(t`${name} must use a literal or a top-level const`);
       expression = declaration.init;
     }
     return literal(expression);
@@ -401,7 +401,7 @@ function parseProvider(source: string, accountLanguage = false) {
   const readme = value("readme");
   const modelsUrl = value("modelsUrl");
   if (accountLanguage) {
-    if (id !== "Toonflow") invalid("账号文本供应商 ID 必须为 Toonflow");
+    if (id !== "MyMyPanda") invalid("账号文本供应商 ID 必须为 Toonflow");
   } else if (!providerIdSchema.safeParse(id).success) invalid("供应商 ID 必须为小驼峰文件名");
   if (typeof label !== "string" || !label.trim() || label.length > 200) invalid("供应商名称无效");
   if (icon !== undefined && typeof icon !== "string") invalid("供应商图标必须为字符串");
@@ -536,7 +536,7 @@ export async function addMediaProvider(source: string, signal?: AbortSignal, all
     await writeWorkspaceFile(path, source, true);
   }
   catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "EEXIST") invalid(t`媒体供应商“${result.label}”已安装，请在「设置 → 媒体模型」中编辑，或先删除后重新安装。`, 409);
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") invalid(t`Media provider "${result.label}" is already installed. Edit it in Settings → Media Models, or delete it and install it again.`, 409);
     throw error;
   }
   finally { release(); }
@@ -627,7 +627,7 @@ export async function refreshMediaProviderModels(fileName: string, revision: str
     headers: { Accept: "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
     signal: AbortSignal.timeout(30000), redirect: "error",
   });
-  if (!response.ok) throw new Error(t`获取媒体模型列表失败（HTTP ${response.status}）`);
+  if (!response.ok) throw new Error(t`Failed to fetch the media model list (HTTP ${response.status})`);
   const result = z.object({ data: z.array(mediaModelsSchema.element.partial({ label: true, type: true }).extend({
     modelInfo: z.object({
       mode: z.array(z.union([z.string().min(1), z.array(z.string().min(1))])).optional(),
@@ -647,8 +647,8 @@ export async function refreshMediaProviderModels(fileName: string, revision: str
     const id = model.id.trim();
     const previous = provider.models.find(item => item.id === id);
     const type = model.type ?? (requestedType.success ? requestedType.data : previous?.type);
-    if (!type) invalid(t`模型 ${id} 缺少 type，请在返回数据或 modelsUrl 的 type 参数中指定`);
-    if (requestedType.success && type !== requestedType.data) invalid(t`模型 ${id} 的 type 与请求类型不一致`);
+    if (!type) invalid(t`Model ${id} is missing type; specify it in the returned data or in the type parameter of modelsUrl`);
+    if (requestedType.success && type !== requestedType.data) invalid(t`Model ${id} has a type that does not match the request type`);
     // ACT: modelInfo 覆盖已有能力；缺省字段沿用同名配置，新模型不猜测生成能力。
     const merged = { ...previous, ...model, ...modelInfo, id, label: model.label ?? previous?.label
       ?? (typeof model.display_name === "string" ? model.display_name : typeof model.displayName === "string" ? model.displayName : id), type };

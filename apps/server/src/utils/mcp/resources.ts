@@ -18,7 +18,7 @@ export const skillResources: NonNullable<McpOptions["resources"]> = {
         resources.push({
           uri: `toonflow://skills/${encodeURIComponent(skill.name)}/${path.split("/").map(encodeURIComponent).join("/")}`,
           name: `${skill.name}/${path}`,
-          description: main ? skill.description : `${skill.name} 的附属资料：${path}`,
+          description: main ? skill.description : `Supporting material for ${skill.name}: ${path}`,
           mimeType: file(main ? skill.filePath : resolve(skill.baseDir, path)).type || "application/octet-stream",
         });
       }

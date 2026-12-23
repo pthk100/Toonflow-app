@@ -57,9 +57,9 @@ export const canvasShortcutFields: {
   { id: "undo", label: "撤销" },
   { id: "redo", label: "重做" },
   { id: "search", label: "画布节点搜索" },
-  { id: "delete", label: "删除" },
+  { id: "delete", label: "Delete" },
   { id: "copy", label: "复制到剪贴板" },
-  { id: "paste", label: "粘贴" },
+  { id: "paste", label: "Paste" },
 ];
 
 const keyLabels: Record<string, string> = {
@@ -128,5 +128,5 @@ export function shortcutPressed(event: Pick<KeyboardEvent, "ctrlKey" | "altKey" 
 
 export function shortcutLabel(binding: string) {
   return getShortcutBindings(binding).map(value => value.split("+")
-    .map(part => keyLabels[part] ?? (part.startsWith("Numpad") ? t`小键盘 ${part.slice(6)}` : part.replace(/^(?:Key|Digit)/, ""))).join(" + ")).join(" / ");
+    .map(part => keyLabels[part] ?? (part.startsWith("Numpad") ? t`Numpad ${part.slice(6)}` : part.replace(/^(?:Key|Digit)/, ""))).join(" + ")).join(" / ");
 }

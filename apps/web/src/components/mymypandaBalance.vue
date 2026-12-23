@@ -7,7 +7,7 @@
       </button>
     </template>
     <div class="accountOverview" :aria-busy="loading">
-      <div class="accountBrand"><img :src="logoUrl" alt="" /><strong>Toonflow</strong></div>
+      <div class="accountBrand"><img :src="logoUrl" alt="" /><strong>MyMyPanda</strong></div>
       <div class="accountHeader">
         <div class="accountBalance">
           <el-text size="small" type="info">本金余额</el-text>
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { IconBolt, IconCreditCard, IconRefresh } from "@tabler/icons-vue";
-import logoUrl from "@mymypanda/assets/logo.svg";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import { locale, translate } from "@mymypanda/i18n/vue";
 import type { PreviewData } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";

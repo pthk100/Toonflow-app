@@ -28,14 +28,14 @@
           <el-button v-if="!task.cancelledAt && (task.queued || task.runs[0]?.status === 'running' || !ended(task))"
             class="cancelTask" size="small" :disabled="saving" :aria-label="translate('取消任务') + ' · ' + task.name" @click="handleAction(task, 'cancel')">取消任务</el-button>
           <el-dropdown trigger="click" :disabled="saving" @command="handleAction(task, $event)">
-            <el-button text circle :aria-label="translate('更多操作') + ' · ' + task.name" title="更多操作"><icon-dots :size="18" /></el-button>
+            <el-button text circle :aria-label="translate('More actions') + ' · ' + task.name" title="More actions"><icon-dots :size="18" /></el-button>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="runs">运行记录</el-dropdown-item>
                 <el-dropdown-item v-if="!task.cancelledAt" command="run" :disabled="task.queued || task.runs[0]?.status === 'running'">立即运行</el-dropdown-item>
                 <el-dropdown-item v-if="!task.cancelledAt" command="edit">编辑</el-dropdown-item>
                 <el-dropdown-item v-if="!task.cancelledAt && !ended(task)" :command="task.enabled ? 'pause' : 'resume'">{{ task.enabled ? translate("暂停") : translate("继续") }}</el-dropdown-item>
-                <el-dropdown-item command="delete" :disabled="task.runs[0]?.status === 'running'" divided>删除</el-dropdown-item>
+                <el-dropdown-item command="delete" :disabled="task.runs[0]?.status === 'running'" divided>Delete</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -92,8 +92,8 @@
           <el-button ref="createButton" type="primary" :disabled="saving" @click="editTask()">新建任务</el-button>
         </template>
         <template v-else>
-          <el-button :disabled="saving" @click="back">{{ view === "edit" ? translate("取消") : translate("返回") }}</el-button>
-          <el-button v-if="view === 'edit'" type="primary" nativeType="submit" :form="formId" :loading="saving">保存</el-button>
+          <el-button :disabled="saving" @click="back">{{ view === "edit" ? translate("Cancel") : translate("返回") }}</el-button>
+          <el-button v-if="view === 'edit'" type="primary" nativeType="submit" :form="formId" :loading="saving">Save</el-button>
           <el-button v-else-if="runTask && retryableRun" type="primary" :disabled="runTask.queued || saving" @click="retryRun(runTask, retryableRun.id)">
             {{ runTask.queued ? translate("等待执行") : translate("重试") }}
           </el-button>
@@ -201,7 +201,7 @@ async function refresh() {
   loading.value = true;
   error.value = "";
   try { await props.load(); }
-  catch (cause) { error.value = cause instanceof Error ? cause.message : translate("请求失败"); }
+  catch (cause) { error.value = cause instanceof Error ? cause.message : translate("Request failed"); }
   finally { loading.value = false; }
 }
 async function mutate(action: () => Promise<void>) {
@@ -210,7 +210,7 @@ async function mutate(action: () => Promise<void>) {
   error.value = "";
   try { await action(); return true; }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : translate("请求失败");
+    error.value = cause instanceof Error ? cause.message : translate("Request failed");
     if ((cause as { status?: number })?.status === 409) await props.load().catch(() => {});
   } finally { saving.value = false; }
 }
@@ -218,7 +218,7 @@ async function handleAction(task: AgentAutomation, action: "edit" | "runs" | "ru
   if (action === "edit") return editTask(task);
   if (action === "runs") { runTaskId.value = task.id; view.value = "runs"; error.value = ""; return; }
   if (action === "delete") {
-    try { await ElMessageBox.confirm(translate("确定删除此任务？"), task.name, { confirmButtonText: translate("删除"), cancelButtonText: translate("取消"), type: "warning" }); }
+    try { await ElMessageBox.confirm(translate("确定删除此任务？"), task.name, { confirmButtonText: translate("Delete"), cancelButtonText: translate("Cancel"), type: "warning" }); }
     catch { return; }
   }
   await mutate(() => props.update(directory, { action, id: task.id, revision: task.revision }));
@@ -228,10 +228,10 @@ function retryRun(task: AgentAutomation, runId: string) {
 }
 async function saveTask() {
   const saved = await mutate(async () => {
-    if (!name.value.trim()) throw new Error(translate("请输入名称"));
+    if (!name.value.trim()) throw new Error(translate("Enter a name"));
     if (!prompt.value.trim()) throw new Error(translate("请输入提示词"));
     const selected = modelChoice.value;
-    if (!selected) throw new Error(translate("请先选择模型"));
+    if (!selected) throw new Error(translate("Select a model first"));
     let schedule: AgentSchedule;
     if (kind.value === "once") {
       const previous = original.value?.schedule;

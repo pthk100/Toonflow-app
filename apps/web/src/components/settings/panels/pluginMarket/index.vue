@@ -30,7 +30,7 @@
             plain
             :icon="IconCloudUpload"
             :disabled="!accountToken"
-            :title="accountToken ? '上传插件到市场' : '请先在账号与余额中登录'"
+            :title="accountToken ? 'Upload plugin to market' : 'Log in under Account and balance first'"
             @click="openUpload()">上传插件</el-button>
           <template v-if="activeTab === 'installed'">
             <el-button v-if="canInstall" :size="adminPlugins ? 'default' : 'small'" type="primary" :icon="IconUpload" :loading="installing" aria-label="安装本地插件" @click="pluginFileInput?.click()">
@@ -109,7 +109,7 @@
           @click="openPlugin(plugin)"
           @keydown.enter.self.prevent="openPlugin(plugin)"
           @keydown.space.self.prevent="openPlugin(plugin)">
-          <img v-if="plugin.coverUrl" class="pluginCover" :src="plugin.coverUrl" :alt="`${plugin.displayName} 插件封面`" loading="lazy" referrerpolicy="no-referrer" />
+          <img v-if="plugin.coverUrl" class="pluginCover" :src="plugin.coverUrl" :alt="`${plugin.displayName} plugin cover`" loading="lazy" referrerpolicy="no-referrer" />
           <div class="pluginHeader">
             <div class="pluginHeading">
               <h3 class="pluginName">
@@ -121,7 +121,7 @@
                   :href="plugin.github"
                   target="_blank"
                   rel="noopener noreferrer"
-                  :aria-label="`${plugin.displayName} 的 GitHub`"
+                  :aria-label="`${plugin.displayName} on GitHub`"
                   title="GitHub"
                   @click.stop>
                   <icon-external-link :size="14" aria-hidden="true" />
@@ -155,7 +155,7 @@
             <span v-if="plugin.version" class="pluginVersion" type="info" size="small" effect="plain">v{{ plugin.version }}</span>
           </div>
           <div v-if="isMarketTab" class="pluginFooter" @click.stop>
-            <el-button size="small" :aria-label="`查看 ${plugin.displayName} 的详情`" @click="openPlugin(plugin)">查看详情</el-button>
+            <el-button size="small" :aria-label="`View details for ${plugin.displayName}`" @click="openPlugin(plugin)">查看详情</el-button>
             <el-button
               v-if="selectedType === 'my'"
               size="small"
@@ -169,7 +169,7 @@
               :title="`${translate(installLabel(plugin))}${pluginTypes[plugin.type].label}“${plugin.displayName}”（${plugin.fileName}）？`"
               width="280"
               :confirmButtonText="translate(installLabel(plugin))"
-              cancelButtonText="取消"
+              cancelButtonText="Cancel"
               @confirm="installMarketPlugin(plugin)">
               <template #reference>
                 <el-button
@@ -193,17 +193,17 @@
                 tabindex="0"
                 :aria-disabled="collectingPlugins.has(plugin.key) || deletingPlugins.has(plugin.key)"
                 :aria-pressed="plugin.isCollected === true"
-                :aria-label="`${plugin.isCollected ? '取消收藏' : '添加收藏'} ${plugin.displayName}`"
-                :title="plugin.isCollected ? '取消收藏' : '添加收藏'"
+                :aria-label="`${plugin.isCollected ? 'Remove from favorites' : 'Add to favorites'} ${plugin.displayName}`"
+                :title="plugin.isCollected ? 'Remove from favorites' : 'Add to favorites'"
                 @click="toggleCollection(plugin)"
                 @keydown.enter.prevent="toggleCollection(plugin)"
                 @keydown.space.prevent="toggleCollection(plugin)" />
               <el-popconfirm
                 v-if="selectedType === 'my'"
-                :title="`确定从市场删除“${plugin.displayName}”吗？`"
+                :title="`Remove “${plugin.displayName}” from the market?`"
                 width="280"
-                confirmButtonText="删除"
-                cancelButtonText="取消"
+                confirmButtonText="Delete"
+                cancelButtonText="Cancel"
                 confirmButtonType="danger"
                 @confirm="deletePlugin(plugin)">
                 <template #reference>
@@ -213,7 +213,7 @@
                     plain
                     :loading="deletingPlugins.has(plugin.key)"
                     :disabled="deletingPlugins.has(plugin.key) || collectingPlugins.has(plugin.key) || pendingPlugins.has(plugin.key)"
-                    :aria-label="`从市场删除 ${plugin.displayName}`">删除</el-button>
+                    :aria-label="`Remove ${plugin.displayName} from market`">Delete</el-button>
                 </template>
               </el-popconfirm>
             </div>
@@ -226,7 +226,7 @@
                 size="small"
                 :loading="pendingPlugins.has(plugin.key)"
                 :disabled="!canEditPlugin(plugin) || loading || pendingPlugins.has(plugin.key)"
-                :aria-label="`启用 ${plugin.displayName}`"
+                :aria-label="`Enable ${plugin.displayName}`"
                 @change="updatePlugin(plugin, 'setEnabled', $event === true)" />
             </label>
             <div class="pluginActions">
@@ -235,7 +235,7 @@
                 size="small"
                 :icon="IconCloudUpload"
                 :disabled="loading || pendingPlugins.has(plugin.key) || exportingPlugins.has(plugin.key)"
-                :aria-label="`上传 ${plugin.displayName} 到市场`"
+                :aria-label="`Upload ${plugin.displayName} to market`"
                 title="上传到市场"
                 @click="openUpload(plugin)">上传</el-button>
               <el-button
@@ -244,7 +244,7 @@
                 :icon="IconShare"
                 :loading="exportingPlugins.has(plugin.key)"
                 :disabled="loading || pendingPlugins.has(plugin.key) || (plugin.type === 'tool' && !canManageTools) || (plugin.type === 'agent' && !canManageAgents) || (plugin.type === 'ext' && !plugin.canManage)"
-                :aria-label="`导出分享 ${plugin.displayName}`"
+                :aria-label="`Export and share ${plugin.displayName}`"
                 title="导出分享"
                 @click="exportPlugin(plugin)" />
               <el-button v-if="plugin.type === 'agent' && plugin.kind === 'local'" size="small" :disabled="!canManageAgents || loading || pendingPlugins.has(plugin.key)" @click="selectedAgent = plugin">编辑</el-button>
@@ -253,7 +253,7 @@
                 <el-button
                   size="small"
                   :disabled="!canConfigurePlugin(plugin) || loading || pendingPlugins.has(plugin.key)"
-                  :aria-label="`配置 ${plugin.displayName}${hasMissingConfig(plugin) ? '，有必填配置未填写' : ''}`"
+                  :aria-label="`Configure ${plugin.displayName}${hasMissingConfig(plugin) ? ', required configuration is missing' : ''}`"
                   @click="
                     selectedConfigPlugin = plugin;
                     configVisible = true;
@@ -262,11 +262,11 @@
                 </el-button>
               </el-badge>
               <el-popconfirm
-                v-if="(plugin.origin !== 'module' && plugin.author !== 'Toonflow') || plugin.type === 'skill' || plugin.type === 'agent' || plugin.type === 'ext'"
+                v-if="(plugin.origin !== 'module' && plugin.author !== 'MyMyPanda') || plugin.type === 'skill' || plugin.type === 'agent' || plugin.type === 'ext'"
                 :title="`确定卸载“${plugin.displayName}”${plugin.type === 'skill' ? '及其附属文件' : ''}吗？`"
                 width="280"
                 confirmButtonText="卸载"
-                cancelButtonText="取消"
+                cancelButtonText="Cancel"
                 confirmButtonType="danger"
                 hideIcon
                 @confirm="updatePlugin(plugin, 'uninstall')">
@@ -275,7 +275,7 @@
                     size="small"
                     :loading="pendingPlugins.has(plugin.key)"
                     :disabled="!canEditPlugin(plugin) || loading || pendingPlugins.has(plugin.key) || exportingPlugins.has(plugin.key)"
-                    :aria-label="`卸载 ${plugin.displayName}`">
+                    :aria-label="`Uninstall ${plugin.displayName}`">
                     卸载
                   </el-button>
                 </template>
@@ -339,11 +339,11 @@
               :key="selectedPlugin.demoVideoUrl"
               class="demoPlayer"
               :src="selectedPlugin.demoVideoUrl"
-              :label="`${selectedPlugin.displayName} 效果演示`"
+              :label="`${selectedPlugin.displayName} demo`"
               :active="detailsVisible && visible"
               @error="demoVideoFailed = true" />
           </section>
-          <img v-if="selectedPlugin.coverUrl" class="detailCover" :src="selectedPlugin.coverUrl" :alt="`${selectedPlugin.displayName} 插件封面`" referrerpolicy="no-referrer" />
+          <img v-if="selectedPlugin.coverUrl" class="detailCover" :src="selectedPlugin.coverUrl" :alt="`${selectedPlugin.displayName} plugin cover`" referrerpolicy="no-referrer" />
           <div v-if="selectedPlugin.id !== undefined" class="detailMeta">
             <el-tag :type="pluginTypes[selectedPlugin.type].tagType" size="small">{{ pluginTypes[selectedPlugin.type].label }}</el-tag>
             <span>{{ selectedPlugin.name }}</span>
@@ -704,7 +704,7 @@ watch(
           });
           const items = type === "tool" ? data.data?.tools : type === "agent" ? data.data?.agents : data.data;
           if (data.code !== 200 || !Array.isArray(items) || items.some((item) => !item || typeof item.name !== "string"))
-            throw new Error(`${category.label}列表格式错误`);
+            throw new Error(`${category.label} list format error`);
           if (controller.signal.aborted) return [];
           if (type === "tool") canManageTools.value = data.data.canManage === true;
           if (type === "agent") canManageAgents.value = data.data.canManage === true;
@@ -716,7 +716,7 @@ watch(
             configRules: markRaw(item.configRules ?? []),
           } as Plugin));
         } catch (error) {
-          if (!controller.signal.aborted) loadErrors.value[type] = errorMessage(error, `加载${category.label}失败，请重新打开列表重试`);
+          if (!controller.signal.aborted) loadErrors.value[type] = errorMessage(error, `Failed to load ${category.label}. Reopen the list and try again.`);
           return [];
         }
       })
@@ -795,14 +795,14 @@ function getInstalledPlugin(plugin: Plugin) {
 
 function installLabel(plugin: Plugin) {
   const installed = getInstalledPlugin(plugin);
-  if (!installed) return "安装";
+  if (!installed) return "Install";
   const [current, incoming] = [installed.version, plugin.version].map(value => {
     const version = parse(value ?? "");
     if (!version || version.raw.trim().startsWith("v")
       || version.prerelease.some(part => /^\d+$/.test(String(part)) && !Number.isSafeInteger(Number(part)))) return null;
     return version;
   });
-  return current && incoming && incoming.compare(current) > 0 ? "更新" : "已安装";
+  return current && incoming && incoming.compare(current) > 0 ? "Update" : "已安装";
 }
 
 async function toggleCollection(plugin: Plugin) {
@@ -860,8 +860,8 @@ async function installMarketPlugin(plugin: Plugin) {
     const { data } = await axios.post(`/api/${path}/install`, { url: plugin.url, fileName: plugin.fileName, version: plugin.version, identifier: plugin.name }, { headers: requestHeaders });
     if (data.code !== 200) throw new Error(data.message || "安装插件失败");
     if (typeof data.data?.name !== "string" || !data.data.name.trim()) throw new Error("安装接口未返回有效的插件名称，请先检查插件列表，确认插件是否已安装。");
-    notifyPluginChange(plugin.type, data.data.name, action === "更新" ? "updated" : "installed", data.data.revision);
-    ElMessage.success(action === "更新" ? `${plugin.displayName}已更新` : `${plugin.displayName}已安装`);
+    notifyPluginChange(plugin.type, data.data.name, action === "Update" ? "updated" : "installed", data.data.revision);
+    ElMessage.success(action === "Update" ? `${plugin.displayName} updated` : `${plugin.displayName} is installed`);
   } catch (error) {
     refreshInstalled();
     ElMessage.error(errorMessage(error, "安装插件失败，请重试"));
@@ -891,7 +891,7 @@ async function installFile(event: Event) {
     if (!type) throw new Error("不支持这个安装文件。支持的格式：文件扩展 .ext.js；Agent .agent.zip；节点 .umd.js；工具 .tool.js；技能 .zip、.md、.tar、.tar.gz、.tgz。");
     if (type === "agent" && !agentMarketEnabled) throw new Error("Agent 功能处于测试阶段，暂未开放安装");
     await installPluginFile(type, file);
-    ElMessage.success(`${pluginTypes[type].label}已安装`);
+    ElMessage.success(`${pluginTypes[type].label} is installed`);
   } catch (error) {
     ElMessage.error(errorMessage(error, "安装插件失败，请重试"));
   } finally {
@@ -942,7 +942,7 @@ async function updatePlugin(plugin: Plugin, action: "setEnabled" | "uninstall", 
     loading.value ||
     pendingPlugins.value.has(plugin.key) ||
     exportingPlugins.value.has(plugin.key) ||
-    (action === "uninstall" && (plugin.origin === "module" || plugin.author === "Toonflow") && (plugin.type === "node" || plugin.type === "tool"))
+    (action === "uninstall" && (plugin.origin === "module" || plugin.author === "MyMyPanda") && (plugin.type === "node" || plugin.type === "tool"))
   )
     return;
   pendingPlugins.value.add(plugin.key);
@@ -953,7 +953,7 @@ async function updatePlugin(plugin: Plugin, action: "setEnabled" | "uninstall", 
       action === "uninstall"
         ? await axios.delete(url, { data: { name: plugin.name }, headers: requestHeaders })
         : await axios.put(url, { name: plugin.name, enabled }, { headers: requestHeaders });
-    if (data.code !== 200) throw new Error(data.message || `${actionLabel}失败`);
+    if (data.code !== 200) throw new Error(data.message || `${actionLabel} failed`);
     if (action === "uninstall") {
       installedPlugins.value = installedPlugins.value.filter((item) => item.key !== plugin.key);
       if (selectedSkill.value?.key === plugin.key) selectedSkill.value = undefined;
@@ -973,7 +973,7 @@ async function updatePlugin(plugin: Plugin, action: "setEnabled" | "uninstall", 
       notifyPluginChange(plugin.type, plugin.name, status, plugin.revision);
     }
   } catch (error) {
-    ElMessage.error(errorMessage(error, `${actionLabel}失败，请重试`));
+    ElMessage.error(errorMessage(error, `${actionLabel} failed. Try again.`));
   } finally {
     pendingPlugins.value.delete(plugin.key);
   }

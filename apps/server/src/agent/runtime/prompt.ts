@@ -80,7 +80,7 @@ const composeSystemPrompt = ({ brand, modelChoice, videoModels, feeCheck }: Prom
 
 // 单机：Toonflow 云端模型，费用在账号页的任务记录里核对。设置里的“恢复默认”显示的也是这一版。
 export const defaultSystemPrompt = composeSystemPrompt({
-  brand: "Toonflow",
+  brand: "MyMyPanda",
   modelChoice: "通过工具选择文本、图片、视频或音频模型时，未指定供应商则默认使用 Toonflow。按工具返回的模型列表顺序，选择实际可用且满足所需输入、型号与规格的 Toonflow 模型，使用返回的 providerId、modelId。用户明确指定或已确认的选择优先，节点自动默认值不等于用户选择；没有适用的 Toonflow 模型时说明原因并确认替代供应商或模型。",
   videoModels: "使用 Toonflow 模型",
   feeCheck: "用户要核对费用时，指引到“设置 → 账号 → 任务记录”，可按任务 ID 查看状态、消费金额和失败原因。因网络中断等原因结果未知时，不判断是否扣费，说明以任务记录中的最终状态为准，最终失败的预扣费用会退还。",

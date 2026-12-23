@@ -16,7 +16,7 @@ export async function confirmProviderTerminal(message: string): Promise<boolean>
       h("p", message),
       h("p", { style: dangerText }, terminalWarning()),
     ]), translate("命令行调用警告"), {
-      type: "error", confirmButtonText: translate("我已了解风险，继续"), cancelButtonText: translate("取消"),
+      type: "error", confirmButtonText: translate("我已了解风险，继续"), cancelButtonText: translate("Cancel"),
       confirmButtonClass: "el-button--danger", closeOnClickModal: false, autofocus: false,
     });
     return true;
@@ -58,7 +58,7 @@ export async function confirmPluginInstall(details: InstallDetails, signal?: Abo
         h("p", translate("插件可能执行代码并访问本地文件，请仅安装信任来源的插件。")),
       ]);
     }, translate("安装插件"), {
-      confirmButtonText: translate("确认安装"), cancelButtonText: translate("取消"), closeOnClickModal: false, autofocus: false,
+      confirmButtonText: translate("确认安装"), cancelButtonText: translate("Cancel"), closeOnClickModal: false, autofocus: false,
     });
     return confirmed === "confirm" && !signal?.aborted;
   } catch (error) {

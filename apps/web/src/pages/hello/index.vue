@@ -20,7 +20,7 @@
       </div>
       <div v-else class="welcomeContent">
         <h1 id="welcomeTitle">快速开始</h1>
-        <p class="description">登录 Toonflow 即可免配置快速开始，直接开启创作。</p>
+        <p class="description">登录 MyMyPanda 即可免配置快速开始，直接开启创作。</p>
         <accountPanel v-if="!loggedIn" class="accountContent" @loggedIn="startWithAccount" />
         <el-button v-else class="startButton" type="primary" :loading="saving" @click="completeSetup">开始使用</el-button>
         <div class="secondaryActions">
@@ -37,14 +37,13 @@
 
       <footer class="pageFooter">
         <el-button class="deviceLink" size="small" :icon="IconDevices" @click="mobileConnectVisible = true">{{ mobileConnectionLabel }}</el-button>
-        <p>© {{ new Date().getFullYear() }} Toonflow · 保留所有权利。</p>
+        <p>© {{ new Date().getFullYear() }} MyMyPanda · All rights reserved.</p>
       </footer>
     </section>
     <div class="artPanel" aria-hidden="true">
       <bg class="artBg" />
       <div class="artBrand">
-        <span class="artLogo" v-html="logoSvg" />
-        <span class="artName">Toonflow</span>
+        <img class="artLogo" :src="logoUrl" alt="MyMyPanda" />
       </div>
     </div>
     <mobileConnect v-model="mobileConnectVisible" />
@@ -60,7 +59,7 @@ import { customProviders, mymypandaAccountToken } from "@/stores/settings";
 import { publicWeb } from "@/stores/multiTenant";
 import { useHelloStore } from "@/stores/hello";
 import anonymousData from "@/lib/anonymousData";
-import logoSvg from "@mymypanda/assets/logo.svg?raw";
+import logoUrl from "@mymypanda/assets/mymypanda-logo.png";
 import bg from "./bg.vue";
 import languageSelect from "@/components/languageSelect.vue";
 import { mobileConnectionLabel } from "@/lib/mobile";
@@ -287,9 +286,10 @@ async function completeSetup() {
       color: #fff;
 
       .artLogo {
-        width: 44px;
-        height: 44px;
-        line-height: 0;
+        width: auto;
+        height: 26px;
+        max-width: 180px;
+        object-fit: contain;
 
         :deep(svg) {
           display: block;

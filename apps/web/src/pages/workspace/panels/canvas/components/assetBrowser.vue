@@ -1,12 +1,12 @@
 <template>
-  <div class="assetBrowser" role="region" aria-label="素材库">
+  <div class="assetBrowser" role="region" aria-label="Asset library">
     <aside class="browserSidebar" aria-label="素材目录">
       <button class="allAssets" :class="{ active: folder === '.' && !selectedTag }" type="button" :disabled="navigationLocked" @click="navigateTo('.')">
         <icon-layout-grid :size="19" aria-hidden="true" />
         <span>全部素材</span>
         <span class="assetCount">{{ allFiles.length }}</span>
       </button>
-      <div class="directoryHeading"><span>文件夹</span><span>{{ allEntries.length - allFiles.length }}</span></div>
+      <div class="directoryHeading"><span>Folder</span><span>{{ allEntries.length - allFiles.length }}</span></div>
       <el-scrollbar class="directoryScroll">
         <el-tree class="directoryTree" :data="directoryTree" nodeKey="path" :props="{ label: 'name' }" :icon="IconChevronRight" :currentNodeKey="folder === '.' ? undefined : folder" :expandOnClickNode="false" :defaultExpandAll="generalSettings.assetFoldersExpanded" :defaultExpandedKeys="expandedFolders" :autoExpandParent="false" highlightCurrent emptyText="" @nodeClick="selectDirectory" @nodeExpand="(entry: DirectoryEntry) => emit('expandFolder', entry.path)" @nodeCollapse="(entry: DirectoryEntry) => emit('collapseFolder', entry.path)">
           <template #default="{ data, node }">
@@ -33,7 +33,7 @@
     <section class="browserMain">
       <header class="browserHeader">
         <nav class="breadcrumb" aria-label="当前目录">
-          <button type="button" :disabled="navigationLocked" @click="navigateTo('.')">素材库</button>
+          <button type="button" :disabled="navigationLocked" @click="navigateTo('.')">Asset library</button>
           <template v-for="part in breadcrumb" :key="part.path">
             <icon-chevron-right :size="13" aria-hidden="true" />
             <button type="button" :disabled="navigationLocked" :aria-current="part.path === folder ? 'page' : undefined" @click="navigateTo(part.path)">{{ part.name }}</button>
@@ -43,13 +43,13 @@
           <div class="directoryTitle">
             <div class="titleLine">
               <h2>{{ currentDirectory?.name ?? selectedTag ?? '全部素材' }}</h2>
-              <el-button v-if="currentDirectory && !canSelect" class="directoryMore" text :icon="IconDots" :aria-label="'更多 ' + currentDirectory.name" title="目录操作" @click="emit('menu', $event, currentDirectory)" />
+              <el-button v-if="currentDirectory && !canSelect" class="directoryMore" text :icon="IconDots" :aria-label="'More ' + currentDirectory.name" title="目录操作" @click="emit('menu', $event, currentDirectory)" />
             </div>
             <p>{{ scopeFiles.length }} 个素材<span v-if="scopeDirectories.length"> · {{ scopeDirectories.length }} 个文件夹</span></p>
           </div>
           <div class="headerActions">
             <el-input v-model="searchQuery" class="searchInput" :prefixIcon="IconSearch" :placeholder="folder === '.' ? '搜索全部素材' : '搜索当前文件夹'" aria-label="搜索素材" clearable @keydown.esc="clearSearch" />
-            <el-button v-if="!canSelect" class="createButton" :icon="IconFolderPlus" :disabled="newFolderParent !== undefined || loading" @click="emit('startFolder')">新建文件夹</el-button>
+            <el-button v-if="!canSelect" class="createButton" :icon="IconFolderPlus" :disabled="newFolderParent !== undefined || loading" @click="emit('startFolder')">New folder</el-button>
             <el-button v-if="!canSelect" class="remoteButton" :icon="IconCloudPlus" :disabled="newFolderParent !== undefined || loading" @click="emit('addRemote')">添加远端文件夹</el-button>
             <el-button v-if="!canSelect" class="uploadButton" type="primary" :icon="IconUpload" :loading="uploading" :disabled="newFolderParent !== undefined || loading || selecting" @click="emit('upload')">本地上传</el-button>
           </div>
@@ -75,8 +75,8 @@
       <form v-if="newFolderParent !== undefined" class="newFolderRow" @submit.prevent="emit('saveFolder')">
         <icon-folder-plus :size="20" aria-hidden="true" />
         <el-input ref="folderInput" v-model="newFolderName" class="folderNameInput" aria-label="新文件夹名称" :disabled="folderSaving" @keydown.esc.prevent.stop="emit('cancelFolder')" />
-        <el-button type="primary" nativeType="submit" :loading="folderSaving" :disabled="!newFolderName.trim()">创建</el-button>
-        <el-button text :disabled="folderSaving" @click="emit('cancelFolder')">取消</el-button>
+        <el-button type="primary" nativeType="submit" :loading="folderSaving" :disabled="!newFolderName.trim()">Create</el-button>
+        <el-button text :disabled="folderSaving" @click="emit('cancelFolder')">Cancel</el-button>
       </form>
 
       <el-scrollbar v-loading="loading" class="assetScroll" aria-label="素材列表">
@@ -96,9 +96,9 @@
               <span class="assetName" :title="entry.tags?.length ? `${entry.name}\n${entry.tags.join('、')}` : entry.name"><span v-if="entry.color" class="nameColor" :style="{ background: assetColors[entry.color].value }" role="img" :aria-label="translate(assetColors[entry.color].label)" />{{ entry.name }}</span>
             </component>
             <div class="cardFooter">
-              <span class="assetDetails" :title="entry.path">{{ entry.type === 'directory' ? `${entry.children?.length ?? 0} 个项目` : folder === '.' && entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : typeLabel(entry) }}</span>
+              <span class="assetDetails" :title="entry.path">{{ entry.type === 'directory' ? `${entry.children?.length ?? 0} items` : folder === '.' && entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : typeLabel(entry) }}</span>
               <el-button v-if="canSelect && mediaKind(entry)" class="moreButton" text :icon="IconEye" :disabled="selecting" aria-label="预览" title="预览" @click="emit('preview', entry)" />
-              <el-button v-if="!canSelect" class="moreButton" text :icon="IconDots" :aria-label="'更多 ' + entry.name" title="更多操作" @click="emit('menu', $event, entry)" />
+              <el-button v-if="!canSelect" class="moreButton" text :icon="IconDots" :aria-label="'More ' + entry.name" title="More actions" @click="emit('menu', $event, entry)" />
             </div>
           </article>
         </div>
@@ -190,9 +190,9 @@ const directoryTree = computed(() => {
 const breadcrumb = computed(() => folder.value === "." ? [] : folder.value.split("/").map((name, index, parts) => ({ name, path: parts.slice(0, index + 1).join("/") })));
 const filters = computed(() => [
   { value: "all" as const, label: translate("全部"), count: scopeFiles.value.length },
-  { value: "image" as const, label: translate("图片"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "image").length },
-  { value: "video" as const, label: translate("视频"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "video").length },
-  { value: "audio" as const, label: translate("音频"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "audio").length },
+  { value: "image" as const, label: translate("Image"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "image").length },
+  { value: "video" as const, label: translate("Video"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "video").length },
+  { value: "audio" as const, label: translate("Audio"), count: scopeFiles.value.filter(entry => props.mediaKind(entry) === "audio").length },
   { value: "other" as const, label: translate("其他"), count: scopeFiles.value.filter(entry => !props.mediaKind(entry)).length },
 ].filter(item => !props.accept || item.value === "all" || item.count > 0));
 // 标签像智能文件夹一样作用于全部素材；颜色与评级在当前范围内叠加筛选，评级为“至少 N 星”。
@@ -255,9 +255,9 @@ function clearSearch(event: Event) {
 }
 
 function typeLabel(entry: AssetEntry) {
-  if (entry.type === "directory") return translate("文件夹");
+  if (entry.type === "directory") return translate("Folder");
   const kind = props.mediaKind(entry);
-  return kind === "image" ? translate("图片") : kind === "video" ? translate("视频") : kind === "audio" ? translate("音频") : entry.name.split(".").length > 1 ? t`${entry.name.split(".").at(-1)?.toLocaleUpperCase()} 文件` : translate("文件");
+  return kind === "image" ? translate("Image") : kind === "video" ? translate("Video") : kind === "audio" ? translate("Audio") : entry.name.split(".").length > 1 ? t`${entry.name.split(".").at(-1)?.toLocaleUpperCase()} file` : translate("文件");
 }
 
 watch(() => props.newFolderParent, async parent => {

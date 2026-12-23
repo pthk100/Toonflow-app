@@ -18,7 +18,7 @@
         :disabled="disabled"
         :aria-label="label"
         :aria-pressed="recording"
-        :title="recording ? '按键录制，Esc 取消' : '点击修改快捷键'"
+        :title="recording ? 'Recording keys, Esc to cancel' : 'Click to change shortcut'"
         @click="draft = code; recording = true"
         @keydown.stop="capture"
         @keyup.stop="finishModifiers"
@@ -42,12 +42,12 @@
         size="small"
         :icon="IconX"
         :disabled="disabled"
-        :aria-label="`清除${label}`"
+        :aria-label="`Clear ${label}`"
         title="取消绑定"
         @click="setBinding('')" />
     </template>
     <el-dropdown v-if="allowNone" class="bindingOptions" :disabled="disabled" trigger="click" @command="setBinding" @visibleChange="optionsVisible = $event">
-      <el-button text size="small" :icon="optionsVisible ? IconChevronUp : IconChevronDown" :disabled="disabled" :aria-label="`设置${label}`" title="无需按键或取消绑定" />
+      <el-button text size="small" :icon="optionsVisible ? IconChevronUp : IconChevronDown" :disabled="disabled" :aria-label="`Set ${label}`" title="无需按键或取消绑定" />
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item command="None">无需按键</el-dropdown-item>

@@ -104,9 +104,9 @@ export async function* streamPublicFile(value: string, options: DownloadOptions)
     }
     if (!response.statusCode || response.statusCode < 200 || response.statusCode >= 300) {
       response.destroy();
-      invalid(t`下载${translateMessage(label)}失败（HTTP ${response.statusCode ?? 0}），链接可能失效或需要登录`, 502);
+      invalid(t`Failed to download ${translateMessage(label)} (HTTP ${response.statusCode ?? 0}); the link may have expired or require sign-in`, 502);
     }
-    const tooLarge = () => invalid(t`${translateMessage(label)}不能超过 ${maxBytes / 1024 / 1024} MB`, 413);
+    const tooLarge = () => invalid(t`${translateMessage(label)} cannot exceed ${maxBytes / 1024 / 1024} MB`, 413);
     if (Number(response.headers["content-length"]) > maxBytes) { response.destroy(); tooLarge(); }
     let size = 0;
     for await (const chunk of response) {

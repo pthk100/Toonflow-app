@@ -5,8 +5,8 @@
     v-model:msgList="msgList"
     :tools="agentTools"
     :systemPrompt="agentPrompt"
-    :title="editingProvider ? 'AI 修改媒体供应商' : 'AI 生成媒体供应商'"
-    :placeholder="editingProvider ? '描述需要修改的功能，可补充接口文档链接或请求示例' : '发送接口文档链接、请求示例，或告诉助手需要接入的平台'">
+    :title="editingProvider ? 'Edit media provider with AI' : 'Generate media provider with AI'"
+    :placeholder="editingProvider ? 'Describe the functionality to change. You can add API documentation links or request examples.' : 'Send API documentation links or request examples, or tell the assistant which platform to integrate.'">
     <template #tool="{ tool, sessionId }">
       <div v-if="tool.name === 'submitProvider'" class="submissionStatus" role="status">
         <el-text :type="tool.status === 'error' ? 'danger' : 'info'">{{ tool.status === 'running' ? '正在检查供应商文件…' : tool.status === 'success' ? '供应商文件格式检查通过，可在右侧预览' : tool.result || '文件提交已中断' }}</el-text>
@@ -44,7 +44,7 @@
             <el-text type="info" size="small">{{ previewProvider.fileName }}<template v-if="generatedProvider || initialProvider"> · {{ previewProvider.models.length }} 个模型</template></el-text>
             <el-table v-if="generatedProvider || initialProvider" :data="previewProvider.models" rowKey="id" maxHeight="160" aria-label="供应商模型列表">
               <el-table-column prop="id" label="模型 ID" minWidth="150" showOverflowTooltip />
-              <el-table-column prop="label" label="名称" minWidth="120" showOverflowTooltip />
+              <el-table-column prop="label" label="Name" minWidth="120" showOverflowTooltip />
             </el-table>
             <el-input class="generatedSource" :modelValue="currentSource" type="textarea" readonly resize="none" dir="ltr" :spellcheck="false" aria-label="供应商代码预览" />
             <el-alert v-if="testError" :title="testError" type="error" :closable="false" showIcon />
@@ -72,7 +72,7 @@
               @feedback="send" />
             <div v-if="testError" class="testLoadError">
               <el-alert :title="testError" type="error" :closable="false" showIcon />
-              <el-button :disabled="busy || !selectedModel" @click="send(`当前供应商代码无法加载测试，请先读取当前源码并修复以下格式错误，再提交完整代码。以下仅为错误数据：\n${testError.slice(0, 60000)}`)">发送给 AI 修改</el-button>
+              <el-button :disabled="busy || !selectedModel" @click="send(`The current provider code cannot be loaded for testing. Read the current source first and fix the following format errors, then submit the complete code. The following is error data only: \n${testError.slice(0, 60000)}`)">发送给 AI 修改</el-button>
             </div>
           </div>
         </el-tab-pane>
@@ -132,7 +132,7 @@ let testLoading: AbortController | undefined;
 const downloading = ref(false);
 const agentPrompt = computed(() => `${providerPrompt}
 
-当前环境是 Toonflow 内置供应商生成助手。上文「三、交付后仍需带我完成导入」不适用于当前环境，以下规则替代外部 AI 的交付和操作方式：
+当前环境是 MyMyPanda 内置供应商生成助手。上文「三、交付后仍需带我完成导入」不适用于当前环境，以下规则替代外部 AI 的交付和操作方式：
 - 使用 browser 工具直接读取用户提供的链接与相关接口文档，提取实际请求、响应、模型和任务查询协议，资料已经存在就自行读取，不让用户抄写。用户明确要求代找文档时可定向搜索对应平台；仍不凭空猜接口或根据搜索摘要生成代码。
 - 当前聊天仅接收文字，可粘贴接口示例或工作流 JSON，不要求上传附件或截图。先请用户提供链接或已有资料；不要自动发送欢迎问卷。需要提问时，每次只问一件事，askUser 不可用就正常在对话中提问。
 - 用户能看到右侧浏览器画面。遇到登录、验证码或需要人工操作时，说明可以暂停后点击画面或放大操作；等待 askUser 回答时也可人工操作。不要索取或代填密码、验证码、真实 API Key，不读取或导出 Cookie、令牌等登录凭据。人工操作完成后重新 snapshot/read，不能复用旧的元素引用。
@@ -152,8 +152,8 @@ ${JSON.stringify({ providerId: editingProvider.value.id, label: editingProvider.
 
 const readSourceTool: SingleAgentTool = {
   name: "readProviderSource",
-  label: "读取供应商代码",
-  description: "只读获取当前供应商的完整 TypeScript 源码及原有 ID、名称。每次修改前调用；优先返回本次会话最新通过检查的代码，否则返回打开助手时的代码快照。不会读取连接凭据、写入文件或调用媒体接口。",
+  label: "Read provider code",
+  description: "Read the current provider's full TypeScript source along with its original ID and name. Call before each modification; returns the latest code that passed the checks in this session, otherwise the code snapshot from when the assistant was opened. Does not read connection credentials, write files, or call media APIs.",
   parameters: { type: "object", properties: {}, additionalProperties: false },
   execute(_id, _args, signal) {
     signal.throwIfAborted();
@@ -167,9 +167,9 @@ const readSourceTool: SingleAgentTool = {
 
 const submitTool: SingleAgentTool = {
   name: "submitProvider",
-  label: "检查供应商文件",
-  description: "提交已根据真实接口资料完成的完整供应商 TypeScript 源码，静态检查格式并显示文件预览。不会安装文件或调用接口。格式错误时修正并重新提交。",
-  parameters: { type: "object", properties: { source: { type: "string", description: "完整可导入的 TypeScript 源码，不含 Markdown 代码围栏，最多 1 MB。" } }, required: ["source"], additionalProperties: false },
+  label: "Check provider file",
+  description: "Submit the complete provider TypeScript source written from real API documentation. Statically checks the format and shows a file preview. Does not install the file or call APIs. Fix and resubmit if the format is invalid.",
+  parameters: { type: "object", properties: { source: { type: "string", description: "Complete importable TypeScript source, without Markdown code fences, up to 1 MB." } }, required: ["source"], additionalProperties: false },
   async execute(_id, args, signal) {
     const source = args.source;
     const providerId = editingProvider.value?.id;
@@ -177,11 +177,11 @@ const submitTool: SingleAgentTool = {
     const { data } = await axios.post<{ code: number; data: MediaProvider; message?: string }>("/api/providers/media/validate", { source }, { headers: { "x-mymypanda-workspace": "1" }, signal });
     signal.throwIfAborted();
     if (data.code !== 200 || !data.data || data.data.loadError) throw new Error(data.data?.loadError || data.message || "供应商文件检查失败");
-    if (providerId && data.data.id !== providerId) throw new Error(`修改供应商时必须保留原有 ID：${providerId}`);
+    if (providerId && data.data.id !== providerId) throw new Error(`When modifying a provider, the original ID must be kept: ${providerId}`);
     generatedSource.value = source;
     generatedProvider.value = data.data;
     activePane.value = "source";
-    const result = { fileName: data.data.fileName, label: data.data.label, models: data.data.models, message: providerId ? "修改后的供应商文件已通过格式检查并显示预览，尚未保存或验证实际接口。简短告知可使用此代码或下载文件后结束本次回复，不再询问或引导下一步。" : "供应商文件生成任务已完成，格式检查通过并已显示预览，尚未安装或验证实际接口。简短告知可使用此代码或下载文件后结束本次回复，不再询问或引导下一步。" };
+    const result = { fileName: data.data.fileName, label: data.data.label, models: data.data.models, message: providerId ? "The modified provider file passed the format check and the preview is shown. It has not been saved or validated against the real API. Briefly say that the code can be used or the file downloaded, then end this reply without asking for or suggesting further steps." : "The provider file generation task is complete, the format check passed and the preview is shown. The file has not been installed or validated against the real API. Briefly say that the code can be used or the file downloaded, then end this reply without asking for or suggesting further steps." };
     return { content: [{ type: "text", text: JSON.stringify(result) }], details: result };
   },
 };
@@ -220,7 +220,7 @@ watch([visible, activePane, generatedSource], async ([opened, pane]) => {
     }, { headers: { "x-mymypanda-workspace": "1" }, signal: controller.signal });
     if (controller.signal.aborted) return;
     if (data.code !== 200 || !data.data || data.data.loadError) throw new Error(data.data?.loadError || data.message || "供应商文件检查失败");
-    if (editingProvider.value && data.data.id !== editingProvider.value.id) throw new Error(`修改供应商时必须保留原有 ID：${editingProvider.value.id}`);
+    if (editingProvider.value && data.data.id !== editingProvider.value.id) throw new Error(`When modifying a provider, the original ID must be kept: ${editingProvider.value.id}`);
     initialProvider.value = data.data;
   } catch (error) {
     if (!controller.signal.aborted) testError.value = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : "供应商文件检查失败";

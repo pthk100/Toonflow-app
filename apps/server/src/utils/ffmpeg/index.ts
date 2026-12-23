@@ -98,7 +98,7 @@ export async function getStatus() {
 export function startDownload(source: SourceId) {
   if (controller) throw Object.assign(new Error("正在下载，请等待完成或取消后再试"), { status: 409 });
   if (!downloadSources.some(item => item.id === source && item.available)) throw Object.assign(new Error("此下载源暂不可用，请选择其他下载源"), { status: 400 });
-  if (!build) throw Object.assign(new Error(t`暂不支持自动下载 ${target} 版本`), { status: 400 });
+  if (!build) throw Object.assign(new Error(t`Automatic download of the ${target} version is not supported yet`), { status: 400 });
   const active = new AbortController();
   controller = active;
   downloadError = undefined;

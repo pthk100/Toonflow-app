@@ -15,7 +15,7 @@
     </el-form>
     <template #footer>
       <el-button :disabled="saving" @click="visible = false">关闭</el-button>
-      <el-button type="primary" :loading="saving" :disabled="loading || !loaded || (enabled && (!directory.trim() || !selectedModel))" @click="save">保存</el-button>
+      <el-button type="primary" :loading="saving" :disabled="loading || !loaded || (enabled && (!directory.trim() || !selectedModel))" @click="save">Save</el-button>
     </template>
   </el-dialog>
 </template>

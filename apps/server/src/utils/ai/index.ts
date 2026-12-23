@@ -169,7 +169,7 @@ export async function readAiReferences(
       if (!info.isFile() || info.size > 100 * 1024 * 1024) throw Object.assign(new Error("参考文档须为不超过 100 MB 的文件"), { status: 400 });
       const content = await readDocument(item.value.url, await readFile(path, { signal }), item.value.mimeType);
       signal?.throwIfAborted();
-      return { dataType: "STRING" as const, value: `参考文档：${item.value.url}\n${content.toString("utf8")}` };
+      return { dataType: "STRING" as const, value: `Reference document: ${item.value.url}\n${content.toString("utf8")}` };
     }
     const unsupported = provider && getUnsupportedFileText(provider, { path: item.value.url, mimeType: item.value.mimeType });
     if (unsupported) return { dataType: "STRING" as const, value: unsupported };

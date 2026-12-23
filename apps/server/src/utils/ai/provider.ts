@@ -72,7 +72,7 @@ export const cliProviderSchema = providerSchema.extend({ apiUrl: z.literal(""), 
 export const localProviderSchema = z.discriminatedUnion("protocol", [providerSchema, cliProviderSchema]);
 
 export const accountProviderSchema = providerSchema.extend({
-  id: z.enum(["Toonflow", "toonflow"]), label: z.string().min(1), apiKey: z.literal(""),
+  id: z.enum(["MyMyPanda", "toonflow"]), label: z.string().min(1), apiKey: z.literal(""),
   token: z.string().trim().min(1).max(16384).optional(),
   icon: z.string().optional(), version: z.string().optional(),
 });

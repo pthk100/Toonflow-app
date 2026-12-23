@@ -2,7 +2,7 @@ import { createNodeConfig } from "@mymypanda/nodes-scaffold";
 
 export default createNodeConfig({
   name: "textNode",
-  displayName: "文本",
-  author: "Toonflow",
+  displayName: "Text",
+  author: "MyMyPanda",
   github: "https://github.com/HBAI-Ltd/Toonflow-app",
 }, import.meta.url);

@@ -61,7 +61,7 @@ export function createPluginServerHost() {
           const response = await fetch(`${adminPath}/api/pluginServer/events?connectionId=${encodeURIComponent(current.connectionId)}`, {
             headers: { Authorization: `Bearer ${current.token}`, "x-mymypanda-workspace": "1", "Accept-Language": locale.value }, signal,
           });
-          if (!response.ok || !response.body) throw new Error(t`插件服务连接失败（${response.status}）`);
+          if (!response.ok || !response.body) throw new Error(t`Failed to connect to the plugin service (${response.status})`);
           const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
           let pending = "";
           let data: string[] = [];

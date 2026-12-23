@@ -147,7 +147,7 @@ export type InstallDetails = { name: string; type: string; version?: string; sou
 
 export async function runAppOperation(name: string, parameters: Record<string, unknown>, signal: AbortSignal, confirmInstall: (details: InstallDetails) => Promise<AbortSignal>): Promise<unknown> {
   const operation = appOperations.find(item => item.name === name);
-  if (!operation) throw new Error(t`未知应用操作：${name}`);
+  if (!operation) throw new Error(t`Unknown app operation: ${name}`);
   const args = operation.parameters.parse(parameters, validationOptions()) as Record<string, unknown>;
   if (operation.installType) {
     const type = operation.installType;
@@ -197,6 +197,6 @@ export async function runAppOperation(name: string, parameters: Record<string, u
     return { path: args.path, mimeType: response.headers.get("content-type"), base64: bytes.toString("base64") };
   }
   const result = await response.json() as { code?: number; data?: unknown; message?: string };
-  if (!response.ok || result.code !== 200) throw new Error(result.message || t`应用操作失败（${response.status}）`);
+  if (!response.ok || result.code !== 200) throw new Error(result.message || t`App operation failed (${response.status})`);
   return result.data ?? null;
 }

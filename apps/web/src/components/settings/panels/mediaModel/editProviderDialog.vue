@@ -28,9 +28,9 @@
               </div>
             </div>
             <div class="actionButtons">
-              <el-button text size="small" :icon="IconPlayerPlay" :loading="loadingTestModel === index" :disabled="saving || loadingTestModel !== undefined || item.type === 'text'" :title="item.type === 'text' ? '此处支持图片、视频和音频模型测试' : undefined" :aria-label="`测试模型 ${item.label}`" @click="testModel(index)">测试</el-button>
-              <el-button text size="small" :icon="IconPencil" :disabled="saving" :aria-label="`编辑模型 ${item.label}`" @click="editModel(index)">编辑</el-button>
-              <el-button text size="small" type="danger" :icon="IconTrash" :disabled="saving" :aria-label="`删除模型 ${item.label}`" @click="models.splice(index, 1)">删除</el-button>
+              <el-button text size="small" :icon="IconPlayerPlay" :loading="loadingTestModel === index" :disabled="saving || loadingTestModel !== undefined || item.type === 'text'" :title="item.type === 'text' ? '此处支持图片、视频和音频模型测试' : undefined" :aria-label="`Test model ${item.label}`" @click="testModel(index)">测试</el-button>
+              <el-button text size="small" :icon="IconPencil" :disabled="saving" :aria-label="`Edit model ${item.label}`" @click="editModel(index)">编辑</el-button>
+              <el-button text size="small" type="danger" :icon="IconTrash" :disabled="saving" :aria-label="`Delete model ${item.label}`" @click="models.splice(index, 1)">Delete</el-button>
             </div>
           </div>
           <div class="modelTags">
@@ -43,8 +43,8 @@
     </div>
     <el-alert v-if="formError" class="formError" :title="formError" type="error" :closable="false" showIcon />
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
-      <el-button type="primary" :icon="IconDeviceFloppy" :loading="saving" :disabled="!formApi" @click="saveModels">保存</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
+      <el-button type="primary" :icon="IconDeviceFloppy" :loading="saving" :disabled="!formApi" @click="saveModels">Save</el-button>
     </template>
     <component
       :is="modelEditorDialog"
@@ -96,7 +96,7 @@ const testProvider = shallowRef<MediaProvider>();
 const testSource = ref("");
 const testConfig = ref<Record<string, unknown>>({});
 let testLoading: AbortController | undefined;
-const modelTypes = { get image() { return translate("图片"); }, get video() { return translate("视频"); }, get audio() { return translate("音频"); }, get text() { return translate("文本"); } };
+const modelTypes = { get image() { return translate("Image"); }, get video() { return translate("Video"); }, get audio() { return translate("Audio"); }, get text() { return translate("Text"); } };
 const modeLabels: Record<string, string> = {
   singleImage: "单图参考", multiReference: "多图参考", startEndRequired: "首尾帧必填",
   endFrameOptional: "尾帧可选", startFrameOptional: "首帧可选",
@@ -190,8 +190,8 @@ async function saveModels() {
     const values = models.value.map((item, index) => {
       const id = item.id.trim();
       const label = item.label.trim();
-      if (!id || !label) throw new Error(`请填写第 ${index + 1} 个模型的 ID 和显示名称`);
-      if (ids.has(id)) throw new Error(`模型 ID 重复：${id}`);
+      if (!id || !label) throw new Error(`Enter the ID and display name for model ${index + 1}`);
+      if (ids.has(id)) throw new Error(`Duplicate model ID: ${id}`);
       ids.add(id);
       return { ...item, id, label };
     });
@@ -220,8 +220,8 @@ async function saveModels() {
     visible.value = false;
   } catch (error) {
     const message = axios.isAxiosError(error) ? error.response?.data?.message || error.message : error instanceof Error ? error.message : translate("保存失败，请重试");
-    formError.value = configSaved ? `模型与连接配置已保存，读取最新模型失败：${message}。请重新打开编辑。`
-      : modelsSaved ? `模型已保存，连接配置未保存：${message}。填写内容已保留，请重试。` : message;
+    formError.value = configSaved ? `Models and connection settings saved, but the latest models could not be read: ${message}. Reopen the editor.`
+      : modelsSaved ? `Models saved, but the connection settings were not saved: ${message}. Your entries have been kept. Try again.` : message;
   } finally {
     saving.value = false;
   }

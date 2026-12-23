@@ -23,8 +23,8 @@
               </div>
               <div class="sendActions">
                 <modelPopover v-model="selectedModel" v-model:reasoningEffort="reasoningEffort" class="modelSelect" :disabled="disabled" />
-                <el-button class="sendButton" type="primary" :circle="hasWorkspace" :icon="hasWorkspace ? IconArrowUp : IconFolder" :loading="loading" :disabled="disabled || (hasWorkspace && !canSend)" :aria-label="hasWorkspace ? '发送' : '选择工作目录'" @click="hasWorkspace ? submit() : promptWorkspacePicker?.chooseDirectory()">
-                  <template v-if="!hasWorkspace" #default>选择工作目录</template>
+                <el-button class="sendButton" type="primary" :circle="hasWorkspace" :icon="hasWorkspace ? IconArrowUp : IconFolder" :loading="loading" :disabled="disabled || (hasWorkspace && !canSend)" :aria-label="hasWorkspace ? '发送' : 'Select working directory'" @click="hasWorkspace ? submit() : promptWorkspacePicker?.chooseDirectory()">
+                  <template v-if="!hasWorkspace" #default>Select working directory</template>
                 </el-button>
               </div>
             </div>
@@ -40,7 +40,7 @@
     <section class="previewSection" aria-labelledby="homeProjectsTitle">
       <div class="sectionHeader">
         <h2 id="homeProjectsTitle">项目</h2>
-        <button class="moreButton" type="button" @click="emit('showSection', 'projects')">更多<icon-chevron-right :size="16" aria-hidden="true" /></button>
+        <button class="moreButton" type="button" @click="emit('showSection', 'projects')">More<icon-chevron-right :size="16" aria-hidden="true" /></button>
       </div>
       <div class="previewGrid">
         <projectLaunchCard :disabled="disabled" :loading="loading" @create="emit('create')" />
@@ -50,7 +50,7 @@
     <section v-if="exploreProjects.length" class="previewSection" aria-labelledby="homeExploreTitle">
       <div class="sectionHeader">
         <h2 id="homeExploreTitle">探索</h2>
-        <button class="moreButton" type="button" @click="emit('showSection', 'explore')">更多<icon-chevron-right :size="16" aria-hidden="true" /></button>
+        <button class="moreButton" type="button" @click="emit('showSection', 'explore')">More<icon-chevron-right :size="16" aria-hidden="true" /></button>
       </div>
       <div class="previewGrid exploreGrid">
         <exploreCard v-for="item in exploreProjects" :key="item.id" :item="item" @click="selectedProjectId = item.id" />
@@ -200,7 +200,7 @@ async function loadExploreProjects(signal: AbortSignal) {
     const result = await http<ExplorePage>({ method: "POST", url: "/api/channel/community/getExploreProjects", signal, data: { limit: 3 } });
     if (!signal.aborted) exploreProjects.value = result.list.slice(0, 3);
   } catch (error) {
-    if (!signal.aborted) console.warn("加载探索作品失败", error);
+    if (!signal.aborted) console.warn("Failed to load explore works", error);
   }
 }
 
@@ -332,8 +332,8 @@ async function restoreAttachment(index: number) {
 
       .brandLogo {
         flex-shrink: 0;
-        width: clamp(28px, 3.4vw, 44px);
-        height: clamp(28px, 3.4vw, 44px);
+        width: clamp(122px, 15vw, 190px);
+        height: clamp(26px, 3.1vw, 40px);
 
         .dark &:not(.customLogo) {
           filter: invert(1);

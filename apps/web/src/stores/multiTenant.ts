@@ -2,7 +2,7 @@ import { computed, ref, shallowRef, type Ref } from "vue";
 import { platformNameKey } from "@mymypanda/node-shared/groupNodeModels";
 import type { UserIdentity, UserSession } from "@mymypanda/multi-tenant-scaffold/member/types";
 import type { SiteInfo } from "@mymypanda/multi-tenant-scaffold/admin/types";
-import defaultLogo from "@mymypanda/assets/logo.svg";
+import defaultLogo from "@mymypanda/assets/mymypanda-logo.png";
 
 // 会话接口的内容：账号与运行模式由基座给出，其余由各模块各出各的，哪个模块没装就没有对应的那一项
 // （例如站点信息、维护状态与内容来源）。单机模式下都没有。
@@ -19,11 +19,11 @@ export const cloudStorage = ref(false);
 export const site = ref<SiteInfo>({ name: "", logoUrl: "", announcement: "", loginImageUrl: "" });
 // 成员包根据本站会话中自己提供的字段决定当前可用操作。宿主不解析业务来源。
 export const memberSession = shallowRef<UserSession>();
-export const brandName = computed(() => site.value.name || "Toonflow");
+export const brandName = computed(() => site.value.name || "MyMyPanda");
 // 节点读不到这里的 store：多租户时站点名称经全局键交给节点（平台模型的分组名、费用提醒标题、空模型提示），单机为空。
 (globalThis as { [platformNameKey]?: Readonly<Ref<string>> })[platformNameKey] = computed(() => publicWeb.value ? brandName.value : "");
 export const brandLogo = computed(() => site.value.logoUrl || defaultLogo);
-// 默认标识是单色图形，深色主题下由样式反色；自定义标识按原样显示。
+// 默认标识是 MyMyPanda 字标（4.8:1 横向标识）；深色主题下由样式反色，自定义标识按原样显示。
 export const customLogo = computed(() => !!site.value.logoUrl);
 
 export function applySite(value: SiteInfo) {

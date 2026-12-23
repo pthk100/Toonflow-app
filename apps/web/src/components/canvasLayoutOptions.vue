@@ -2,7 +2,7 @@
   <el-radio-group class="layoutOptions" :class="{ compact }" :modelValue="modelValue">
     <el-radio v-for="(layout, mode) in canvasLayouts" :key="mode" :value="mode" :title="translate(layout.label)" border @change="emit('update:modelValue', mode)">
       <span class="cardLabel">
-        <strong>{{ layout.shortName ? t`类 ${layout.shortName} 布局` : translate(layout.label) }}</strong>
+        <strong>{{ layout.shortName ? t`${layout.shortName}-style layout` : translate(layout.label) }}</strong>
         <canvasLayoutPreview :mode="mode" />
       </span>
     </el-radio>

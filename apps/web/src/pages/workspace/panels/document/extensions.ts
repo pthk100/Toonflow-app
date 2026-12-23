@@ -110,7 +110,7 @@ function loadExtension(extension: InstalledExtension) {
       }
       url.searchParams.set("revision", `${extension.revision ?? extension.version}-${requestedRevision}`);
       const response = await fetch(url.href);
-      if (!response.ok) throw new Error(`扩展加载失败：${extension.displayName}（HTTP ${response.status}）`);
+      if (!response.ok) throw new Error(`Failed to load extension: ${extension.displayName} (HTTP ${response.status})`);
       const code = await response.text();
       if (code.includes("mymypandaTiptapHost") || code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
       if (requestedRevision !== revision) throw new Error("文件扩展已更新，请重新打开");
@@ -135,7 +135,7 @@ function loadExtension(extension: InstalledExtension) {
             reject(error);
           }
         };
-        script.onerror = () => { script.remove(); URL.revokeObjectURL(blobUrl); reject(new Error(`扩展加载失败：${extension.displayName}`)); };
+        script.onerror = () => { script.remove(); URL.revokeObjectURL(blobUrl); reject(new Error(`Failed to load extension: ${extension.displayName}`)); };
         delete host.mymypandaExts?.[extension.id];
         document.head.append(script);
       });
@@ -208,6 +208,6 @@ import.meta.hot?.dispose(() => {
 
 export async function resolveExtension(resource: ExtResource, id: string): Promise<ExtDefinition> {
   const extension = (await extensionCandidates(resource)).find(extension => extension.id === id);
-  if (!extension) throw new Error(`尚未启用支持此文件的扩展，请到插件市场安装或启用：${resource.label}`);
+  if (!extension) throw new Error(`No enabled extension supports this file. Install or enable one in the plugin market: ${resource.label}`);
   return defineExt({ ...extension, load: async () => (await loadExtension(extension)).load() });
 }

@@ -10,8 +10,8 @@ export const mobileConnection = ref<MobileConnection>({ mode: actualPlatform.isR
 export const deviceHubEnabled = ref(false);
 export const deviceConnectionSupported = ref(true);
 export function getDeviceVersionWarning(appVersion?: string, remoteAppVersion?: string) {
-  if (!appVersion || !remoteAppVersion) return t`无法确认设备版本（本机：${appVersion || translate("未知")}，对方：${remoteAppVersion || translate("未知")}），建议双方升级到同一版本。`;
-  return appVersion === remoteAppVersion ? "" : t`设备版本不一致（本机：${appVersion}，对方：${remoteAppVersion}），可能影响部分功能，建议双方升级到同一版本。`;
+  if (!appVersion || !remoteAppVersion) return t`Cannot confirm the device version (local: ${appVersion || translate("Unknown")}, remote: ${remoteAppVersion || translate("Unknown")}). Upgrade both sides to the same version.`;
+  return appVersion === remoteAppVersion ? "" : t`Device versions differ (this device: ${appVersion}, other device: ${remoteAppVersion}). Some features may be affected; update both devices to the same version.`;
 }
 export const mobileConnectionVersionWarning = computed(() => mobileConnection.value.mode === "remote" && mobileConnection.value.online === true
   ? getDeviceVersionWarning(mobileConnection.value.appVersion, mobileConnection.value.remoteAppVersion) : "");

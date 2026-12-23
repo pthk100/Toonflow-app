@@ -11,12 +11,12 @@
       <tenantOutlet point="project.badge" :context="{ projectId }" />
     </div>
     <el-dropdown v-if="manageable || $slots.actions" class="projectActions" :class="{ actionsVisible: menuVisible || exporting }" trigger="click" placement="bottom-end" :showArrow="false" :disabled="disabled" @visibleChange="menuVisible = $event">
-      <el-button class="projectMenuButton" text :icon="IconDots" :loading="exporting" :disabled="disabled" aria-label="更多操作" title="更多操作" />
+      <el-button class="projectMenuButton" text :icon="IconDots" :loading="exporting" :disabled="disabled" aria-label="More actions" title="More actions" />
       <template #dropdown>
         <el-dropdown-menu class="projectActionMenu" :aria-label="project.name">
           <el-dropdown-item :icon="IconFolderOpen" :disabled="disabled" @click="emit('select')">打开</el-dropdown-item>
           <template v-if="manageable">
-            <el-dropdown-item :icon="IconPencil" :disabled="disabled || exporting" @click="renameProject">重命名</el-dropdown-item>
+            <el-dropdown-item :icon="IconPencil" :disabled="disabled || exporting" @click="renameProject">Rename</el-dropdown-item>
             <el-dropdown-item :icon="IconFileZip" :disabled="disabled || !!exportingDirectory" @click="exportProject">{{ publicWeb ? "导出画布和项目文件 ZIP" : "打包导出 ZIP" }}</el-dropdown-item>
             <el-dropdown-item v-if="isLocalDesktop" :icon="IconFolderSearch" :disabled="disabled" @click="revealProject">打开项目位置</el-dropdown-item>
             <el-dropdown-item class="removeAction" :icon="publicWeb ? IconX : IconTrash" divided :disabled="disabled || exporting" title="从列表移除，不删除文件" @click="removeFromList">移除项目</el-dropdown-item>
@@ -56,7 +56,7 @@ const props = withDefaults(defineProps<{
   actionLabel?: string;
   // 显示项目的重命名、导出、移除等管理操作；不开启时由 actions 插槽提供菜单项。
   manageable?: boolean;
-}>(), { actionLabel: "打开项目" });
+}>(), { actionLabel: "Open project" });
 const emit = defineEmits<{ select: [] }>();
 const workspaceStore = useWorkspaceStore();
 // 多租户的 directory 以项目 UUID 代替路径。本机目录和旧列表中的路径不传给扩展。
@@ -74,7 +74,7 @@ async function exportProject() {
   exportingDirectory.value = directory;
   try {
     let name = props.project.name.replace(/[<>:"/\\|?*\x00-\x1f\x7f-\x9f]/g, "_").slice(0, 120).replace(/[. ]+$/, "");
-    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "Toonflow";
+    if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = "MyMyPanda";
     const files = useWorkspaceFiles(directory);
     await saveFile(() => files.exportZip(cardLifetime.signal), `${name}.zip`);
   } catch (error) {
@@ -91,7 +91,7 @@ async function exportProject() {
 
 async function renameProject() {
   const result = await ElMessageBox.prompt("请输入项目名称", "重命名项目", {
-    inputValue: props.project.name, confirmButtonText: "保存", cancelButtonText: "取消",
+    inputValue: props.project.name, confirmButtonText: "Save", cancelButtonText: "Cancel",
     inputValidator: value => !!value?.trim() || "项目名称不能为空",
   }).catch(() => null);
   if (result) workspaceStore.renameProject(props.project.directory, result.value);
@@ -101,7 +101,7 @@ async function renameProject() {
 async function removeFromList() {
   const { directory, name } = props.project;
   if (publicWeb.value && !await ElMessageBox.confirm(t`只把项目“${name}”从列表中移除，不会删除项目文件，也不会腾出空间。之后可以在“项目”页点“打开已有项目”找回；要腾出空间请用“删除项目”。`, translate("移除项目"), {
-    confirmButtonText: translate("移除"), cancelButtonText: translate("取消"),
+    confirmButtonText: translate("移除"), cancelButtonText: translate("Cancel"),
   }).then(() => true, () => false)) return;
   workspaceStore.removeProject(directory);
 }
@@ -110,7 +110,7 @@ async function removeFromList() {
 async function deleteProject() {
   const { directory, name } = props.project;
   if (!await ElMessageBox.confirm(t`确定删除项目“${name}”？删除后它会从你的项目里消失，需要找回请联系管理员。`, translate("删除项目"), {
-    type: "warning", confirmButtonText: translate("删除"), cancelButtonText: translate("取消"),
+    type: "warning", confirmButtonText: translate("Delete"), cancelButtonText: translate("Cancel"),
   }).then(() => true, () => false)) return;
   try { await removeProject(directory); }
   catch (error) {

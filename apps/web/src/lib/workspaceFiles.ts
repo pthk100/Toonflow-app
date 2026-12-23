@@ -33,7 +33,7 @@ export default function useWorkspaceFiles(directory?: MaybeRefOrGetter<string | 
   const workspace = directory === undefined ? useWorkspaceStore() : undefined;
   function getDirectory() {
     const path = directory === undefined ? workspace?.project?.directory : toValue(directory);
-    if (!path) throw new Error("请先选择工作目录");
+    if (!path) throw new Error("Select a working directory first");
     return path;
   }
 

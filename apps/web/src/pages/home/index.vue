@@ -1,14 +1,12 @@
 <template>
   <div class="home" :class="{ sidebarCollapsed }" :inert="creating || opening || workspaceStore.projectLoadingVisible">
     <bg class="pageBackground" :scrollTop="backgroundScrollTop" :paused="settingsVisible" />
-    <homeAdvertisementCarousel class="topPromotion" :advertisements="advertisements.banners" placement="banner" :mode="advertisements.bannerMode" :interval="advertisements.bannerInterval" @activate="activateAdvertisement" />
     <aside id="homeSidebar" class="homeSidebar" aria-label="首页侧栏">
       <div class="sidebarHeader">
         <div class="sidebarBrand">
           <el-image class="sidebarLogo" :class="{ customLogo }" :src="brandLogo" fit="contain" :alt="brandName" />
-          <span class="brandName" :title="brandName">{{ brandName }}</span>
         </div>
-        <button class="sidebarToggle" type="button" :aria-label="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :title="sidebarCollapsed ? '展开侧栏' : '收起侧栏'" :aria-expanded="!sidebarCollapsed" aria-controls="homeSidebar" @click="sidebarCollapsed = !sidebarCollapsed">
+        <button class="sidebarToggle" type="button" :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!sidebarCollapsed" aria-controls="homeSidebar" @click="sidebarCollapsed = !sidebarCollapsed">
           <icon-layout-sidebar-left-expand v-if="sidebarCollapsed" :size="18" aria-hidden="true" />
           <icon-layout-sidebar-left-collapse v-else :size="18" aria-hidden="true" />
         </button>
@@ -18,9 +16,9 @@
           <component :is="section.icon" :size="18" aria-hidden="true" />
           <span class="sidebarText">{{ translate(section.label) }}</span>
         </button>
-        <button v-if="!publicWeb" class="sidebarItem" :class="{ active: activeSection === 'assets' }" type="button" :aria-current="activeSection === 'assets' ? 'page' : undefined" aria-label="素材库" title="素材库" @click="showSection('assets')">
+        <button v-if="!publicWeb" class="sidebarItem" :class="{ active: activeSection === 'assets' }" type="button" :aria-current="activeSection === 'assets' ? 'page' : undefined" aria-label="Asset library" title="Asset library" @click="showSection('assets')">
           <icon-library-photo :size="18" aria-hidden="true" />
-          <span class="sidebarText">素材库</span>
+          <span class="sidebarText">Asset library</span>
         </button>
         <button v-if="!publicWeb" class="sidebarItem" :class="{ active: activeSection === 'pluginMarket' }" type="button" :aria-current="activeSection === 'pluginMarket' ? 'page' : undefined" aria-label="插件市场" title="插件市场" @click="showSection('pluginMarket')">
           <icon-building-store :size="18" aria-hidden="true" />
@@ -44,7 +42,6 @@
         </template>
       </nav>
       <div class="sidebarFooter">
-        <homeAdvertisementCarousel class="sidebarPromotion" :advertisements="advertisements.sidebar" @activate="activateAdvertisement" />
         <homeAccount :collapsed="sidebarCollapsed" @openSettings="settingsVisible = true" @openAccount="settingsDialog?.openPanel('account')" @openUpdate="settingsDialog?.openPanel('about')" @openDeviceLink="mobileConnectVisible = true" />
       </div>
     </aside>
@@ -96,7 +93,6 @@ import { waitForControlValue } from "@/lib/mcpControl";
 import settings from "@/components/settings/index.vue";
 import bg from "./bg.vue";
 import workspacePicker from "./workspacePicker.vue";
-import homeAdvertisementCarousel from "./homeAdvertisementCarousel.vue";
 import homeAccount from "./homeAccount.vue";
 import homePage from "./pages/home/index.vue";
 import projectsPage from "./pages/projects/index.vue";
@@ -162,7 +158,6 @@ watch([pageActive, activeSection, settingsVisible], ([active, section, settings]
   if (active && !settings && ["home", "projects", "trumanMap"].includes(section)) refreshRecentProjects();
 });
 onMounted(() => {
-  void loadAdvertisements();
   if (!publicWeb.value) return;
   const options = { signal: pageLifetime.signal };
   window.addEventListener("focus", refreshRecentProjects, options);
@@ -196,9 +191,9 @@ async function loadAdvertisements() {
   if (import.meta.env.DEV && typeof preview === "string" && ["text", "image", "web", "carousel", "stack"].includes(preview)) {
     const now = Date.now();
     const previewSlides: { title: string; subtitle: string; color: string; actionType: HomeAdvertisement["actionType"]; actionTarget: string }[] = [
-      { title: "探索创作灵感", subtitle: "从一个想法，开始你的下一个作品", color: "#273442", actionType: preview === "web" ? "web" : "path", actionTarget: preview === "web" ? "https://github.com/HBAI-Ltd/Toonflow-app" : "/home?section=explore" },
-      { title: "搭建你的工作流", subtitle: "前往插件市场，发现更多创作工具", color: "#2c303b", actionType: "settings", actionTarget: "pluginMarket" },
-      { title: "一起创造更多", subtitle: "在 GitHub 了解 Toonflow 的新进展", color: "#243734", actionType: "web", actionTarget: "https://github.com/HBAI-Ltd/Toonflow-app" },
+      { title: "Explore creative inspiration", subtitle: "Start your next work from an idea", color: "#273442", actionType: preview === "web" ? "web" : "path", actionTarget: preview === "web" ? "https://github.com/HBAI-Ltd/Toonflow-app" : "/home?section=explore" },
+      { title: "Build your workflow", subtitle: "Visit the plugin market to discover more creative tools", color: "#2c303b", actionType: "settings", actionTarget: "pluginMarket" },
+      { title: "Create more together", subtitle: "See what's new in Toonflow on GitHub", color: "#243734", actionType: "web", actionTarget: "https://github.com/HBAI-Ltd/Toonflow-app" },
     ];
     const sidebar = previewSlides.map((slide, index): HomeAdvertisement => ({
       title: slide.title,
@@ -230,15 +225,15 @@ async function loadAdvertisements() {
       <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="40" viewBox="0 0 1000 40">
         <rect width="1000" height="40" rx="4" fill="#23262b"/>
         <g fill="#d8dce3" font-family="Arial, Microsoft YaHei, sans-serif">
-          <text x="12" y="25" font-size="14" font-weight="500">创作灵感，从这里开始</text>
+          <text x="12" y="25" font-size="14" font-weight="500">Creative inspiration starts here</text>
           <text x="178" y="25" font-size="12" opacity=".65">探索更多工具，开始你的下一个作品</text>
         </g>
       </svg>`)}`;
     const banner: HomeAdvertisement = {
-      title: "创作灵感，从这里开始",
-      content: "探索 **节点与技能**，开始你的下一个作品。\n[创作灵感](/home?section=explore) · [插件市场](settings:pluginMarket) · [项目主页](https://github.com/HBAI-Ltd/Toonflow-app)",
+      title: "Creative inspiration starts here",
+      content: "Explore **nodes and skills** and start your next work.\n[Creative inspiration](/home?section=explore) · [Plugin marketplace](settings:pluginMarket) · [Project home](https://github.com/HBAI-Ltd/Toonflow-app)",
       imageUrl: preview === "image" ? bannerImage : "",
-      buttonText: "发现工具",
+      buttonText: "Discover tools",
       actionType: "settings",
       actionTarget: "pluginMarket",
       endsAt: now + 2 * 86400000 + 3 * 3600000,
@@ -246,7 +241,7 @@ async function loadAdvertisements() {
       appearance: { mode: preview === "image" ? "image" : "text", backgroundColor: "", backgroundEndColor: "", textColor: "", buttonColor: "", buttonTextColor: "" },
     };
     const banners = preview === "carousel" || preview === "stack"
-      ? previewSlides.map((slide, index): HomeAdvertisement => ({ ...banner, title: slide.title, content: index === 0 ? banner.content : slide.subtitle, buttonText: "立即查看", actionType: slide.actionType, actionTarget: slide.actionTarget }))
+      ? previewSlides.map((slide, index): HomeAdvertisement => ({ ...banner, title: slide.title, content: index === 0 ? banner.content : slide.subtitle, buttonText: "View now", actionType: slide.actionType, actionTarget: slide.actionTarget }))
       : [banner];
     advertisements.value = {
       banner: banners[0] ?? null,
@@ -270,7 +265,7 @@ async function loadAdvertisements() {
     const result = await http<HomeAdvertisements>({ method: "GET", url: "/api/channel/community/getAdvertisements", signal: pageLifetime.signal });
     if (!pageLifetime.signal.aborted) advertisements.value = result;
   } catch (error) {
-    if (!pageLifetime.signal.aborted) console.warn("加载首页广告失败", error);
+    if (!pageLifetime.signal.aborted) console.warn("Failed to load home advertisement", error);
   }
 }
 
@@ -336,8 +331,8 @@ async function openProject(project: Pick<Project, "directory" | "name">) {
         ElMessage.warning("项目不存在或已无权访问，请刷新列表后重试。");
         return;
       }
-      const reselect = await ElMessageBox.confirm(`项目“${project.name}”的文件夹不存在，是否重新选择文件夹？`, "工作目录不存在", {
-        confirmButtonText: "重新选择", cancelButtonText: "取消", type: "warning",
+      const reselect = await ElMessageBox.confirm(`The folder for project “${project.name}” does not exist. Choose a different folder?`, "工作目录不存在", {
+        confirmButtonText: "重新选择", cancelButtonText: "Cancel", type: "warning",
       }).then(() => true, () => false);
       if (!reselect) return;
       const directory = await relocationPicker.value?.chooseDirectory();
@@ -369,7 +364,7 @@ async function createProject(request?: NonNullable<typeof workspaceStore.pending
     }
     const { directory, empty } = await useWorkspaceFiles(publicWeb.value ? (await createServerProject(translate("未命名项目"))).id : path).list();
     if (request && !empty) return ElMessage.warning("该文件夹不为空，请重新选择空文件夹；已有项目请使用“新建项目”入口或点击项目列表打开。");
-    if (empty) await useWorkspaceFiles(directory).writeJson("画布1.json", { mymypandaCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
+    if (empty) await useWorkspaceFiles(directory).writeJson("Canvas 1.json", { mymypandaCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     if (request && (request.prompt.trim() || request.attachments?.length)) {
       workspaceStore.pendingAgentMessage = { ...request, directory: workspaceStore.project!.directory };
@@ -487,8 +482,8 @@ async function createProject(request?: NonNullable<typeof workspaceStore.pending
 
         .sidebarLogo {
           flex-shrink: 0;
-          width: 30px;
-          height: 30px;
+          width: 118px;
+          height: 26px;
           transition: opacity var(--sidebarFade) ease;
 
           .dark &:not(.customLogo) { filter: invert(1); }
