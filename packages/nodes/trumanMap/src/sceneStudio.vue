@@ -2014,6 +2014,37 @@ async function recutEpisodeTakes() {
     if (!disposed) episodeError.value = t`切分失败：${error instanceof Error ? error.message : String(error)}`;
   } finally { if (!disposed) episodeCutBusy.value = false; }
 }
+/** 预演工作台的开场动作：不开清单对话框，直接读工作室记录并按默认全选载入这一集。保存由节点在本事件之后完成。 */
+async function hostLoadEpisode({ episode, script, characters, locations }: StudioEventInput<"editorLoadEpisode">) {
+  const number = episode && episode > 0 ? Math.round(episode) : episodeSource.value?.episode ?? 16;
+  episodeNumber.value = number;
+  episodeDialogOpen.value = false;
+  await fetchEpisode(number);
+  if (disposed) throw new Error("场景编辑器已关闭");
+  const manifest = episodeManifest.value;
+  if (!manifest) throw new Error(episodeError.value || translate("读取剧集失败"));
+  episodePicks.value = {
+    script: script !== false && manifest.script.text.length > 0,
+    characters: Object.fromEntries(manifest.characters.filter(item => item.id).map(item => [item.id as string, characters !== false])),
+    locations: Object.fromEntries(manifest.locations.filter(item => item.id).map(item => [item.id as string, locations !== false])),
+  };
+  await applyEpisode();
+  if (disposed) throw new Error("场景编辑器已关闭");
+  if (episodeError.value) throw new Error(episodeError.value);
+  const scene = latestScene();
+  const source = scene.source;
+  if (!source || source.episode !== manifest.episode.number) throw new Error(episodeApplyNote.value || translate("请选择要载入的内容"));
+  return {
+    episode: manifest.episode.number,
+    title: manifest.episode.title,
+    scenes: (source.blockouts ?? []).map(item => item.sceneId),
+    objects: scene.objects.length,
+    cameras: scene.cameras?.length ?? 0,
+    shots: source.takeCut?.shots ?? 0,
+    seconds: source.takeCut?.seconds ?? 0,
+  };
+}
+
 async function applyEpisode() {
   const manifest = episodeManifest.value;
   if (!manifest || episodeApplyBusy.value || locked.value) return;
@@ -6172,6 +6203,7 @@ const hostEvents: { [Name in StudioEventName]: (args: StudioEventInput<Name>) =>
   editorPerformance: args => hostAction(() => hostPerformance(args)),
   editorAutoCoverage: args => hostAction(() => hostAutoCoverage(args)),
   editorPrevisScript: args => hostAction(() => hostPrevis(args)),
+  editorLoadEpisode: args => hostAction(() => hostLoadEpisode(args)),
   editorExport: args => hostAction(() => hostExport(args)),
   editorAgentChat: args => hostAgentChat(args),
   editorAgentStop: async () => hostAgentStop(),

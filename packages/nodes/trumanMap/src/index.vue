@@ -175,6 +175,7 @@ const studioProps = computed(() => ({
 }));
 /** 块构图导入（预演工作台）：保存后把 3D 场次的派生 blockout 文档同步到工作室预演台的镜头行。 */
 const blockoutSync = shallowRef<BlockoutSyncState>({ state: "idle", at: "", message: "", scenes: [] });
+let blockoutSyncTask: Promise<void> = Promise.resolve();
 function setBlockoutSync(next: BlockoutSyncState) {
   blockoutSync.value = next;
   publishBlockoutSync(next);
@@ -193,6 +194,11 @@ async function syncBlockoutAfterSave() {
   }
   setBlockoutSync({ state: "syncing", at: new Date().toISOString(), message: "syncing the episode blockout import…", scenes: [] });
   setBlockoutSync(await syncEpisodeBlockout({ directory, episode, targets }));
+}
+/** 保存后启动 blockout 导入：不在保存路径上等它，但“载入剧集”这类宿主动作要能等它落定。 */
+function startBlockoutSync() {
+  blockoutSyncTask = syncBlockoutAfterSave().catch(() => {});
+  return blockoutSyncTask;
 }
 
 // ACT: 场景存在节点自己的素材目录里（同宿主导演台的 model.json），画布 JSON 只记路径：宿主每次自动保存（平移画布、挪一下物体）
@@ -948,6 +954,13 @@ async function runEditorEvent(name: EditorEventName, args: Record<string, unknow
     // 文本附件按扩展名交给编辑器的附件入口（和对话框里拖进来的一样处理）。
     if (name === "editorAgentChat" && Array.isArray(args.documents)) input.files = [...input.files ?? [], ...await Promise.all(args.documents.map(path => readWorkspaceFile(String(path), "text/plain")))];
     const result = await studio.runHostEvent(name as StudioEventName, input);
+    if (name === "editorLoadEpisode") {
+      // 载入剧集是预演工作台的开场动作：载入完立刻保存（场景文件 + 预演台 blockout 导入），并等导入落定。
+      await nextTick();
+      if (!await saveScene()) throw new Error(errorMessage.value || "场景保存失败");
+      await blockoutSyncTask;
+      return { ...(result as Record<string, unknown>), saved: true, blockoutSync: blockoutSync.value };
+    }
     const stored = await storeHostFiles(name === "editorState" ? { open: true, ...result, jobs: hostJobList() } : result);
     if (name === "editorState" && stored && typeof stored === "object") return { ...(stored as Record<string, unknown>), blockoutSync: blockoutSync.value };
     return stored;
@@ -1009,7 +1022,7 @@ function saveScene(): Promise<boolean> {
       if (!disposed) statusMessage.value = "已保存";
       // 预演工作台：从工作室剧集载入的场景，保存后自动把派生 blockout 文档导入预演台，3D 镜头表
       // 不用手工点导入。fire-and-forget：保存/关闭从不被它拖住，失败只改报告的状态（409 = 漂移）。
-      void syncBlockoutAfterSave();
+      void startBlockoutSync();
       return true;
     } catch (error) { reportError(error); return false; }
   })().finally(() => { sceneSave = undefined; if (!disposed) saving.value = false; });
@@ -1039,6 +1052,7 @@ async function closeEditor() {
 // 预演工作台宿主：挂载即进编辑器（渲染进宿主的视口，不弹对话框）。
 // 独立项目一挂上就进编辑器；打不开就把原因交给宿主提示并退出。
 onMounted(async () => {
+  window.addEventListener("hashchange", closeDialogOnRouteChange);
   if (inlineHost) {
     await openEditor();
     if (!editing.value && !disposed) reportError(errorMessage.value || "无法打开场景编辑器");
@@ -1048,6 +1062,28 @@ onMounted(async () => {
   await openEditor();
   if (!editing.value && !disposed) project.close(new Error(errorMessage.value || "无法打开场景编辑器"));
 });
+
+/** 画布上的全屏 3D 编辑器对话框：hash 切到别的页面（#/previs、#/home …）就关掉，不要盖在目标页上。 */
+function closeDialogOnRouteChange() {
+  if (!editing.value || inlineHost) return;
+  const path = window.location.hash.replace(/^#/, "").split("?")[0];
+  if (path === "" || path === "/" || path === "/workspace" || path === "/canvas") return;
+  void closeEditor();
+}
+
+// 场景从工作室剧集载入后，画布上的节点名称带上集数和场次，不再一直叫默认名。
+const defaultEpisodeNodeLabel = "Blockout Previs";
+watch(
+  () => currentDocument.value.source,
+  (source) => {
+    if (!source || !Number.isFinite(Number(source.episode))) return;
+    const scenes = (source.blockouts ?? []).map(item => String(item.sceneId ?? "").trim()).filter(Boolean);
+    const label = scenes.length ? `${defaultEpisodeNodeLabel} · EP${source.episode} · ${scenes.join("/")}` : `${defaultEpisodeNodeLabel} · EP${source.episode}`;
+    const current = String(node.data.label ?? "");
+    if (current !== label && (!current || current === defaultEpisodeNodeLabel || current.startsWith(`${defaultEpisodeNodeLabel} ·`))) node.data.label = label;
+  },
+  { immediate: true },
+);
 
 watch(saving, value => { if (!value && saveAfterClose && !disposed) void saveScene(); });
 
@@ -1069,6 +1105,7 @@ nodeEvent.on("input:in", (values: { dataType: string | string[]; value: unknown 
 nodeEvent.on("delete", () => { if (saving.value || agentRunning || publicBusy) throw new Error("场景正在保存或执行Agent任务，请稍后删除节点"); });
 onBeforeUnmount(() => {
   disposed = true;
+  window.removeEventListener("hashchange", closeDialogOnRouteChange);
   clearPublicDraft();
   controller.abort();
   if (sceneWriteTimer) flushSceneWrite().catch(error => console.error("TrumanMap 场景写盘失败：", error));

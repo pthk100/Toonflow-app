@@ -192,6 +192,15 @@ export const editorEvents = {
     description: "剧本一键预演（“粘贴剧本/按剧本一键预演”按钮）：按剧本地点搭景、按角色站位、定日夜、按对白分镜并打开时间轴。多场剧本按场次顺序预演。不给script时直接用画布上连进来的上游剧本，无需重复传入原文。",
     parameters: z.strictObject({ script: z.string().trim().min(1).max(maxScriptLength).optional() }),
   },
+  editorLoadEpisode: {
+    description: "载入工作室剧集…（“载入剧集”清单里的“载入 3D”按钮）：读工作室记录，按这一集的剧本、角色设定图、场景设定图搭好 3D 场景，按镜头表切分 take 并写出预演台的 blockout 文件；载入后自动保存并同步预演台。",
+    parameters: z.strictObject({
+      episode: z.number().int().min(1).max(500).optional().describe("集数（EP16=16）；默认沿用场景已载入的集数，没有时 16"),
+      script: z.boolean().optional().describe("false=不载入也不预演剧本，默认载入"),
+      characters: z.boolean().optional().describe("false=不载入角色设定图的人物，默认载入"),
+      locations: z.boolean().optional().describe("false=不载入场景设定图的布景，默认载入"),
+    }),
+  },
   editorExport: {
     description: "导出（右上角导出面板，可多选，一次做完）。items每镜七样：first首帧图、last尾帧图（每镜第一帧、最后一帧）、sprite精灵图（按sprite的每行张数×行数，从这一镜里均匀取帧排成一张宫格图）、clip分镜视频（干净画面无字幕）、normWire NormWire视频（法线着色叠三角线框）、lineArt线稿视频（白底黑线）、depth深度视频（近白远黑）；整场七样内容一样、按成片聚合成一份：sceneFirst/sceneLast所有镜头的首帧/尾帧各拼一张总览图、sceneSprite从整场均匀取帧的宫格图、sceneClip/sceneNormWire/sceneLineArt/sceneDepth整场一段视频（没有镜头的时段补黑，线稿补白）。sprite不给时用导出面板里设的格数。to=canvas（默认）在画布上建图片/视频节点（左边一列整场的、右边每镜一行）；to=files全部存进工作区返回路径。longEdge 1280或1920（图片和视频清晰度）。需要先有镜头段；带视频较慢，超时会返回jobId再用editorWait等。另有 fork 保留的六样（2.1 退休的导出项）：views每镜场景四视图（2×2）；整场微缩图overview、分镜脚本script、预演小样previs（整片24fps带镜号/时间码/台词字幕）、镜头表shotList（可打印HTML，含机位平面图和CSV）、剪辑表edl。script/shotList/edl 是文档，存进工作区或下载，不在画布上建节点。",
     parameters: z.strictObject({

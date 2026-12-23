@@ -36,6 +36,11 @@ const props = defineProps<{
   sceneId: string;
   /** workspace-relative scene path: assets/<nodeId>/scene.json (what the node's trumanMapPath holds) */
   scenePath: string;
+  /**
+   * The scene document does not exist yet (the previs page's "New 3D scene + Load episode"): mount
+   * the node without trumanMapPath so it creates its own document on the first write.
+   */
+  newScene?: boolean;
 }>();
 const emit = defineEmits<{ ready: []; failed: [message: string] }>();
 
@@ -85,7 +90,9 @@ onMounted(async () => {
         id: props.nodeId,
         type: nodeType,
         position: { x: 0, y: 0 },
-        data: { label: `Blockout Previs · ${props.sceneId}`, trumanMapPath: props.scenePath },
+        data: props.newScene
+          ? { label: `Blockout Previs · ${props.sceneId}` }
+          : { label: `Blockout Previs · ${props.sceneId}`, trumanMapPath: props.scenePath },
       },
     ];
     // The node registers its nodeTools in its setup (Vue Flow mounts the node on the next tick);

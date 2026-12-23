@@ -99,29 +99,34 @@
                 {{ mount.sceneId }} · {{ mount.sceneHeading }}
               </button>
               <span class="sp" />
-              <span v-if="sceneMount && sceneMount.exists" class="mountNote">
-                {{ sceneMount.nodeId }} · {{ sceneMount.objects ?? 0 }} objects · {{ sceneMount.cameras ?? 0 }} cameras
-                <template v-if="sceneMount.takeCutShots"> · take cut {{ sceneMount.takeCutShots }} shots</template>
+              <span v-if="activeMount && activeMount.exists" class="mountNote">
+                {{ activeMount.nodeId }} · {{ activeMount.objects ?? 0 }} objects · {{ activeMount.cameras ?? 0 }} cameras
+                <template v-if="activeMount.takeCutShots"> · take cut {{ activeMount.takeCutShots }} shots</template>
               </span>
             </div>
 
             <div class="studioWrap">
-              <template v-if="sceneMount && sceneMount.exists && sceneMount.nodeId && sceneMount.scenePath">
-                <div v-if="mountNeedsLoad" class="loadBanner" role="status">
-                  {{ sceneMount.sceneId }} was not loaded from EP{{ episode }} — use <b>Load episode…</b> in the studio header to build it from the episode record
-                  <template v-if="sceneMount.sourceEpisode">(this scene was loaded from EP{{ sceneMount.sourceEpisode }})</template>.
+              <template v-if="activeMount && activeMount.exists && activeMount.nodeId && activeMount.scenePath">
+                <div v-if="bootstrapping" class="loadBanner" role="status">
+                  Building the 3D previs from EP{{ episode }} — loading the episode record, cutting the take grid and syncing the blockout import…
+                </div>
+                <div v-else-if="mountNeedsLoad" class="loadBanner" role="status">
+                  {{ activeMount.sceneId }} was not loaded from EP{{ episode }} — use <b>Load episode…</b> in the studio header to build it from the episode record
+                  <template v-if="activeMount.sourceEpisode">(this scene was loaded from EP{{ activeMount.sourceEpisode }})</template>.
                 </div>
                 <studioHost
                   ref="studioHostRef"
-                  :key="sceneMount.nodeId"
+                  :key="activeMount.nodeId"
                   :directory="directory"
-                  :node-id="sceneMount.nodeId"
-                  :scene-id="sceneMount.sceneId"
-                  :scene-path="sceneMount.scenePath"
+                  :nodeId="activeMount.nodeId"
+                  :sceneId="activeMount.sceneId"
+                  :scenePath="activeMount.scenePath"
+                  :newScene="mountIsBootstrap"
                   @ready="onStudioReady"
                   @failed="onStudioFailed"
                 />
                 <div v-if="studioError" class="studioToast" role="alert">{{ studioError }}</div>
+                <div v-if="bootstrapError" class="studioToast" role="alert">{{ bootstrapError }}</div>
                 <div v-if="studioReady && !studioOpen" class="vpEmpty closedStudio">
                   <span class="cap">3D previs</span>
                   <b>{{ sceneId }} · the 3D studio is closed</b>
@@ -132,8 +137,12 @@
               <div v-else class="vpEmpty">
                 <span class="cap">3D previs</span>
                 <b>{{ sceneId }} · {{ sceneHeading }}</b>
-                <span>{{ sceneMount ? (sceneMount.imported ? `the desk's blockout import points at ${sceneMount.imported.sceneKey}, which is not in this workspace` : 'no 3D scene for this scene in this workspace yet') : '' }}</span>
-                <span class="hint">Open the trumanMap studio for this project and load EP{{ episode }} (<b>Load episode…</b>) to build the 3D previs for {{ sceneId }}.</span>
+                <span>{{ activeMount ? (activeMount.imported ? `the desk's blockout import points at ${activeMount.imported.sceneKey}, which is not in this workspace` : 'no 3D scene for this scene in this workspace yet') : '' }}</span>
+                <span class="hint">Build the 3D previs for {{ sceneId }} from EP{{ episode }}: the studio loads the episode's script, cast and locations, cuts the take grid and writes the blockout files the previs desk imports.</span>
+                <button type="button" class="playBtn bootstrapBtn" :disabled="bootstrapping" @click="startBootstrap">
+                  {{ bootstrapping ? `Loading EP${episode} into a new 3D scene…` : `New 3D scene + Load episode EP${episode}` }}
+                </button>
+                <p v-if="bootstrapError" class="pageError" role="alert">{{ bootstrapError }}</p>
               </div>
             </div>
           </div>
@@ -371,6 +380,10 @@ const studioHostRef = ref<InstanceType<typeof studioHost> | null>(null);
 const studioReady = ref(false);
 const studioOpen = ref(true);
 const studioError = ref("");
+/** The previs page's bootstrap: a freshly minted node id while the 3D scene is being built from the episode. */
+const bootstrap = ref<{ nodeId: string; sceneId: string } | null>(null);
+const bootstrapping = ref(false);
+const bootstrapError = ref("");
 const playing = ref(false);
 const filmShots = shallowRef<Array<{ shot: number; camera: string; start: number; end: number }>>([]);
 const blockoutSync = shallowRef<BlockoutSyncState>({ state: "idle", at: "", message: "", scenes: [] });
@@ -387,7 +400,39 @@ const selectedShot = computed(() => view.value?.shots.find((shot) => shot.shotId
 const sceneId = computed(() => selectedShot.value?.sceneId ?? sceneMounts.value[0]?.sceneId ?? "");
 const sceneHeading = computed(() => sceneMounts.value.find((mount) => mount.sceneId === sceneId.value)?.sceneHeading ?? selectedShot.value?.sceneHeading ?? "");
 const sceneMount = computed(() => sceneMounts.value.find((mount) => mount.sceneId === sceneId.value) ?? null);
-const mountNeedsLoad = computed(() => !!sceneMount.value && sceneMount.value.sourceEpisode !== episode.value);
+/** The scene document is readable in this workspace (the studio can mount on it). */
+function mountReady(mount: PrevisSceneMount | null | undefined): boolean {
+  return !!(mount && mount.exists && mount.nodeId && mount.scenePath);
+}
+/**
+ * The mount the 3D viewport renders: the workspace's own scene, or the freshly minted node of a
+ * "New 3D scene + Load episode" bootstrap (no scene.json yet; the node creates it on the first save).
+ */
+const activeMount = computed<PrevisSceneMount | null>(() => {
+  const real = sceneMount.value;
+  if (mountReady(real)) return real;
+  if (!bootstrap.value) return real;
+  return {
+    sceneId: bootstrap.value.sceneId || sceneId.value,
+    sceneHeading: real?.sceneHeading ?? sceneHeading.value,
+    shots: real?.shots ?? 0,
+    seconds: real?.seconds ?? 0,
+    imported: real?.imported ?? null,
+    nodeId: bootstrap.value.nodeId,
+    scenePath: `assets/${bootstrap.value.nodeId}/scene.json`,
+    blockoutSceneKey: null,
+    exists: true,
+    sourceEpisode: episode.value,
+    sourceTitle: null,
+    sourceLoadedAt: null,
+    takeCutShots: null,
+    objects: real?.objects ?? null,
+    cameras: real?.cameras ?? null,
+  };
+});
+/** true while studioHost mounts a brand-new scene document (mount it without trumanMapPath). */
+const mountIsBootstrap = computed(() => !!bootstrap.value && activeMount.value?.nodeId === bootstrap.value.nodeId && !mountReady(sceneMount.value));
+const mountNeedsLoad = computed(() => !!activeMount.value && activeMount.value.sourceEpisode !== episode.value);
 const blockoutDriftNote = computed(() => (blockoutSync.value.state === "drift" ? "3D timeline out of date — re-cut" : ""));
 
 const sceneGroups = computed(() => {
@@ -651,9 +696,60 @@ function onStudioReady() {
   studioReady.value = true;
   studioOpen.value = true;
   studioError.value = "";
+  if (bootstrap.value && bootstrapping.value) {
+    void runBootstrapLoad();
+    return;
+  }
   void refreshStudioState().then(() => {
     if (selectedShotId.value && mode.value === "3d") void syncStudioToShot(selectedShotId.value);
   });
+}
+
+/**
+ * "New 3D scene + Load episode": mint a node id, mount the studio on it (no scene document yet) and
+ * let the node's own Load-episode path build the scene, save it and fire the desk's blockout import.
+ */
+function startBootstrap() {
+  if (bootstrapping.value || bootstrap.value) return;
+  bootstrap.value = { nodeId: crypto.randomUUID(), sceneId: sceneId.value || sceneMounts.value[0]?.sceneId || "" };
+  bootstrapping.value = true;
+  bootstrapError.value = "";
+  studioReady.value = false;
+  studioEverOpen.value = false;
+  studioOpen.value = true;
+  studioError.value = "";
+  playing.value = false;
+  filmShots.value = [];
+  blockoutSync.value = { state: "idle", at: "", message: "", scenes: [] };
+}
+
+/** Drive editorLoadEpisode (the node's Load episode path), waiting out its background job, then re-read the view. */
+async function runBootstrapLoad() {
+  const host = studioHostRef.value;
+  const pending = bootstrap.value;
+  if (!host || !pending) return;
+  bootstrapError.value = "";
+  try {
+    let result = (await host.callTool("editorLoadEpisode", { episode: episode.value })) as Record<string, unknown> | null;
+    for (let rounds = 0; result && typeof result === "object" && (result as { running?: boolean }).running && (result as { jobId?: string }).jobId; rounds++) {
+      if (rounds >= 12) throw new Error("The Load episode job is still running.");
+      result = (await host.callTool("editorWait", { jobId: (result as { jobId: string }).jobId, seconds: 100 })) as Record<string, unknown> | null;
+    }
+    if (result && typeof result === "object" && result.blockoutSync && typeof result.blockoutSync === "object") {
+      blockoutSync.value = result.blockoutSync as BlockoutSyncState;
+    }
+    await reloadView();
+    const mounted = (view.value?.scenes ?? []).find((mount) => mount.nodeId === pending.nodeId && mountReady(mount));
+    if (!mounted) {
+      bootstrapError.value = `The 3D scene was built (assets/${pending.nodeId}/scene.json) but this page does not list it yet — reload to see it.`;
+    }
+  } catch (error) {
+    bootstrapError.value = error instanceof Error ? error.message : String(error);
+  } finally {
+    bootstrapping.value = false;
+    await refreshStudioState();
+    if (selectedShotId.value && mode.value === "3d") void syncStudioToShot(selectedShotId.value);
+  }
 }
 
 function onStudioFailed(message: string) {
@@ -720,7 +816,7 @@ watch(selectedShotId, () => {
 // tools again and re-read its film programme. Two scenes on ONE node (the take cut writes one scene
 // with both sets) keep the host mounted and only re-snap the viewport to the scene's first take.
 watch(
-  () => sceneMount.value?.nodeId ?? "",
+  () => activeMount.value?.nodeId ?? "",
   (next, previous) => {
     if (!next || next === previous) return;
     studioReady.value = false;
@@ -733,6 +829,9 @@ watch(
 );
 
 watch([directory, episode], () => {
+  bootstrap.value = null;
+  bootstrapping.value = false;
+  bootstrapError.value = "";
   selectedShotId.value = String(route.query.shot ?? "");
   void load();
 });
@@ -854,6 +953,10 @@ onBeforeUnmount(() => {
   .vpEmpty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; color: var(--pv-dim); font: 11px/1.7 var(--pv-mono);
     b { color: var(--pv-fg); font-size: 13px; }
     .hint { max-width: 460px; color: var(--pv-faint); }
+    .bootstrapBtn { margin-top: 6px; border: 1px solid var(--pv-acc); border-radius: 99px; padding: 5px 14px; background: transparent; color: var(--pv-fg); font: 11.5px var(--pv-mono); cursor: pointer;
+      &:hover:not(:disabled) { background: color-mix(in srgb, var(--pv-acc) 22%, transparent); }
+      &:disabled { opacity: 0.6; cursor: progress; }
+    }
   }
 
   .shotbar { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; flex: none; padding: 6px 12px; border-bottom: 1px solid var(--pv-line); background: var(--pv-panel);
