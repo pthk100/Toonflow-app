@@ -112,13 +112,17 @@ function loadExtension(extension: InstalledExtension) {
       const response = await fetch(url.href);
       if (!response.ok) throw new Error(`扩展加载失败：${extension.displayName}（HTTP ${response.status}）`);
       const code = await response.text();
-      if (code.includes("mymypandaTiptapHost")) await import("@/lib/tiptapHost");
+      if (code.includes("mymypandaTiptapHost") || code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
       if (requestedRevision !== revision) throw new Error("文件扩展已更新，请重新打开");
+      // ACT: the text is already fetched with the workspace bearer; <script src> cannot carry
+      // Authorization (SaaS mode → 401), so execute it from a blob URL.
+      const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
       return new Promise<ExtDefinition>((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = url.href;
+        script.src = blobUrl;
         script.onload = () => {
           script.remove();
+          URL.revokeObjectURL(blobUrl);
           try {
             if (requestedRevision !== revision) throw new Error("文件扩展已更新，请重新打开");
             const definition = host.mymypandaExts?.[extension.id];
@@ -131,7 +135,7 @@ function loadExtension(extension: InstalledExtension) {
             reject(error);
           }
         };
-        script.onerror = () => { script.remove(); reject(new Error(`扩展加载失败：${extension.displayName}`)); };
+        script.onerror = () => { script.remove(); URL.revokeObjectURL(blobUrl); reject(new Error(`扩展加载失败：${extension.displayName}`)); };
         delete host.mymypandaExts?.[extension.id];
         document.head.append(script);
       });

@@ -16,6 +16,10 @@ import * as view from "@tiptap/pm/view";
 import * as marked from "marked";
 import dompurify from "dompurify";
 
-Object.assign(globalThis, { mymypandaTiptapHost: {
+const host = {
   core, vue3, starterKit, markdown, findAndReplace, highlight, image, list, subscript, superscript, table, textAlign, model, state, view, marked, dompurify,
-} });
+};
+// ACT: node/ext builds externalise @tiptap and marked to the `toonflowTiptapHost` global
+// (packages/nodeScaffold/index.ts, packages/extScaffold/index.ts); the web bundle's own name is
+// `mymypandaTiptapHost`. Set both so a script carrying either marker finds its host.
+Object.assign(globalThis, { mymypandaTiptapHost: host, toonflowTiptapHost: host });

@@ -78,6 +78,7 @@
         <!-- 保存失败后常驻在画布菜单下方，保存成功才消失；悬停显示原因。 -->
         <el-tag v-if="canvasId && saveFailed" type="danger" role="status" :title="canvasSaveError">未保存</el-tag>
       </canvasMenu>
+      <shotListPanel v-if="aicsSession && canvasReady" :shots="shotList" :busy="shotListBusy" :error="shotListError" @change="changeShotList" />
       <canvasControls
         v-if="canvasId"
         ref="canvasControlsRef"
@@ -197,6 +198,7 @@ import extensionMenu from "@/pages/workspace/components/extensionMenu.vue";
 import { nodeTarget, workspaceTarget } from "@/pages/workspace/tenantTarget";
 import remoteNode from "./components/remoteNode.vue";
 import canvasMenu from "./components/canvasMenu.vue";
+import shotListPanel from "./components/shotListPanel.vue";
 import canvasControls from "./components/canvasControls.vue";
 import canvasEmpty from "./components/canvasEmpty.vue";
 import canvasViewportHint from "./components/canvasViewportHint.vue";
@@ -219,6 +221,7 @@ import { cloudStorage, publicWeb } from "@/stores/multiTenant";
 import { generalSettings, settingsStorage } from "@/stores/settings";
 import { getShortcutBindings, shortcutLabel, shortcutMatches, shortcutPressed } from "@/lib/canvasShortcuts";
 import useWorkspaceFiles, { type TextSnapshot } from "@/lib/workspaceFiles";
+import { activeAicsCanvasSession, CanvasRevisionConflictError, sameShotList, type CanvasDocumentInput, type CanvasSessionClient, type CanvasShotInput, type CanvasShotRow } from "@/lib/aicsCanvas";
 import anonymousData from "@/lib/anonymousData";
 import { createClipboardMediaFile, dropCanvasFiles, getCanvasFileType, getClipboardMediaFiles, importCanvasFiles, isCanvasFileDrag } from "./canvasDrop";
 import "@vue-flow/core/dist/style.css";
@@ -595,6 +598,73 @@ function getCanvasContext() {
   return canvasId.value || canvasMenuRef.value?.initialized ? createCanvasContext(canvasId.value, canvasController.signal, workspaceController.signal) : undefined;
 }
 const canvasReady = computed(() => !!canvasId.value && !nodeListLoading.value && nodeLoads.size === 0);
+// SaaS mode (ADR-0001): the canvas document and the shot list live in the control plane. The shot
+// list is read from the rows endpoint and an edit that changes it is reconciled through
+// syncCanvasShots — it is never derived from, or written into, the canvas document.
+const aicsSession = computed<CanvasSessionClient | null>(() => {
+  void canvasId.value;
+  return activeAicsCanvasSession(project.value?.directory);
+});
+const shotList = ref<CanvasShotRow[]>([]);
+const shotListError = ref("");
+const shotListBusy = ref(false);
+let shotListRequest = 0;
+
+async function loadShotList() {
+  const session = aicsSession.value;
+  const request = ++shotListRequest;
+  shotListError.value = "";
+  if (!session) { shotList.value = []; return; }
+  try {
+    const rows = await session.getShots();
+    if (request === shotListRequest) shotList.value = rows;
+  } catch (error) {
+    if (request !== shotListRequest) return;
+    shotListError.value = error instanceof Error ? error.message : "Could not load the shot list";
+  }
+}
+
+watch([aicsSession, canvasId], ([session, id]) => {
+  if (session && id) void loadShotList();
+  else shotList.value = [];
+}, { immediate: true });
+
+async function reloadCanvasDocument() {
+  const session = aicsSession.value;
+  if (!session) return;
+  saveError = undefined;
+  canvasDirty.value = false;
+  await canvasMenuRef.value?.reloadFromServer();
+  try {
+    shotList.value = await session.getShots();
+    shotListError.value = "";
+  } catch (error) {
+    shotListError.value = error instanceof Error ? error.message : "Could not reload the shot list";
+  }
+  ElMessage.warning("The canvas changed elsewhere; the latest version was reloaded.");
+  canvasSaveError.value = "The canvas changed elsewhere; the latest version was reloaded.";
+}
+
+async function changeShotList(next: CanvasShotInput[]) {
+  const session = aicsSession.value;
+  if (!session || shotListBusy.value) return;
+  if (sameShotList(shotList.value, next)) return;
+  shotListBusy.value = true;
+  shotListError.value = "";
+  try {
+    // rows win: the control plane reconciles the shot rows and bumps the document revision
+    shotList.value = await session.syncShots(next);
+  } catch (error) {
+    if (error instanceof CanvasRevisionConflictError) {
+      await reloadCanvasDocument();
+    } else {
+      shotListError.value = error instanceof Error ? error.message : "Could not save the shot list";
+      ElMessage.error(shotListError.value);
+    }
+  } finally {
+    shotListBusy.value = false;
+  }
+}
 const menuTarget = computed(() => props.active && !props.settingsVisible && canvasReady.value
   ? workspaceTarget(project.value?.directory, canvasId.value) : undefined);
 // 单节点菜单属于脚手架，只有菜单打开时才为目标节点创建扩展项。
@@ -743,9 +813,14 @@ function documentHandles(node: Node<DocumentNodeData>) {
 async function readDocumentCanvas(directory: string, canvasPath: string, nodeId: string) {
   checkDocumentDirectory(directory);
   const files = useWorkspaceFiles(directory);
-  const canvas = await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
+  const session = activeAicsCanvasSession(directory);
+  const canvas = session
+    ? ((await session.load()).document as { mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] } | null)
+    : await files.readJson<{ mymypandaCanvas?: boolean; nodes?: Node<DocumentNodeData>[] }>(canvasPath);
   checkDocumentDirectory(directory);
-  if (canvas?.mymypandaCanvas !== true || !Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
+  if (!canvas) throw new Error("文件不是有效画布");
+  if (!session && canvas.mymypandaCanvas !== true) throw new Error("文件不是有效画布");
+  if (!Array.isArray(canvas.nodes)) throw new Error("文件不是有效画布");
   const node = canvas.nodes.find((item) => item && item.id === nodeId);
   if (!node) throw new Error("节点已删除，请刷新文件树");
   if (node.data !== undefined && (!node.data || typeof node.data !== "object" || Array.isArray(node.data))) throw new Error("节点数据无效");
@@ -761,7 +836,7 @@ async function readDocumentCanvas(directory: string, canvasPath: string, nodeId:
       textPath.split(/[\\/]/).includes(".."))
   )
     throw new Error("文本文件路径必须位于工作区内");
-  return { files, canvas, node, liveNode, textPath };
+  return { files, canvas, node, liveNode, textPath, session };
 }
 
 async function readDocumentNode(directory: string, canvasPath: string, nodeId: string) {
@@ -788,7 +863,7 @@ async function readDocumentNode(directory: string, canvasPath: string, nodeId: s
 async function saveDocumentNode(directory: string, canvasPath: string, nodeId: string, handleId: string, text: string, expectedText?: string) {
   checkDocumentDirectory(directory);
   await flushCanvasSave(async () => {
-    const { files, canvas, node, liveNode, textPath } = await readDocumentCanvas(directory, canvasPath, nodeId);
+    const { files, canvas, node, liveNode, textPath, session } = await readDocumentCanvas(directory, canvasPath, nodeId);
     if (!documentHandles(liveNode ?? node).some((handle) => handle.id === handleId)) throw new Error("文本输出已删除，请重新打开节点");
     if (expectedText !== undefined) {
       const output = (liveNode ?? node).data?.outputs?.[handleId];
@@ -813,7 +888,8 @@ async function saveDocumentNode(directory: string, canvasPath: string, nodeId: s
       const output = data.outputs?.[handleId];
       if (output?.dataType === "STRING") output.value = text;
       else (data.outputs ??= {})[handleId] = { dataType: "STRING", value: text };
-      await files.writeJson(canvasPath, canvas);
+      if (session) await session.save(canvas as unknown as CanvasDocumentInput);
+      else await files.writeJson(canvasPath, canvas);
     }
     checkDocumentDirectory(directory);
   });
@@ -1094,6 +1170,27 @@ const saveCanvas = debounce((directory: string, fileName: string) => {
   // 排在前面的写入完成后才比较，前一次写入还没落盘时撤销回原样，仍会写回。
   saving = saving.then(async () => {
     try {
+      const aicsSave = activeAicsCanvasSession(directory);
+      if (aicsSave) {
+        // SaaS mode: the canvas is the project's opaque control-plane document (ADR-0001). Revision
+        // CAS lives in the API (409 stale_revision → reload); no cross-tab text merge.
+        try {
+          await aicsSave.save(JSON.parse(mediaResults.serialize()) as CanvasDocumentInput);
+          saveError = undefined;
+          canvasSaveError.value = "";
+          if (revision === saveRevision) { canvasDirty.value = false; collab.saved(); }
+        } catch (err) {
+          if (err instanceof CanvasRevisionConflictError) {
+            if (revision === saveRevision) canvasDirty.value = false;
+            await reloadCanvasDocument();
+            return;
+          }
+          saveError = err;
+          canvasSaveError.value = err instanceof Error ? err.message : "画布保存失败";
+          ElMessage.error({ message: canvasSaveError.value, grouping: true });
+        }
+        return;
+      }
       if (!isCurrent()) {
         if (!queuedDiskRevision) throw new Error("画布已切换，无法确认文件版本，未覆盖画布");
         await useWorkspaceFiles(directory).writeTextSnapshot(fileName, queuedText, { revision: queuedDiskRevision, encoding: "utf-8" });

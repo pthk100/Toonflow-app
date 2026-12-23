@@ -75,24 +75,39 @@ export async function loadToolComponent(toolName: string): Promise<Component | u
   if (!load) {
     // 同名包的旧请求必须先结束，防止迟到的脚本覆盖新版导出或样式。
     const previous = queues.get(renderer.name) ?? Promise.resolve();
-    const pending: Promise<Record<string, Component>> = previous.then(() => new Promise<Record<string, Component>>((resolve, reject) => {
-      if (componentLoads.get(renderer.url)?.pending !== pending) return resolve({});
+    const pending: Promise<Record<string, Component>> = previous.then(async () => {
+      if (componentLoads.get(renderer.url)?.pending !== pending) return {};
       removeViews(renderer.name);
-      const script = document.createElement("script");
-      script.src = renderer.url;
-      script.onload = () => {
-        script.remove();
-        if (componentLoads.get(renderer.url)?.pending !== pending) {
-          removeViews(renderer.name);
-          return resolve({});
-        }
-        const components = toolWindow.mymypandaToolViews?.[renderer.name];
-        if (!components || typeof components !== "object") reject(new Error(`工具包未导出界面：${renderer.name}`));
-        else resolve(components);
-      };
-      script.onerror = () => { script.remove(); reject(new Error("工具界面脚本加载失败")); };
-      document.head.append(script);
-    })).catch(error => {
+      // ACT: SaaS mode — /api needs the Authorization header, which a <script src> cannot carry
+      // (401); fetch the script text with the authenticated axios instance and run it from a blob URL.
+      let code: unknown;
+      try {
+        const response = await axios.get<string>(renderer.url, { responseType: "text" });
+        code = response.data;
+      } catch (error) {
+        const status = (error as { response?: { status?: number } } | null)?.response?.status;
+        throw new Error(status ? `工具界面脚本加载失败（HTTP ${status}）` : "工具界面脚本加载失败");
+      }
+      if (typeof code !== "string" || code.length === 0) throw new Error("工具界面脚本加载失败");
+      const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      return new Promise<Record<string, Component>>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = blobUrl;
+        script.onload = () => {
+          script.remove();
+          URL.revokeObjectURL(blobUrl);
+          if (componentLoads.get(renderer.url)?.pending !== pending) {
+            removeViews(renderer.name);
+            return resolve({});
+          }
+          const components = toolWindow.mymypandaToolViews?.[renderer.name];
+          if (!components || typeof components !== "object") reject(new Error(`工具包未导出界面：${renderer.name}`));
+          else resolve(components);
+        };
+        script.onerror = () => { script.remove(); URL.revokeObjectURL(blobUrl); reject(new Error("工具界面脚本加载失败")); };
+        document.head.append(script);
+      });
+    }).catch(error => {
       if (componentLoads.get(renderer.url)?.pending === pending) discard(renderer.url);
       throw error;
     });

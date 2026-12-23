@@ -53,6 +53,7 @@ import { hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { brandName, currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
 import { isMobile } from "@/lib/platform";
+import { aicsIsSaasCanvas } from "@/lib/aicsWorkspaceToken";
 import {
   IconSettings,
   IconPhotoVideo,
@@ -76,6 +77,7 @@ const tenantPanels = useTenantItems("settings.panel");
 type SettingsPanel = { id: string; label: string; groupLabel?: string; icon: Component; component: Component; disabled?: boolean };
 const allSettingsPanels: SettingsPanel[] = [
   { id: "account", label: "账号与余额", icon: IconUserCircle, component: defineAsyncComponent(() => import("./panels/account/index.vue")) },
+  { id: "workspace", label: "Workspace", icon: IconUserCircle, component: defineAsyncComponent(() => import("./panels/workspace/index.vue")) },
   { id: "general", label: "通用设置", icon: IconSettings, component: defineAsyncComponent(() => import("./panels/general/index.vue")) },
   {
     id: "languageModel",
@@ -110,9 +112,17 @@ const allSettingsPanels: SettingsPanel[] = [
 ];
 // 设置分类用独立的文案，不和登录框、表格里表示用户名的“账号”共用词条。
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("我的账号"); } };
+// SaaS mode has no ToonFlow cloud account: aics/saas.ts unmounts /api/channel/user|wallet|account
+// (every call 404s), and the studio is the only identity authority (aics/README.md boundary 2).
+// Hide the upstream "Account and balance" login panel and show the studio-backed Workspace panel.
+const saasCanvas = ref(false);
+void aicsIsSaasCanvas().then(value => { saasCanvas.value = value; });
 const settingsPanels = computed(() => {
-  if (!publicWeb.value) return allSettingsPanels;
-  const panels = allSettingsPanels.filter(item => ["account", "general", "about"].includes(item.id))
+  const basePanels = saasCanvas.value
+    ? allSettingsPanels.filter(item => item.id !== "account")
+    : allSettingsPanels.filter(item => item.id !== "workspace");
+  if (!publicWeb.value) return basePanels;
+  const panels = basePanels.filter(item => ["account", "general", "about"].includes(item.id))
     .map(item => item.id === "account" ? publicAccountPanel : item);
   for (const item of tenantPanels.value) {
     if (!item.component || panels.some(panel => panel.id === item.key)) continue;

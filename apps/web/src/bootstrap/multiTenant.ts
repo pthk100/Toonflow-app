@@ -10,8 +10,23 @@ import moduleUnavailable from "@/pages/multiTenant/moduleUnavailable.vue";
 import type { Session } from "@/stores/multiTenant";
 import { applySite, brandLogo, brandName, cloudStorage, currentUser, customLogo, memberSession, publicWeb, site } from "@/stores/multiTenant";
 
-function readSession() {
-  return http<Session>({ method: "GET", url: "/api/multiTenant/session", headers: { "Accept-Language": locale.value } });
+async function readSession(): Promise<Session> {
+  try {
+    return await http<Session>({ method: "GET", url: "/api/multiTenant/session", headers: { "Accept-Language": locale.value } });
+  } catch (error) {
+    // SaaS mode (TOONFLOW_AUTH=disabled): the fork's own login/session routes are unmounted, so the
+    // session probe answers 404. There is no local user to read — the workspace token is the only
+    // authority (ADR-0002), and the creation app boots as the workspace owner.
+    if ((error as { status?: number } | null)?.status !== 404) throw error;
+    return {
+      user: { id: "aics-workspace", userName: "aics", role: "admin" } as Session["user"],
+      enabled: false,
+      publicWeb: false,
+      host: false,
+      registrationEnabled: false,
+      cloudStorage: false,
+    } as Session;
+  }
 }
 
 export async function initializeMultiTenant(): Promise<{ session: Session; app?: App<Element>; stop?: () => void }> {

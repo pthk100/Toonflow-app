@@ -65,19 +65,25 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
     const response = await fetch(scriptUrl);
     if (!response.ok) throw new Error(`节点脚本加载失败（HTTP ${response.status}）`);
     const code = await response.text();
-    if (code.includes("mymypandaTiptapHost")) await import("@/lib/tiptapHost");
+    if (code.includes("mymypandaTiptapHost") || code.includes("toonflowTiptapHost")) await import("@/lib/tiptapHost");
+    // ACT: the script text is already fetched; a <script src> to /api cannot carry Authorization
+    // (SaaS mode → 401), so it runs from a blob URL. SRI does not apply to blob: URLs, so the
+    // revision digest is verified here instead of through script.integrity.
+    if (revision) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+      const hex = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+      if (hex !== revision) throw new Error("节点脚本摘要不匹配");
+    }
+    const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
     return new Promise<NodeComponent>((resolve, reject) => {
       if ((generations.get(name) ?? 0) !== generation) return reject(new Error("节点版本已撤下"));
       delete nodeWindow.mymypandaNodes?.[name];
       document.getElementById("mymypandaNode-" + name)?.remove();
       const script = document.createElement("script");
-      if (revision) {
-        const digest = revision.match(/../g)!.map(value => Number.parseInt(value, 16));
-        script.integrity = "sha256-" + btoa(String.fromCharCode(...digest));
-      }
-      script.src = scriptUrl;
+      script.src = blobUrl;
       script.onload = () => {
         script.remove();
+        URL.revokeObjectURL(blobUrl);
         const component = nodeWindow.mymypandaNodes?.[name];
         if (!Object.hasOwn(nodeWindow.mymypandaNodes ?? {}, name) || !component || (typeof component !== "object" && typeof component !== "function")) {
           reject(new Error(`节点脚本未导出 ${name} 组件`));
@@ -87,6 +93,7 @@ export function loadNodeComponent(name: string, url: string, force = false, revi
       };
       script.onerror = () => {
         script.remove();
+        URL.revokeObjectURL(blobUrl);
         delete nodeWindow.mymypandaNodes?.[name];
         reject(new Error("节点脚本加载失败"));
       };

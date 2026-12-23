@@ -1,5 +1,25 @@
 <template>
   <div class="providerList">
+    <!-- SaaS mode (aics/README.md boundary 3): the platform serves the text model; the fork has no
+         vendor key and no provider to add. Show the built-in provider read-only. -->
+    <div v-if="saasCanvas" class="itemList">
+      <el-card class="providerItem" shadow="never">
+        <div class="providerHeader">
+          <div class="providerInfo">
+            <div class="providerHeading">
+              <el-text class="providerName" tag="strong">{{ saasProviderLabel }}</el-text>
+            </div>
+            <el-text class="providerId" size="small" type="info">aics</el-text>
+          </div>
+        </div>
+        <div class="providerFooter">
+          <div class="providerMeta">
+            <el-text size="small" type="info">{{ saasModels.length }} 个模型 · 由平台提供，按量计费</el-text>
+          </div>
+        </div>
+      </el-card>
+    </div>
+    <template v-else>
     <div class="itemList">
       <mymypandaProviderCard scope="text" :provider="customProviders.find(item => item.id.toLowerCase() === 'toonflow')" />
       <el-card v-for="item in visibleProviders" :key="item.id" class="providerItem" shadow="never">
@@ -38,19 +58,27 @@
       <el-button class="addButton" :icon="IconPlus" @click="openProvider()">添加供应商</el-button>
     </div>
     <component :is="addCustomProviderDialog" v-model="providerDialogVisible" :provider="editingProvider" />
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, shallowRef, type Component } from "vue";
 import { ElMessage } from "element-plus";
-import { customProviders, saveSettings, type CustomProvider } from "@/stores/settings";
+import { customProviders, modelChoices, saveSettings, type CustomProvider } from "@/stores/settings";
+import { aicsIsSaasCanvas } from "@/lib/aicsWorkspaceToken";
 import { IconPlus, IconPencil, IconTrash, IconArrowUp } from "@tabler/icons-vue";
 import { getBuiltinSource, useBuiltinUpgrades, type BuiltinLanguageProvider } from "@/lib/builtinProviders";
 import mymypandaProviderCard from "../../mymypandaProviderCard.vue";
 import providerSwitch from "../../providerSwitch.vue";
 
 defineProps<{ visible?: boolean }>();
+// SaaS mode: the text provider is the studio's built-in "AI Content Studio" (aics/assistant.ts) —
+// nothing to add, edit or delete here, and no key to type.
+const saasCanvas = ref(false);
+void aicsIsSaasCanvas().then(value => { saasCanvas.value = value; });
+const saasModels = computed(() => modelChoices.value.filter(model => model.providerId === "aics"));
+const saasProviderLabel = computed(() => saasModels.value[0]?.providerLabel || "AI Content Studio");
 const upgradeVersion = useBuiltinUpgrades("language");
 const addCustomProviderDialog = shallowRef<Component>();
 const providerDialogVisible = ref(false);
