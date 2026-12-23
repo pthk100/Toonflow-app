@@ -1,4 +1,5 @@
 import { z, type NodeAiTool } from "@mymypanda/nodes-scaffold/runtime";
+import { cameraCoveragePrefix, nameStartsWith } from "./dataNameI18n";
 import { parseToolArgs } from "./toolArgs";
 import { buildReferenceRoom, roomSchema } from "./referenceRoom";
 import { assetChoiceInstruction, createAiSceneDraft, defaultHumanInstruction, modelBuildInstruction, heightFromPosition, localEditInstruction, sceneToolNames, setDressingInstruction, setRecipesInstruction, snapshotSceneAnchor, streetLayoutInstruction } from "./aiScene";
@@ -1201,7 +1202,7 @@ export function createHolodeckDraft(options: DraftOptions) {
       if (!auto.script && (beats.talks.length || beats.moves.length || beats.acts.length)) {
         const view = draft.view;
         const coverage = planPerformanceCoverage(draft, { ...(subjectIds.length ? { who: subjectIds } : {}), ...(pace ? { pace } : {}) });
-        const kept = (draft.cameras ?? []).filter(camera => !camera.name.startsWith("分镜·"));
+        const kept = (draft.cameras ?? []).filter(camera => !nameStartsWith(camera.name, cameraCoveragePrefix));
         const plan = planExplicitShots({ ...draft, cameras: kept }, coverage.inputs, { geometry: options.stageGeometry?.(), createId: () => crypto.randomUUID(), startAt: 0, prefix: "分镜·", bySubject: true, view: { position: { ...view.position }, target: { ...view.target }, focalLength: getCameraFocalLength(view.fov ?? 50, 16 / 9) } });
         commitCameras(tidyShotOverlaps(plan.cameras));
         done.push(`一键分镜（按表演时间安排了${plan.done.length}镜${coverage.lines ? `，含${coverage.lines}句对白` : ""}）`);

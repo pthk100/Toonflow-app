@@ -1,4 +1,6 @@
 import { z } from "@mymypanda/nodes-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import { dialogueFolderKey, dialogueTrackPrefix, localeName, nameIs, nameJoin, nameStartsWith, nameVariants } from "./dataNameI18n";
 import { filmFormats, type CameraShot, type PathPoint, type SceneCamera } from "./cameraDocument";
 import { getSceneLife } from "./lifeDocument";
 import { findMotionPreset, footContactPhase, gripMotion, gripPhase, palmOffset, pullPartner } from "./motionPresets";
@@ -308,14 +310,14 @@ function walk(actor: Player, to: PathPoint, start: number, duration: number, yaw
   if (gap > 0.04) {
     const seconds = Math.max(0.15, duration - (yaw === undefined ? 0 : 0.27));
     const speed = pathMeters(path) / seconds;
-    const label = backward ? "后退" : speed > 2.2 ? "跑向" : "走向";
+    const label = translate(backward ? "后退" : speed > 2.2 ? "跑向" : "走向");
     actor.steps.push({ kind: "walk", path, start, duration: seconds, speed, y: actor.at.y, label, verb: { kind: "walk", name: label, speed, backward } });
     actor.yaw = angle(path.at(-2) ?? actor.at, to) + (backward ? 180 : 0);
     actor.at = to;
   }
   if (yaw !== undefined && Math.abs(actor.yaw - yaw) > 1) {
     const turn = Math.min(duration, gap > 0.04 ? 0.26 : 0.36);
-    actor.steps.push({ kind: "turn", start: start + duration - turn, duration: turn, label: "转向", yaw });
+    actor.steps.push({ kind: "turn", start: start + duration - turn, duration: turn, label: translate("转向"), yaw });
     actor.yaw = yaw;
   }
 }
@@ -332,22 +334,22 @@ function pose(actor: Player, word: string, start: number, seconds: number, targe
     for (const key of motion.keyframes) key.time = round(key.time * scale);
     const prior = actor.steps.at(-1);
     if (preset.id === "withdraw" && prior?.kind === "pose" && prior.motion && !prior.base && prior.start + prior.duration <= start + 0.001
-        && start - prior.start < 9 && prior.state === "raise" && prior.label !== "拿起") {
+        && start - prior.start < 9 && prior.state === "raise" && !nameIs(prior.label, "拿起")) {
       // 明确有收手时，让抬手的末势跨过对白和停顿，收手从同一只手的同一姿势开始。
       const frames = prior.motion.keyframes;
-      if (prior.label === "举手") frames.pop();
+      if (nameIs(prior.label, "举手")) frames.pop();
       prior.duration = round(start - prior.start);
       frames.at(-1)!.time = prior.duration;
       const raised = frames.at(-1)!.rotations!;
-      if (prior.label === "举手") {
+      if (nameIs(prior.label, "举手")) {
         motion.keyframes[0]!.rotations = { ...motion.keyframes[0]!.rotations, ...raised, rightForeArm: [0, 0, 0] };
         motion.keyframes[1]!.rotations = { rightUpperArm: [-8, 0, -109], rightForeArm: [-12, 0, 0] };
       }
     }
-    actor.steps.push({ kind: "pose", label: preset.name, start, duration, motion,
+    actor.steps.push({ kind: "pose", label: translate(preset.name), start, duration, motion,
       ...(actor.seated ? { base: "cc0SitIdle", state: "sit" as const } : preset.id === "liftHand" || preset.id === "raise" ? { state: "raise" as const } : {}) });
   } else if (verb?.kind === "anim") {
-    actor.steps.push({ kind: "pose", label: verb.name, start, duration, animation: verb.animation });
+    actor.steps.push({ kind: "pose", label: translate(verb.name), start, duration, animation: verb.animation });
   }
 }
 
@@ -491,12 +493,12 @@ function sit(actor: Player, seat: ReturnType<ReturnType<typeof scriptRoute>["sea
     seconds -= approach;
   }
   actor.seated = true;
-  actor.steps.push({ kind: "pose", start, duration: seconds, label: opening ? "坐着" : "坐下", seatEnd: opening ? undefined : root, animation: opening ? "cc0SitIdle" : "cc0SitDown", loop: opening, state: "sit" });
+  actor.steps.push({ kind: "pose", start, duration: seconds, label: translate(opening ? "坐着" : "坐下"), seatEnd: opening ? undefined : root, animation: opening ? "cc0SitIdle" : "cc0SitDown", loop: opening, state: "sit" });
 }
 
 function stand(actor: Player, start: number, duration: number) {
   if (!actor.seated) return;
-  actor.steps.push({ kind: "pose", start, duration, label: "起身", animation: "cc0StandUp", seatEnd: actor.standing });
+  actor.steps.push({ kind: "pose", start, duration, label: translate("起身"), animation: "cc0StandUp", seatEnd: actor.standing });
   if (actor.standing) actor.at = actor.standing;
   actor.standing = undefined;
   actor.seated = false;
@@ -768,7 +770,7 @@ function blockActors(steps: BlockingStep[], resolve: (name: string) => Player | 
       const estimate = Math.min(Math.max(duration - pivot, pathMeters(direct) / fastest), pathMeters(direct) / slowest);
       const path = backward ? direct : passActors(player, direct, at, estimate, people, route);
       const pivotStep = player.steps.at(-1);
-      if (!backward && pivotStep?.kind === "turn" && pivotStep.label === "转身" && at - pivotStep.start < 1.1 && path[1]) {
+      if (!backward && pivotStep?.kind === "turn" && nameIs(pivotStep.label, "转身") && at - pivotStep.start < 1.1 && path[1]) {
         // 没指定目标的转身与下一步共用出发方向，避免先机械地转半圈、脚下再反向纠正。
         pivotStep.yaw = angle(player.at, path[1]);
       }
@@ -789,7 +791,7 @@ function blockActors(steps: BlockingStep[], resolve: (name: string) => Player | 
       if (!player.seated && (target || /转身/.test(step.act))) {
         const yaw = target ? angle(player.at, target) : player.yaw + 180;
         const turn = Math.min(duration, target ? 0.36 : 0.48);
-        player.steps.push({ kind: "turn", start: at, duration: turn, label: target ? "看向" : "转身", yaw });
+        player.steps.push({ kind: "turn", start: at, duration: turn, label: translate(target ? "看向" : "转身"), yaw });
         player.yaw = yaw;
       } else pose(player, step.act === "回头" ? "回头" : "转头", at, duration, target && { at: target });
     } else if (verb?.kind === "wait" || verb?.kind === "clear") {
@@ -865,7 +867,7 @@ function invert(actor: Player, start: number, seconds: number): PerformanceClip 
   const scale = actor.object.scale.y;
   const keyframes = [[0, 0, 0, 0], [0.14, 0.12, 0, 0], [0.36, 1.26, 85, 0.25], [0.56, 2.96, 183, 0.6], [0.7, 2.85, 180, 1], [1, 3.02, 180, 3.5]];
   return {
-    id: crypto.randomUUID(), name: "倒悬", kind: "transform", start, sourceIn: 0, sourceOut: seconds, sourceDuration: seconds, rate: 1,
+    id: crypto.randomUUID(), name: translate("倒悬"), kind: "transform", start, sourceIn: 0, sourceOut: seconds, sourceDuration: seconds, rate: 1,
     keyframes: keyframes.map(([t, lift, roll, reach]) => ({ time: t! * seconds, position: [0, lift!, reach! / scale], rotation: [0, 0, roll!] })),
   };
 }
@@ -884,7 +886,7 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
   }
   const boys = [...cast.keys()].filter(name => cast.get(name)?.look === "boy");
   const life = getSceneLife(document.life);
-  const manual = new Set(life.tracks?.filter(track => !track.name?.startsWith("台词·")).map(track => track.objectId));
+  const manual = new Set(life.tracks?.filter(track => !nameStartsWith(track.name, dialogueTrackPrefix)).map(track => track.objectId));
   const takes = cameras.flatMap(camera => (camera.shots ?? []).map(shot => ({ camera, shot }))).sort((a, b) => a.shot.start - b.shot.start);
   const action = takes.filter(({ shot }) => /^[△▲]/.test(shot.note ?? ""));
   // 纯对白沿用过肩反打和原来的导航排期，保留手排走位与跟踪机位。
@@ -915,12 +917,14 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
   const scriptPeople = new Set(cameras.flatMap(c => c.track?.objectId ? [c.track.objectId] : []));
   for (const site of [main, ...stages]) {
     if (sites.has(site.name)) continue;
-    const suffix = site.name && "·" + site.name;
+    const suffix = site.name ? "·" + localeName(site.name) : "";
+    const suffixes = site.name ? nameVariants(site.name).map(value => "·" + value) : [];
     const players: Player[] = [];
     for (const [index, old] of objects.entries()) {
       if (old.asset.shape !== "riggedPerson" || !old.visible || manual.has(old.id)) continue;
-      if (suffix ? !old.name.endsWith(suffix) : stages.some(location => old.name.endsWith("·" + location.name))) continue;
-      const name = suffix ? old.name.slice(0, -suffix.length) : old.name;
+      const matchedSuffix = suffixes.find(value => old.name.endsWith(value));
+      if (suffix ? !matchedSuffix : stages.some(location => nameVariants(location.name).some(value => old.name.endsWith("·" + value)))) continue;
+      const name = matchedSuffix ? old.name.slice(0, -matchedSuffix.length) : old.name;
       const role = cast.get(name);
       if (!role && (suffix || !scriptPeople.has(old.id))) continue;
       const object = { ...old };
@@ -1317,7 +1321,7 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
         if (actor) focus = portrait(actor, people, "reaction");
       } else if (clap && cueActor) {
         if (cueActor.child && start > 0.2 && !played.has(cueActor.object.id) && cueActor.object.scriptLook === "child") {
-          append(cueActor.object.id, { id: crypto.randomUUID(), kind: "transform", name: "现身", start: 0, sourceDuration: start, sourceIn: 0, sourceOut: start, rate: 1,
+          append(cueActor.object.id, { id: crypto.randomUUID(), kind: "transform", name: translate("现身"), start: 0, sourceDuration: start, sourceIn: 0, sourceOut: start, rate: 1,
             keyframes: [{ time: 0, scale: [0.001, 0.001, 0.001] }, { time: start - 0.04, scale: [0.001, 0.001, 0.001] }, { time: start, scale: [1, 1, 1] }] });
           played.add(cueActor.object.id);
         }
@@ -1574,13 +1578,13 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
       const [x, y, z] = grip.palm;
       const bottom = y - grip.height / 2, turn = prop.rotation.y - yaw;
       append(prop.id, {
-        id: crypto.randomUUID(), kind: "attach", name: "持物", start: grip.contact, targetId: object.id, bone: "rightHand",
+        id: crypto.randomUUID(), kind: "attach", name: translate("持物"), start: grip.contact, targetId: object.id, bone: "rightHand",
         position: grip.support ? [bottom, -z, -x] : [x, -z, bottom],
         rotation: grip.support ? [90 + turn, 0, -90] : [90, turn, 0],
         sourceIn: 0, sourceOut: length, sourceDuration: length, rate: 1,
       });
       if (release) append(prop.id, {
-        id: crypto.randomUUID(), kind: "transform", name: "松手", start: release.contact,
+        id: crypto.randomUUID(), kind: "transform", name: translate("松手"), start: release.contact,
         sourceIn: 0, sourceOut: 0.16, sourceDuration: 0.16, rate: 1,
         keyframes: [{ time: 0, position: [0, 0, 0] }, { time: 0.16, position: [0, 0, 0] }],
       });
@@ -1609,7 +1613,7 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
     const all = [...(existing?.clips ?? []), ...parts].sort((a, b) => a.start - b.start);
     if (all.length > 128) throw new Error(object.name + "的表演超过单轨容量，请按场次分段预演");
     const track: PerformanceTrack = {
-      id: existing?.id ?? crypto.randomUUID(), objectId: id, name: ("台词·" + object.name).slice(0, 160), controller: "object",
+      id: existing?.id ?? crypto.randomUUID(), objectId: id, name: nameJoin(translate(dialogueTrackPrefix), object.name).slice(0, 160), controller: "object",
       points: [[object.position.x, object.position.y, object.position.z]], clips: all,
     };
     if (index >= 0) tracks[index] = track;
@@ -1617,9 +1621,9 @@ export function directScript(document: SceneDocument, cameras: SceneCamera[], sc
   }
   const folders = [...(spoken?.timeline?.folders ?? document.timeline?.folders ?? [])];
   if (added.length) {
-    const folder = folders.findIndex(f => f.name === "台词动作");
+    const folder = folders.findIndex(f => nameIs(f.name, dialogueFolderKey));
     if (folder >= 0) folders[folder] = { ...folders[folder]!, items: [...folders[folder]!.items, ...added] };
-    else folders.push({ id: crypto.randomUUID(), name: "台词动作", collapsed: true, items: added });
+    else folders.push({ id: crypto.randomUUID(), name: translate(dialogueFolderKey), collapsed: true, items: added });
   }
   const inserts: CameraShot[] = [];
   const staged = { ...document, objects, life: { ...life, enabled: true, tracks } };

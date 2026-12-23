@@ -4,6 +4,7 @@ import { getPerformanceClipDuration } from "./performanceClips";
 import { footContactPhase, gripPhase } from "./motionPresets";
 import { footprintOf } from "./stageSeats";
 import { lightningPeak } from "./shotCoverage";
+import { nameIs, nameMentions } from "./dataNameI18n";
 import { filmFormats, getCameraFov, getCameraTrackingAt, getFilmSize, type CameraPose, type SceneCamera } from "./cameraDocument";
 import type { SceneAsset, SceneDocument } from "./sceneDocument";
 import type { AgentToolResult } from "./singleAgent";
@@ -156,11 +157,11 @@ async function captureShots(viewport: Viewport, scene: SceneDocument, shots: Pro
               if (strength > salience) { time = t; salience = strength; }
             }
           }
-          const phase = clip.name === "脚尖轻推" ? footContactPhase : clip.name === "拿起" ? gripPhase : clip.name === "放回" ? 1 - gripPhase : undefined;
+          const phase = nameIs(clip.name, "脚尖轻推") ? footContactPhase : nameIs(clip.name, "拿起") ? gripPhase : nameIs(clip.name, "放回") ? 1 - gripPhase : undefined;
           const contact = phase === undefined ? undefined : clip.start + length * phase;
           const touching = contact !== undefined && contact >= lo && contact <= hi;
           if (touching) time = contact;
-          const handAction = /抬腕|指向|伸手|挥手|击掌/.test(clip.name);
+          const handAction = nameMentions(clip.name, ["抬腕", "指向", "伸手", "挥手", "击掌"]);
           const priority = lead || handAction && getCameraTrackingAt(camera, mid)?.objectId === track.objectId;
           const score = touching ? 100 : (priority ? 5 : 1) * (clip.kind === "pose" ? 1.25 + salience : 1) *
             (handAction ? 1.5 : 1) / (0.8 + Math.sqrt(length));

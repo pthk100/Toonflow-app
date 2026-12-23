@@ -1,4 +1,5 @@
-import { markMessages } from "@mymypanda/i18n/vue";
+import { markMessages, translate } from "@mymypanda/i18n/vue";
+import { localeName, nameVariants } from "./dataNameI18n";
 import { z } from "@mymypanda/nodes-scaffold/runtime";
 import { buildReferenceRoom, roomSchema } from "./referenceRoom";
 import { builtinAssets } from "./assetLibrary";
@@ -977,8 +978,10 @@ export function groupSetObjects(template: ScriptSet, before: SceneDocument, afte
   const members = after.objects.filter(object => !existing.has(object.id) && !moving.has(object.id) && !/person/i.test(object.asset.shape ?? "")).map(object => object.id);
   if (!members.length) return after;
   const groups = after.objectGroups ?? [];
-  let name = template.name;
-  for (let index = 2; groups.some(group => group.name === name); index++) name = `${template.name} ${index}`;
+  // ACT: 分组名是场景数据（在建材列表和场景分组里直接显示），按当前界面语言命名；重名编号跟着同一显示名走。
+  const baseName = localeName(template.name);
+  let name = baseName;
+  for (let index = 2; groups.some(group => group.name === name); index++) name = `${baseName} ${index}`;
   return { ...after, objectGroups: [...groups, { id: `set-${template.id}-${crypto.randomUUID().slice(0, 8)}`, name, objectIds: members }] };
 }
 
@@ -1029,7 +1032,11 @@ export async function buildSetTemplate(template: ScriptSet, base: SceneDocument,
     if (keepTime && name === "setTime") return {};
     const tool = tools.get(name);
     if (!tool) throw new Error(`布景工具不存在：${name}`);
-    const result = await tool.execute(args, signal) as unknown;
+    // ACT: 模板参数里的 name 会成为场景里的物件/分组名（数据），不是界面文案；按当前界面语言生成。
+    const named = args && typeof args === "object" && "name" in args && typeof (args as { name?: unknown }).name === "string"
+      ? { ...args, name: translate((args as { name: string }).name) }
+      : args;
+    const result = await tool.execute(named, signal) as unknown;
     // 工具可能直接返回对象，也可能包在content文本里。
     const text = (result as { content?: { text?: string }[] })?.content?.[0]?.text;
     return text ? JSON.parse(text) : result;
@@ -1053,7 +1060,7 @@ export async function buildSetTemplate(template: ScriptSet, base: SceneDocument,
     const built = draft.getResult().document;
     const moving = new Set(tracks.map(track => track.objectId));
     const occupancy = createOccupancy({ ...built, objects: built.objects.filter(object => !/person/i.test(object.asset.shape ?? "")) });
-    const extras = built.objects.filter(object => object.asset.shape === "person" && !moving.has(object.id) && !base.objects.some(item => item.id === object.id) && (template.milling ?? []).some(prefix => object.name.startsWith(prefix)));
+    const extras = built.objects.filter(object => object.asset.shape === "person" && !moving.has(object.id) && !base.objects.some(item => item.id === object.id) && (template.milling ?? []).some(prefix => object.name.startsWith(translate(prefix))));
     let added = 0;
     for (const [index, person] of extras.entries()) {
       if (index % 3 !== 1 || added >= 20) continue;
@@ -1069,16 +1076,16 @@ export async function buildSetTemplate(template: ScriptSet, base: SceneDocument,
         const second = occupancy.blocked({ x: bx, z: bz, hw: 0.3, hd: 0.3, angle: 0 }) ? [x, z] : [bx, bz];
         const at = (px: number, pz: number) => [Math.round(px * 100) / 100, Math.round(person.position.y * 100) / 100, Math.round(pz * 100) / 100] as [number, number, number];
         const home = at(person.position.x, person.position.z);
-        tracks.push({ id: `${template.id}Mill${++added}`, objectId: person.id, name: "群演挪步", points: [home, at(x, z), home, at(second[0]!, second[1]!), home], mode: "path", speed: 0.5 });
+        tracks.push({ id: `${template.id}Mill${++added}`, objectId: person.id, name: translate("群演挪步"), points: [home, at(x, z), home, at(second[0]!, second[1]!), home], mode: "path", speed: 0.5 });
         break;
       }
     }
   }
   // 行车：模板里按名字放好的车，沿车道直线开一趟（path模式严格贴线走，不被导航网格卡住）。
   for (const [index, drive] of (template.drivers ?? []).entries()) {
-    const car = draft.getResult().document.objects.find(object => object.name === drive.name);
+    const car = draft.getResult().document.objects.find(object => object.name === translate(drive.name));
     if (!car) continue;
-    tracks.push({ id: `${template.id}Drive${index + 1}`, objectId: car.id, name: drive.name, points: drive.path.map(point => [Math.round((point.x + at.x) * 100) / 100, 0, Math.round((point.z + at.z) * 100) / 100] as [number, number, number]), mode: "path", speed: drive.speed ?? 7 });
+    tracks.push({ id: `${template.id}Drive${index + 1}`, objectId: car.id, name: translate(drive.name), points: drive.path.map(point => [Math.round((point.x + at.x) * 100) / 100, 0, Math.round((point.z + at.z) * 100) / 100] as [number, number, number]), mode: "path", speed: drive.speed ?? 7 });
   }
   signal.throwIfAborted();
   const built = draft.getResult().document;
@@ -1089,7 +1096,7 @@ export async function buildSetTemplate(template: ScriptSet, base: SceneDocument,
   const folders = [...(base.timeline?.folders ?? [])];
   for (const [kind, label] of [["Walk", "路人"], ["Mill", "群演挪步"], ["Drive", "行车"]] as const) {
     const items = tracks.filter(track => track.id.startsWith(`${template.id}${kind}`)).map(track => `track:${track.id}`);
-    if (items.length) folders.push({ id: `${template.id}-${kind}-${crypto.randomUUID().slice(0, 6)}`, name: label, collapsed: true, items });
+    if (items.length) folders.push({ id: `${template.id}-${kind}-${crypto.randomUUID().slice(0, 6)}`, name: translate(label), collapsed: true, items });
   }
   return { ...document, view, life: { ...life, enabled: true, tracks: [...(life.tracks ?? []), ...tracks] }, timeline: { ...base.timeline, folders: folders.slice(-32) } } as SceneDocument;
 }
@@ -1104,7 +1111,7 @@ function walkerTrack(id: string, objectId: string, position: { x: number; z: num
   // 步速1.1到1.6米/秒，按id定下来（同一套景每次一样），人流快慢不一才像真的。
   const order = Number(id.match(/\d+$/)?.[0] ?? 0);
   const speed = Math.round((1.1 + ((order * 0.6180339887) % 1) * 0.5) * 100) / 100;
-  return { id, objectId, name: "路人", points, mode: floor !== undefined ? "path" : "ground", speed };
+  return { id, objectId, name: translate("路人"), points, mode: floor !== undefined ? "path" : "ground", speed };
 }
 
 // 两段错缝青石铺到门外。灰缝低于石面，石面只比原地面高一厘米，脚底与光罩仍能贴地。
@@ -1374,7 +1381,8 @@ export async function stageScriptSets(base: SceneDocument, cameras: SceneCamera[
   const openingRoster = sceneRoster(opening);
   for (const template of new Set(shotSets.values())) {
     signal.throwIfAborted();
-    const suffix = `·${template.name}`;
+    const suffix = `·${localeName(template.name)}`;
+    const suffixes = nameVariants(template.name).map(value => `·${value}`);
     const group = document.objectGroups?.find(item => item.id.startsWith(`set-${template.id}-`));
     const anchor = group && document.objects.find(object => object.id === group.objectIds[0])?.position;
     const at = anchor ? { x: anchor.x, z: anchor.z + (template === ancestralHall ? 3.7 : template === villageSquare ? 20 : 0) } : findSetTemplateSpot(template, document, prefer);
@@ -1393,7 +1401,7 @@ export async function stageScriptSets(base: SceneDocument, cameras: SceneCamera[
     const tracked = new Set(visible.map(({ shot, camera }) => (shot.track ?? camera.track)?.objectId));
     const mentioned = (name: string, lines: string) => lines.includes(name) || cast.get(name)?.child && lines.replaceAll("的", "").includes(name);
     const roster = scenes.filter(s => s.template === template).flatMap(s => sceneRoster(s.text));
-    const actors = base.objects.filter(object => object.visible && /person/i.test(object.asset.shape ?? "") && !object.name.endsWith(suffix)
+    const actors = base.objects.filter(object => object.visible && /person/i.test(object.asset.shape ?? "") && !suffixes.some(value => object.name.endsWith(value))
       && (roster.length ? roster.includes(object.name) : tracked.has(object.id) || names.has(object.name) || mentioned(object.name, actions)));
     const spots = castOffsets(actors.length, view);
     const objects = [...document.objects];
@@ -1404,11 +1412,11 @@ export async function stageScriptSets(base: SceneDocument, cameras: SceneCamera[
       const couch = createSceneObject(bed, { x: at.x, y: 0.01, z: at.z - 0.25 });
       couch.rotation.y = 90;
       const sleeper = createSceneObject(rig, { x: at.x - 0.85, y: 0.8, z: at.z - 0.25 });
-      objects.push(couch, { ...sleeper, name: "躺卧者" + suffix, scriptLook: "cast", height: 0.675, gravityEnabled: false, rotation: { x: -90, y: 0, z: -90 } });
+      objects.push(couch, { ...sleeper, name: translate("躺卧者") + suffix, scriptLook: "cast", height: 0.675, gravityEnabled: false, rotation: { x: -90, y: 0, z: -90 } });
       if (/众人|几人|其他人/.test(actions)) {
         for (const [i, x] of [-0.94, 0.03, 0.92].entries()) {
           const extra = createSceneObject(rig, { x: at.x + x, y: 0.01, z: at.z - (i === 1 ? 1.53 : 1.19) });
-          objects.push({ ...extra, name: "旁观者" + (i + 1) + suffix, scriptLook: "cast", rotation: { x: 24, y: -x * 32, z: 0 } });
+          objects.push({ ...extra, name: translate("旁观者") + (i + 1) + suffix, scriptLook: "cast", rotation: { x: 24, y: -x * 32, z: 0 } });
         }
       }
     }

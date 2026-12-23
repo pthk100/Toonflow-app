@@ -4,6 +4,8 @@ import { skeletalMotionSchema } from "./skeletalMotion";
 import type { PerformanceEvent, PerformanceTrack } from "./performanceDocument";
 import type { SceneObject } from "./sceneDocument";
 import { getCharacterAnimation } from "./characterAnimations";
+import { translate } from "@mymypanda/i18n/vue";
+import { nameIs } from "./dataNameI18n";
 
 /** 轨道默认速度：车道5.5；飞檐走壁的人默认“飞快”（飞身按直线距离计时，不会像慢动作）；其余步行1.35。 */
 export function getPerformanceDefaultSpeed(track: Pick<PerformanceTrack, "speed" | "mode" | "parkour">) {
@@ -323,7 +325,7 @@ export function insertClipRouteSegmentPoint(clips: readonly PerformanceClip[], s
 // 一段移动中间的点要单独定时或停靠时，先在这一点把移动切成两段。
 type PoseClip = Extract<PerformanceClip, { kind: "pose" }>;
 const stayName = "停留";
-function isStayClip(clip: PerformanceClip): clip is PoseClip { return clip.kind === "pose" && clip.name === stayName && (clip.action ?? "wait") === "wait" && !clip.animation && !clip.motion && !clip.target; }
+function isStayClip(clip: PerformanceClip): clip is PoseClip { return clip.kind === "pose" && nameIs(clip.name, stayName) && (clip.action ?? "wait") === "wait" && !clip.animation && !clip.motion && !clip.target; }
 function clipEnd(clip: PerformanceClip) { return clip.start + getPerformanceClipDuration(clip); }
 function pathLength(points: readonly (readonly number[])[]) { let total = 0; for (let index = 1; index < points.length; index++) total += distance(points[index - 1]!, points[index]!); return total; }
 function arcFractions(points: readonly (readonly number[])[]) {
@@ -435,7 +437,7 @@ export function setClipRouteDwell(clips: readonly PerformanceClip[], index: numb
   next = next.filter(clip => !stays.has(clip.id));
   if (index < timing.route.points.length - 1) next = shiftClipsFrom(next, departure, target - departure, new Set(here.map(clip => clip.id)));
   const extra = round3(target - actionEnd);
-  if (extra >= 0.05) next.push({ id: crypto.randomUUID(), name: stayName, kind: "pose", action: "wait", start: round3(actionEnd), sourceDuration: extra, sourceIn: 0, sourceOut: extra, rate: 1 });
+  if (extra >= 0.05) next.push({ id: crypto.randomUUID(), name: translate(stayName), kind: "pose", action: "wait", start: round3(actionEnd), sourceDuration: extra, sourceIn: 0, sourceOut: extra, rate: 1 });
   return next.sort((left, right) => left.start - right.start);
 }
 /** 停在第index个点的事件名：取动作片段名（没有动作只有停留时为空）。 */

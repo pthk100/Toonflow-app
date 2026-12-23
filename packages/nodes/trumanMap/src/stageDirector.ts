@@ -1,4 +1,6 @@
 import { getAssetItemType, isPersonShape, isStageActor } from "./assetMetadata";
+import { translate } from "@mymypanda/i18n/vue";
+import { nameIs, nameJoin } from "./dataNameI18n";
 import { getPathLength, getShotKeyValues } from "./cameraDocument";
 import { capsuleGesture, capsuleHold, capsuleTransition, type CapsuleState } from "./capsulePoses";
 import { gaitSpeeds, getCharacterAnimation, walkAnimation } from "./characterAnimations";
@@ -367,7 +369,7 @@ function describeClips(clips: readonly PerformanceClip[]) {
   // 走位transform、待机、循环动作切出来的同名段合并成一步，只说做了什么。
   const names: string[] = [];
   for (const clip of active) {
-    if (clip.kind === "transform" && clip.name === "走位" || clip.name === "待机") continue;
+    if (clip.kind === "transform" && nameIs(clip.name, "走位") || nameIs(clip.name, "待机")) continue;
     const name = clip.name.replace(/^(移动|动作) ?\d+$/, clip.kind === "move" ? "走" : "动作");
     if (names.at(-1) !== name) names.push(name);
   }
@@ -395,7 +397,7 @@ export function describeStage(document: SceneDocument, program: readonly Program
   for (const object of rest) { const key = object.name.replace(/\d+$/, "") || object.name; groups.set(key, [...(groups.get(key) ?? []), object]); }
   const crowd = [...groups].map(([prefix, list]) => `${prefix}（${list.length}人，${shapeNames[list[0]!.asset.shape ?? ""] ?? "人物"}，如“${labels.get(list[0]!.id)}”）`);
   // 地点：非人的可见物体，按离人群中心远近列40件；地面铺装、墙、整块布景不列。
-  const things = document.objects.filter(object => object.visible && !isStageActor(object) && !object.asset.id.startsWith("brushPaving") && !/墙|地面|地板|栈道|地砖|铺装/.test(object.name) && !isEnvironment(object));
+  const things = document.objects.filter(object => object.visible && !isStageActor(object) && !object.asset.id.startsWith("brushPaving") && !/墙|地面|地板|栈道|地砖|铺装/.test(`${object.name} ${object.asset.name}`) && !isEnvironment(object));
   const places = things.sort((a, b) => dist(a.position, center) - dist(b.position, center)).slice(0, 40).map(object => ({ name: labels.get(object.id)!, at: [r2(object.position.x), r2(object.position.z)] }));
   const sets = document.objects.filter(object => object.visible && !isStageActor(object) && isEnvironment(object)).map(object => labels.get(object.id)!);
   const cameras = new Map((document.cameras ?? []).map(camera => [camera.id, camera]));
@@ -657,7 +659,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
       if (seat) {
         const route = gridPath(actor.at, seat.root, obstacles, half, environmentBlocked);
         const length = route.reduce((sum, p, i) => i ? sum + dist(route[i - 1]!, p) : 0, 0);
-        if (length > 0.1) { const walk = length / 1.6; actor.steps.push({ kind: "walk", start: round(begin + duration), duration: round(walk), path: route, y: actor.y, speed: 1.6, verb: { kind: "walk", name: "走到", speed: 1.6 }, label: `走到${seat.label}`, ...(seat.lift > 0.03 ? { lift: seat.lift } : {}) }); duration += walk; }
+        if (length > 0.1) { const walk = length / 1.6; actor.steps.push({ kind: "walk", start: round(begin + duration), duration: round(walk), path: route, y: actor.y, speed: 1.6, verb: { kind: "walk", name: "走到", speed: 1.6 }, label: nameJoin(translate("走到"), seat.label), ...(seat.lift > 0.03 ? { lift: seat.lift } : {}) }); duration += walk; }
         actor.steps.push({ kind: "turn", start: round(begin + duration), duration: 0.3, yaw: yawOf(seat.face), label: "转身" });
         duration += 0.3;
         // 坐到座位上要按算好的路线走到座位、抬到座面：直接控制。
@@ -692,7 +694,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
     if (verb.kind === "talk") {
       faceTo();
       const seconds = action.seconds && action.seconds > 0.3 ? action.seconds : action.line ? estimateLineSeconds(action.line) : 3;
-      pose(action.line ? `说：${action.line}`.slice(0, 160) : "交谈", seconds, capsuleGesture(state, "talk", seconds));
+      pose(action.line ? (translate("说：") + action.line).slice(0, 160) : translate("交谈"), seconds, capsuleGesture(state, "talk", seconds));
       describe(actor, begin, duration, `${action.line ? `说“${action.line.slice(0, 30)}”` : "交谈"}${to}`);
       return duration;
     }
@@ -770,7 +772,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
       // 说了座位类型就只坐那一类（坐满了就不坐，别退到茶几上）；床要整张床，沙发要带靠背的长座。
       const spot = ref && /床|榻/.test(ref) ? spots.find(item => item.bed) ?? spots.find(item => item.span >= 1.2 && item.depth >= 0.45) : ref && /沙发|卡座/.test(ref) ? spots.find(item => item.span >= 1 && item.back) : ref && /长凳|长椅|条凳|板凳/.test(ref) ? spots.find(item => item.span >= 1) ?? spots.find(item => !item.back) ?? spots[0] : ref && /椅/.test(ref) ? spots.find(item => item.back) : spots[0];
       // 座面比一般椅子高（长凳0.58、床0.6）时把人抬上去：坐姿髋部在根上0.51米。
-      if (spot) return { root: spot.root, face: spot.face, label: named ? `${labels.get(named.id) ?? named.name}旁的座位` : ref ? ref : "身边的座位", lift: Math.max(0, Math.round((spot.seatY - spot.floorY - 0.46) * 100) / 100) };
+      if (spot) return { root: spot.root, face: spot.face, label: named ? nameJoin(labels.get(named.id) ?? named.name, translate("旁的座位")) : ref ? ref : translate("身边的座位"), lift: Math.max(0, Math.round((spot.seatY - spot.floorY - 0.46) * 100) / 100) };
     }
     return undefined;
   }
@@ -844,7 +846,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
         const leadIn = dist(from, ring(angle)) / speed;
         const latest = Math.max(leadIn, ...together.map(item => item.leadIn));
         const delay = round(latest - leadIn);
-        const step: Extract<Step, { kind: "walk" }> = { kind: "walk", start: round(begin + duration + delay), duration: round(seconds), path, y: actor.y, speed: length / seconds, verb: { kind: "walk", name: verb.name, speed }, label: `${verb.name}${targetRef ?? ""}` };
+        const step: Extract<Step, { kind: "walk" }> = { kind: "walk", start: round(begin + duration + delay), duration: round(seconds), path, y: actor.y, speed: length / seconds, verb: { kind: "walk", name: verb.name, speed }, label: nameJoin(translate(verb.name), targetRef) };
         for (const other of together) if (other.leadIn < latest - 0.02) {
           const shift = round(latest - other.leadIn);
           other.step.start = round(other.step.start + shift); other.actor.cursor = round(other.actor.cursor + shift); other.leadIn = latest;
@@ -895,7 +897,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
         if (length < 0.15) { notes.push(`${actor.label}已经在${targetRef ?? "那里"}，不用走`); }
         else {
           const seconds = action.seconds && action.seconds > 0.3 && !action.speed ? action.seconds : length / speed;
-          actor.steps.push({ kind: "walk", start: round(begin + duration), duration: round(seconds), path, y: actor.y, ...(endY !== undefined ? { endY } : {}), speed: length / seconds, verb, label: `${verb.name}${targetRef ?? (verb.kind === "exit" ? "（离场）" : "")}` });
+          actor.steps.push({ kind: "walk", start: round(begin + duration), duration: round(seconds), path, y: actor.y, ...(endY !== undefined ? { endY } : {}), speed: length / seconds, verb, label: nameJoin(translate(verb.name), targetRef ?? (verb.kind === "exit" ? translate("（离场）") : "")) });
           if (endY !== undefined) actor.y = endY;
           duration += seconds;
           actor.yaw = yawOf(norm(goal.x - path.at(-2)!.x, goal.z - path.at(-2)!.z)) + (backward ? 180 : 0);
@@ -965,7 +967,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
             } else {
               if (length > 0.1) {
                 const seconds = length / 1.2;
-                actor.steps.push({ kind: "walk", start: round(begin), duration: round(seconds), path, y: actor.y, speed: 1.2, verb: { kind: "walk", name: "走到", speed: 1.2 }, label: `走到${seat.label}`, ...(seat.lift > 0.03 ? { lift: seat.lift } : {}) });
+                actor.steps.push({ kind: "walk", start: round(begin), duration: round(seconds), path, y: actor.y, speed: 1.2, verb: { kind: "walk", name: "走到", speed: 1.2 }, label: nameJoin(translate("走到"), seat.label), ...(seat.lift > 0.03 ? { lift: seat.lift } : {}) });
                 duration += seconds;
               }
               actor.steps.push({ kind: "turn", start: round(begin + duration), duration: 0.4, yaw: faceYaw, label: "转身" });
@@ -1000,7 +1002,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
           describe(actor, begin, duration, `看向${targetRef ?? ""}`);
         } else if (verb.kind === "talk") {
           duration = action.seconds && action.seconds > 0.3 ? action.seconds : action.line ? estimateLineSeconds(action.line) : 3;
-          const name = action.line ? `说：${action.line}`.slice(0, 160) : "交谈";
+          const name = action.line ? (translate("说：") + action.line).slice(0, 160) : translate("交谈");
           // 坐着说话：坐姿做底、手和头比划；动作库底子和骨骼覆盖共用源时间，一段最长8秒，长台词切成几段。
           if (seated) for (let offset = 0; offset < duration - 0.05; offset += 8) { const piece = Math.min(8, duration - offset); actor.steps.push({ kind: "pose", start: round(begin + offset), duration: piece, label: name, base: "cc0SitIdle", motion: seatedTalk(piece), target: faceTarget?.id, state: "sit" }); }
           else actor.steps.push({ kind: "pose", start: begin, duration, label: name, animation: "cc0Talk", loop: true, target: faceTarget?.id });
@@ -1026,7 +1028,7 @@ export function planStageActs(source: SceneDocument, input: StageActInput, optio
           if (seated && (preset.id === "kneel" || preset.id === "fall")) duration += standUp(actor, begin);
           const length = Math.max(preset.seconds * 0.6, action.seconds ?? preset.seconds);
           const state = preset.id === "kneel" ? "kneel" as const : preset.id === "fall" ? "lie" as const : undefined;
-          actor.steps.push({ kind: "pose", start: round(begin + duration), duration: length, label: preset.name, motion: preset.build(length), target: faceTarget?.id, ...(state ? { state } : actor.state === "sit" ? { base: "cc0SitIdle", state: "sit" as const } : {}) });
+          actor.steps.push({ kind: "pose", start: round(begin + duration), duration: length, label: translate(preset.name), motion: preset.build(length), target: faceTarget?.id, ...(state ? { state } : actor.state === "sit" ? { base: "cc0SitIdle", state: "sit" as const } : {}) });
           duration += length;
           if (state) actor.state = state;
           describe(actor, begin, duration, `${preset.name}${faceTarget && verb.preset !== "kneel" ? `（对${labels.get(faceTarget.id)}）` : ""}`);
@@ -1120,21 +1122,21 @@ function poseClips(step: Extract<Step, { kind: "pose" }>, createId: () => string
     if (base && playback * 0.1 <= base.duration + 0.0001) {
       const scale = base.duration / playback;
       motion = { ...motion, keyframes: motion.keyframes.map((frame, index) => ({ ...frame, time: index === motion.keyframes.length - 1 ? base.duration : round(frame.time * scale) })) };
-      clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start), sourceDuration: base.duration, sourceIn: 0, sourceOut: base.duration, rate: round(Math.max(0.1, Math.min(8, scale))), animation: base.id, motion, ...common });
+      clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start), sourceDuration: base.duration, sourceIn: 0, sourceOut: base.duration, rate: round(Math.max(0.1, Math.min(8, scale))), animation: base.id, motion, ...common });
       return clips;
     }
-    clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start), sourceDuration: round(playback), sourceIn: 0, sourceOut: round(playback), rate: 1, motion, ...common });
+    clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start), sourceDuration: round(playback), sourceIn: 0, sourceOut: round(playback), rate: 1, motion, ...common });
     return clips;
   }
   if (!step.animation) {
-    clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start), sourceDuration: round(Math.max(0.1, total)), sourceIn: 0, sourceOut: round(Math.max(0.1, total)), rate: 1, action: "wait", ...common });
+    clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start), sourceDuration: round(Math.max(0.1, total)), sourceIn: 0, sourceOut: round(Math.max(0.1, total)), rate: 1, action: "wait", ...common });
     return clips;
   }
   const animation = getCharacterAnimation(step.animation)!;
   if (!step.loop) {
     // 一次性动作在本拍内做完，不能被下一个姿态截在准备段。
     const rate = Math.max(0.1, Math.min(8, animation.duration / Math.max(0.05, total)));
-    clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start), sourceDuration: animation.duration, sourceIn: 0, sourceOut: animation.duration, rate: round(rate), animation: animation.id, ...common });
+    clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start), sourceDuration: animation.duration, sourceIn: 0, sourceOut: animation.duration, rate: round(rate), animation: animation.id, ...common });
     return clips;
   }
   // 循环动作（交谈、坐着、蹲着、抱臂）：按真实时长一段段接满；坐姿、抱臂这种待机放慢到0.5倍，段数少一半。
@@ -1142,7 +1144,7 @@ function poseClips(step: Extract<Step, { kind: "pose" }>, createId: () => string
   const piece = animation.duration / rate;
   for (let time = 0; time < total - 0.05 && clips.length < 60; time += piece) {
     const length = Math.min(piece, total - time);
-    clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start + time), sourceDuration: animation.duration, sourceIn: 0, sourceOut: Math.min(animation.duration, round(length * rate)), rate, animation: animation.id, ...common });
+    clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start + time), sourceDuration: animation.duration, sourceIn: 0, sourceOut: Math.min(animation.duration, round(length * rate)), rate, animation: animation.id, ...common });
   }
   return clips;
 }
@@ -1154,7 +1156,7 @@ function compileNavActor(actor: Actor, stageEnd: number, createId: () => string)
   for (const step of steps) {
     if (step.kind === "walk") {
       const points = step.path.map((p, index) => [r2(p.x), r2(index === step.path.length - 1 && step.endY !== undefined ? step.endY : step.y), r2(p.z)] as P3);
-      clips.push({ id: createId(), name: step.label.slice(0, 60), kind: "move", start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1, points, ...(step.verb.kind === "walk" && step.verb.crouch ? { traversal: "crouch" as const } : {}) });
+      clips.push({ id: createId(), name: translate(step.label).slice(0, 60), kind: "move", start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1, points, ...(step.verb.kind === "walk" && step.verb.crouch ? { traversal: "crouch" as const } : {}) });
     } else if (step.kind === "pose") {
       // 导航轨道的动作结束就回到站姿：最后一个坐、蹲、跪、躺、抱臂一直保持到全片结束。
       const holdToEnd = step === last && !!step.state && step.start + step.duration < stageEnd;
@@ -1162,12 +1164,12 @@ function compileNavActor(actor: Actor, stageEnd: number, createId: () => string)
       const loop = step.state === "sit" ? "cc0SitIdle" : step.state === "crouch" ? "cc0CrouchIdle" : step.state === "fold" ? "cc0FoldArms" : undefined;
       if (holdToEnd && loop && (step.motion || step.animation !== loop)) {
         clips.push(...poseClips(step, createId));
-        clips.push(...poseClips({ kind: "pose", start: round(step.start + step.duration), duration: round(stageEnd - step.start - step.duration), label: step.state === "sit" ? "坐着" : step.label, animation: loop, loop: true, state: step.state, ...(step.target ? { target: step.target } : {}) }, createId));
+        clips.push(...poseClips({ kind: "pose", start: round(step.start + step.duration), duration: round(stageEnd - step.start - step.duration), label: step.state === "sit" ? translate("坐着") : step.label, animation: loop, loop: true, state: step.state, ...(step.target ? { target: step.target } : {}) }, createId));
       } else clips.push(...poseClips(step, createId, holdToEnd ? stageEnd : undefined));
     } else if (step.kind === "turn") {
-      if (step.target) clips.push({ id: createId(), name: step.label, kind: "pose", start: round(step.start), sourceDuration: round(Math.max(0.3, step.duration)), sourceIn: 0, sourceOut: round(Math.max(0.3, step.duration)), rate: 1, action: "wait", target: step.target });
+      if (step.target) clips.push({ id: createId(), name: translate(step.label), kind: "pose", start: round(step.start), sourceDuration: round(Math.max(0.3, step.duration)), sourceIn: 0, sourceOut: round(Math.max(0.3, step.duration)), rate: 1, action: "wait", target: step.target });
     } else if (step.kind === "effect") {
-      clips.push({ id: createId(), name: step.label, kind: "effect", effect: step.effect, start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1 });
+      clips.push({ id: createId(), name: translate(step.label), kind: "effect", effect: step.effect, start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1 });
     }
   }
   return clips;
@@ -1197,13 +1199,13 @@ export function compileObjectActor(actor: Pick<Actor, "object" | "steps" | "rig"
   const clips: PerformanceClip[] = [];
   const steps = [...actor.steps].sort((a, b) => a.start - b.start);
   // 一开始的姿势：坐着的群演坐着，跪坐的跪着。
-  if (actor.startState === "sit") clips.push({ id: createId(), name: "坐着", kind: "pose", start: 0, sourceDuration: getCharacterAnimation("cc0SitIdle")!.duration, sourceIn: 0, sourceOut: getCharacterAnimation("cc0SitIdle")!.duration, rate: 0.5, animation: "cc0SitIdle" });
-  if (actor.startState === "kneel") { const motion = motionPresets.find(p => p.id === "kneel")!.build(1); const kneeled = { keyframes: [{ ...motion.keyframes.at(-1)!, time: 0 }, { ...motion.keyframes.at(-1)!, time: 0.5 }] }; clips.push({ id: createId(), name: "跪着", kind: "pose", start: 0, sourceDuration: 0.5, sourceIn: 0, sourceOut: 0.5, rate: 1, motion: kneeled }); }
+  if (actor.startState === "sit") clips.push({ id: createId(), name: translate("坐着"), kind: "pose", start: 0, sourceDuration: getCharacterAnimation("cc0SitIdle")!.duration, sourceIn: 0, sourceOut: getCharacterAnimation("cc0SitIdle")!.duration, rate: 0.5, animation: "cc0SitIdle" });
+  if (actor.startState === "kneel") { const motion = motionPresets.find(p => p.id === "kneel")!.build(1); const kneeled = { keyframes: [{ ...motion.keyframes.at(-1)!, time: 0 }, { ...motion.keyframes.at(-1)!, time: 0.5 }] }; clips.push({ id: createId(), name: translate("跪着"), kind: "pose", start: 0, sourceDuration: 0.5, sourceIn: 0, sourceOut: 0.5, rate: 1, motion: kneeled }); }
   let busyUntil = 0;
   const idleAfter = (time: number, next?: Step) => {
     // 站着的空档：下一个姿态不是马上接上，就补一段待机，免得停在走路或说话的最后一帧。
     if (next && (next.kind === "pose" || next.kind === "walk") && next.start <= time + 0.05) return;
-    clips.push({ id: createId(), name: "待机", kind: "pose", start: round(time), sourceDuration: 0.2, sourceIn: 0, sourceOut: 0.2, rate: 1, action: "wait" });
+    clips.push({ id: createId(), name: translate("待机"), kind: "pose", start: round(time), sourceDuration: 0.2, sourceIn: 0, sourceOut: 0.2, rate: 1, action: "wait" });
   };
   for (const [index, step] of steps.entries()) {
     const next = steps[index + 1];
@@ -1253,7 +1255,7 @@ export function compileObjectActor(actor: Pick<Actor, "object" | "steps" | "rig"
       // 胶囊人仅平移。
       if (actor.rig) for (let time = 0; time < step.duration - 0.002 && clips.length < 110;) {
         const sourceOut = Math.min(animation.duration, sourceIn + (step.duration - time) * rate);
-        clips.push({ id: createId(), name: step.label.slice(0, 60), kind: "pose", start: round(step.start + time),
+        clips.push({ id: createId(), name: translate(step.label).slice(0, 60), kind: "pose", start: round(step.start + time),
           sourceDuration: animation.duration, sourceIn, sourceOut, rate, animation: animation.id });
         time += (sourceOut - sourceIn) / rate;
         sourceIn = 0;
@@ -1285,7 +1287,7 @@ export function compileObjectActor(actor: Pick<Actor, "object" | "steps" | "rig"
       // 坐、跪、躺、蹲、抱臂、举手、捂脸保持最后的姿势（直接控制的姿态播完会停在末帧）；其余做完回到待机。
       if (!step.state) idleAfter(busyUntil, next);
     } else if (step.kind === "effect") {
-      clips.push({ id: createId(), name: step.label, kind: "effect", effect: step.effect, start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1 });
+      clips.push({ id: createId(), name: translate(step.label), kind: "effect", effect: step.effect, start: round(step.start), sourceDuration: round(step.duration), sourceIn: 0, sourceOut: round(step.duration), rate: 1 });
     }
   }
   // 一个变换片段最多64个关键帧：绕好几圈、走长路线时拆成首尾相接的几段（后一段从前一段最后那一帧接着走），后面的坐下、倒地不会被截掉。
@@ -1294,7 +1296,7 @@ export function compileObjectActor(actor: Pick<Actor, "object" | "steps" | "rig"
     const start = chunk[0]!.time;
     const frames = chunk.map(frame => ({ ...frame, time: round(frame.time - start) }));
     const length = Math.max(0.05, frames.at(-1)!.time);
-    clips.push({ id: createId(), name: index ? `走位${index / 63 + 1}` : "走位", kind: "transform", start: round(start), sourceDuration: length, sourceIn: 0, sourceOut: length, rate: 1, keyframes: frames });
+    clips.push({ id: createId(), name: index ? translate("走位") + (index / 63 + 1) : translate("走位"), kind: "transform", start: round(start), sourceDuration: length, sourceIn: 0, sourceOut: length, rate: 1, keyframes: frames });
   }
   return clips;
 }

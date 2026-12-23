@@ -1,4 +1,4 @@
-import { markMessages } from "@mymypanda/i18n/vue";
+import { markMessages, translate } from "@mymypanda/i18n/vue";
 import type { ModelDefinition } from "./modelGeometry";
 import type { SceneLife, SceneNavigation } from "./lifeDocument";
 import type { SceneCamera } from "./cameraDocument";
@@ -164,7 +164,8 @@ export function createSceneDocument(): SceneDocument {
 
 export function createSceneObject(asset: SceneAsset, position: Vector3Value): SceneObject {
   return {
-    id: crypto.randomUUID(), name: asset.name, asset: { ...asset }, position: { ...position },
+    // ACT: 默认物件名来自素材名（写进场景文档的数据），按当前界面语言生成；素材定义本身保持中文原名。
+    id: crypto.randomUUID(), name: translate(asset.name), asset: { ...asset }, position: { ...position },
     rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 }, color: asset.shape === "riggedPerson" ? mannequinColors.shell : "#bac5d3", visible: true, height: position.y, gravityEnabled: true,
   };
 }
