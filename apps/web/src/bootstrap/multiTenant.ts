@@ -8,7 +8,7 @@ import { registerLanguage } from "@/lib/i18n";
 import { hasTenantModule, tenantProvider, tenantWeb } from "@/pages/multiTenant/modules";
 import moduleUnavailable from "@/pages/multiTenant/moduleUnavailable.vue";
 import type { Session } from "@/stores/multiTenant";
-import { applySite, brandLogo, brandName, cloudStorage, currentUser, customLogo, memberSession, publicWeb, site } from "@/stores/multiTenant";
+import { applySite, adminShell, brandLogo, brandName, cloudStorage, currentUser, customLogo, memberSession, publicWeb, site } from "@/stores/multiTenant";
 
 async function readSession(): Promise<Session> {
   try {
@@ -80,6 +80,7 @@ export async function initializeMultiTenant(): Promise<{ session: Session; app?:
   applySession(session);
   if (session.user?.role === "admin") {
     const { createAdminApp } = await import("./admin");
+    adminShell.value = true;
     return { session, stop, app: await createAdminApp() };
   }
   if (session.user && !session.maintenance?.enabled) {

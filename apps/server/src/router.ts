@@ -514,7 +514,10 @@ export default (app: Express) => {
   mount("/api/ai/aics/quote", routeAicsQuote);
   mount("/api/ai/aics/approve", routeAicsApprove);
   mount("/api/ai/aics/render", routeAicsRender);
+  // The canvas shot routes live UNDER /api/ai/aics/canvas/shots (CANVAS_SHOTS_PATH in
+  // aics/canvas-client.ts is what the web panel calls); mount them before the document router so
+  // a shots request never falls into the document router's 404.
+  mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
   mount("/api/ai/aics/canvas", routeAicsCanvas);
-  mount("/api/ai/aics/canvasShots", routeAicsCanvasShots);
   mount("/api/ai/aics/workspace", routeAicsWorkspace);
 }

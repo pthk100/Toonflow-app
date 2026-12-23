@@ -14,7 +14,7 @@
         </div>
         <div class="providerFooter">
           <div class="providerMeta">
-            <el-text size="small" type="info">{{ saasModels.length }} 个模型 · 由平台提供，按量计费</el-text>
+            <el-text size="small" type="info">{{ saasModels.length }} models · provided by the platform, billed per use</el-text>
           </div>
         </div>
       </el-card>

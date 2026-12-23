@@ -11,7 +11,7 @@ import { nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
 import type { ReasoningEfforts, ThinkingLevel } from "@mymypanda/contracts/modelReasoning";
 import type { ProviderSources } from "@mymypanda/contracts/channel";
 import http from "@/lib/http";
-import { currentUser, publicWeb, site } from "@/stores/multiTenant";
+import { adminShell, currentUser, publicWeb, site } from "@/stores/multiTenant";
 import "element-plus/es/components/message/style/css";
 
 export const settings = ref<Record<string, unknown>>({});
@@ -241,7 +241,9 @@ export const missingModelHint = computed(() => modelChoicesStatus.value || (publ
 
 export async function refreshModelChoices(signal?: AbortSignal) {
   // 后台只读个人偏好，模型管理走模块自己的接口，不加载创作端的模型选择器。
-  if (currentUser.value?.role === "admin") return;
+  // Only the admin console shell skips the creation model picker; the SaaS creation app's
+  // synthetic session is admin-role too, and it is the one place a model must be selectable.
+  if (adminShell.value) return;
   const requestId = ++modelRequestId;
   modelRequests.value++;
   try {

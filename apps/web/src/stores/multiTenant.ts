@@ -13,6 +13,12 @@ export type Session = UserSession & {
 export const currentUser = shallowRef<UserIdentity | null>(null);
 // 当前页面运行在多租户模式下（所有人经网址登录访问）；模式在服务启动时确定，页面运行期间不变。
 export const publicWeb = ref(false);
+// True only while the admin console shell is the mounted app (2.1 boots it for an admin-role
+// session when multiTenant is on). The creation app in SaaS mode has no local shell of its own:
+// its synthetic "aics-workspace" session is admin-role, so role alone cannot tell the two apart —
+// and the creation app still needs the model catalogue (the admin shell is the only place that
+// skips loading the creation model picker).
+export const adminShell = ref(false);
 // 项目文件放在云端文件存储里（单机与多租户都可能）；同样在服务启动时确定。单机下据此在应用里浏览云端的工作目录，不弹本机的文件夹选择框。
 export const cloudStorage = ref(false);
 // 多租户站点的名称、标识与公告，由管理员在后台维护；单机模式始终为空，页面显示默认名称与标识。

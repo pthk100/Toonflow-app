@@ -9,6 +9,7 @@ import {
 import {
   authorizationFromStorage,
   installWorkspaceFetchAuth,
+  isSameOriginApiRequest,
 } from "../../../../aics/browser-auth.ts";
 
 /**
@@ -119,10 +120,32 @@ function aicsApiPath(config: AxiosRequestConfig): string | null {
  * own Authorization header and standalone mode (no token) all pass through untouched.
  */
 export function installAicsFetchAuth(): void {
+  const pageOrigin = typeof location !== "undefined" ? location.origin : "";
   installWorkspaceFetchAuth({
     getAuthorization: aicsAuthorizationHeader,
-    pageOrigin: typeof location !== "undefined" ? location.origin : "",
+    pageOrigin,
   });
+  // The axios interceptor below refreshes an expired workspace token once, but the canvas document,
+  // the shot list and the model catalogue bypass axios and call fetch directly. Repeat the same
+  // one-shot refresh here: without it a 15-minute token expiry leaves the canvas unable to save
+  // (PUT /api/ai/aics/canvas answers 401 "the control plane refused the workspace token").
+  const baseFetch = globalThis.fetch;
+  const wrapped = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const response = await baseFetch(input, init);
+    if (response.status !== 401) return response;
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!isSameOriginApiRequest(url, pageOrigin)) return response;
+    if ((init as (RequestInit & { __aicsRefreshTried?: boolean }) | undefined)?.__aicsRefreshTried) return response;
+    const workspaceToken = await refreshAicsWorkspaceToken();
+    if (!workspaceToken) return response;
+    const headers = new Headers(
+      init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined),
+    );
+    headers.set("Authorization", `Bearer ${workspaceToken}`);
+    const retry: RequestInit & { __aicsRefreshTried?: boolean } = { ...init, headers, __aicsRefreshTried: true };
+    return baseFetch(input, retry);
+  };
+  globalThis.fetch = wrapped as typeof fetch;
 }
 
 /**
