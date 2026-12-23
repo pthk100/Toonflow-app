@@ -1114,7 +1114,7 @@ function beforeUnload(event: BeforeUnloadEvent) {
 
 function mergeSnapshot(snapshot: TextSnapshot, reconnecting = false) {
   const remote = JSON.parse(snapshot.text) as { mymypandaCanvas?: boolean; toonflowCanvas?: boolean; nodes?: Node[]; edges?: Edge[] } | null;
-  if (!isCanvasDocument(remote) || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
+  if (!remote || !isCanvasDocument(remote) || !Array.isArray(remote.nodes) || !Array.isArray(remote.edges)) throw new Error("磁盘上的画布文件格式无效，未覆盖");
   const base = diskText ? JSON.parse(diskText) : { nodes: [], edges: [] };
   const conflicts = collab.merge(base, JSON.parse(mediaResults.serialize()), { nodes: remote.nodes, edges: remote.edges }, reconnecting);
   if (conflicts) ElMessage.warning({ message: `${conflicts} 个节点或连线同时在其他窗口或设备上修改过，已保留当前窗口的版本`, grouping: true });

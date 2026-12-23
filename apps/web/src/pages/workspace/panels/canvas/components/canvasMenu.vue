@@ -124,7 +124,8 @@ function saveProjectName(event: Event) {
   projectNameDraft.value = workspaceName.value;
 }
 
-type Canvas = { id: string; name: string };
+type CanvasFlow = Pick<FlowExportObject, "nodes" | "edges" | "viewport">;
+type Canvas = { id: string; name: string; flow?: CanvasFlow };
 const canvases = inject<ShallowRef<Canvas[]>>("canvasList", shallowRef<Canvas[]>([]));
 const openCanvasIds = inject<ShallowRef<string[]>>("openCanvasIds", shallowRef<string[]>([]));
 const getRetainedNodes = inject<(id: string) => { id: string; data?: unknown }[]>("canvasAssetNodes", () => []);
@@ -137,8 +138,7 @@ const aicsCanvasId = "canvas.json";
 const aicsSession = shallowRef<CanvasSessionClient | null>(null);
 const aicsCanvas = computed(() => !!aicsSession.value);
 
-function canvasFlowFromDocument(document: CanvasDocument | null): NonNullable<Canvas["flow"]> {
-  type CanvasFlow = NonNullable<Canvas["flow"]>;
+function canvasFlowFromDocument(document: CanvasDocument | null): CanvasFlow {
   const emptyViewport = { x: 0, y: 0, zoom: 1 };
   const nodes = (document && Array.isArray(document.nodes) ? document.nodes : []) as CanvasFlow["nodes"];
   const edges = (document && Array.isArray(document.edges) ? document.edges : []) as CanvasFlow["edges"];
@@ -182,7 +182,7 @@ window.addEventListener("pagehide", storeDraft);
 
 function parseCanvas(text: string) {
   const data = JSON.parse(text) as Partial<FlowExportObject> & { mymypandaCanvas?: boolean; toonflowCanvas?: boolean } | null;
-  if (!isCanvasDocument(data) || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
+  if (!data || !isCanvasDocument(data) || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.viewport
     || ![data.viewport.x, data.viewport.y, data.viewport.zoom].every(Number.isFinite) || data.viewport.zoom <= 0) throw new Error("Invalid canvas file format");
   return { nodes: data.nodes, edges: data.edges, viewport: data.viewport };
 }
