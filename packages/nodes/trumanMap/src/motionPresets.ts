@@ -1,4 +1,5 @@
 import type { SkeletalMotion } from "./skeletalMotion";
+import { translate } from "@mymypanda/i18n/vue";
 
 /*
  * ACT: 常用肢体动作预设，供剧本自动编排和导演工具共用。
@@ -629,7 +630,8 @@ export const motionPresets: readonly MotionPreset[] = [
 
 export function findMotionPreset(word: string) {
   const text = word.trim().toLowerCase();
-  return motionPresets.find(preset => preset.id.toLowerCase() === text) ?? motionPresets.find(preset => preset.aliases.some(alias => alias === text)) ?? motionPresets.find(preset => preset.aliases.some(alias => alias !== "笑" && text.includes(alias)));
+  // ACT: 片段的 label 是翻译后的预设名（界面语言），按译文也能找回同一个预设（收手衔接等逻辑按 label 查）。
+  return motionPresets.find(preset => preset.id.toLowerCase() === text) ?? motionPresets.find(preset => preset.aliases.some(alias => alias === text)) ?? motionPresets.find(preset => translate(preset.name).toLowerCase() === text) ?? motionPresets.find(preset => preset.aliases.some(alias => alias !== "笑" && text.includes(alias)));
 }
 
 // 用对白括号中的表演标注控制第一拍。只覆盖有动作的骨骼，其余关节沿用交谈动画。

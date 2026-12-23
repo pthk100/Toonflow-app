@@ -5,6 +5,7 @@ import type { PerformanceTrack } from "./performanceDocument";
 import type { SceneDocument } from "./sceneDocument";
 import { createPerformanceEffects, type PerformanceEffectSample } from "./performanceEffects";
 import { getTerrainHeight } from "./terrainModel";
+import { dialogueTrackPrefix, nameIs, nameStartsWith } from "./dataNameI18n";
 import { createCollisionShape, transformCollisionShape } from "./sceneCollision";
 import { createLifeObject, type LifeAction, type LifeVisual, type LifeVisualSnapshot } from "./lifeObjectVisual";
 import { motionAtRest } from "./skeletalMotion";
@@ -24,7 +25,7 @@ function clipKey(trackId: string, clipId: string) { return trackId + "\u0000" + 
 
 type Pose = Extract<PerformanceClip, { kind: "pose" }>;
 const talkName = getCharacterAnimation("cc0Talk")?.name;
-const speaks = (clip: Pose) => clip.animation === "cc0Talk" || clip.name === talkName;
+const speaks = (clip: Pose) => clip.animation === "cc0Talk" || nameIs(clip.name, talkName ?? "交谈");
 
 export function createWorldObjectAnimation(scene: Scene) {
   const effects = createPerformanceEffects(scene);
@@ -406,7 +407,7 @@ export function createWorldObjectAnimation(scene: Scene) {
       const action: LifeAction = clip.action === "wait" ? "idle" : clip.action === "observe" ? "alert" : clip.action ?? "idle";
       const motion = clip.motion ? { motion: clip.motion, time: sourceTime, duration: clip.motion.keyframes.at(-1)!.time } : undefined;
       // 自动剪辑的走路、交谈不应停在迈腿或举手的尾帧。手排与保持型姿势仍按原片段采样。
-      const idle = record.track.name?.startsWith("台词·") && clip.animation && /^(cc0Walk|cc0WalkBack|cc0Run|cc0Sprint|cc0Talk)$/.test(clip.animation) && time >= start + getPerformanceClipDuration(clip);
+      const idle = nameStartsWith(record.track.name, dialogueTrackPrefix) && clip.animation && /^(cc0Walk|cc0WalkBack|cc0Run|cc0Sprint|cc0Talk)$/.test(clip.animation) && time >= start + getPerformanceClipDuration(clip);
       const animation = clip.animation && !idle ? { name: clip.animation, time: sourceTime } : undefined;
       if (idle) record.visual.animate(0, 0, "idle");
       else {

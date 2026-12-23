@@ -340,6 +340,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { ElButton, ElCheckbox, ElIcon, ElInputNumber, ElPopover, ElProgress, ElSlider, ElSwitch } from "element-plus";
 import { markMessages, t, translate } from "@mymypanda/i18n/vue";
+import { cameraCoveragePrefix, cameraShotPrefix, dialogueTrackPrefix, manualCameraName, manualCameraNumber, nameIs, nameStartsWith, stripNamePrefix } from "./dataNameI18n";
 import { IconDownload, IconX, IconSparkles, IconPackage, IconArrowUp, IconArrowBackUp, IconArrowForwardUp, IconPlayerPause, IconCopy, IconTrash, IconLoader2, IconFocusCentered, IconChevronUp, IconChevronDown, IconChevronLeft, IconChevronRight, IconRotate, IconTiltShift, IconArrowsDiagonal, IconArrowBarDown, IconFeather, IconEye, IconEyeOff } from "@tabler/icons-vue";
 import { IconMountain, IconRipple, IconSun, IconDiamond, IconSnowflake, IconBrush, IconCloud, IconCloudRain, IconMist, IconWind, IconWorld, IconClock, IconBolt, IconRainbow, IconMeteor } from "@tabler/icons-vue";
 import { IconPaperclip, IconPencil, IconCornerDownRight, IconListDetails, IconPlayerStopFilled } from "@tabler/icons-vue";
@@ -548,7 +549,7 @@ const programCuts = computed(() => {
   return segments.map((segment, index) => ({ ...segment, number: numbers[index]!, crossesAxis: crossings.has(numbers[index]!) }));
 });
 const programCut = computed(() => programCuts.value.find(cut => filmTime.value >= cut.start && filmTime.value < cut.end));
-const programLabel = computed(() => programCamera.value ? `${programCut.value ? `第${programCut.value.number}镜 · ` : ""}${programCamera.value.name.replace(/^分镜·/, "")}${programCut.value?.crossesAxis ? " ⚠越轴" : ""}` : "黑场");
+const programLabel = computed(() => programCamera.value ? `${programCut.value ? `第${programCut.value.number}镜 · ` : ""}${stripNamePrefix(programCamera.value.name, cameraCoveragePrefix)}${programCut.value?.crossesAxis ? " ⚠越轴" : ""}` : "黑场");
 const monitorCamera = computed(() => selectedCamera.value ?? programCamera.value);
 // 取景窗正在调的那段镜头：选中的镜头段，否则播放头所在的镜头段；都没有就是机位自身的画面（shotId为空）。
 const editShotId = computed(() => {
@@ -1076,7 +1077,7 @@ const windDirectionOptions = computed(() => {
     { value: 180, label: "西（−X · 180°）" }, { value: 225, label: "西北（225°）" },
     { value: 270, label: "北（−Z · 270°）" }, { value: 315, label: "东北（315°）" },
   ];
-  return options.some(option => option.value === direction) ? options : [...options, { value: direction, label: `自定义（${round(direction)}°）` }].sort((a, b) => a.value - b.value);
+  return options.some(option => option.value === direction) ? options : [...options, { value: direction, label: t`自定义（${round(direction)}°）` }].sort((a, b) => a.value - b.value);
 });
 const selectedObject = computed(() => {
   const accepted = props.modelValue.objects.find(object => object.id === subjectId.value);
@@ -1403,14 +1404,14 @@ function addCamera() {
   const cameras = props.modelValue.cameras ?? [];
   if (cameras.length >= 24) { fail(new Error("最多放置24个机位")); return; }
   let number = 1;
-  while (cameras.some(camera => camera.name === "机位 " + number)) number++;
+  while (cameras.some(camera => manualCameraNumber(camera.name) === number)) number++;
   try {
     // ACT: 机位只在镜头段里出现和上成片，所以新机位直接带一段镜头：第一台盖住整部成片，之后的从播放头起拍3秒（或到成片结尾）。
     const frame = editorFraming();
     const start = cameras.length ? roundTime(filmTime.value) : 0;
     const end = cameras.length ? roundTime(Math.max(start + minShotSeconds, Math.min(start + 3, filmDuration.value > start + 0.5 ? filmDuration.value : start + 3))) : roundTime(filmDuration.value);
     const shotId = crypto.randomUUID();
-    const camera = cameraTrackSchema.parse({ ...createSceneCamera(crypto.randomUUID(), "机位 " + number, frame), shots: [{ id: shotId, start, end, frame, front: getTopShotFront(cameras) + 1 }] });
+    const camera = cameraTrackSchema.parse({ ...createSceneCamera(crypto.randomUUID(), manualCameraName(number), frame), shots: [{ id: shotId, start, end, frame, front: getTopShotFront(cameras) + 1 }] });
     commit({ ...props.modelValue, cameras: [...cameras, camera], time: { ...(viewport?.getWorldTime() ?? worldTime.value), paused: true } });
     cancelCameraGesture(); cancelPerformanceRoute();
     focusCamera(camera.id, shotId);
@@ -1437,7 +1438,8 @@ function subjectSamples(objectId: string, shots: readonly { start: number; end: 
 function clearCoverageCamera(camera: SceneCamera, ignore: string[], partners: readonly string[] = []): SceneCamera {
   // 单人分镜的全景沿用当前视角（fitCoverageWide单独处理）；双人、群戏全景是按人算出来的，窄走廊、小房间里会顶到墙，也要避让（转±80°以内仍在轴线同侧，不越轴）。
   // 群戏全景本身就是当前编辑视角（模板给每套景挑好的观察位），和单人分镜的全景一样沿用：从高处正面看景会被柜台、屋檐判成遮挡，一推进就贴到桌沿、地板上（实测机位压到 0.49 米高）。
-  if (!viewport || camera.name === "分镜·全景" || camera.name === "分镜·群戏全景") return camera;
+  const coverageStem = stripNamePrefix(camera.name, cameraCoveragePrefix);
+  if (!viewport || nameIs(coverageStem, "全景") || nameIs(coverageStem, "群戏全景")) return camera;
   const frame = camera.frame, target = frame.target;
   const dx = frame.position.x - target.x, dz = frame.position.z - target.z;
   // 候选机位：原位，再绕主体水平转±40°、±80°（过肩机位只能原方向往前推，转了就不是过肩、还可能越轴）。
@@ -1532,7 +1534,7 @@ function clearCoverageCamera(camera: SceneCamera, ignore: string[], partners: re
 // ACT: 单人分镜的全景沿用当前视角，但当前视角看不到这个人（被楼挡住、人不在画面里）时，在他周围找一个看得见的全景机位：
 // 从当前视角的方向开始每30°试一圈，14米、9米、6米由远到近，略高于头顶俯拍24mm；都被挡就保留原样（总比乱放好）。
 function fitCoverageWide(camera: SceneCamera, subjectId: string, keepSide?: Vector3Value): SceneCamera {
-  if (!viewport || camera.name !== "分镜·全景") return camera;
+  if (!viewport || !nameIs(stripNamePrefix(camera.name, cameraCoveragePrefix), "全景")) return camera;
   const subject = props.modelValue.objects.find(object => object.id === subjectId);
   if (!subject) return camera;
   const measured = (measureAssetFootprint(subject.asset)?.height ?? 1.75) * subject.scale.y;
@@ -1689,7 +1691,7 @@ function castFromScript(script: string): { document: SceneDocument; ids: string[
     objects.push(object);
     ids.push(object.id);
   }
-  return { document: { ...props.modelValue, objects }, ids, note: `按剧本新建了角色：${missing.join("、")}（骨骼人物，${known.length ? `站在${known.map(object => object.name).join("、")}旁边` : "站在画面中间"}，可拖动调整站位）` };
+  return { document: { ...props.modelValue, objects }, ids, note: t`按剧本新建了角色：${missing.join(translate("、"))}（骨骼人物，${known.length ? t`站在${known.map(object => object.name).join(translate("、"))}旁边` : translate("站在画面中间")}，可拖动调整站位）` };
 }
 /**
  * ACT: 空场景按剧本分镜：先按场次标题、地点词挑一套整套景搭好（客栈、法庭、便利店、地铁……），再选角、定日夜、分镜。
@@ -1703,7 +1705,7 @@ const upstreamPrevis = computed(() => {
   const scenes = splitScenes(full);
   const speakers = extractSpeakers(full), template = sceneTemplateMatch(scenes[0]!).template;
   if (!speakers.length && !template && !/^[△▲]/m.test(full)) return "";
-  return `按上游剧本${scenes.length > 1 ? `共${scenes.length}场依次分镜` : "一键分镜"}${template ? "，搭" + template.name : ""}${speakers.length ? "，按角色站位" : ""}`;
+  return t`按上游剧本${scenes.length > 1 ? t`共${scenes.length}场依次分镜` : translate("一键分镜")}${template ? translate("，搭") + translate(template.name) : ""}${speakers.length ? translate("，按角色站位") : ""}`;
 });
 // 粘贴剧本（没连上游时的同一条路）：搭景、选角、定日夜、分镜并打开时间轴。
 const pastedScript = ref("");
@@ -1759,7 +1761,7 @@ async function addShotCoverage(script?: string, pace?: number, existingIds?: Rea
     // 演绎还没跑过一帧时先排好期，分镜按整段走位取样才准。
     viewport?.settleClock();
     // 没选人时沿用上一次分镜的主体（“分镜·”机位跟踪的人）：换节奏、换剧本重剪时不用再选一遍。
-    const previous = [...new Set((props.modelValue.cameras ?? []).filter(camera => camera.name.startsWith("分镜·")).map(camera => camera.track?.objectId).filter((id): id is string => !!id && props.modelValue.objects.some(object => object.id === id)))];
+    const previous = [...new Set((props.modelValue.cameras ?? []).filter(camera => nameStartsWith(camera.name, cameraCoveragePrefix)).map(camera => camera.track?.objectId).filter((id): id is string => !!id && props.modelValue.objects.some(object => object.id === id)))];
     let subjectIds = selectedObjectIds.value.length >= 2 ? [...selectedObjectIds.value] : subjectId.value ? [subjectId.value] : previous;
     // 按剧本分镜但没选够人：按台词里的角色名找场景里同名的人，找不到的就新建骨骼人物、在画面中间面对面站好。
     let base = props.modelValue, castNote = "";
@@ -1771,7 +1773,7 @@ async function addShotCoverage(script?: string, pace?: number, existingIds?: Rea
     }
     const scenes = script ? splitScenes(script) : [];
     const mood = scenes.length ? moodFromHeading(scenes[0]!, props.modelValue.time?.hour ?? worldTime.value.hour) : undefined;
-    if (mood) { base = { ...base, ...moodPatch(base, mood, worldTime.value, true) }; castNote = [castNote, `按场次标题换成${mood.name}`].filter(Boolean).join("；"); viewport?.markWorldTimeJump(); }
+    if (mood) { base = { ...base, ...moodPatch(base, mood, worldTime.value, true) }; castNote = [castNote, t`按场次标题换成${translate(mood.name)}`].filter(Boolean).join(translate("；")); viewport?.markWorldTimeJump(); }
     const { cameras: all, created: raw } = applySceneCoverage(base, { view: editorFraming(), subjectIds, duration: filmDuration.value, script, pace, createId: () => crypto.randomUUID() });
     // 中景、近景、过肩被墙、柱子、别的人挡住时，沿视线把机位推到遮挡物前面（全景沿用当前视角，不动）。
     const subjects = [...new Set([...subjectIds, ...raw.flatMap(camera => camera.track?.objectId ? [camera.track.objectId] : [])])];
@@ -1790,7 +1792,7 @@ async function addShotCoverage(script?: string, pace?: number, existingIds?: Rea
       if (sceneChangedSince(props.modelValue, before)) throw new Error("场景已发生修改，请重新按剧本分镜");
       base = sets.document;
       created = sets.cameras;
-      if (sets.count) castNote = [castNote, `另搭了${sets.count}处布景`].filter(Boolean).join("；");
+      if (sets.count) castNote = [castNote, t`另搭了${sets.count}处布景`].filter(Boolean).join(translate("；"));
     }
     const plan = script ? directScript(base, created, script, { canBuild: true, newIds: newIds(), locations }) : undefined;
     if (plan) {
@@ -1799,7 +1801,7 @@ async function addShotCoverage(script?: string, pace?: number, existingIds?: Rea
     }
     const cameras = [...all.filter(camera => !raw.includes(camera)), ...created];
     const walls = addWildWalls(base, created);
-    if (walls.count) castNote = [castNote, `反打对着三壁景敞开的一面，在主体身后推了${walls.count}块活动墙`].filter(Boolean).join("；");
+    if (walls.count) castNote = [castNote, t`反打对着三壁景敞开的一面，在主体身后推了${walls.count}块活动墙`].filter(Boolean).join(translate("；"));
     base = walls.document;
     const staged = plan?.performance;
     const talking = staged ? clearExitPaths(staged) : undefined;
@@ -1837,14 +1839,14 @@ function clearExitPaths<T extends Pick<SceneDocument, "life">>(patch: T): T {
   const floorAt = (point: Point) => { const hit = viewport!.sightBlocked({ x: point[0], y: point[1] + 1.8, z: point[2] }, { x: point[0], y: point[1] - 0.3, z: point[2] }, people); return hit === undefined || point[1] + 1.8 - hit <= point[1] + 0.15; };
   let changed = false;
   const next = tracks.map(track => {
-    if (!track.name?.startsWith("台词·") || !track.clips?.some(clip => clip.kind === "move")) return track;
+    if (!nameStartsWith(track.name, dialogueTrackPrefix) || !track.clips?.some(clip => clip.kind === "move")) return track;
     let at: Point | undefined;
     const clips = [...track.clips].sort((a, b) => a.start - b.start).flatMap(clip => {
-      if (clip.kind !== "move" || (clip.name !== "离开" && clip.name !== "走近")) return [clip];
+      if (clip.kind !== "move" || (!nameIs(clip.name, "离开") && !nameIs(clip.name, "走近"))) return [clip];
       const from = at ?? clip.points[0]!, planned = clip.points.at(-1)!;
       const speed = clip.sourceDuration > 0 ? Math.hypot(planned[0] - clip.points[0]![0], planned[2] - clip.points[0]![2]) / clip.sourceDuration : 1.35;
       const candidates: Point[] = [];
-      if (clip.name === "走近") {
+      if (nameIs(clip.name, "走近")) {
         const length = Math.hypot(planned[0] - clip.points[0]![0], planned[2] - clip.points[0]![2]) || 1;
         const target = [planned[0] + (planned[0] - clip.points[0]![0]) / length * 1.6, planned[1], planned[2] + (planned[2] - clip.points[0]![2]) / length * 1.6] as Point;
         const base = Math.atan2(from[2] - target[2], from[0] - target[0]);
@@ -1875,8 +1877,8 @@ function dropBlockedStageMoves() {
   const range = viewport?.getFilmRange();
   const life = props.modelValue.life;
   if (!viewport || !range || !life?.tracks?.length) return "";
-  const isStage = (clip: NonNullable<PerformanceTrack["clips"]>[number]) => clip.kind === "move" && (clip.name === "走近" || clip.name === "离开");
-  const staged = life.tracks.filter(track => track.name?.startsWith("台词·") && track.clips?.some(isStage));
+  const isStage = (clip: NonNullable<PerformanceTrack["clips"]>[number]) => clip.kind === "move" && (nameIs(clip.name, "走近") || nameIs(clip.name, "离开"));
+  const staged = life.tracks.filter(track => nameStartsWith(track.name, dialogueTrackPrefix) && track.clips?.some(isStage));
   if (!staged.length) return "";
   const original = viewport.getWorldSeconds();
   viewport.seekPerformance(range.end - 0.05, "start"); viewport.seekPerformance(range.end - 0.05, "end");
@@ -1885,13 +1887,13 @@ function dropBlockedStageMoves() {
   const stuck = staged.filter(track => blocked.has(track.id));
   if (!stuck.length) return "";
   commit({ ...props.modelValue, life: { ...life, tracks: life.tracks.map(track => stuck.includes(track) ? { ...track, clips: track.clips!.filter(clip => !isStage(clip)) } : track) } }, false);
-  return t`${stuck.map(track => track.name!.replace(/^台词·/, "")).join(translate("、"))}的剧本走位在这里接不上导航（站在桌边柜前，或这件整块布景的地面没有导航网格），已去掉，可在演绎里拖动路线`;
+  return t`${stuck.map(track => stripNamePrefix(track.name!, dialogueTrackPrefix)).join(translate("、"))}的剧本走位在这里接不上导航（站在桌边柜前，或这件整块布景的地面没有导航网格），已去掉，可在演绎里拖动路线`;
 }
 /** 已落地的“分镜·”机位（Agent 生成的）补遮挡避让和活动墙，并进上一步撤销。 */
 function refineCoverageCameras(ids: readonly string[]) {
   const document = props.modelValue;
   const cameras = document.cameras ?? [];
-  const coverage = cameras.filter(camera => camera.name.startsWith("分镜·"));
+  const coverage = cameras.filter(camera => nameStartsWith(camera.name, cameraCoveragePrefix));
   const subjects = [...new Set(coverage.flatMap(camera => camera.track?.objectId ? [camera.track.objectId] : []))];
   const refined = coverage.filter(camera => ids.includes(camera.id)).map(camera => clearCoverageCamera(camera, /过肩|全景|双人/.test(camera.name) ? subjects : camera.track?.objectId ? [camera.track.objectId] : [], subjects));
   if (!refined.length) return;
@@ -2115,7 +2117,7 @@ async function runExport(items: readonly ExportItem[], destination: ExportDestin
     spriteGrid: grid, shot: layersOf(true), scene: layersOf(false),
   };
   const videos = request.shot.length + request.scene.length > 0;
-  if (videos && duration > previsMaxSeconds) { fail(new Error(`成片 ${Math.round(duration)} 秒，视频一次最多导出 ${previsMaxSeconds / 60} 分钟，请先缩短演绎时长`)); return; }
+  if (videos && duration > previsMaxSeconds) { fail(new Error(t`成片 ${Math.round(duration)} 秒，视频一次最多导出 ${previsMaxSeconds / 60} 分钟，请先缩短演绎时长`)); return; }
   // 存素材库：渲染前先选好位置和名称（默认同ZIP名），取消就不导出，免得渲染完才问。
   let assetFolder = `${translate("分镜包")}${fileSceneName()}-${exportStamp()}`;
   if (destination === "assets" && props.chooseAssetFolder) {
@@ -2341,9 +2343,9 @@ function fixLineTiming() {
 }
 // 调长台词或拖动切点时，直控表演包含跨镜走位和道具联动，保留原片段与轨道引用，按镜头 ID 对齐时间。
 function retimeScript(scene: SceneDocument, cameras: SceneCamera[]) {
-  const created = cameras.filter(camera => camera.name.startsWith("分镜·"));
+  const created = cameras.filter(camera => nameStartsWith(camera.name, cameraCoveragePrefix));
   const life = scene.life;
-  if (life?.tracks?.some(track => track.controller === "object" && track.name?.startsWith("台词·"))) {
+  if (life?.tracks?.some(track => track.controller === "object" && nameStartsWith(track.name, dialogueTrackPrefix))) {
     const revised = new Map(created.flatMap(camera => (camera.shots ?? []).map(shot => [shot.id, shot] as const)));
     const changes = (scene.cameras ?? []).flatMap(camera => camera.shots ?? []).flatMap(before => {
       const after = revised.get(before.id);
@@ -2386,7 +2388,7 @@ function retimeScript(scene: SceneDocument, cameras: SceneCamera[]) {
       if (sourceDuration < 0.001 || sourceDuration > 86400 || keyframes.some((frame, i) => frame.time > sourceDuration || i > 0 && frame.time <= keyframes[i - 1]!.time)) return { ...clip, start, rate };
       return { ...clip, start, sourceOut, sourceDuration, keyframes };
     }
-    const tracks = life.tracks.map(track => track.name?.startsWith("台词·") && track.clips ? { ...track, clips: track.clips.map(retimeClip) } : track);
+    const tracks = life.tracks.map(track => nameStartsWith(track.name, dialogueTrackPrefix) && track.clips ? { ...track, clips: track.clips.map(retimeClip) } : track);
     return { life: { ...life, tracks } };
   }
   const script = created.flatMap(camera => camera.shots ?? []).sort((a, b) => a.start - b.start).flatMap(shot => [shot.sceneHeading, shot.note, shot.voiceOver?.note]).filter(Boolean).join("\n");
@@ -2399,7 +2401,7 @@ function changeCameraShot(id: string, shotId: string, start: number, end: number
   const next = { ...camera, shots: camera.shots.map(shot => shot.id === shotId ? { ...shot, start: roundTime(start), end: roundTime(end) } : shot).sort((a, b) => a.start - b.start) };
   const scene = latestScene();
   // ACT: 拖动“分镜·”镜头段改了台词的起止时，台词动作（交谈、晃动）按新切点一起重排，说话的动作不和画面错开；同一次提交。
-  if (!camera.name.startsWith("分镜·") || !(scene.life?.tracks ?? []).some(track => track.name?.startsWith("台词·"))) { changeCamera(next); return; }
+  if (!nameStartsWith(camera.name, cameraCoveragePrefix) || !(scene.life?.tracks ?? []).some(track => nameStartsWith(track.name, dialogueTrackPrefix))) { changeCamera(next); return; }
   if (cameraLocked.value) return;
   try {
     const parsed = cameraTrackSchema.parse(next);
@@ -4289,9 +4291,9 @@ async function runAi(queued?: { text: string }) {
     // Agent 改了演绎或镜头：整场从现在重新开演。否则新轨道按提交那一刻开演，比场景载入时排好的老轨道晚，成片镜头对不上新表演。
     if (performanceChanged) { await viewport?.whenReady(); viewport?.settleClock(); viewport?.restartPerformance(); }
     // Agent 的一键分镜是纯数据算的，没有射线：落地后对它新建、改动过的“分镜·”机位补一遍遮挡避让和活动墙（和界面里一键分镜一致）。
-    const changed = (proposal.cameras ?? []).filter(camera => camera.name.startsWith("分镜·") && !before.some(old => old.id === camera.id && JSON.stringify(old) === JSON.stringify(camera)));
+    const changed = (proposal.cameras ?? []).filter(camera => nameStartsWith(camera.name, cameraCoveragePrefix) && !before.some(old => old.id === camera.id && JSON.stringify(old) === JSON.stringify(camera)));
     if (changed.length) { await viewport?.whenReady(); viewport?.settleClock(); refineCoverageCameras(changed.map(camera => camera.id)); }
-    const staged = (props.modelValue.cameras ?? []).filter(camera => camera.name.startsWith("镜头·") && !before.some(old => old.id === camera.id && JSON.stringify(old) === JSON.stringify(camera)));
+    const staged = (props.modelValue.cameras ?? []).filter(camera => nameStartsWith(camera.name, cameraShotPrefix) && !before.some(old => old.id === camera.id && JSON.stringify(old) === JSON.stringify(camera)));
     if (staged.length) { await viewport?.whenReady(); viewport?.settleClock(); refineStageShots(staged.map(camera => camera.id)); }
     if (props.saveAi) {
       const message = activeAssistantMessage();
@@ -5320,7 +5322,7 @@ async function hostCapture(args: StudioEventInput<"editorCapture">): Promise<Hos
   const camera = args.camera ? hostFindCamera(args.camera) : undefined;
   const pose = camera ? view.getCameraPose(camera.id) ?? sampleSceneCamera(camera, filmTime.value) : undefined;
   const blob = await view.capture(pose, width, "image/jpeg");
-  const label = camera ? `机位 ${camera.name}` : "编辑视角";
+  const label = camera ? t`机位 ${camera.name}` : translate("编辑视角");
   return { label, files: [{ label, file: new File([blob], camera ? "机位画面.jpg" : "编辑视角.jpg", { type: "image/jpeg" }) }] };
 }
 async function hostHistory({ action, steps = 1 }: StudioEventInput<"editorHistory">) {

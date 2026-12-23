@@ -4,6 +4,7 @@
 // Tier 2 (render-dependent): views (four views per shot, 2x2), overview (scene miniature), previs (whole film 24 fps
 // with shot no. / timecode / dialogue subtitles / slate).
 import { markMessages, t, translate } from "@mymypanda/i18n/vue";
+import { cameraCoveragePrefix, stripNamePrefix } from "./dataNameI18n";
 import { describeCameraAngle, filmAspect, getCameraFov, getCameraShotAt, getFilmFrameHeight, getFilmSize, type CameraFraming, type CameraShot, type SceneCamera } from "./cameraDocument";
 import type { SceneDocument, Vector3Value } from "./sceneDocument";
 import type { SceneViewport } from "./sceneViewport";
@@ -242,7 +243,7 @@ export function createShotListFile(input: { scene: SceneDocument; rows: RetiredS
     if (!numbers.length) return [];
     const shot = rows.find(row => row.camera.id === camera.id)?.shot;
     const frame = shot?.frame ?? camera.frame;
-    return [{ number: `第${numbers.join("、")}镜`, name: camera.name.replace(/^分镜·/, ""), x: frame.position.x, z: frame.position.z, tx: frame.target.x, tz: frame.target.z, focalLength: frame.focalLength, ...(shot?.path ? { path: shot.path.map(point => ({ x: point.x, z: point.z })) } : {}) }];
+    return [{ number: `第${numbers.join("、")}镜`, name: stripNamePrefix(camera.name, cameraCoveragePrefix), x: frame.position.x, z: frame.position.z, tx: frame.target.x, tz: frame.target.z, focalLength: frame.focalLength, ...(shot?.path ? { path: shot.path.map(point => ({ x: point.x, z: point.z })) } : {}) }];
   });
   const planRoutes: PlanRoute[] = getPerformanceTracks(scene.life, scene.objects, scene.objectGroups).flatMap(track => {
     const object = scene.objects.find(item => item.id === track.objectId);
@@ -259,7 +260,7 @@ export function createEdlFile(input: { plan: ProgramPlan; stamp: string; clip: s
     const camera = cameras.find(item => item.id === segment.cameraId)!;
     const shot = getCameraShotAt(camera, (segment.start + segment.end) / 2);
     const focal = shot?.frame?.focalLength ?? camera.frame.focalLength;
-    return { start: segment.start, end: segment.end, label: `第${index + 1}镜 ${describeShotSize(camera, focal)} ${Math.round(focal)}mm ${camera.name.replace(/^分镜·/, "")}`, note: shot?.note };
+    return { start: segment.start, end: segment.end, label: `第${index + 1}镜 ${describeShotSize(camera, focal)} ${Math.round(focal)}mm ${stripNamePrefix(camera.name, cameraCoveragePrefix)}`, note: shot?.note };
   });
   return new File([createEdl(input.label, input.clip, events, previsFps)], `剪辑表${input.sceneName}-${input.stamp}.edl`, { type: "text/plain" });
 }

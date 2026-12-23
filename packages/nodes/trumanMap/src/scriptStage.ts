@@ -1,4 +1,5 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
+import { translate } from "@mymypanda/i18n/vue";
 import { createSceneObject, type SceneAsset, type SceneObject, type Vector3Value } from "./sceneDocument";
 import { focalLimits, minShotSeconds, setCameraTakePath, type CameraShot } from "./cameraDocument";
 import { getCharacterAnimation } from "./characterAnimations";
@@ -79,7 +80,7 @@ export function createScriptStage({ center, people, aliases, objects, append, as
     objects.push(object);
     props.set(label, object.id);
     place(object.id, at, yaw);
-    if (start > 0.1) append(object.id, { id: crypto.randomUUID(), kind: "transform", name: "入镜", start: 0, sourceDuration: start, sourceIn: 0, sourceOut: start, rate: 1,
+    if (start > 0.1) append(object.id, { id: crypto.randomUUID(), kind: "transform", name: translate("入镜"), start: 0, sourceDuration: start, sourceIn: 0, sourceOut: start, rate: 1,
       keyframes: [{ time: 0, scale: [0.001, 0.001, 0.001] }, { time: start - 0.001, scale: [0.001, 0.001, 0.001] }, { time: start, scale: [1, 1, 1] }] });
     return object.id;
   }
@@ -90,7 +91,7 @@ export function createScriptStage({ center, people, aliases, objects, append, as
     const seconds = round(shot.end - shot.start);
     const atTime = (t: number) => round(shot.start + MathUtils.clamp(t, 0, 1) * seconds);
     const takes: CameraShot[] = [];
-    function move(id: string, keys: StageKey[], label = "走位") {
+    function move(id: string, keys: StageKey[], label = translate("走位")) {
       if (!keys.length) return;
       const object = objects.find(o => o.id === id)!;
       const origin = new Vector3().copy(object.position);
@@ -124,7 +125,7 @@ export function createScriptStage({ center, people, aliases, objects, append, as
       if (motion) {
         const length = motion.keyframes.at(-1)!.time;
         const keyframes = motion.keyframes.map(frame => ({ ...frame, time: round(duration * frame.time / length) }));
-        append(id, { id: crypto.randomUUID(), kind: "pose", name: label ?? preset?.name ?? "表演", start, sourceDuration: duration, sourceIn: 0, sourceOut: duration, rate: 1, motion: { keyframes } });
+        append(id, { id: crypto.randomUUID(), kind: "pose", name: translate(label ?? preset?.name ?? "表演"), start, sourceDuration: duration, sourceIn: 0, sourceOut: duration, rate: 1, motion: { keyframes } });
         return;
       }
       if (typeof gesture !== "string") return;
@@ -132,7 +133,7 @@ export function createScriptStage({ center, people, aliases, objects, append, as
       if (!animation) throw new Error("找不到表演动作：" + gesture);
       const rate = /cc0(?:Run|Walk|Sprint)/.test(animation.id) ? 1.12 : 1;
       for (let t = 0; t < duration - 0.001; t += animation.duration / rate) {
-        append(id, { id: crypto.randomUUID(), kind: "pose", animation: animation.id, name: label ?? animation.name,
+        append(id, { id: crypto.randomUUID(), kind: "pose", animation: animation.id, name: translate(label ?? animation.name),
           start: round(start + t), sourceDuration: animation.duration, sourceIn: 0, sourceOut: Math.min(animation.duration, (duration - t) * rate), rate });
       }
     }

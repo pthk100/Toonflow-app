@@ -4,6 +4,8 @@ import { applyClipTransform, getPerformanceClipDuration, getPerformanceClipSourc
 import { getPerformanceTracks } from "./performanceDocument";
 import type { SceneDocument, SceneObject } from "./sceneDocument";
 import { estimateLineSeconds, speakerName } from "./shotCoverage";
+import { translate } from "@mymypanda/i18n/vue";
+import { cameraShotPrefix, nameIs, nameJoin, nameMentions, nameOneOf, nameStartsWith } from "./dataNameI18n";
 import { isPersonShape, isStageActor, resolveStageRef, stageLabels } from "./stageDirector";
 import { footprintOf, sightProbeFor, type createSightProbe, type StageGeometry } from "./stageSeats";
 
@@ -140,16 +142,16 @@ export function performanceBeats(document: SceneDocument): PerformanceBeats {
             if (last && Math.abs(last.end - from) < 0.05) last.end = to; else beats.acts.push({ objectId: object.id, start: from, end: to, label: "动作" });
           }
         }
-      }
-      else if (clip.kind === "pose") {
+      } else if (clip.kind === "pose") {
         const name = clip.name ?? "";
-        if (/^说[：:]|^交谈$/.test(name)) {
-          const text = name.replace(/^说[：:]/, "").replace(/^交谈$/, "");
+        const talking = nameIs(name, "交谈");
+        if (talking || nameStartsWith(name, "说：") || nameStartsWith(name, "说:")) {
+          const text = talking ? "" : name.replace(new RegExp(`^(?:${translate("说：").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|说[：:])`), "");
           // 坐着说长台词会切成几段同名片段，合回一句。
           const last = beats.talks.findLast(item => item.objectId === object.id);
           if (last && last.text === text && Math.abs(last.end - start) < 0.05) last.end = end;
           else beats.talks.push({ objectId: object.id, start, end, text, ...(clip.target ? { target: clip.target } : {}) });
-        } else if (!/^(站着|坐着|看着|跪着|躺着|蹲着|停住|待机|转向|转身)$/.test(name)) beats.acts.push({ objectId: object.id, start, end, label: name });
+        } else if (!nameOneOf(name, ["站着", "坐着", "看着", "跪着", "躺着", "蹲着", "停住", "待机", "转向", "转身"])) beats.acts.push({ objectId: object.id, start, end, label: name });
       }
     }
   }
@@ -336,7 +338,7 @@ const aimHeight: Record<SizeKind, number> = { extremeWide: 0.5, wide: 0.52, medi
 export function planExplicitShots(document: SceneDocument, shots: readonly StageShotInput[], options: { createId: () => string; startAt: number; view: CameraFraming; geometry?: StageGeometry; prefix?: string; bySubject?: boolean }) {
   const labels = stageLabels(document);
   const cameras: SceneCamera[] = [...(document.cameras ?? [])];
-  const prefix = options.prefix ?? "镜头·";
+  const prefix = translate(options.prefix ?? cameraShotPrefix);
   const created: number[] = [];
   const createdSubject = new Map<number, string | undefined>();
   const notes: string[] = [], done: string[] = [];
@@ -476,10 +478,12 @@ export function planExplicitShots(document: SceneDocument, shots: readonly Stage
         // 挂到别的景别、别的人的机位上：机位名去掉景别（同一个人）或改成通用名，镜头表里不再写着“大全景”拍的却是近景。
         const same = createdSubject.get(reuse) === subject?.id;
         const label = subject ? labels.get(subject.id) : undefined;
-        cameras[reuse] = { ...cameras[reuse]!, name: (same && label ? `${prefix}${label}` : `${prefix}多景别`).slice(0, 160) };
+        cameras[reuse] = { ...cameras[reuse]!, name: nameJoin(prefix, same && label ? label : translate("多景别")).slice(0, 160) };
       }
       else {
-        const name = subject ? options.bySubject ? `${prefix}${labels.get(subject.id)}${key.endsWith("|b") ? "·二机位" : ""}` : `${prefix}${labels.get(subject.id)}·${sizeName}${/肩/.test(input.side ?? "") ? "过肩" : ""}` : `${prefix}全景交代`;
+        const name = subject
+          ? options.bySubject ? nameJoin(prefix, labels.get(subject.id), key.endsWith("|b") ? translate("·二机位") : "") : nameJoin(prefix, `${labels.get(subject.id)}${translate("·")}${translate(sizeName ?? "")}${/肩/.test(input.side ?? "") ? translate("过肩") : ""}`)
+          : nameJoin(prefix, translate("全景交代"));
         cameras.push({ id: options.createId(), name: name.slice(0, 160), frame: take.frame, shots: [] });
         cameraIndex = cameras.length - 1;
         byKey.set(key, cameraIndex);
@@ -602,13 +606,13 @@ export function frameActors(document: SceneDocument, shot: Pick<CameraShot, "sta
     .filter(t => t.enabled !== false && ids.includes(t.objectId))
     .flatMap(t => (t.clips ?? []).filter(c => c.kind === "pose" && c.enabled !== false && c.start < shot.end - 0.05 && c.start + getPerformanceClipDuration(c) > shot.start + 0.05)
       .map(c => ({ name: c.name, actor: t.objectId, at: c.start + getPerformanceClipDuration(c) * 0.57 })));
-  const reach = gestures.find(step => /指向|伸手|推门|握手|拿起|放回/.test(step.name));
+  const reach = gestures.find(step => nameMentions(step.name, ["指向", "伸手", "推门", "握手", "拿起", "放回"]));
   const reachHand = !!reach;
   const handFacing = reach && stagePoseAt(document, reach.actor, Math.min(shot.end, Math.max(shot.start, reach.at)))?.facing;
   const actions = gestures.map(step => step.name).join(" ");
-  const liftHand = /举手|挥臂|投掷/.test(actions);
-  const handDetail = /抬腕|挥手|拍手|抱拳|摊手|打拍子|抬手|收手|伏案查看|拿起|放回/.test(actions);
-  const bend = /鞠躬|弯腰|撑膝|喘气|起身|坐下|蹲下|探身/.test(actions);
+  const liftHand = nameMentions(actions, ["举手", "挥臂", "投掷"]);
+  const handDetail = nameMentions(actions, ["抬腕", "挥手", "拍手", "抱拳", "摊手", "打拍子", "抬手", "收手", "伏案查看", "拿起", "放回"]);
+  const bend = nameMentions(actions, ["鞠躬", "弯腰", "撑膝", "喘气", "起身", "坐下", "蹲下", "探身"]);
   const first = centers[0]!, last = centers.at(-1)!;
   const insert = props.size === actors.length && actors.length === 1 && samples[0]![0]!.height < 0.6;
   const follow = intent.follow !== false && dist(first, last) > (insert ? 1.12 : props.size === actors.length ? 4 : 1.15);

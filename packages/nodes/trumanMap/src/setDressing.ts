@@ -1,4 +1,6 @@
 import { z } from "@mymypanda/nodes-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import { nameJoin } from "./dataNameI18n";
 import { Box3, Vector3 } from "three";
 import { resolveAssetModel } from "./assetModelResolver";
 import { createSceneBrushPath } from "./aiPlacement";
@@ -203,7 +205,9 @@ export function arrangeSceneAssets(document: SceneDocument, assetMap: Map<string
   const objects: SceneObject[] = [];
   const occupancy = createOccupancy(document);
   const placer = createPlacer(document, occupancy, objects);
-  const label = (asset: SceneAsset) => args.name ? `${args.name}${asset.name}` : asset.name;
+  // ACT: 物件名是写进场景文档的数据，按当前界面语言生成（分组前缀与素材名分别翻译）。
+  const prefix = args.name ? translate(args.name) : "";
+  const label = (asset: SceneAsset) => nameJoin(prefix, translate(asset.name));
   const angle = args.angle * Math.PI / 180;
   const forward = { x: Math.sin(angle), z: Math.cos(angle) }, right = { x: Math.cos(angle), z: -Math.sin(angle) };
   const center = args.center ?? { x: 0, z: 0 };
@@ -279,7 +283,7 @@ export function arrangeSceneAssets(document: SceneDocument, assetMap: Map<string
       for (const [u0, v0, u1, v1] of lines) {
         if (Math.hypot(u1 - u0, v1 - v0) < 0.3) continue;
         const result = createSceneBrushPath(document, { mode: "wall", style: args.enclose.style, points: [at(u0, v0), at(u1, v1)], width: args.enclose.thickness, height: args.enclose.height }, signal);
-        result.object.name = args.name ? args.name + "墙" : "围墙";
+        result.object.name = prefix ? nameJoin(prefix, translate("墙")) : translate("围墙");
         objects.push(result.object);
       }
     }
@@ -477,6 +481,8 @@ function raise(objects: SceneObject[], floor: number) { for (const object of obj
 export function placeSceneCrowd(document: SceneDocument, assetMap: Map<string, SceneAsset>, raw: unknown, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const args = placeCrowdSchema.parse(raw);
+  // ACT: 人群名字（“食客1”“客人2”）写进场景文档，按当前界面语言生成。
+  const crowdName = translate(args.name);
   const people = args.assetIds.map(id => {
     const asset = assetMap.get(id);
     if (!asset) throw new Error(`素材未登记：${id}，请先用listAssets检索真实assetId`);
@@ -513,7 +519,7 @@ export function placeSceneCrowd(document: SceneDocument, assetMap: Map<string, S
       const person = createSceneObject(people[placed % people.length]!, { x: point.x, y: 0, z: point.z });
       person.rotation = { x: 0, y: faceRotation(footprint, { x: args.target!.x - point.x, z: args.target!.z - point.z }), z: 0 };
       sitDown(document, person, seatedAsset, args.floor);
-      person.name = `${args.name}${placed + 1}`;
+      person.name = `${crowdName}${placed + 1}`;
       if (args.colors) person.color = groupColors[Math.floor(seats / 4) % groupColors.length];
       objects.push(person);
       placed++;
@@ -536,7 +542,7 @@ export function placeSceneCrowd(document: SceneDocument, assetMap: Map<string, S
         const person = createSceneObject(people[placed % people.length]!, { x, y: 0, z });
         person.rotation = { x: 0, y: faceRotation(footprint, front), z: 0 };
         sitDown(document, person, seatedAsset, args.floor);
-        person.name = `${args.name}${placed + 1}`;
+        person.name = `${crowdName}${placed + 1}`;
         if (color) person.color = color;
         objects.push(person);
         placed++;
@@ -558,7 +564,7 @@ export function placeSceneCrowd(document: SceneDocument, assetMap: Map<string, S
       if (length < 1e-6) continue;
       const dx = (end.x - start.x) / length, dz = (end.z - start.z) / length;
       for (; distance <= length && placed < count; distance += 0.85) {
-        const person = placer.place(people[placed % people.length]!, { ...footprint, width: 0.6, depth: 0.6 }, start.x + dx * distance, start.z + dz * distance, faceRotation(footprint, { x: -dx, z: -dz }), `${args.name}${placed + 1}`, { avoid: args.avoid, color: args.colors ? groupColors[0] : undefined });
+        const person = placer.place(people[placed % people.length]!, { ...footprint, width: 0.6, depth: 0.6 }, start.x + dx * distance, start.z + dz * distance, faceRotation(footprint, { x: -dx, z: -dz }), `${crowdName}${placed + 1}`, { avoid: args.avoid, color: args.colors ? groupColors[0] : undefined });
         if (person) placed++;
       }
       distance -= length;
@@ -567,11 +573,11 @@ export function placeSceneCrowd(document: SceneDocument, assetMap: Map<string, S
     if (args.floor !== undefined) raise(objects, args.floor);
     return { objects, summary: { placed, groups: 1, requested: count, ...(placed < count ? { note: "队伍路径不够长或被挡住，只排下这些人；加长path" } : {}) } };
   }
-  const result = scatterCrowd({ sample, count, groupSize: args.groupSize, mode: args.mode, target: args.target, people, colors: args.colors, avoid: args.avoid, random, name: args.name, placer });
+  const result = scatterCrowd({ sample, count, groupSize: args.groupSize, mode: args.mode, target: args.target, people, colors: args.colors, avoid: args.avoid, random, name: crowdName, placer });
   // 站着的胶囊人群演高矮略有差别（0.92到1.04倍，按种子固定），人群不像一排一模一样的桩子；只改高度不改占地，避让结果不变。
   if (!args.sit) for (const person of objects) if (person.asset.shape === "person") person.scale = { ...person.scale, y: Math.round((0.92 + random() * 0.12) * 100) / 100 };
   // 孩子：按比例挑几个人缩成孩子身高（0.58到0.66倍，胖瘦也小一号）；名字后加“（孩子）”。
-  if (args.children && !args.sit) { const people = objects.filter(person => person.asset.shape === "person"); for (const person of people.slice(0, Math.round(people.length * args.children))) { const scale = Math.round((0.58 + random() * 0.08) * 100) / 100; person.scale = { x: 0.8, y: scale, z: 0.8 }; person.name = `${person.name}（孩子）`.slice(0, 160); } }
+  if (args.children && !args.sit) { const people = objects.filter(person => person.asset.shape === "person"); for (const person of people.slice(0, Math.round(people.length * args.children))) { const scale = Math.round((0.58 + random() * 0.08) * 100) / 100; person.scale = { x: 0.8, y: scale, z: 0.8 }; person.name = nameJoin(person.name, translate("（孩子）")).slice(0, 160); } }
   if (args.sit) for (const person of objects) sitDown(document, person, seatedAsset, args.floor);
   else if (args.floor !== undefined) raise(objects, args.floor);
   signal?.throwIfAborted();
@@ -589,7 +595,9 @@ export function replaceObjectsAsset(objects: SceneObject[], ids: ReadonlySet<str
     if (!ids.has(object.id)) return object;
     const oldFront = measureAssetFootprint(object.asset)?.front;
     const turn = oldFront && newFront ? angle(oldFront) - angle(newFront) : 0;
-    const name = object.asset.name && object.name.includes(object.asset.name) ? object.name.replace(object.asset.name, asset.name).slice(0, 160) : object.name;
+    const oldName = translate(object.asset.name);
+    const newName = translate(asset.name);
+    const name = object.asset.name && object.name.includes(oldName) ? object.name.replace(oldName, newName).slice(0, 160) : object.name;
     return { ...object, asset, name, rotation: { ...object.rotation, y: Math.round(((object.rotation.y + turn + 540) % 360 - 180) * 100) / 100 } };
   });
 }

@@ -5,6 +5,7 @@ import { DEFAULT_QUERY_FILTER, FindNodePathResultFlags, FindStraightPathOptions,
 import type { NavMesh } from "navcat";
 import { crowd } from "navcat/blocks";
 import { getSceneLife } from "./lifeDocument";
+import { dialogueTrackPrefix, nameStartsWith } from "./dataNameI18n";
 import { compilePerformanceTracks, getPerformanceObjectIds, getPerformanceTracks, type PerformanceTrack } from "./performanceDocument";
 import { getPerformanceClips, materializePerformanceTrack } from "./performanceClips";
 import { createWorldObjectAnimation, type WorldObjectSnapshot } from "./worldObjectAnimation";
@@ -248,7 +249,7 @@ export function createWorldLife(scene: Scene) {
     let owner: Object3D = source;
     while (owner.parent) owner = owner.parent;
     // 对白间隙用人台自身的松肩站姿，动作库默认待机的屈膝、抬臂会让听者一直绷着。
-    const relaxed = objectId && skeletalObjectIds.has(objectId) && track?.name?.startsWith("台词·");
+    const relaxed = objectId && skeletalObjectIds.has(objectId) && nameStartsWith(track?.name, dialogueTrackPrefix);
     return owner === scene ? createLifeObject(source, index, settings.seed ^ hashGroup(group.id), relaxed ? "Idle" : "cc0Idle") : undefined;
   }
   function editTransformSignature(object: SceneObject) { return JSON.stringify([object.position, object.rotation, object.scale, object.height]); }

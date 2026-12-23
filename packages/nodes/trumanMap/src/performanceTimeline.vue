@@ -65,7 +65,7 @@
             </div>
             <div v-if="row.kind === 'folder'" class="rowLane folderLane"><i v-if="row.end !== undefined && row.start !== undefined" class="folderSpan" :style="{ left: `${(row.start - origin) * scale}px`, width: `${Math.max(6, (row.end - row.start) * scale)}px` }" /></div>
             <div v-else-if="row.kind === 'program'" class="rowLane programLane">
-              <button v-for="segment in row.cuts" :key="segment.start + segment.cameraId" type="button" class="cutBlock" :class="{ active: selectedCameraId === segment.cameraId }" :style="{ left: `${filmX(segment.start)}px`, width: `${Math.max(3, (segment.end - segment.start) * scale)}px`, '--cutColor': segment.color }" :disabled="disabled" :title="`${filmStamp(segment.start)} – ${filmStamp(segment.end)} · 第${segment.number}镜 · ${segment.name}${segment.crossesAxis ? ' · ⚠ 越轴：和上一镜的机位在对话双方连线的两侧，观众会觉得两人左右对调' : ''}${segment.overrun ? ' · ⚠ 台词约需' + segment.overrun.toFixed(1) + '秒，这镜太短可能说不完' : ''}${segment.note ? ' · 「' + segment.note + '」' : ''}${segment.choices.length > 1 ? ' · 这里有' + segment.choices.length + '个机位重叠，点击选择播哪个' : ''}`" @click="clickCut(segment)"><span><b class="cutNumber" :class="{ axisWarning: segment.crossesAxis || !!segment.overrun }">{{ segment.crossesAxis || segment.overrun ? '⚠' : '' }}{{ segment.number }}</b>{{ segment.note || segment.name.replace(/^分镜·/, '') }}</span><b v-if="segment.choices.length > 1" class="cutStack">{{ segment.choices.length }}</b></button>
+              <button v-for="segment in row.cuts" :key="segment.start + segment.cameraId" type="button" class="cutBlock" :class="{ active: selectedCameraId === segment.cameraId }" :style="{ left: `${filmX(segment.start)}px`, width: `${Math.max(3, (segment.end - segment.start) * scale)}px`, '--cutColor': segment.color }" :disabled="disabled" :title="`${filmStamp(segment.start)} – ${filmStamp(segment.end)} · 第${segment.number}镜 · ${segment.name}${segment.crossesAxis ? ' · ⚠ 越轴：和上一镜的机位在对话双方连线的两侧，观众会觉得两人左右对调' : ''}${segment.overrun ? ' · ⚠ 台词约需' + segment.overrun.toFixed(1) + '秒，这镜太短可能说不完' : ''}${segment.note ? ' · 「' + segment.note + '」' : ''}${segment.choices.length > 1 ? ' · 这里有' + segment.choices.length + '个机位重叠，点击选择播哪个' : ''}`" @click="clickCut(segment)"><span><b class="cutNumber" :class="{ axisWarning: segment.crossesAxis || !!segment.overrun }">{{ segment.crossesAxis || segment.overrun ? '⚠' : '' }}{{ segment.number }}</b>{{ segment.note || stripCoveragePrefix(segment.name) }}</span><b v-if="segment.choices.length > 1" class="cutStack">{{ segment.choices.length }}</b></button>
               <div v-if="programMenu" ref="programMenuEl" class="programMenu" role="menu" aria-label="选择这一段播出的机位" :style="{ left: `${filmX(programMenu.start)}px` }" @pointerdown.stop>
                 <button v-for="id in programMenu.choices" :key="id" type="button" role="menuitem" :class="{ active: id === programMenu.cameraId }" :style="{ '--cutColor': performanceColor('camera:' + id) }" @click="chooseProgram(id)"><i />{{ cameraMap.get(id)?.name ?? '机位' }}</button>
               </div>
@@ -95,6 +95,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { nextTick } from "vue";
 import { markMessages, translate } from "@mymypanda/i18n/vue";
+import { cameraCoveragePrefix, stripNamePrefix } from "./dataNameI18n";
+// 分镜机位名带着“分镜·”前缀（当前语言），时间轴里只显示后面的景别/主体。
+const stripCoveragePrefix = (name: string) => stripNamePrefix(name, cameraCoveragePrefix);
 import { extractSpeakers, findAxisCrossings, maxScriptLength, splitScenes } from "./shotCoverage";
 import { lineOverrun } from "./shotList";
 // 对白框里识别到的角色（按出场先后），让人点之前就知道谁会被站位、拍到。

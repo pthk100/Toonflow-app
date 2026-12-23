@@ -1,3 +1,5 @@
+import { cameraCoveragePrefix, dialogueFolderKey, dialogueTrackPrefix, localeName, nameIs, nameJoin, nameStartsWith } from "./dataNameI18n";
+import { translate } from "@mymypanda/i18n/vue";
 import { cameraTrackSchema, filmAspect, focalLimits, getCameraBasis, getCamerasDuration, getTopShotFront, reframeCameraTake, setCameraTakePath, type CameraFraming, type CameraShot, type SceneCamera } from "./cameraDocument";
 import { getPerformanceEventDuration, getPerformanceSegmentDuration, getPerformanceTracks } from "./performanceDocument";
 import { createOccupancy, faceRotation, measureAssetFootprint, rectFor, rectsOverlap } from "./setDressing";
@@ -29,7 +31,9 @@ export type CoverageInput = {
   createId: () => string;
 };
 
-export const coveragePrefix = "分镜·";
+export const coveragePrefix = cameraCoveragePrefix;
+/** 分镜机位名（“分镜·近景某人”）：名字是场景数据，按当前界面语言拼。 */
+const coverageName = (rest: string) => nameJoin(localeName(coveragePrefix), rest);
 const cutPattern: { camera: 0 | 1 | 2; seconds: number }[] = [
   { camera: 0, seconds: 4 }, { camera: 1, seconds: 4 }, { camera: 2, seconds: 3 }, { camera: 1, seconds: 4 },
 ];
@@ -149,9 +153,9 @@ export function createShotCoverage(input: CoverageInput): SceneCamera[] {
   if (duration < 15) { /* 已按比例排好 */ }
   else if (last.camera !== 0 && last.end - last.start >= 4) { const split = round(last.end - 2.5); shots.push({ camera: 0, start: split, end: last.end }); last.end = split; }
   else last.camera = 0;
-  const names = ["全景", subject ? "中景跟拍" : "中景", "近景"];
+  const names = [translate("全景"), subject ? translate("中景跟拍") : translate("中景"), translate("近景")];
   return frames.map((frame, index) => cameraTrackSchema.parse({
-    id: input.createId(), name: coveragePrefix + names[index], frame,
+    id: input.createId(), name: coverageName(names[index]!), frame,
     // 主体在走时全景机位不动、云台慢慢摇着跟（交代环境又不丢人）；不走的主体全景就是固定机位。
     ...(index > 0 && track("follow") ? { track: track("follow") } : index === 0 && subject?.heading ? { track: { objectId: subject.objectId, mode: "aim" as const, smooth: 1.2 } } : {}),
     shots: shots.filter(shot => shot.camera === index).map(shot => ({
@@ -500,12 +504,12 @@ export function createDialogueCoverage(input: Omit<CoverageInput, "subject"> & {
     if (last.camera !== 0 && last.end - last.start >= 4) { const split = round(last.end - 2.5); shots.push({ camera: 0, start: split, end: last.end }); last.end = split; }
     else last.camera = 0;
   }
-  const names = sameFacing ? ["双人前景", `近景${a.name}`, `近景${b.name}`] : [walking ? "双人跟拍" : "双人全景", `过肩拍${a.name}`, `过肩拍${b.name}`];
+  const names = sameFacing ? [translate("双人前景"), nameJoin(translate("近景"), a.name), nameJoin(translate("近景"), b.name)] : [walking ? translate("双人跟拍") : translate("双人全景"), nameJoin(translate("过肩拍"), a.name), nameJoin(translate("过肩拍"), b.name)];
   const tracks = walking
     ? [{ objectId: a.objectId, mode: "follow" as const, smooth: 0.8 }, { objectId: a.objectId, mode: "follow" as const, smooth: 0.6 }, { objectId: b.objectId, mode: "follow" as const, smooth: 0.6 }]
     : [undefined, { objectId: a.objectId, mode: "aim" as const, smooth: 0.6 }, { objectId: b.objectId, mode: "aim" as const, smooth: 0.6 }];
   return frames.map((frame, index) => cameraTrackSchema.parse({
-    id: input.createId(), name: coveragePrefix + names[index]!.slice(0, 40), frame,
+    id: input.createId(), name: coverageName(names[index]!.slice(0, 40)), frame,
     ...(tracks[index] ? { track: tracks[index] } : {}),
     shots: shots.filter(shot => shot.camera === index).map(shot => ({ id: input.createId(), start: round(shot.start), end: round(shot.end), frame, front: input.front, note: shot.note?.slice(0, 500), sceneHeading: shot.sceneHeading, voiceOver: shot.voiceOver })),
   })).filter((camera, index) => index === 0 || camera.shots?.length); // 一句都没轮到的机位（画外音全切到听的人）不留空机位
@@ -662,7 +666,7 @@ export function createGroupCoverage(input: Omit<CoverageInput, "subject"> & { su
     const subject = subjects[index - 1];
     const face = faces[index - 1];
     const headOffset = face && point({ x: frame.target.x - face.x, y: -0.11, z: frame.target.z - face.z });
-    const name = coveragePrefix + (subject ? `近景${subject.name}` : subjects.length > 1 ? "群戏全景" : "全景");
+    const name = coverageName(subject ? nameJoin(translate("近景"), subject.name) : subjects.length > 1 ? translate("群戏全景") : translate("全景"));
     const takes = shots.filter(shot => shot.camera === index);
     return Array.from({ length: Math.max(1, Math.ceil(takes.length / 64)) }, (_, part) => cameraTrackSchema.parse({
       id: input.createId(), name: name.slice(0, 44) + (part ? `·${part + 1}` : ""), frame,
@@ -760,7 +764,7 @@ export function withTalkClips(document: SceneDocument, cameras: SceneCamera[], p
   const talk = getCharacterAnimation("cc0Talk");
   if (!talk) return;
   const life = getSceneLife(document.life);
-  const kept = (life.tracks ?? []).filter(track => !track.name?.startsWith("台词·"));
+  const kept = (life.tracks ?? []).filter(track => !nameStartsWith(track.name, dialogueTrackPrefix));
   const busy = new Set(kept.map(track => track.objectId));
   const lines = new Map<string, { start: number; end: number; cue: string; style: ReturnType<typeof speechStyle> }[]>();
   const takes = cameras.flatMap(camera => (camera.shots ?? []).map(shot => ({ shot, camera })));
@@ -792,10 +796,10 @@ export function withTalkClips(document: SceneDocument, cameras: SceneCamera[], p
           keyframes.push({ time: Math.round(index * length * 1000 / beats) / 1000, rotation: [0, turn, turn / 3] });
         }
         keyframes.push({ time: length, rotation: [0, 0, 0] });
-        clips.push({ id: crypto.randomUUID(), name: "说话", kind: "transform", start: Math.round(start * 1000) / 1000, sourceDuration: length, sourceIn: 0, sourceOut: length, rate: 1, keyframes });
+        clips.push({ id: crypto.randomUUID(), name: translate("说话"), kind: "transform", start: Math.round(start * 1000) / 1000, sourceDuration: length, sourceIn: 0, sourceOut: length, rate: 1, keyframes });
       }
       if (clips.length > 128) throw new Error(`${person.name}的对白超过单条轨道容量，请按场次分段预演`);
-      if (clips.length) tracks.push({ id: crypto.randomUUID(), objectId, name: `台词·${person.name}`.slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], controller: "object", clips });
+      if (clips.length) tracks.push({ id: crypto.randomUUID(), objectId, name: nameJoin(translate(dialogueTrackPrefix), person.name).slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], controller: "object", clips });
       continue;
     }
     // 按实际走位、道具与反应片段预留容量，长对白降低交谈循环频率，保持原起止时间。
@@ -812,15 +816,15 @@ export function withTalkClips(document: SceneDocument, cameras: SceneCamera[], p
         const sourceOut = Math.min(talk.duration, (span.end - start) * rate);
         const motion = span.cue && (start === span.start || span.style.soft) ? span.style.accent(sourceOut) : undefined;
         const animation = motion && span.style.soft ? {} : { animation: talk.id };
-        clips.push({ id: crypto.randomUUID(), name: talk.name, kind: "pose", start: Math.round(start * 1000) / 1000, sourceDuration: talk.duration, sourceIn: 0, sourceOut, rate, ...animation, ...(motion ? { motion } : {}) });
+        clips.push({ id: crypto.randomUUID(), name: translate(talk.name), kind: "pose", start: Math.round(start * 1000) / 1000, sourceDuration: talk.duration, sourceIn: 0, sourceOut, rate, ...animation, ...(motion ? { motion } : {}) });
       }
     }
-    if (clips.length) tracks.push({ id: crypto.randomUUID(), objectId, name: `台词·${person.name}`.slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], clips });
+    if (clips.length) tracks.push({ id: crypto.randomUUID(), objectId, name: nameJoin(translate(dialogueTrackPrefix), person.name).slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], clips });
   }
-  const oldItems = new Set((life.tracks ?? []).filter(track => track.name?.startsWith("台词·")).map(track => `track:${track.id}`));
-  const folders = (document.timeline?.folders ?? []).filter(folder => folder.name !== "台词动作" || !folder.items.some(item => oldItems.has(item)));
+  const oldItems = new Set((life.tracks ?? []).filter(track => nameStartsWith(track.name, dialogueTrackPrefix)).map(track => `track:${track.id}`));
+  const folders = (document.timeline?.folders ?? []).filter(folder => !nameIs(folder.name, dialogueFolderKey) || !folder.items.some(item => oldItems.has(item)));
   if (!tracks.length && kept.length === (life.tracks ?? []).length) return;
-  if (tracks.length) folders.push({ id: `talk-${crypto.randomUUID().slice(0, 8)}`, name: "台词动作", collapsed: true, items: tracks.map(track => `track:${track.id}`) });
+  if (tracks.length) folders.push({ id: `talk-${crypto.randomUUID().slice(0, 8)}`, name: translate(dialogueFolderKey), collapsed: true, items: tracks.map(track => `track:${track.id}`) });
   return { life: { ...life, enabled: true, tracks: [...kept, ...tracks] }, timeline: { ...document.timeline, folders: folders.slice(-32) } };
 }
 
@@ -1023,7 +1027,7 @@ export function withStageMoves(document: SceneDocument, cameras: readonly SceneC
       const to = partner && where.get(partner.id);
       // 只转头和胸，保留原站位和朝向，避免近景里整个人突然背向摄影机。
       const yaw = to ? (Math.atan2(to.x - from.x, to.z - from.z) * 180 / Math.PI - actor.rotation.y + 540) % 360 - 180 : undefined;
-      moves.push({ objectId: actor.id, clip: { id: crypto.randomUUID(), name: preset.name, kind: "pose", motion: preset.build(preset.seconds, yaw), start, sourceDuration: preset.seconds, sourceIn: 0, sourceOut: preset.seconds, rate: preset.seconds / seconds } });
+      moves.push({ objectId: actor.id, clip: { id: crypto.randomUUID(), name: translate(preset.name), kind: "pose", motion: preset.build(preset.seconds, yaw), start, sourceDuration: preset.seconds, sourceIn: 0, sourceOut: preset.seconds, rate: preset.seconds / seconds } });
     }
     // 只给骨骼人物（主演，按剧本新建的角色）走位：胶囊人群演按片段走位在整块布景里常接不上导航，还会丢掉说话时的晃动。
     if (!move || !mover || mover.asset.shape !== "riggedPerson") continue;
@@ -1047,7 +1051,7 @@ export function withStageMoves(document: SceneDocument, cameras: readonly SceneC
       to = { x: from.x + away.x / length * 4, y: from.y, z: from.z + away.z / length * 4 };
     }
     const seconds = round(Math.max(0.5, Math.hypot(to.x - from.x, to.z - from.z) / (move.run ? 3.5 : 1.35)));
-    moves.push({ objectId: mover.id, clip: { id: crypto.randomUUID(), name: move.kind === "exit" ? "离开" : "走近", kind: "move", start: round(at), sourceDuration: seconds, sourceIn: 0, sourceOut: seconds, rate: 1, points: [[round(from.x), round(from.y), round(from.z)], [round(to.x), round(to.y), round(to.z)]] } });
+    moves.push({ objectId: mover.id, clip: { id: crypto.randomUUID(), name: translate(move.kind === "exit" ? "离开" : "走近"), kind: "move", start: round(at), sourceDuration: seconds, sourceIn: 0, sourceOut: seconds, rate: 1, points: [[round(from.x), round(from.y), round(from.z)], [round(to.x), round(to.y), round(to.z)]] } });
     where.set(mover.id, to);
   }
   if (!moves.length) return;
@@ -1058,20 +1062,20 @@ export function withStageMoves(document: SceneDocument, cameras: readonly SceneC
     const person = people.find(object => object.id === objectId)!;
     const moveClips = moves.filter(item => item.objectId === objectId).map(item => item.clip);
     const existing = tracks[index];
-    if (existing && !existing.name?.startsWith("台词·")) continue;
+    if (existing && !nameStartsWith(existing.name, dialogueTrackPrefix)) continue;
     if (moveClips.length + (existing?.clips?.length ?? 0) > 128) throw new Error(`${person.name}的动作超过单条轨道容量，请按场次分段预演`);
     if (!existing) {
-      const track: PerformanceTrack = { id: crypto.randomUUID(), objectId, name: `台词·${person.name}`.slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], clips: moveClips };
+      const track: PerformanceTrack = { id: crypto.randomUUID(), objectId, name: nameJoin(translate(dialogueTrackPrefix), person.name).slice(0, 160), points: [[person.position.x, person.position.y, person.position.z]], clips: moveClips };
       tracks.push(track); added.push(track.id);
       continue;
     }
     tracks[index] = existing.controller === "object" ? { id: existing.id, objectId, name: existing.name, points: existing.points, clips: moveClips } : { ...existing, clips: [...(existing.clips ?? []), ...moveClips].sort((a, b) => a.start - b.start) };
   }
   const folders = [...(document.timeline?.folders ?? [])];
-  const talkFolder = folders.findIndex(folder => folder.name === "台词动作");
+  const talkFolder = folders.findIndex(folder => nameIs(folder.name, dialogueFolderKey));
   if (added.length) {
     if (talkFolder >= 0) folders[talkFolder] = { ...folders[talkFolder]!, items: [...folders[talkFolder]!.items, ...added.map(id => `track:${id}`)] };
-    else folders.push({ id: `talk-${crypto.randomUUID().slice(0, 8)}`, name: "台词动作", collapsed: true, items: added.map(id => `track:${id}`) });
+    else folders.push({ id: `talk-${crypto.randomUUID().slice(0, 8)}`, name: translate(dialogueFolderKey), collapsed: true, items: added.map(id => `track:${id}`) });
   }
   return { life: { ...life, enabled: true, tracks }, timeline: { ...document.timeline, folders: folders.slice(-32) } };
 }

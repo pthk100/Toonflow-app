@@ -1,4 +1,6 @@
 import { z } from "@mymypanda/nodes-scaffold/runtime";
+import { translate } from "@mymypanda/i18n/vue";
+import { nameJoin } from "./dataNameI18n";
 import { type SceneAsset, type SceneDocument, type SceneObject } from "./sceneDocument";
 import { createOccupancy, createPlacer, faceRotation, measureAssetFootprint, scatterCrowd, seededRandom } from "./setDressing";
 import { worldSizeLimits } from "./terrainModel";
@@ -31,6 +33,8 @@ export type LayoutStreetInput = z.input<typeof layoutStreetSchema>;
 export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<string, SceneAsset>, raw: unknown, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const args = layoutStreetSchema.parse(raw);
+  // ACT: 沿街物件名（“古街左侧客栈”“街口牌坊”）是场景数据，按当前界面语言生成。
+  const streetName = translate(args.name);
   const resolve = (id: string) => {
     const asset = assetMap.get(id);
     if (!asset) throw new Error(`素材未登记：${id}，请先用listAssets检索真实assetId`);
@@ -81,7 +85,7 @@ export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<s
         const offset = half + footprint.depth / 2;
         const x = segment.start.x + segment.dx * (cursor + footprint.width / 2) + segment.left.x * offset * side;
         const z = segment.start.z + segment.dz * (cursor + footprint.width / 2) + segment.left.z * offset * side;
-        const placed = placer.place(asset, footprint, x, z, faceRotation(footprint, { x: -segment.left.x * side, z: -segment.left.z * side }), `${args.name}${side > 0 ? "左" : "右"}侧${asset.name}`);
+        const placed = placer.place(asset, footprint, x, z, faceRotation(footprint, { x: -segment.left.x * side, z: -segment.left.z * side }), nameJoin(streetName, translate(side > 0 ? "左侧" : "右侧"), translate(asset.name)));
         if (placed) { used += footprint.width; count++; }
         cursor += footprint.width + args.gap; buildingIndex++;
       }
@@ -103,7 +107,7 @@ export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<s
         const x = point.x + point.segment.left.x * lateral, z = point.z + point.segment.left.z * lateral;
         const toward = lanes.length > 1 ? Math.sign(lateral) : index % 2 ? 1 : -1;
         const { asset, footprint } = stalls[index % stalls.length]!;
-        if (placer.place(asset, footprint, x, z, faceRotation(footprint, { x: point.segment.left.x * toward, z: point.segment.left.z * toward }), `${args.name}${asset.name}`)) stallSpots.push({ x, z });
+        if (placer.place(asset, footprint, x, z, faceRotation(footprint, { x: point.segment.left.x * toward, z: point.segment.left.z * toward }), nameJoin(streetName, translate(asset.name)))) stallSpots.push({ x, z });
         index++;
       }
     }
@@ -119,7 +123,7 @@ export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<s
       if (args.sides !== "both" && (args.sides === "left") !== (side > 0)) continue;
       const point = along(distance);
       const lateral = (half - Math.max(0.6, footprint.depth / 2 + 0.3)) * side;
-      placer.place(asset, footprint, point.x + point.segment.left.x * lateral, point.z + point.segment.left.z * lateral, faceRotation(footprint, { x: -point.segment.left.x * side, z: -point.segment.left.z * side }), `${args.name}${asset.name}`);
+      placer.place(asset, footprint, point.x + point.segment.left.x * lateral, point.z + point.segment.left.z * lateral, faceRotation(footprint, { x: -point.segment.left.x * side, z: -point.segment.left.z * side }), nameJoin(streetName, translate(asset.name)));
     }
   }
 
@@ -131,7 +135,7 @@ export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<s
       const anchor = end === "start" ? args.path[0]! : args.path[args.path.length - 1]!;
       const outward = end === "start" ? -1 : 1;
       const inset = footprint.depth / 2 + 0.5;
-      placer.place(asset, footprint, anchor.x - segment.dx * inset * outward, anchor.z - segment.dz * inset * outward, faceRotation(footprint, { x: segment.dx * outward, z: segment.dz * outward }), `${args.name}${end === "start" ? "街口" : "街尾"}${asset.name}`, { avoid: false });
+      placer.place(asset, footprint, anchor.x - segment.dx * inset * outward, anchor.z - segment.dz * inset * outward, faceRotation(footprint, { x: segment.dx * outward, z: segment.dz * outward }), nameJoin(streetName, translate(end === "start" ? "街口" : "街尾"), translate(asset.name)), { avoid: false });
       if (footprint.width > args.width + 2 * deepest) warnings.push(`${asset.name}比街道加两侧建筑还宽，可能压到楼`);
     }
   }
@@ -152,7 +156,7 @@ export async function layoutSceneStreet(document: SceneDocument, assetMap: Map<s
       return { x: point.x + point.segment.left.x * lateral, z: point.z + point.segment.left.z * lateral };
     };
     const crowdAssets = args.crowd.assetIds.map(id => resolve(id).asset);
-    people = scatterCrowd({ sample, count: args.crowd.count, groupSize: args.crowd.groupSize, mode: "chat", people: crowdAssets, colors: true, avoid: true, random, name: `${args.name}路人`, placer }).placed;
+    people = scatterCrowd({ sample, count: args.crowd.count, groupSize: args.crowd.groupSize, mode: "chat", people: crowdAssets, colors: true, avoid: true, random, name: nameJoin(streetName, translate("路人")), placer }).placed;
     if (people < args.crowd.count) warnings.push(`人群只放下${people}人：街面不够大或摊位太密`);
   }
   signal?.throwIfAborted();
