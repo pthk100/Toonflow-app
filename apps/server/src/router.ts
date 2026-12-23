@@ -511,13 +511,18 @@ export default (app: Express) => {
   mount("/api/workspaces/processMedia", route245);
   mount("/api/workspaces/processVideo", route246);
   mount("/api/workspaces/selectDirectory", route247);
-  mount("/api/ai/aics/quote", routeAicsQuote);
-  mount("/api/ai/aics/approve", routeAicsApprove);
-  mount("/api/ai/aics/render", routeAicsRender);
-  // The canvas shot routes live UNDER /api/ai/aics/canvas/shots (CANVAS_SHOTS_PATH in
-  // aics/canvas-client.ts is what the web panel calls); mount them before the document router so
-  // a shots request never falls into the document router's 404.
-  mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
-  mount("/api/ai/aics/canvas", routeAicsCanvas);
-  mount("/api/ai/aics/workspace", routeAicsWorkspace);
+  // Studio-only routes: mounted ONLY in SaaS mode (TOONFLOW_AUTH=disabled). A standalone fork has
+  // no studio behind it to mint the workspace token these routes take — the same guard the
+  // v2.0.12 fork had; the v2.1 re-author had dropped it (gate clientpin caught it).
+  if (saas.enabled) {
+    mount("/api/ai/aics/quote", routeAicsQuote);
+    mount("/api/ai/aics/approve", routeAicsApprove);
+    mount("/api/ai/aics/render", routeAicsRender);
+    // The canvas shot routes live UNDER /api/ai/aics/canvas/shots (CANVAS_SHOTS_PATH in
+    // aics/canvas-client.ts is what the web panel calls); mount them before the document router so
+    // a shots request never falls into the document router's 404.
+    mount("/api/ai/aics/canvas/shots", routeAicsCanvasShots);
+    mount("/api/ai/aics/canvas", routeAicsCanvas);
+    mount("/api/ai/aics/workspace", routeAicsWorkspace);
+  }
 }
