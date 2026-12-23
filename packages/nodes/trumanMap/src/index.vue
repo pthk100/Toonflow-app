@@ -8,7 +8,7 @@
   </nodeSkeleton>
   <!-- ACT: 全屏 WebGL 忙时，离场动画等两帧就可能耗时数秒。关闭直接卸载，停止渲染并释放画布。 -->
   <el-dialog v-if="editing" :modelValue="true" class="trumanMapDialog" fullscreen appendToBody :showClose="false" :closeOnClickModal="false" :closeOnPressEscape="false" :beforeClose="closeEditor">
-    <sceneStudio ref="editor" v-model="document" :loadModel="loadModel" :prepareAsset="prepareAsset" :importModel="importModel" :saving="saving" :statusMessage="statusMessage" :error="errorMessage" :aiModels="aiModels" :modelsLoading="modelsLoading" :generateAi="getPlatformName() ? undefined : generateAi" :saveAi="saveAi" :generateText="generateText" :listSkills="listSkills" :conversationStore="conversationStore" :canSnapshotRuntime="canSnapshotRuntime" :exportCanvas="project ? undefined : exportCanvas" :exportAssets="project?.saveAssets" :chooseAssetFolder="project?.chooseAssetFolder" :upstreamText="upstreamText" :sceneTitle="project ? sceneTitle : ''" :workspaceDirectory="sceneDirectory" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
+    <sceneStudio ref="editor" v-model="document" :loadModel="loadModel" :prepareAsset="prepareAsset" :importModel="importModel" :saving="saving" :statusMessage="statusMessage" :error="errorMessage" :aiModels="aiModels" :modelsLoading="modelsLoading" :generateAi="getPlatformName() ? undefined : generateAi" :saveAi="saveAi" :generateText="generateText" :listSkills="listSkills" :conversationStore="conversationStore" :canSnapshotRuntime="canSnapshotRuntime" :exportCanvas="project ? undefined : exportCanvas" :exportAssets="project?.saveAssets" :chooseAssetFolder="project?.chooseAssetFolder" :upstreamText="upstreamText" :sceneTitle="project ? sceneTitle : ''" :workspaceDirectory="sceneDirectory" :writeBlockoutFiles="writeBlockoutFiles" @loadModels="loadModels" @save="saveScene" @close="closeEditor" />
   </el-dialog>
 </template>
 
@@ -212,6 +212,32 @@ async function writeSceneText(text: string) {
   }
   if (data.value.trumanMapPath !== path) data.value.trumanMapPath = path;
   if (data.value.trumanMapSnapshot) delete data.value.trumanMapSnapshot;
+}
+/**
+ * 预演台 blockout 文件：按集镜头表切分出来的每一场一份，写在场景自己的目录旁边
+ * （assets/<节点ID>/blockout/EP16-SC18/scene.json）。预演台按工作区相对目录（sceneKey）导入；
+ * 放在节点目录下，删除节点时跟着一起删。
+ */
+async function writeBlockoutFiles(input: { episode: number; files: Array<{ folder: string; document: unknown }> }): Promise<Array<{ folder: string; sceneKey: string }>> {
+  const targetFiles = getSceneFiles();
+  const ensureDirectory = async (directory: string) => {
+    await retryBusy(() => targetFiles.mkdir(directory)).catch((error: { response?: { data?: { data?: { code?: string } } } }) => {
+      if (error.response?.data?.data?.code !== "EEXIST") throw error;
+    });
+  };
+  await ensureDirectory("assets");
+  await ensureDirectory(`assets/${id}`);
+  const base = `assets/${id}/blockout`;
+  await ensureDirectory(base);
+  const written: Array<{ folder: string; sceneKey: string }> = [];
+  for (const file of input.files) {
+    if (!file.folder || /[\\/]/.test(file.folder) || file.folder === "." || file.folder === "..") throw new Error(`blockout 目录名无效：${file.folder}`);
+    const directory = `${base}/${file.folder}`;
+    await ensureDirectory(directory);
+    await retryBusy(() => targetFiles.writeJson(`${directory}/scene.json`, file.document));
+    written.push({ folder: file.folder, sceneKey: directory });
+  }
+  return written;
 }
 function flushSceneWrite() {
   clearTimeout(sceneWriteTimer);

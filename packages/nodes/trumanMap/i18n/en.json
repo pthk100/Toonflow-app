@@ -33249,5 +33249,16 @@
   "EP{0} 剧本": "EP{0} script",
   "、": ", ",
   "，": ", ",
-  "；": "; "
+  "；": "; ",
+  "按这一集的镜头表（每镜一个机位、镜头自己的时长）重新切分场景，并重写预演台的 blockout 文件": "Re-cut the scene to this episode's take grid (one camera per take, each with the take's own duration) and rewrite the previs desk's blockout files",
+  "按这一集的镜头表切分": "Cut to this episode's takes",
+  "场景里没有分镜机位，镜头按当前取景": "No coverage cameras in the scene — takes keep the editor view framing",
+  "镜头表：{0} 镜 · {1} 秒（{2}）": "Take grid: {0} shots · {1}s ({2})",
+  "切分失败：{0}": "Cut failed: {0}",
+  "切分中…": "Cutting…",
+  "先载入这一集，再按镜头表切分": "Load this episode first, then cut to its take grid",
+  "已按镜头表切分：{0} 镜 {1} 秒": "Cut to the take grid: {0} shots · {1}s",
+  "预演台 blockout 文件：{0}": "Previs desk blockout files: {0}",
+  "这一集没有镜头表": "This episode has no take grid",
+  "blockout 目录名无效：{0}": "Invalid blockout folder name: {0}"
 }

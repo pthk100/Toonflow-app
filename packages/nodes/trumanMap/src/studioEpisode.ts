@@ -39,6 +39,18 @@ export interface StudioEpisodeEntry {
   thumbError?: string;
 }
 
+export interface StudioEpisodeTake {
+  /** the episode contract's shot id — the take's stable identity in the scene (S338) */
+  shotId: string;
+  /** the episode scene the take belongs to (SC18); one scene's takes are contiguous in slate order */
+  sceneId: string;
+  sceneHeading: string;
+  /** 1-based position in the slate; the take grid is laid out in this order */
+  ordinal: number;
+  /** seconds */
+  duration: number;
+}
+
 export interface StudioEpisodeManifest {
   projectId: string;
   projectTitle: string;
@@ -46,6 +58,8 @@ export interface StudioEpisodeManifest {
   aspect: string;
   targetSeconds: number;
   scenes: Array<{ sceneId: string; heading: string }>;
+  /** the episode's take grid: one entry per slate shot, in contract (ordinal) order */
+  shots: StudioEpisodeTake[];
   script: { text: string; rev: string; chars: number; updatedAt: string | null };
   characters: StudioEpisodeEntry[];
   locations: StudioEpisodeEntry[];
@@ -82,6 +96,41 @@ export interface SceneSourceLocation {
   state?: string;
 }
 
+/** One episode scene's slice of the take grid: how many takes it has and how long they run. */
+export interface StudioEpisodeTakeScene {
+  sceneId: string;
+  sceneHeading: string;
+  takes: number;
+  seconds: number;
+}
+
+/** The take grid grouped by episode scene, in first-appearance (slate) order. */
+export function episodeTakeScenes(takes: readonly StudioEpisodeTake[]): StudioEpisodeTakeScene[] {
+  const out: StudioEpisodeTakeScene[] = [];
+  for (const take of takes) {
+    const sceneId = String(take.sceneId || "");
+    const scene = out.find(item => item.sceneId === sceneId);
+    const seconds = Math.round(Number(take.duration || 0) * 1000) / 1000;
+    if (scene) { scene.takes += 1; scene.seconds = Math.round((scene.seconds + seconds) * 1000) / 1000; }
+    else out.push({ sceneId, sceneHeading: String(take.sceneHeading || ""), takes: 1, seconds });
+  }
+  return out;
+}
+
+/**
+ * The blockout document the take cut wrote for one episode scene — a derived copy the studio's
+ * previs desk imports (one camera shot per take of that scene, in take order). The desk reads the
+ * folder through the workspace: `sceneKey` is the workspace-relative folder of the derived
+ * `scene.json` (`assets/<nodeId>/blockout/EP16-SC18`).
+ */
+export interface SceneSourceBlockout {
+  sceneId: string;
+  sceneHeading: string;
+  sceneKey: string;
+  shots: number;
+  seconds: number;
+}
+
 export interface SceneEpisodeSource {
   /** the studio project the episode belongs to */
   projectId: string;
@@ -93,6 +142,10 @@ export interface SceneEpisodeSource {
   script: { takes: number; rev: string | null; chars: number } | null;
   cast: SceneSourceCast[];
   locations: SceneSourceLocation[];
+  /** the take cut applied to the program: the take cameras it created (a re-cut replaces exactly these) */
+  takeCut?: { cameras: string[]; shots: number; seconds: number } | null;
+  /** the per-scene blockout documents written for the studio desk's import */
+  blockouts?: SceneSourceBlockout[];
   loadedAt: string;
 }
 
