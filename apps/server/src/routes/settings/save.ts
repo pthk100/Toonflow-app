@@ -7,6 +7,8 @@ import { maxSystemPromptLength } from "@/agent/runtime/prompt";
 import { t } from "@/lib/i18n";
 import { accountProviderSchema, localProviderSchema } from "@/utils/ai";
 import { nodeToolPermissionsSchema } from "@mymypanda/tool-canvas/runtime";
+import { isSaasEnabled } from "../../../../../aics/saas.ts";
+import { readWorkspaceStores, withoutStores, writeWorkspaceStores } from "@/utils/workspace/settingsStores";
 
 const router = Router();
 let saveQueue = Promise.resolve();
@@ -41,22 +43,35 @@ export default router.put("/", (req, res, next) => (u.multiTenant.isEnabled() ? 
     res.set("X-Toonflow-Settings-Revision", String(saved.revision));
     return res.json(success({ aiModels: await u.ai.listAiModels() }, "设置已保存"));
   }
+  // ACT (AICS SaaS isolation): `stores` is per-workspace client state (project list, document
+  // layouts keyed by absolute directory). In SaaS mode it is written to the caller's workspace file
+  // and stripped from the shared settings.json, so one tenant's save never changes another's stores.
+  const tenantRoot = isSaasEnabled() ? await u.workspace.getWorkspaceRoot(req) : null;
   // ACT: 串行保存完整快照，避免较早的请求覆盖较晚的配置。
   // 带了修订号就先核对：同一服务的别的窗口或客户端先保存过时返回 409，由前端合并后再存，不拿旧快照整份覆盖；不带的调用方照旧直接保存。
   const saving = saveQueue.then(async () => {
     u.removeLegacySettings(settings);
     u.cleanNodeMenuSettings(settings);
     const previousSettings = u.conf.get("settings", {});
-    if (req.body.expectedRevision !== undefined && req.body.expectedRevision !== u.settingsRevision(previousSettings)) {
+    const previousRevisionState = tenantRoot
+      ? { ...withoutStores(previousSettings), stores: await readWorkspaceStores(tenantRoot) }
+      : previousSettings;
+    if (req.body.expectedRevision !== undefined && req.body.expectedRevision !== u.settingsRevision(previousRevisionState)) {
       throw Object.assign(new Error("设置已更新，请重新读取后保存"), { status: 409 });
     }
     const previousAccount = previousSettings.mymypandaAccount as { token?: unknown } | null | undefined;
     const nextAccount = settings.mymypandaAccount as { token?: unknown } | null | undefined;
     if (!nextAccount?.token || nextAccount.token !== previousAccount?.token) settings.mymypandaProvider = null;
-    u.conf.set("settings", settings);
-    res.set("X-Toonflow-Settings-Revision", String(u.settingsRevision(u.conf.get("settings", {}))));
+    let stored = settings as Record<string, unknown>;
+    let nextStores: Record<string, unknown> | undefined;
+    if (tenantRoot) {
+      nextStores = await writeWorkspaceStores(tenantRoot, stored.stores);
+      stored = withoutStores(stored);
+    }
+    u.conf.set("settings", stored);
+    res.set("X-Toonflow-Settings-Revision", String(u.settingsRevision(nextStores ? { ...stored, stores: nextStores } : stored)));
     await u.mcpRuntime.reloadMcpRuntime();
-    return { customProviders: settings.customProviders ?? [], mediaProviderConfigs: settings.mediaProviderConfigs ?? {}, mymypandaProvider: settings.mymypandaProvider ?? null,
+    return { customProviders: stored.customProviders ?? [], mediaProviderConfigs: stored.mediaProviderConfigs ?? {}, mymypandaProvider: stored.mymypandaProvider ?? null,
       aiModels: await u.ai.listAiModels(), nodeMenu: u.conf.get("settings.general.nodeMenu") ?? null };
   });
   saveQueue = saving.then(() => {}, () => {});
