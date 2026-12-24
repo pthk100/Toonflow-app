@@ -10,7 +10,7 @@
       <span class="sp" />
       <select class="episodeSelect" aria-label="Episode" :value="episode" :disabled="!episodes.length" @change="onEpisodeChange">
         <option v-for="entry in episodes" :key="entry.index" :value="entry.index">
-          EP{{ entry.index }} · {{ entry.shots }} shots · {{ entry.duration }}s
+          EP{{ entry.index }} · {{ shotCount(entry.shots) }} · {{ entry.duration }}s
         </option>
       </select>
     </header>
@@ -39,7 +39,7 @@
             </div>
             <div class="cf">
               <span>sheet rev {{ shortRev(need.sheetRevision) }}</span>
-              <span>{{ refCount(need.recordId) }} shots</span>
+              <span>{{ shotCount(refCount(need.recordId)) }}</span>
             </div>
           </div>
         </div>
@@ -56,7 +56,7 @@
             </div>
             <div class="cf">
               <span>plate {{ shortRev(need.sheetRevision) }}</span>
-              <span>{{ refCount(need.recordId) }} shots</span>
+              <span>{{ shotCount(refCount(need.recordId)) }}</span>
             </div>
           </div>
         </div>
@@ -101,7 +101,7 @@
               <span class="sp" />
               <span v-if="activeMount && activeMount.exists" class="mountNote">
                 {{ activeMount.nodeId }} · {{ activeMount.objects ?? 0 }} objects · {{ activeMount.cameras ?? 0 }} cameras
-                <template v-if="activeMount.takeCutShots"> · take cut {{ activeMount.takeCutShots }} shots</template>
+                <template v-if="activeMount.takeCutShots"> · take cut {{ shotCount(activeMount.takeCutShots) }}</template>
               </span>
             </div>
 
@@ -177,7 +177,7 @@
             blockout import failed — {{ blockoutSync.message }}
           </div>
           <div v-for="group in sceneGroups" :key="group.sceneId" class="sgrp">
-            <div class="sh">{{ group.sceneId }} · {{ group.sceneHeading }} · {{ group.shots.length }} shots</div>
+            <div class="sh">{{ group.sceneId }} · {{ group.sceneHeading }} · {{ shotCount(group.shots.length) }}</div>
             <div class="tiles">
               <button
                 v-for="shot in group.shots"
@@ -470,6 +470,11 @@ function shortRev(value: string | null | undefined): string {
 function refCount(recordId: string | null): number {
   if (!recordId) return 0;
   return (view.value?.shots ?? []).filter((shot) => (shot.refs ?? []).some((ref) => ref.recordId === recordId)).length;
+}
+
+/** "1 shot" / "N shots" — a rail card or a one-take group must not read "1 shots". */
+function shotCount(n: number): string {
+  return `${n} shot${n === 1 ? "" : "s"}`;
 }
 
 function needName(recordId: string): string {
@@ -810,6 +815,13 @@ function onBlockoutSync(event: Event) {
 
 watch(selectedShotId, () => {
   void loadStillIfReady();
+});
+
+// Coming back from the Previs frame tab re-snaps the 3D studio to the selected take: the selection
+// can move while the frame tab is up (the strip and script still select shots there), and the
+// studio keeps playing on the hidden monitor.
+watch(mode, (next) => {
+  if (next === "3d" && selectedShotId.value) void syncStudioToShot(selectedShotId.value);
 });
 
 // A different trumanMap node (another scene's 3D document) mounts a fresh studio: wait for its
