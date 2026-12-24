@@ -2,7 +2,8 @@ import u from "@/utils";
 import { Router } from "express";
 import { success } from "@/lib/responseFormat";
 import { isSaasEnabled } from "../../../../../aics/saas.ts";
-import { readWorkspaceStores, withoutStores } from "@/utils/workspace/settingsStores";
+import { setSettingsRevision } from "@/utils/conf";
+import { readWorkspaceSettings } from "@/utils/workspace/workspaceSettings";
 
 const router = Router();
 
@@ -14,21 +15,21 @@ export default router.get("/", async (req, res) => {
     const user = u.multiTenant.requestIdentity(req);
     if (!user) throw Object.assign(new Error("请先登录 Toonflow"), { status: 401 });
     const saved = await u.multiTenant.accountSettings().read(user.id);
-    res.set("X-Toonflow-Settings-Revision", String(saved.revision));
+    setSettingsRevision(res, saved.revision);
     return res.json(success({ ...u.multiTenant.userSettings(saved.settings), helloCompleted: true }));
+  }
+  // ACT (AICS SaaS isolation): a workspace token never sees the install-global settings.json.
+  // Its document is its own `<workspace root>/settings.json` — personal preference fields only
+  // (ui/general/privacy/stores/…); provider configs, mcp, ffmpeg and desktop* stay install-level.
+  if (isSaasEnabled()) {
+    const workspaceRoot = await u.workspace.getWorkspaceRoot(req);
+    const effective = await readWorkspaceSettings(workspaceRoot);
+    setSettingsRevision(res, u.settingsRevision(effective));
+    return res.json(success(effective));
   }
   const settings = u.conf.get("settings", {});
   const removedLegacySettings = u.removeLegacySettings(settings);
   if (u.cleanNodeMenuSettings(settings) || removedLegacySettings) u.conf.set("settings", settings);
-  // ACT (AICS SaaS isolation): the client stores (last-opened project list, document layouts keyed
-  // by absolute directory) belong to the caller's workspace, never to the install-global file —
-  // otherwise one tenant's project name and directory path are served to another tenant's shell.
-  if (isSaasEnabled()) {
-    const workspaceRoot = await u.workspace.getWorkspaceRoot(req);
-    const effective = { ...withoutStores(settings), stores: await readWorkspaceStores(workspaceRoot) };
-    res.set("X-Toonflow-Settings-Revision", String(u.settingsRevision(effective)));
-    return res.json(success(effective));
-  }
-  res.set("X-Toonflow-Settings-Revision", String(u.settingsRevision(u.conf.get("settings", {}))));
+  setSettingsRevision(res, u.settingsRevision(u.conf.get("settings", {})));
   res.json(success(settings));
 });

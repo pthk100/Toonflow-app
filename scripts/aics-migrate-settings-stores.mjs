@@ -4,7 +4,11 @@
  *
  *   before:  <data>/settings.json  = { settings: { …, stores: { "mymypanda.projectList": { project: { directory: "<data>/workspaces/TM Microdrama" }, … }, … } } }
  *   after:   <data>/settings.json      = { settings: { … } }                       (no `stores`)
- *            <data>/workspaces/<ws>/settings.json = { stores: { "mymypanda.projectList": { project: { directory: "<data>/workspaces/<ws>/TM Microdrama" }, … } } }
+ *            <data>/workspaces/<ws>/settings.json stores = { "mymypanda.projectList": { project: { directory: "<data>/workspaces/<ws>/TM Microdrama" }, … }, … }
+ *
+ * The workspace file is also the tenant's preference document (`ui`, `general`, `privacy`, …), so
+ * the script merges `stores` into whatever is already there and never replaces the file with
+ * `{ stores }` alone.
  *
  * The shared blob was written before per-workspace roots existed and carries directory paths from
  * the single-tenant layout (`<data>/workspaces/<Name>`). A store entry is assigned to a workspace
@@ -228,13 +232,17 @@ if (!existsSync(backup)) await copyFile(settingsFile, backup);
 for (const [workspaceId, entries] of perWorkspace) {
   const file = join(workspacesParent, workspaceId, "settings.json");
   await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+  // The workspace file is the tenant's whole preferences document (ui/general/privacy/… as well as
+  // stores), so merge into what is already there instead of writing `{ stores }` alone.
+  let existingDocument = {};
   let existing = {};
   if (existsSync(file)) {
     const parsed = JSON.parse(await readFile(file, "utf8"));
+    if (isRecord(parsed)) existingDocument = parsed;
     if (isRecord(parsed?.stores)) existing = parsed.stores;
   }
   const merged = { ...entries, ...existing };
-  await writeFile(file, `${JSON.stringify({ stores: merged }, null, 2)}\n`, { mode: 0o600 });
+  await writeFile(file, `${JSON.stringify({ ...existingDocument, stores: merged }, null, 2)}\n`, { mode: 0o600 });
   console.log(`wrote ${file} (${Object.keys(merged).length} stores; ${Object.keys(entries).length} migrated, ${Object.keys(existing).length} existing)`);
 }
 delete shared.stores;

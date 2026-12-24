@@ -1,7 +1,6 @@
 import conf from "conf";
 import { lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "@mymypanda/file";
 import { resolve } from "node:path";
-import { createHash } from "node:crypto";
 import type { RemoteTeam } from "@/utils/teams";
 import type { A2aSettings } from "@/agent/a2a/settings";
 import type { desktopUpdateAttempt } from "@/types/desktop";
@@ -22,10 +21,7 @@ const config = new conf<{ settings: Record<string, unknown>; pluginInstalledAt: 
   watch: true,
 });
 
-// 单机设置的修订号取保存内容的摘要（与多租户修订号同一取值范围）：哪里改了设置都会变，重启后不变，不另存计数。
-export function settingsRevision(settings: Record<string, unknown>) {
-  return createHash("sha256").update(JSON.stringify(settings)).digest().readUInt32BE(0) % 2147483647;
-}
+export { SETTINGS_REVISION_HEADERS, setSettingsRevision, settingsRevision } from "./revision";
 
 export function removeLegacySettings(settings: Record<string, unknown>) {
   let changed = false;

@@ -290,7 +290,7 @@ flowchart TB
 | SQL `multiTenantSourceMapping` | 业务来源草稿与 revision，不是数据库连接信息 |
 | 工作区与 `data/mediaTasks` | 画布、素材、对话、任务文件；没有全量改为 SQL |
 
-多租户个人偏好的白名单是 `ui/general/privacy/stores/helloCompleted/mediaCostReminders/agentNodeTools/documentExtensions`，管理员与成员相同，白名单外的字段丢弃；单机保存有进程内队列，读取时在 `X-Toonflow-Settings-Revision` 返回按保存内容算的修订号，保存带 `expectedRevision` 才核对（不一致 `409`），不带的调用方照旧直接覆盖；不能把设置的条件更新推广成“全部文件与配置都支持并发冲突检测”。
+多租户个人偏好的白名单是 `ui/general/privacy/stores/helloCompleted/mediaCostReminders/agentNodeTools/documentExtensions`，管理员与成员相同，白名单外的字段丢弃；单机保存有进程内队列，读取时在 `X-Mymypanda-Settings-Revision`（旧名 `X-Toonflow-Settings-Revision` 同时返回）返回按保存内容算的修订号，保存带 `expectedRevision` 才核对（不一致 `409`），不带的调用方照旧直接覆盖；不能把设置的条件更新推广成“全部文件与配置都支持并发冲突检测”。SaaS 模式下同一份白名单决定每个工作区自己的 `<data>/workspaces/<ws>/settings.json`，安装级 `settings.json` 不再下发给工作区令牌（见 `apps/server/src/utils/workspace/workspaceSettings.ts`）。
 
 当前实现是超管＋普通账号隔离，尚无组织租户／成员／项目共享／稳定 projectId 登记的完整模型。MySQL 适配不等于已有分布式任务调度；媒体任务文件、进程内运行态和共享文件协调仍有单实例边界。
 
