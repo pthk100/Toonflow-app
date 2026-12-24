@@ -16,6 +16,8 @@ export interface SaasRequestContext {
   authorization: string;
   /** The control-plane base URL (AICS_API_URL, trailing slash stripped). */
   apiUrl: string;
+  /** The verified workspace id from the control plane's `/v1/whoami` answer — the tenant scope. */
+  workspaceId: string;
 }
 
 const storage = new AsyncLocalStorage<SaasRequestContext>();
@@ -33,4 +35,9 @@ export function currentSaasRequest(): SaasRequestContext | undefined {
 /** The verified request's Authorization header, or null when there is no request context. */
 export function currentSaasAuthorization(): string | null {
   return storage.getStore()?.authorization ?? null;
+}
+
+/** The verified request's workspace id, or null when there is no request context. */
+export function currentSaasWorkspaceId(): string | null {
+  return storage.getStore()?.workspaceId ?? null;
 }

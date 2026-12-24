@@ -207,12 +207,15 @@ export async function createApp({
   });
 
   // 错误处理
-  app.use((err: Error & { status?: number }, request: Request, response: Response, next: NextFunction) => {
+  app.use((err: Error & { status?: number; aicsError?: unknown }, request: Request, response: Response, next: NextFunction) => {
     if (response.headersSent) return next(err);
     const body = errorFromCause(err);
     // ACT: 4xx 是已回给调用方的预期失败（如先读后建的 ENOENT、幂等建目录的 EEXIST），只记录 5xx，避免淹没真正的服务端错误。
     if (body.code >= 500) console.error(err);
-    response.status(body.code).json(body);
+    // A refusal with a stable machine code (e.g. SaaS `cross_workspace_directory`) carries `error` as
+    // a top-level field beside the usual envelope, so a caller can branch on the code, not the text.
+    const refusal = typeof err.aicsError === "string" ? { ...body, error: err.aicsError } : body;
+    response.status(body.code).json(refusal);
   });
 
   const { initializeMobileLinkRuntime } = await import("@/utils/mobileLink");

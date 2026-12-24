@@ -6,6 +6,7 @@ import conf from "@/utils/conf";
 import { getAppOrigin } from "@/utils/mcp/control";
 import { isWithin } from "@/utils/workspace/files";
 import { getRuntimePlatform } from "@/lib/platform";
+import { isSaasEnabled } from "../../../../../aics/saas.ts";
 import { thinkingLevels, type ThinkingLevel } from "@/lib/modelReasoning";
 
 export type A2aSettings = {
@@ -36,6 +37,10 @@ export function getA2aUrl(req: Request) {
 }
 
 export async function resolveA2aWorkspace(path = getA2aSettings().directory) {
+  // ACT (AICS SaaS isolation): A2A works on one host-configured directory and carries no workspace
+  // identity, so it cannot be scoped to a tenant — refuse it in SaaS mode rather than letting it
+  // resolve a directory under the shared `<data>/workspaces` root.
+  if (isSaasEnabled()) throw Object.assign(new Error("A2A 未在 SaaS 模式下开放"), { status: 403 });
   if (!isAbsolute(path)) throw Object.assign(new Error("请配置 A2A 工作目录的绝对路径"), { status: 400 });
   const directory = await realpath(path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT" || error.code === "ENOTDIR") throw Object.assign(new Error("A2A 工作目录不存在，请重新选择"), { status: 404 });

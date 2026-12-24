@@ -7,6 +7,7 @@ import { assertAppRequest, hasAppMarker } from "@/utils/mcp/control";
 import { getRuntimePlatform } from "@/lib/platform";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { cloudStorageRoot } from "@/utils/storage";
+import { isSaasEnabled, saasIdentityOf } from "../../../../../aics/saas.ts";
 import { projectRegistry, projectScope, rememberProject } from "./projects";
 
 export { assertStorageAvailable, beginWorkspaceWrite, withWorkspaceWrite, withProjectMutation, invalidateWorkspaceUsage, projectRegistry, projectScope } from "./projects";
@@ -20,11 +21,24 @@ export function isLocalHostRequest(req: Request) {
 }
 
 // 单机模式在应用里浏览的工作区根目录：本机磁盘时在数据目录下，使用云端文件存储时在存储里。多租户不浏览文件夹，改为从项目登记中选择项目。
-export async function getWorkspaceRoot() {
+// ACT (AICS SaaS isolation): in SaaS mode the root is the CALLER's tenant folder
+// `<data>/workspaces/<workspaceId>` — the workspace id comes only from the control plane's verified
+// answer (createSaasAuth → req.aics), never from a header, query or body. No verified identity in
+// SaaS mode is refused (fail closed) instead of falling back to the shared single-tenant root.
+export async function getWorkspaceRoot(req?: Request) {
   if (isEnabled()) throw Object.assign(new Error("当前账号尚未开放此功能"), { status: 403 });
   // 存储根只认挂载时的写法，不能换成解析后的真实路径。
   const dataDirectory = cloudStorageRoot() ?? await realpath(dirname(conf.path));
-  const path = resolve(dataDirectory, "workspaces");
+  let path = resolve(dataDirectory, "workspaces");
+  if (isSaasEnabled()) {
+    const identity = req ? saasIdentityOf(req) : undefined;
+    if (!identity) {
+      throw Object.assign(new Error("this route requires a verified workspace token (SaaS mode)"), {
+        status: 401, code: "unauthenticated", aicsError: "unauthenticated",
+      });
+    }
+    path = resolve(path, identity.workspaceId);
+  }
   try { await mkdir(path, { mode: 0o700 }); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error; }
   const info = await lstat(path);
@@ -113,6 +127,20 @@ export async function resolveWorkspace(req: Request, path: string) {
     throw err;
   });
   if (!(await stat(directory)).isDirectory()) throw Object.assign(new Error("工作目录不是文件夹，请重新选择"), { status: 404 });
+  // ACT (AICS SaaS isolation): in SaaS mode a request may only reach a directory inside its own
+  // tenant root `<data>/workspaces/<workspaceId>`. Anything else — another tenant's folder, the
+  // shared `<data>/workspaces` parent, a sibling — is refused with the stable code
+  // `cross_workspace_directory` (403), never silently narrowed to a path the caller did not ask for.
+  if (isSaasEnabled()) {
+    const root = await getWorkspaceRoot(req);
+    const offset = relative(root, directory);
+    if (offset === ".." || offset.startsWith(`..${sep}`) || isAbsolute(offset)) {
+      throw Object.assign(new Error("this directory is outside your workspace"), {
+        status: 403, code: "cross_workspace_directory", aicsError: "cross_workspace_directory",
+      });
+    }
+    return directory;
+  }
   if (getRuntimePlatform().desktop) {
     // 桌面程序目录会被更新替换且可能只读：macOS 为 .app（bun 位于 Contents/MacOS），其他系统为 bin 的上一级。
     const appRoot = await realpath(resolve(process.execPath, process.platform === "darwin" ? "../../.." : "../.."));

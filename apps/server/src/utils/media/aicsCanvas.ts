@@ -1,7 +1,8 @@
 import { basename, dirname, join } from "node:path";
 import { mkdir, readFile, writeAtomic } from "@mymypanda/file";
 import { AicsClient, ControlPlaneError, type CanvasDocument, type CanvasShotInput } from "../../../../../aics/api-client.ts";
-import { resolveSaasMode } from "../../../../../aics/saas.ts";
+import { isSaasEnabled, resolveSaasMode } from "../../../../../aics/saas.ts";
+import { currentSaasWorkspaceId } from "../../../../../aics/request-context.ts";
 
 /**
  * The canvas document + shot-list proxy backend (ADR-0001).
@@ -27,9 +28,28 @@ interface ProjectBinding {
 }
 type ProjectBindings = Record<string, ProjectBinding>;
 
-/** A local pointer file under the fork's data directory (never canvas or shot content). */
+/**
+ * The local pointer file (never canvas or shot content).
+ *
+ * In SaaS mode it is PER WORKSPACE — `<data>/workspaces/<workspaceId>/aicsProjects.json` — so one
+ * tenant's directory → project bindings are never readable or writable by another tenant's token.
+ * The workspace id comes from the AsyncLocalStorage context `createSaasAuth` opens for the request
+ * (`currentSaasWorkspaceId()`); with SaaS on and no verified request context the call is refused
+ * instead of falling back to the shared legacy file.
+ *
+ * Non-SaaS modes keep the legacy `<data>/aicsProjects.json` unchanged (desktop / standalone installs).
+ */
 function bindingsPath(): string {
   const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? join(process.cwd(), "data");
+  if (isSaasEnabled()) {
+    const workspaceId = currentSaasWorkspaceId();
+    if (!workspaceId) {
+      throw Object.assign(new Error("this route requires a verified workspace token (SaaS mode)"), {
+        status: 401, code: "unauthenticated", aicsError: "unauthenticated",
+      });
+    }
+    return join(dataDirectory, "workspaces", workspaceId, "aicsProjects.json");
+  }
   return join(dataDirectory, "aicsProjects.json");
 }
 

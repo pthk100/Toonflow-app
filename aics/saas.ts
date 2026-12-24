@@ -57,6 +57,24 @@ export function resolveSaasMode(
 }
 
 /**
+ * True when the fork runs in SaaS mode (`TOONFLOW_AUTH=disabled`), resolved per call from the
+ * environment — never cached in a module global, so a mode switch never survives in memory.
+ *
+ * A broken SaaS configuration (flag on, no usable AICS_API_URL) answers `true`: the tenant scope
+ * must fail closed to the per-workspace root instead of silently falling back to the shared
+ * single-tenant `<data>/workspaces` root. `createApp` refuses to boot in that state anyway.
+ */
+export function isSaasEnabled(
+  env: Record<string, string | undefined> = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {},
+): boolean {
+  try {
+    return resolveSaasMode(env).enabled;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * The upstream surfaces that must not exist in SaaS mode: the fork's own login/session/admin
  * routes (multiTenant), and the channel account/wallet routes (their wallet is never read; credits
  * live in the control plane). Matched case-insensitively and ignoring a trailing slash so a path
@@ -179,7 +197,7 @@ export function createSaasAuth(options: SaasAuthOptions) {
     // Carry the verified credential for the rest of THIS request (AsyncLocalStorage): the built-in
     // "AI Content Studio" model provider borrows it to reach the studio, so no vendor key is ever
     // written to settings.json (aics/README.md boundary 3).
-    runWithSaasRequest({ authorization, apiUrl: baseUrl }, () => next());
+    runWithSaasRequest({ authorization, apiUrl: baseUrl, workspaceId: ws }, () => next());
   };
 }
 

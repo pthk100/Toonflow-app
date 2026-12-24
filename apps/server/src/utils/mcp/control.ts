@@ -6,6 +6,7 @@ import conf from "@/utils/conf";
 import { isMobileLinkRequest } from "@/utils/mobileLink";
 import { getRuntimePlatform } from "@/lib/platform";
 import { isEnabled } from "@/utils/multiTenant/mode";
+import { isSaasEnabled } from "../../../../../aics/saas.ts";
 import * as pageEvents from "@/utils/pageEvents";
 
 export const controlStateSchema = z.object({
@@ -51,6 +52,10 @@ export function getAppOrigin(req: Request) {
 }
 
 export function authorizeMcp(req: Request) {
+  // ACT (AICS SaaS isolation): the MCP control channel is a single-tenant, host-local surface with
+  // no workspace identity on it, so it cannot be scoped to one tenant — refuse it outright in SaaS
+  // mode rather than letting it list or reach the shared `<data>/workspaces` root.
+  if (isSaasEnabled()) return false;
   const { enabled, token } = getMcpSettings();
   if (!enabled || token.length < 32 || !allowedHost(req)) return false;
   const actual = Buffer.from(req.get("authorization") ?? "");
