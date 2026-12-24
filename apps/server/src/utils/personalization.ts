@@ -5,19 +5,42 @@ import { dirname, join } from "node:path";
 import conf from "@/utils/conf";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import { lockWorkspaceFiles, resolveWorkspacePath, writeWorkspaceFile } from "@/utils/workspace/files";
+import { readWorkspacePersonalizationBlockSync } from "@/utils/workspace/workspaceSettings";
+import { isSaasEnabled } from "../../../../aics/saas.ts";
+import { currentSaasWorkspaceId } from "../../../../aics/request-context.ts";
+import {
+  PERSONALIZATION_DOCUMENTS,
+  memoryEnabled,
+  personalizationBaseDirectory,
+  personalizationDocumentPath,
+  type PersonalizationDocument,
+} from "@/utils/personalizationPath";
 
-export type PersonalizationDocument = "memory" | "agents";
+export { PERSONALIZATION_DOCUMENTS, memoryEnabled, personalizationBaseDirectory, personalizationDocumentPath };
+export type { PersonalizationDocument };
 
-const documents = { memory: "memories/memory.md", agents: "AGENTS.md" };
 const labels = { memory: "全局记忆", agents: "全局 AGENTS.md" };
 export const maxDocumentLength = 20000;
 
 // ACT: 全局记忆与全局 AGENTS.md 是单机使用者自己的；多租户下所有账号共用同一个数据目录，还没有按账号保存，
 // 所以对话里一律不读不写，避免一个账号的记忆出现在另一个账号的对话里。以后要支持时改为按账号存进数据库。
+// SaaS 模式下文档按工作区存放（见 personalizationBaseDirectory），开关也读该工作区自己的设置文档。
 export function isMemoryEnabled() {
   if (isEnabled()) return false;
-  const value = conf.get("settings", {}).personalization;
-  return !value || typeof value !== "object" || Array.isArray(value) || (value as Record<string, unknown>).memoryEnabled !== false;
+  if (isSaasEnabled()) {
+    // No verified request context (background work with no tenant): fail closed, never read the
+    // shared install-global switch.
+    const workspaceId = currentSaasWorkspaceId();
+    if (!workspaceId) return false;
+    try {
+      const base = personalizationBaseDirectory({ dataDirectory: dirname(conf.path), saas: true, workspaceId });
+      return memoryEnabled(readWorkspacePersonalizationBlockSync(base));
+    } catch {
+      // An unreadable workspace settings file or a malformed workspace id must not turn memory on.
+      return false;
+    }
+  }
+  return memoryEnabled(conf.get("settings", {}).personalization);
 }
 
 function result(content: string) {
@@ -25,16 +48,17 @@ function result(content: string) {
 }
 
 async function documentPath(document: PersonalizationDocument) {
-  if (!Object.hasOwn(documents, document)) throw Object.assign(new Error("个性化文档类型无效"), { status: 400 });
-  const directory = dirname(conf.path);
-  await mkdir(directory, { recursive: true });
-  const directories = [directory, ...(document === "memory" ? [join(directory, "memories")] : [])];
-  for (const path of directories) {
-    const info = await lstat(path).catch((err: NodeJS.ErrnoException) => { if (err.code === "ENOENT") return null; throw err; });
+  const saas = isSaasEnabled();
+  const base = personalizationBaseDirectory({ dataDirectory: dirname(conf.path), saas, workspaceId: currentSaasWorkspaceId() });
+  if (!Object.hasOwn(PERSONALIZATION_DOCUMENTS, document)) throw Object.assign(new Error("个性化文档类型无效"), { status: 400 });
+  await mkdir(base, { recursive: true, ...(saas ? { mode: 0o700 } : {}) });
+  const directories = [base, ...(document === "memory" ? [join(base, "memories")] : [])];
+  for (const entry of directories) {
+    const info = await lstat(entry).catch((err: NodeJS.ErrnoException) => { if (err.code === "ENOENT") return null; throw err; });
     if (info?.isSymbolicLink()) throw Object.assign(new Error("不能通过符号链接访问个性化文档"), { status: 403 });
     if (info && !info.isDirectory()) throw Object.assign(new Error("个性化文档所在路径不是目录"), { status: 400 });
   }
-  return (await resolveWorkspacePath(await realpath(directory), documents[document], true)).path;
+  return (await resolveWorkspacePath(await realpath(base), PERSONALIZATION_DOCUMENTS[document], true)).path;
 }
 
 async function readContent(path: string) {
@@ -49,10 +73,10 @@ async function readContent(path: string) {
 }
 
 function documentError(action: "read" | "save", document: PersonalizationDocument, cause: unknown) {
-  const err = cause as NodeJS.ErrnoException & { status?: number };
+  const err = cause as NodeJS.ErrnoException & { status?: number; aicsError?: unknown };
   const label = translateMessage(labels[document] ?? "个性化文档");
   const message = translateMessage(err?.message ?? String(cause));
-  return Object.assign(new Error(action === "read" ? t`Failed to read ${label}: ${message}` : t`Failed to save ${label}: ${message}`, { cause }), { status: err?.status, code: err?.code });
+  return Object.assign(new Error(action === "read" ? t`Failed to read ${label}: ${message}` : t`Failed to save ${label}: ${message}`, { cause }), { status: err?.status, code: err?.code, aicsError: err?.aicsError });
 }
 
 export async function readDocument(document: PersonalizationDocument) {

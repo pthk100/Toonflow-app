@@ -91,7 +91,7 @@ describe("filterStoresForWorkspace", () => {
 
 describe("pickWorkspaceSettings", () => {
   test("keeps exactly the client preference fields, in whitelist order", () => {
-    expect(PERSONAL_SETTINGS_FIELDS).toEqual(["ui", "general", "privacy", "stores", "helloCompleted", "mediaCostReminders", "agentNodeTools", "documentExtensions"]);
+    expect(PERSONAL_SETTINGS_FIELDS).toEqual(["ui", "general", "privacy", "personalization", "stores", "helloCompleted", "mediaCostReminders", "agentNodeTools", "documentExtensions"]);
     const picked = pickWorkspaceSettings({ documentExtensions: {}, ui: { language: "th" }, stores: {} });
     expect(Object.keys(picked)).toEqual(["ui", "stores", "documentExtensions"]);
   });
@@ -112,7 +112,6 @@ describe("pickWorkspaceSettings", () => {
       desktopUpdateSource: "github",
       disabledProviders: { text: ["x"] },
       agentSystemPrompt: "secret install prompt",
-      personalization: { memoryEnabled: true },
       updateBoxSeenBuilds: ["v1"],
     };
     expect(pickWorkspaceSettings(shared)).toEqual({

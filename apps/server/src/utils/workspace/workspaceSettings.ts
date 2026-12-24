@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeAtomic } from "@mymypanda/file";
+import { mkdir, readFile, readFileSync, writeAtomic } from "@mymypanda/file";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /**
@@ -34,11 +34,20 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
  * per-account row) unchanged.
  */
 
-/** The settings fields a workspace (or, in multiTenant mode, an account) owns. */
+/**
+ * The settings fields a workspace (or, in multiTenant mode, an account) owns.
+ *
+ * `personalization` joins the whitelist because its only setting (`memoryEnabled`) gates the
+ * per-workspace memory + AGENTS.md documents (`utils/personalization.ts`): with the documents
+ * scoped per workspace, the switch that turns memory on/off has to be per workspace too, or one
+ * tenant would be flipping another tenant's memory. In multiTenant mode memory stays off
+ * regardless of the stored value (`isMemoryEnabled()` refuses when `isEnabled()`).
+ */
 export const PERSONAL_SETTINGS_FIELDS = [
   "ui",
   "general",
   "privacy",
+  "personalization",
   "stores",
   "helloCompleted",
   "mediaCostReminders",
@@ -137,6 +146,35 @@ async function readWorkspaceSettingsFile(workspaceRoot: string): Promise<Record<
   }
   // Unknown keys in the file (an install-level field written by hand, a retired field) are ignored.
   return pickWorkspaceSettings(parsed);
+}
+
+/**
+ * The workspace's own `personalization` block, read synchronously.
+ *
+ * `isMemoryEnabled()` (`utils/personalization.ts`) is a synchronous gate called on every agent turn
+ * (`agent/runtime/resources.ts`, `agent/tools/memory.ts`), so the per-workspace setting cannot be
+ * awaited there. A missing or unreadable file means "no preference saved": the upstream default
+ * (memory enabled) applies. Standalone installs read the shared `data/settings.json` instead.
+ */
+export function readWorkspacePersonalizationBlockSync(workspaceRoot: string): unknown {
+  let text: string;
+  try {
+    text = readFileSync(join(workspaceRoot, WORKSPACE_SETTINGS_FILE), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      console.warn(`[settings.workspace] ignoring unreadable ${join(workspaceRoot, WORKSPACE_SETTINGS_FILE)}: ${error.message}`);
+      return undefined;
+    }
+    throw error;
+  }
+  return isRecord(parsed) ? parsed.personalization : undefined;
 }
 
 /**
