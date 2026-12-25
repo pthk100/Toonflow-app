@@ -36,7 +36,9 @@ export interface CanvasQuote {
   requestHash: string;
   capability: string;
   model: string;
-  credits: number;
+  /** Studio wire field (canvas_quotes.tokens). */
+  tokens?: number;
+  credits?: number;
   usd: number;
   expiresAt: string;
   confirmToken: string;
@@ -47,7 +49,8 @@ export interface CanvasApproval {
   quoteId: string;
   requestHash: string;
   model: string;
-  credits: number;
+  tokens?: number;
+  credits?: number;
   expiresAt: string;
 }
 
@@ -55,6 +58,18 @@ export interface CanvasRenderResult {
   status?: string;
   assetKey?: string;
   creditsBilled?: number;
+}
+
+/** One enabled row of the studio's canvas model catalogue (GET /v1/canvas/models). */
+export interface CanvasModelRow {
+  model: string;
+  capability: string;
+  provider_id: string;
+  unit: string;
+  cost_micros_per_unit: number;
+  min_clip_seconds: number;
+  allowed_durations: number[] | null;
+  max_duration_s: number;
 }
 
 export interface CanvasDocument {
@@ -287,9 +302,19 @@ export class AicsClient {
     return this.call<CanvasQuote>("POST", "/v1/canvas/quote", { request });
   }
 
+  /** The studio's enabled canvas model catalogue (capability, unit, price). */
+  canvasModels(): Promise<{ workspace_id: string; models: CanvasModelRow[] }> {
+    return this.call("GET", "/v1/canvas/models");
+  }
+
   /** Consume the quote's one-time confirm token; mints the single-use approval. */
   confirmCanvas(input: { quoteId: string; credits: number; confirmToken: string }): Promise<CanvasApproval> {
-    return this.call<CanvasApproval>("POST", "/v1/canvas/confirm", input);
+    // The studio names the quoted token figure `tokens`; the fork's older wording is credits.
+    return this.call<CanvasApproval>("POST", "/v1/canvas/confirm", {
+      quoteId: input.quoteId,
+      tokens: input.credits,
+      confirmToken: input.confirmToken,
+    });
   }
 
   /** Render an approved canvas request. The control plane is the only render gateway. */

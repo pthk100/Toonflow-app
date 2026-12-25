@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
-import type { MediaGenerationRequest } from "@mymypanda/tools-scaffold/runtime";
-import { AicsClient, type CanvasApproval, type CanvasQuote } from "../../../../../aics/api-client.ts";
+import type { MediaGenerationRequest, MediaModel } from "@mymypanda/tools-scaffold/runtime";
+import { AicsClient, type CanvasApproval, type CanvasModelRow, type CanvasQuote } from "../../../../../aics/api-client.ts";
 import { resolveSaasMode } from "../../../../../aics/saas.ts";
+import { currentSaasAuthorization, currentSaasWorkspaceId } from "../../../../../aics/request-context.ts";
 import { readReference } from "./generation";
 
 type CanvasReference = { mime: string; dataBase64: string };
@@ -122,12 +123,14 @@ export async function quoteAicsCanvas(
   prunePending();
   if (pendingQuotes.size >= 500) pendingQuotes.delete(pendingQuotes.keys().next().value!);
   pendingQuotes.set(quote.quoteId, { canvas, expires: Number.isFinite(expires) ? expires : Date.now() + 15 * 60_000 });
+  // The studio's wire field is tokens (canvas_quotes.tokens); older builds said credits.
+  const credits = quote.tokens ?? quote.credits ?? 0;
   return {
     price: `$${quote.usd.toFixed(2)}`,
-    tips: `${quote.credits} credits · ${quote.model} · ${quote.capability}`,
+    tips: `${credits} credits · ${quote.model} · ${quote.capability}`,
     totalAmount: quote.usd,
-    credits: quote.credits,
-    studio: { quotes: [{ quoteId: quote.quoteId, credits: quote.credits, confirmToken: quote.confirmToken }] },
+    credits,
+    studio: { quotes: [{ quoteId: quote.quoteId, credits, confirmToken: quote.confirmToken }] },
   };
 }
 
@@ -170,4 +173,120 @@ export async function renderAicsCanvas(
     : ext === ".mp3" ? "audio/mpeg" : ext === ".wav" ? "audio/wav"
     : ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : "image/png";
   return { data: bytes.toString("base64"), mimeType, assetKey: rendered.assetKey };
+}
+
+// ---------------------------------------------------------------------------------------------
+// SaaS canvas media: the studio's canvas_models catalogue is the canvas's model list, and a
+// render is quote (price surface) -> approval (cost dialog) -> render (this module's caller).
+// ---------------------------------------------------------------------------------------------
+
+export const STUDIO_MEDIA_PROVIDER_ID = "aics";
+export const STUDIO_MEDIA_PROVIDER_LABEL = "AI Content Studio";
+
+export function isStudioMediaProvider(providerId: unknown): boolean {
+  return providerId === STUDIO_MEDIA_PROVIDER_ID;
+}
+
+type StudioModelHint = {
+  label: string;
+  mode?: (string | string[])[];
+  imageRatios?: string[];
+  imageSizes?: string[];
+  audio?: boolean | "optional";
+};
+
+// Labels and node-facing capabilities for the models the local/studio lane knows; an unknown id
+// still lists, with the fields its capability implies.
+const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
+  "flux2-klein-draft": { label: "FLUX.2 Klein 4B (local)", mode: ["text"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
+  "qwen-image-2512-draft": { label: "Qwen-Image 2512 (local)", mode: ["text"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
+  "flux2-klein-img2img": { label: "FLUX.2 Klein 4B (local, reference)", mode: ["singleImage"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
+  "ltx-draft": { label: "LTX 2.5 Local (audio)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
+  "ltx-msr-draft": { label: "LTX 2.5 MSR Local (2 refs)", mode: [["imageReference:2"]], imageRatios: ["9:16"], audio: true },
+  "ltx-xpldv-draft": { label: "LTX 2.5 XPLDV (exploded view)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
+  "ltx-lora-draft": { label: "LTX 2.5 + LoRA", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
+  "chatterbox-turbo": { label: "Chatterbox Turbo (English TTS)" },
+  "chatterbox-turbo-ref": { label: "Chatterbox Turbo (English TTS, reference)" },
+  "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)" },
+};
+
+function studioDurationMap(row: CanvasModelRow): { duration: number[]; resolution: string[]; ratio: string[] }[] {
+  const min = Math.max(1, Math.round(row.min_clip_seconds || 1));
+  const max = Math.max(min, Math.min(15, Math.round(row.max_duration_s || min)));
+  const allowed = (row.allowed_durations ?? []).map(Number).filter(value => Number.isFinite(value) && value >= 1);
+  const durations = allowed.length ? allowed : Array.from({ length: max - min + 1 }, (_, index) => min + index);
+  return [{ duration: [...new Set(durations)].sort((left, right) => left - right), resolution: ["480p"], ratio: ["9:16"] }];
+}
+
+function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
+  const type = row.capability.startsWith("image.") ? "image"
+    : row.capability.startsWith("video.") ? "video"
+    : row.capability.startsWith("audio.") || row.capability.startsWith("tts.") ? "audio" : null;
+  if (!type) return null;
+  const hint: StudioModelHint = STUDIO_MODEL_HINTS[row.model] ?? { label: row.model };
+  return {
+    providerId: STUDIO_MEDIA_PROVIDER_ID,
+    providerLabel: STUDIO_MEDIA_PROVIDER_LABEL,
+    modelId: row.model,
+    label: hint.label,
+    type,
+    supportsPrice: true,
+    ...(hint.mode ? { mode: hint.mode } : {}),
+    ...(type === "image" ? { imageRatios: hint.imageRatios ?? ["1:1", "9:16", "16:9"], imageSizes: hint.imageSizes ?? ["1K"] } : {}),
+    ...(type === "video" ? {
+      imageRatios: hint.imageRatios ?? ["9:16"],
+      durationResolutionMap: studioDurationMap(row),
+      ...(hint.audio !== undefined ? { audio: hint.audio } : {}),
+    } : {}),
+  };
+}
+
+/** The canvas model list in SaaS mode: the studio's enabled canvas_models rows. */
+export async function listStudioMediaModels(): Promise<MediaModel[]> {
+  const authorization = currentSaasAuthorization();
+  const saas = resolveSaasMode(process.env);
+  if (!authorization || !saas.enabled || !saas.apiUrl) return [];
+  try {
+    const result = await new AicsClient({ baseUrl: saas.apiUrl, authorization }).canvasModels();
+    return (result.models ?? []).map(toStudioMediaModel).filter((model): model is MediaModel => model !== null);
+  } catch (error) {
+    console.warn("[aics] canvas model catalogue unavailable:", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
+
+/** Price a SaaS canvas request through the studio (the canvas price surface). */
+export async function quoteStudioMedia(
+  directory: string,
+  mediaType: "image" | "video" | "audio",
+  request: MediaGenerationRequest,
+  signal?: AbortSignal,
+): Promise<NodeStudioPrice> {
+  signal?.throwIfAborted();
+  const authorization = currentSaasAuthorization();
+  if (!authorization) throw Object.assign(new Error("AI Content Studio: workspace token required"), { status: 401 });
+  return quoteAicsCanvas(directory, mediaType, request, authorization);
+}
+
+/**
+ * Render a SaaS canvas request that the cost dialog approved: the quote and approval ids travel in
+ * request.other (aicsQuoteId / aicsApprovalId) and the studio consumes the approval exactly once.
+ */
+export async function renderStudioMedia(
+  directory: string,
+  mediaType: "image" | "video" | "audio",
+  request: MediaGenerationRequest,
+): Promise<MediaAsset[]> {
+  const authorization = currentSaasAuthorization();
+  const workspaceId = currentSaasWorkspaceId();
+  if (!authorization || !workspaceId) throw Object.assign(new Error("AI Content Studio: workspace token required"), { status: 401 });
+  const other = (request.other ?? {}) as Record<string, unknown>;
+  const quoteId = typeof other.aicsQuoteId === "string" ? other.aicsQuoteId : "";
+  const approvalId = typeof other.aicsApprovalId === "string" ? other.aicsApprovalId : "";
+  if (!quoteId || !approvalId) {
+    throw new Error("AI Content Studio: approve the quote in the canvas cost dialog before rendering");
+  }
+  const jobId = `canvas-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const rendered = await renderAicsCanvas({ quoteId, approvalId, jobId }, { authorization, workspaceId });
+  return [{ type: "base64" as const, data: rendered.data, mimeType: rendered.mimeType, mediaType }];
 }

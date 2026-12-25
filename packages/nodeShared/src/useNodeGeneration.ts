@@ -6,6 +6,7 @@ import { findNodeModel, type NodeAudioRequest, type NodeImageRequest, type NodeM
 import type { NodeOutputs } from "@mymypanda/nodes-scaffold/values";
 import { getNodeProviderLabel } from "./groupNodeModels";
 import { showNodeError } from "./showNodeError";
+import { takeStudioApproval } from "./studioApprovals";
 import { sumMediaPrices, type useMediaPrice } from "./useMediaPrice";
 
 export type NodeGenerationTask = {
@@ -201,18 +202,30 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     const first = requests[0]!;
     const getQuote = (request: NodeMediaPriceRequest, quoteSignal: AbortSignal) => options.quote ? options.quote.getQuote(request, quoteSignal)
       : findNodeModel(options.models?.value ?? [], request)?.supportsPrice ? options.ai.getMediaPrice(request, quoteSignal) : Promise.resolve(null);
+    const quoteState: { value: NodeMediaPrice | null } = { value: null };
     const confirmed = await confirmMediaCost(
       { providerId: first.providerId, mediaType,
         providerLabel: getNodeProviderLabel(findNodeModel(options.models?.value ?? [], first) ?? { providerId: first.providerId, providerLabel: "" }) || first.providerId },
-      async quoteSignal => sumMediaPrices(await Promise.all(requests.map(request => getQuote(request, quoteSignal)))),
+      async quoteSignal => (quoteState.value = sumMediaPrices(await Promise.all(requests.map(request => getQuote(request, quoteSignal))))),
       waitingSignal,
     );
     const current = getPersistence?.();
     if (!confirmed || waitingSignal.aborted || findNode(id) !== node || current?.directory !== context.directory || current.canvasPath !== context.canvasPath) throw costCancelled;
+    // A studio quote is approved in the cost dialog; attach the one-use approval ids to the exact
+    // requests before any provider call (the studio consumes each approval once).
+    const studioQuotes = quoteState.value?.studio?.quotes ?? [];
+    const submittedRequests = requests.map((request, index) => {
+      const quote = studioQuotes[index];
+      const approvalId = quote ? takeStudioApproval(quote.quoteId) : undefined;
+      if (quote && !approvalId) throw new Error("AICS Studio approval was not minted for this quote");
+      return approvalId && quote
+        ? { ...request, other: { ...(request.other ?? {}), aicsQuoteId: quote.quoteId, aicsApprovalId: approvalId } }
+        : request;
+    });
     if (needsRecovery()) throw new Error("节点正在生成，请等待完成");
     status.value = "running";
     progress.value = { startedAt: Date.now() };
-    const created = requests.map((request, index): NodeGenerationTask => ({
+    const created = submittedRequests.map((request, index): NodeGenerationTask => ({
       taskId: crypto.randomUUID(), directory: context.directory, canvasPath: context.canvasPath, nodeId: id,
       mediaType, providerId: request.providerId, modelId: request.modelId, state: "submitting",
       ...(recoveries[index] === undefined ? {} : { recoveryData: recoveries[index] }),
@@ -229,7 +242,7 @@ export function useNodeGeneration(outputs: Readonly<Ref<NodeOutputs>>, cancel: (
     signal.throwIfAborted();
     for (const task of tasks) checkTask(task, context);
     return waitAll(tasks, signal, async (task, index, requestSignal) => {
-      const request = requests[index]!;
+      const request = submittedRequests[index]!;
       const requestOptions = taskOptions(task, context, waitingSignal);
       try {
         const result = mediaType === "image" ? await options.ai.generateImage(request as NodeImageRequest, requestSignal, requestOptions)

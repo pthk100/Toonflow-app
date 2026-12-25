@@ -92,7 +92,34 @@ export type NodeVideoRequest = Omit<MediaGenerationRequest, "size"> & { director
 export type NodeVideoResult = { path: string; mimeType: string; mediaType: "video" };
 /** videoDurations 仅用于报价：参考视频提交前会被截取时，按截取后的时长估价，与 videos 一一对应。 */
 export type NodeMediaPriceRequest = (NodeImageRequest & { mediaType: "image" }) | (NodeVideoRequest & { mediaType: "video"; videoDurations?: number[] }) | (NodeAudioRequest & { mediaType: "audio" });
-export type NodeMediaPrice = { price: string; tips: string; totalAmount?: number };
+export type NodeMediaPrice = {
+  price: string;
+  tips: string;
+  totalAmount?: number;
+  /** Studio credits shown beside the USD amount. */
+  credits?: number;
+  /** Studio quotes for this batch: one per render; the cost dialog mints their approvals. */
+  studio?: { quotes: Array<{ quoteId: string; credits: number; confirmToken: string }> };
+};
+
+// SaaS canvas requests are rendered by the studio through its canvas gateway. These model ids are
+// the studio's canvas_models ids; the cost dialog must approve each studio quote before a render.
+export const AICS_CANVAS_MODEL_IDS = new Set([
+  "ltx-draft",
+  "ltx-msr-draft",
+  "ltx-xpldv-draft",
+  "ltx-lora-draft",
+  "flux2-klein-draft",
+  "qwen-image-2512-draft",
+  "flux2-klein-img2img",
+  "chatterbox-turbo",
+  "chatterbox-turbo-ref",
+  "ace-step-1.5-xl",
+]);
+
+export function isAicsMediaRequest(request: { providerId?: string; modelId?: string }) {
+  return request.providerId === "aics" || AICS_CANVAS_MODEL_IDS.has(request.modelId ?? "");
+}
 
 export function getMediaPriceKey(input: NodeMediaPriceRequest) {
   // 保存目录不参与计价；重绘的临时输出目录、对象属性顺序也不改变同一次报价。
@@ -345,7 +372,7 @@ export function useNodeAi(options: { onModelsChanged?: () => unknown } = {}) {
     const waitingSignal = requestSignal(signal);
     waitingSignal.throwIfAborted();
     const requestedInput = input;
-    const platform = input.providerId === "multiTenant";
+    const platform = input.providerId === "multiTenant" || isAicsMediaRequest(input);
     let salePrice: unknown;
     if (platform) {
       const selected = findNodeModel(await getMediaModels(waitingSignal), input);

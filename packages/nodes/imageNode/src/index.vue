@@ -88,7 +88,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, inject, nextTick, ref, watch } from "vue";
+import { useVueFlow } from "@vue-flow/core";
 import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
 import { IconColumns2, IconPhoto, IconUpload, IconLibraryPhoto, IconReplace, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconChevronDown } from "@tabler/icons-vue";
 import { ElButton, ElImageViewer, ElMessage } from "element-plus";
@@ -101,6 +102,7 @@ import { useMediaToolResult, type MediaToolSelection } from "@mymypanda/node-sha
 import { imageTools, runImageTool } from "./imageTools";
 import { fallbackImageFormat } from "./imageCanvas";
 import imageGridSplit from "./components/imageGridSplit.vue";
+import { splitImageGrid } from "./imageGridSplitRun";
 import imageResultComparison from "./components/imageResultComparison.vue";
 import imageEditor from "./components/imageEditor.vue";
 import imageInpaintPrompt from "./components/imageInpaintPrompt.vue";
@@ -120,6 +122,8 @@ defineOptions({
 const { node, nodeProps, outputs, nodeEvent, files, updateNodeInternals } = useNode({
   label: "图片",
 });
+const { addNodes, findNode: findFlowNode, getNodes, nodeTypes } = useVueFlow();
+const batchHistory = inject<((action: () => Promise<void>) => Promise<void>) | undefined>("batchCanvasHistory", undefined);
 const { task, preview } = useMediaToolResult(node.id, "image");
 const fileInput = ref<HTMLInputElement>();
 const toolMenu = ref<InstanceType<typeof mediaToolMenu>>();
@@ -198,6 +202,28 @@ nodeTools.register({
     } finally {
       uploading.value = false;
     }
+  },
+});
+
+nodeTools.register({
+  name: "gridSplit",
+  description: "把此节点的图片按等分网格切成多个新的图片节点（保留原图，新节点排在原节点右侧）。rows 行、columns 列，各为 1–10 的整数且至少两格；图片像素须不小于行列数。等分切分：横排四视图用 rows=1、columns=4。返回新节点 id 与名称。",
+  parameters: z.strictObject({
+    rows: z.number().int().min(1).max(10),
+    columns: z.number().int().min(1).max(10),
+  }),
+  async execute({ rows, columns }, { signal }) {
+    if (rows * columns <= 1) throw new Error("切分行列数至少要有两格");
+    if (!previewUrl.value) throw new Error("节点还没有图片，无法切分");
+    if (toolsDisabled.value) throw new Error("图片处理中，请稍后重试");
+    const result = await splitImageGrid({
+      src: previewUrl.value,
+      node: node as unknown as Parameters<typeof splitImageGrid>[0]["node"],
+      files, addNodes, findNode: findFlowNode, getNodes, nodeTypes,
+      batchHistory: batchHistory ?? (async action => { await action(); }),
+      signal,
+    }, rows, columns);
+    return { created: result.nodes.length, nodes: result.nodes.map(item => ({ id: item.id, label: item.data?.label })) };
   },
 });
 

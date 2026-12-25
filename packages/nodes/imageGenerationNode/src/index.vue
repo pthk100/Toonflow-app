@@ -132,7 +132,8 @@
 <script setup lang="ts">
 import mediaNodePreview from "@mymypanda/node-shared/mediaNodePreview";
 import { useMediaSize } from "@mymypanda/node-shared/mediaThumbnail";
-import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { computed, inject, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { useVueFlow } from "@vue-flow/core";
 import { ElButton, ElCard, ElOption, ElOptionGroup, ElImageViewer } from "element-plus";
 import { IconCheck, IconPhotoAi, IconSparkles, IconArrowUp, IconPlayerStopFilled, IconReplace, IconLayoutGrid, IconBrush, IconPencil, IconSun, IconCameraRotate, IconPanoramaHorizontal, IconChevronDown } from "@tabler/icons-vue";
 import { findNodeModel, getNodeModelIdentity, getNodeModelKey, nodeSkeleton, nodeTools, useNode, useNodeModelSelection, z, type NodeMediaModel, type NodeImageRequest, type NodeHandle } from "@mymypanda/nodes-scaffold/runtime";
@@ -154,6 +155,7 @@ import mediaHistory from "@mymypanda/node-shared/mediaHistory";
 import mediaPrice from "@mymypanda/node-shared/mediaPrice";
 import { useMediaPrice } from "@mymypanda/node-shared/useMediaPrice";
 import imageGridSplit from "@mymypanda/node-image/imageGridSplit";
+import { splitImageGrid } from "@mymypanda/node-image/imageGridSplitRun";
 import imageEditor from "@mymypanda/node-image/imageEditor";
 import { buildInpaintRequest, useImageInpaint, type ImageInpaint } from "@mymypanda/node-image/imageInpaint";
 import imageLighting from "@mymypanda/node-image/imageLighting";
@@ -173,6 +175,8 @@ const { id, node, nodeProps, nodeEvent, outputs, files, ai, updateNodeInternals 
   label: "图片生成",
   onModelsChanged: () => void refreshProviderModels(),
 });
+const { addNodes, findNode: findFlowNode, getNodes, nodeTypes } = useVueFlow();
+const batchHistory = inject<((action: () => Promise<void>) => Promise<void>) | undefined>("batchCanvasHistory", undefined);
 type PromptModel = NonNullable<InstanceType<typeof promptInput>["$props"]["modelValue"]>;
 const data = computed(() => node.data as { prompt: string; promptModel: PromptModel; inpaintPrompt: string; inpaintPromptModel: PromptModel; model: string; size: string; ratio: string; other: Record<string, unknown>; inpaint?: ImageInpaint });
 data.value.prompt ??= "";
@@ -541,6 +545,28 @@ nodeTools.register({
   execute(_args, { signal }) {
     signal?.throwIfAborted();
     return startGeneration();
+  },
+});
+
+nodeTools.register({
+  name: "gridSplit",
+  description: "把此节点当前的图片按等分网格切成多个新的图片节点（保留原图，新节点排在原节点右侧）。rows 行、columns 列，各为 1–10 的整数且至少两格；图片像素须不小于行列数。等分切分：横排四视图用 rows=1、columns=4。返回新节点 id 与名称。",
+  parameters: z.strictObject({
+    rows: z.number().int().min(1).max(10),
+    columns: z.number().int().min(1).max(10),
+  }),
+  async execute({ rows, columns }, { signal }) {
+    if (rows * columns <= 1) throw new Error("切分行列数至少要有两格");
+    if (!imagePreviewUrl.value) throw new Error("节点还没有图片，无法切分");
+    if (toolsDisabled.value) throw new Error("图片处理中，请稍后重试");
+    const result = await splitImageGrid({
+      src: imagePreviewUrl.value,
+      node: node as unknown as Parameters<typeof splitImageGrid>[0]["node"],
+      files, addNodes, findNode: findFlowNode, getNodes, nodeTypes,
+      batchHistory: batchHistory ?? (async action => { await action(); }),
+      signal,
+    }, rows, columns);
+    return { created: result.nodes.length, nodes: result.nodes.map(item => ({ id: item.id, label: item.data?.label })) };
   },
 });
 </script>

@@ -1,7 +1,7 @@
 import { computed, inject, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { getQuoteTotal } from "@mymypanda/providers";
 import { t } from "@mymypanda/i18n/vue";
-import { getMediaPriceKey, subscribeNodeModels, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
+import { getMediaPriceKey, isAicsMediaRequest, subscribeNodeModels, type NodeMediaModel, type NodeMediaPrice, type NodeMediaPriceRequest, type useNodeAi } from "@mymypanda/nodes-scaffold/nodeAi";
 
 type MediaPriceState = { supported: boolean; loading: boolean; price: NodeMediaPrice | null; error: string };
 type MediaPriceInput = Omit<NodeMediaPriceRequest, "directory" | "mediaType">;
@@ -78,7 +78,7 @@ export function useMediaPrice(
   async function getQuote(request: NodeMediaPriceRequest, signal: AbortSignal) {
     signal.throwIfAborted();
     const match = current?.keys.length === 1 && current.keys[0] === getMediaPriceKey(request) ? current : undefined;
-    const platform = request.providerId === "multiTenant";
+    const platform = request.providerId === "multiTenant" || isAicsMediaRequest(request);
     if (!platform) {
       const input = getInputs()[0];
       if (input?.providerId === request.providerId && input.modelId === request.modelId && !isSupported()) return null;

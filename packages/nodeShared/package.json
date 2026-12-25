@@ -28,6 +28,7 @@
     "./modelLabel": "./src/components/modelLabel.vue",
     "./modelSelect": "./src/components/modelSelect.vue",
     "./showNodeError": "./src/showNodeError.ts",
+    "./studioApprovals": "./src/studioApprovals.ts",
     "./useNodeReferences": "./src/useNodeReferences.ts",
     "./useNodeGeneration": "./src/useNodeGeneration.ts",
     "./useModelForm": "./src/useModelForm.ts",

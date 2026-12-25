@@ -58,10 +58,11 @@
 
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { useNode, useVueFlow, type Node } from "@vue-flow/core";
+import { useNode, useVueFlow } from "@vue-flow/core";
 import { ElButton, ElInputNumber, ElMessage, ElPopover } from "element-plus";
-import { uploadNodeFile, useNodeFiles } from "@mymypanda/nodes-scaffold/runtime";
+import { useNodeFiles } from "@mymypanda/nodes-scaffold/runtime";
 import { showNodeError } from "@mymypanda/node-shared/showNodeError";
+import { splitImageGrid } from "../imageGridSplitRun";
 
 const props = defineProps<{ src: string; disabled?: boolean; active: boolean }>();
 const { node } = useNode();
@@ -117,80 +118,17 @@ async function splitImage() {
   splitting.value = true;
   completed.value = 0;
   const controller = splitController = new AbortController();
-  const rowCount = rows.value;
-  const columnCount = columns.value;
-  const source = new Image();
-  const canvas = document.createElement("canvas");
-  const pendingIds: string[] = [];
-  const nodes: Node[] = [];
-  let workspace: ReturnType<typeof files.getWorkspaceFiles> | undefined;
-  let committed = false;
   try {
-    workspace = files.getWorkspaceFiles();
-    source.src = props.src;
-    await source.decode();
-    controller.signal.throwIfAborted();
-    const { naturalWidth: width, naturalHeight: height } = source;
-    if (width < columnCount || height < rowCount) throw new Error("图片尺寸小于切分行列数");
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("无法创建图片画布");
-    for (let row = 0; row < rowCount; row++) {
-      for (let column = 0; column < columnCount; column++) {
-        controller.signal.throwIfAborted();
-        // 使用相邻整数边界，不能整除的尺寸也不会丢失或重复边缘像素。
-        const left = Math.floor(column * width / columnCount);
-        const top = Math.floor(row * height / rowCount);
-        canvas.width = Math.floor((column + 1) * width / columnCount) - left;
-        canvas.height = Math.floor((row + 1) * height / rowCount) - top;
-        context.drawImage(source, left, top, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("图片切分失败")), "image/png"));
-        controller.signal.throwIfAborted();
-        const id = crypto.randomUUID();
-        pendingIds.push(id);
-        const path = await uploadNodeFile(workspace, id, new File([blob], "tile.png", { type: "image/png" }));
-        controller.signal.throwIfAborted();
-        nodes.push({
-          id,
-          type: "remote-imageNode",
-          position: { x: 0, y: 0 },
-          data: { label: `${node.data.label || "图片"} · ${row + 1}-${column + 1}`, outputs: { image: { dataType: "IMAGE", value: { url: path, mimeType: "image/png" } } } },
-        });
-        completed.value++;
-      }
-    }
-    if (findNode(node.id) !== node || !nodeTypes?.value?.["remote-imageNode"]) throw new Error("画布节点已变化，请重新切分");
-    const tileWidth = Math.ceil(width / columnCount) / Math.floor(height / rowCount) * 240 + 18;
-    const gridWidth = columnCount * (tileWidth + 40) - 40;
-    const gridHeight = rowCount * 320 - 20;
-    const x = node.computedPosition.x + node.dimensions.width + 80;
-    let y = node.computedPosition.y;
-    for (const other of [...getNodes.value].sort((left, right) => left.computedPosition.y - right.computedPosition.y)) {
-      const position = other.computedPosition;
-      if (position.x < x + gridWidth && position.x + other.dimensions.width > x && position.y < y + gridHeight && position.y + other.dimensions.height > y) {
-        y = position.y + other.dimensions.height + 40;
-      }
-    }
-    nodes.forEach((item, index) => {
-      item.position = { x: x + index % columnCount * (tileWidth + 40), y: y + Math.floor(index / columnCount) * 320 };
-    });
-    await batchHistory(async () => {
-      controller.signal.throwIfAborted();
-      addNodes(nodes);
-      committed = true;
-    });
+    const result = await splitImageGrid({
+      src: props.src, node, files, addNodes, findNode, getNodes, nodeTypes, batchHistory,
+      signal: controller.signal,
+      onProgress: count => { completed.value = count; },
+    }, rows.value, columns.value);
     visible.value = false;
-    ElMessage.success(`已切分为 ${nodes.length} 个图片节点`);
+    ElMessage.success(`已切分为 ${result.nodes.length} 个图片节点`);
   } catch (error) {
     if (!controller.signal.aborted) showNodeError(error, "宫格切分失败");
   } finally {
-    source.removeAttribute("src");
-    canvas.width = canvas.height = 0;
-    if (!committed && workspace) {
-      const results = await Promise.allSettled(pendingIds.map(id => workspace!.remove(`assets/${id}`, true)));
-      if (results.some(result => result.status === "rejected" && result.reason?.response?.data?.data?.code !== "ENOENT")) {
-        ElMessage.error("切分中断，部分临时图片清理失败");
-      }
-    }
     splitting.value = false;
     splitController = undefined;
   }

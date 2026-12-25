@@ -15,6 +15,8 @@ import { platformModels } from "@/utils/ai/platformModels";
 import type { EmptyModelReporter, MediaUpstream, PlatformTarget } from "@/utils/ai/platformModels";
 import { isEnabled } from "@/utils/multiTenant/mode";
 import type { TaskLog } from "@/utils/media/taskLog";
+import { isSaasEnabled } from "../../../../../aics/saas.ts";
+import { isStudioMediaProvider, listStudioMediaModels, quoteStudioMedia, renderStudioMedia } from "./aicsStudio";
 
 const maxMediaSize = 100 * 1024 * 1024;
 export type MediaGenerationCheckpoint = {
@@ -81,6 +83,11 @@ function imageOptions(value: unknown, pattern: RegExp) {
 
 export async function listMediaModels(onEmpty?: EmptyModelReporter): Promise<MediaModel[]> {
   if (isEnabled()) return platformModels().mediaCatalog(onEmpty);
+  // SaaS mode: the studio's canvas model catalogue is the canvas's model list (no provider files).
+  if (isSaasEnabled()) {
+    const studio = await listStudioMediaModels();
+    if (studio.length) return studio;
+  }
   const installedProviders = await listMediaProviders();
   installedProviders.sort((left, right) => Number(right.id === "toonflow") - Number(left.id === "toonflow"));
   // ACT: 模型能力以已安装源码为准，读取目录不请求在线预设；旧源码需更新后才能获得新增能力。
@@ -259,6 +266,11 @@ export async function getMediaPrice(directory: string | undefined, mediaType: "i
     if (!quote) return null;
     return { ...quote, price: `${quote.amount} ${quote.unit}`, tips: translateMessage("平台售价，按实际用量结算"), totalAmount: getQuoteTotal(quote.amount) };
   }
+  // SaaS mode: the studio's canvas quote is the price surface for its canvas models.
+  if (isSaasEnabled() && isStudioMediaProvider(request.providerId)) {
+    if (!directory) return null;
+    return quoteStudioMedia(directory, mediaType, request, signal);
+  }
   const { provider } = await configuredProvider(request, mediaType, signal, directory);
   if (!provider.getPrice) return null;
   const prepared = await preparePriceRequest(directory, mediaType, request, signal);
@@ -352,6 +364,17 @@ async function executeMedia(
   let lastSubmitted = false;
   const submit = async (target?: string): Promise<MediaAsset[]> => {
     lastSubmitted = false;
+    // SaaS mode: a studio canvas model renders through the studio, using the approval the canvas
+    // cost dialog minted (aicsQuoteId / aicsApprovalId in request.other).
+    if (isSaasEnabled() && isStudioMediaProvider(request.providerId)) {
+      signal?.throwIfAborted();
+      await task?.beforeSubmit?.();
+      signal?.throwIfAborted();
+      markSubmitted();
+      lastSubmitted = true;
+      log?.enter("submit");
+      return renderStudioMedia(directory, mediaType, request);
+    }
     const { provider, request: upstreamRequest } = await loadProvider(false, target);
     const generate = mediaType === "image" ? provider.generateImage : mediaType === "video" ? provider.generateVideo : provider.generateAudio;
     if (typeof generate !== "function") invalid(t`This provider does not support ${translateMessage({ image: "image", video: "video", audio: "audio" }[mediaType])} generation`);
