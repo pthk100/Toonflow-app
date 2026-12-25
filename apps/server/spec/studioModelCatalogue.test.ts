@@ -3,6 +3,7 @@ import type { CanvasModelRow } from "../../../aics/api-client";
 import {
   STUDIO_MEDIA_PROVIDER_ID,
   STUDIO_MODEL_HINTS,
+  canvasVideoCapability,
   studioDurationMap,
   toStudioMediaModel,
 } from "../src/utils/media/studioModelCatalogue";
@@ -41,6 +42,22 @@ const SEEDANCE: CanvasModelRow = {
   label: "Seedance 2.5 (BytePlus)",
 };
 
+// Migration 0103: the omni reference-to-video lane of the same vendor model.
+const SEEDANCE_REF: CanvasModelRow = {
+  ...SEEDANCE,
+  model: "seedance-2.5-ref",
+  capability: "video.reference_to_video",
+  label: "Seedance 2.5 (BytePlus, multi-reference)",
+};
+
+// Migration 0104: the text-to-video lane of the same vendor model.
+const SEEDANCE_T2V: CanvasModelRow = {
+  ...SEEDANCE,
+  model: "seedance-2.5-t2v",
+  capability: "video.text_to_video",
+  label: "Seedance 2.5 (BytePlus, text-to-video)",
+};
+
 describe("canvas catalogue — Seedream 4.0 and Seedance 2.5", () => {
   test("Seedream 4.0 lists under image models with its studio lane label", () => {
     const model = toStudioMediaModel(SEEDREAM);
@@ -70,11 +87,69 @@ describe("canvas catalogue — Seedream 4.0 and Seedance 2.5", () => {
     expect(model!.label).toBe("Seedance 2.5 (BytePlus)");
     expect(model!.type).toBe("video");
     expect(model!.supportsPrice).toBe(true);
-    expect(model!.mode).toEqual(["singleImage"]);
+    // singleImage = one first frame; startEndRequired = a first+last pair; endFrameOptional = the
+    // optional closing frame (one image is sent as the first frame). No text-to-video mode: the
+    // studio's row is video.image_to_video and every video capability needs a reference.
+    expect(model!.mode).toEqual(["singleImage", "startEndRequired", "endFrameOptional"]);
     // 720p, not 480p: the SeedanceAdapter requests 720p and the row's 231000 µ$/s holds that rate.
     expect(model!.durationResolutionMap).toEqual([
       { duration: [4, 5, 6, 8, 10, 12, 15], resolution: ["720p"], ratio: ["9:16", "16:9", "1:1"] },
     ]);
+  });
+
+  test("Seedance 2.5 multi-reference lists as its own model with an 8-image reference lane", () => {
+    const model = toStudioMediaModel(SEEDANCE_REF);
+    expect(model).not.toBeNull();
+    expect(model!.modelId).toBe("seedance-2.5-ref");
+    expect(model!.label).toBe("Seedance 2.5 (BytePlus, multi-reference)");
+    expect(model!.type).toBe("video");
+    expect(model!.supportsPrice).toBe(true);
+    // One nested mode: the video node matches 1..8 images against it and refuses video/audio refs.
+    expect(model!.mode).toEqual([["imageReference:8"]]);
+    expect(model!.durationResolutionMap).toEqual([
+      { duration: [4, 5, 6, 8, 10, 12, 15], resolution: ["720p"], ratio: ["9:16", "16:9", "1:1"] },
+    ]);
+  });
+
+  test("canvasVideoCapability: the reference lane quotes reference_to_video, a frame pair stays image_to_video", () => {
+    const img = { path: "a.png", mimeType: "image/png" };
+    // seedance-2.5-ref: any image count (1..8) is the omni reference lane.
+    expect(canvasVideoCapability("seedance-2.5-ref", { images: [img] })).toBe("video.reference_to_video");
+    expect(canvasVideoCapability("seedance-2.5-ref", { images: [img, img, img] })).toBe("video.reference_to_video");
+    // seedance-2.5: one first frame, or a first+last frame pair, is image_to_video.
+    expect(canvasVideoCapability("seedance-2.5", { images: [img] })).toBe("video.image_to_video");
+    expect(canvasVideoCapability("seedance-2.5", { firstFrame: img })).toBe("video.image_to_video");
+    expect(canvasVideoCapability("seedance-2.5", { firstFrame: img, lastFrame: img })).toBe("video.image_to_video");
+    // ...and two bare images with no frame role are the plain multi-reference lane.
+    expect(canvasVideoCapability("seedance-2.5", { images: [img, img] })).toBe("video.reference_to_video");
+    // ltx-msr-draft is a reference lane too, so its single-image quote names the reference capability.
+    expect(canvasVideoCapability("ltx-msr-draft", { images: [img] })).toBe("video.reference_to_video");
+    expect(canvasVideoCapability("ltx-draft", { images: [img] })).toBe("video.image_to_video");
+  });
+
+  test("Seedance 2.5 text-to-video is a text-lane model (no reference needed)", () => {
+    const model = toStudioMediaModel(SEEDANCE_T2V);
+    expect(model).not.toBeNull();
+    expect(model!.type).toBe("video");
+    expect(model!.mode).toEqual(["text"]);
+    expect(canvasVideoCapability("seedance-2.5-t2v", {})).toBe("video.text_to_video");
+    expect(canvasVideoCapability("seedance-2.5-t2v", { images: [] })).toBe("video.text_to_video");
+    expect(model!.durationResolutionMap).toEqual([
+      { duration: [4, 5, 6, 8, 10, 12, 15], resolution: ["720p"], ratio: ["9:16", "16:9", "1:1"] },
+    ]);
+  });
+
+  test("ltx-lora-draft exposes the bridge's lora allowlist as a select rule", () => {
+    const row: CanvasModelRow = {
+      model: "ltx-lora-draft", capability: "video.image_to_video", provider_id: "comfyui", unit: "second",
+      cost_micros_per_unit: 1800, min_clip_seconds: 1, allowed_durations: null, max_duration_s: 15, label: "LTX 2.5 + LoRA",
+    };
+    const model = toStudioMediaModel(row)!;
+    const rule = (model.rules ?? []).find((item) => item.field === "lora") as { type: string; value?: string; options?: unknown[] } | undefined;
+    expect(rule).toBeTruthy();
+    expect(rule!.type).toBe("select");
+    expect(rule!.value).toBe("xpldv");
+    expect(rule!.options).toEqual([{ label: "XPLDV exploded view", value: "xpldv" }]);
   });
 
   test("Seedance 2.5 durations come from the row's ladder and floor, not from a constant", () => {
@@ -115,7 +190,11 @@ describe("canvas catalogue — Seedream 4.0 and Seedance 2.5", () => {
     }
     expect(Object.keys(STUDIO_MODEL_HINTS)).toContain("seedream-4-0-250828");
     expect(Object.keys(STUDIO_MODEL_HINTS)).toContain("seedance-2.5");
+    expect(Object.keys(STUDIO_MODEL_HINTS)).toContain("seedance-2.5-ref");
+    expect(Object.keys(STUDIO_MODEL_HINTS)).toContain("seedance-2.5-t2v");
     expect(STUDIO_MODEL_HINTS["seedream-4-0-250828"].imageSizes).toEqual(["1K", "2K", "4K"]);
     expect(STUDIO_MODEL_HINTS["seedance-2.5"].videoResolutions).toEqual(["720p"]);
+    expect(STUDIO_MODEL_HINTS["seedance-2.5-ref"].videoResolutions).toEqual(["720p"]);
+    expect(STUDIO_MODEL_HINTS["seedance-2.5-t2v"].videoResolutions).toEqual(["720p"]);
   });
 });

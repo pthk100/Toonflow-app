@@ -34,6 +34,8 @@ export type StudioModelHint = {
   audio?: boolean | "optional";
   /** Default duration (seconds) picked in the audio node's duration menu when the row has a ladder. */
   durationDefaultS?: number;
+  /** Extra model-form fields (the node's `modelForm` renders `rules` into `data.other`), e.g. a LoRA select. */
+  rules?: MediaModel["rules"];
 };
 
 /**
@@ -62,7 +64,28 @@ export const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
   },
   "seedance-2.5": {
     label: "Seedance 2.5 (BytePlus)",
-    mode: ["singleImage"],
+    // First frame only (singleImage), first+last frames (startEndRequired) or an optional closing
+    // frame (endFrameOptional, one image = first frame). startFrameOptional is omitted: a single
+    // reference cannot be told apart from a first frame on the studio wire.
+    mode: ["singleImage", "startEndRequired", "endFrameOptional"],
+    imageRatios: ["9:16", "16:9", "1:1"],
+    videoResolutions: ["720p"],
+    videoRatios: ["9:16", "16:9", "1:1"],
+  },
+  // Omni reference-to-video: the Seedance 2.5 vendor route takes up to 30 reference images in
+  // upload order (role reference_image); the canvas validator caps references at 8, so the
+  // mode allows 1..8 image refs and the studio row is capability video.reference_to_video.
+  "seedance-2.5-ref": {
+    label: "Seedance 2.5 (BytePlus, multi-reference)",
+    mode: [["imageReference:8"]],
+    imageRatios: ["9:16", "16:9", "1:1"],
+    videoResolutions: ["720p"],
+    videoRatios: ["9:16", "16:9", "1:1"],
+  },
+  // Text-to-video: the vendor's text-only task (content = one text item, ordinary ratio allowed).
+  "seedance-2.5-t2v": {
+    label: "Seedance 2.5 (BytePlus, text-to-video)",
+    mode: ["text"],
     imageRatios: ["9:16", "16:9", "1:1"],
     videoResolutions: ["720p"],
     videoRatios: ["9:16", "16:9", "1:1"],
@@ -70,12 +93,49 @@ export const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
   "ltx-draft": { label: "LTX 2.5 Local (audio)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
   "ltx-msr-draft": { label: "LTX 2.5 MSR Local (2 refs)", mode: [["imageReference:2"]], imageRatios: ["9:16"], audio: true },
   "ltx-xpldv-draft": { label: "LTX 2.5 XPLDV (exploded view)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
-  "ltx-lora-draft": { label: "LTX 2.5 + LoRA", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
+  // The bridge's LoRA allowlist for ltx-lora-draft is { xpldv }: the node needs a `lora` field or the
+  // request reaches the bridge without one and is refused 422 "ltx-lora-draft needs lora".
+  "ltx-lora-draft": {
+    label: "LTX 2.5 + LoRA",
+    mode: ["singleImage"],
+    imageRatios: ["9:16"],
+    audio: true,
+    rules: [{
+      type: "select",
+      field: "lora",
+      title: "LoRA",
+      value: "xpldv",
+      options: [{ label: "XPLDV exploded view", value: "xpldv" }],
+    }] as MediaModel["rules"],
+  },
   "chatterbox-turbo": { label: "Chatterbox Turbo (English TTS)" },
   "chatterbox-turbo-ref": { label: "Chatterbox Turbo (English TTS, reference)" },
   "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)", durationDefaultS: 30 },
   "stable-audio-3-small-sfx": { label: "Stable Audio 3 Small SFX", durationDefaultS: 5 },
 };
+
+/**
+ * The studio capability a canvas video request quotes under, from the references it carries.
+ *
+ *  - A hint whose modes are reference arrays (`imageReference:N`) is the omni reference-to-video
+ *    lane: it quotes `video.reference_to_video` even with a single image (seedance-2.5-ref,
+ *    ltx-msr-draft — its studio row is priced as reference_to_video).
+ *  - A first+last-frame pair on a frame-mode model stays `video.image_to_video`: the studio hands
+ *    the two references to the vendor as `first_frame` + `last_frame` roles.
+ *  - Everywhere else, two or more references is a plain multi-reference request.
+ */
+export function canvasVideoCapability(
+  modelId: string,
+  request: { images?: unknown[]; firstFrame?: unknown; lastFrame?: unknown },
+): "video.image_to_video" | "video.reference_to_video" | "video.text_to_video" {
+  const modes = STUDIO_MODEL_HINTS[modelId]?.mode ?? [];
+  // A hint whose modes include `text` (nothing to attach) is the text-to-video lane.
+  if (modes.includes("text")) return "video.text_to_video";
+  const referenceLane = modes.some((mode) => Array.isArray(mode));
+  const framePair = Boolean(request.firstFrame && request.lastFrame);
+  const referenceCount = (request.images?.length ?? 0) + (request.firstFrame ? 1 : 0) + (request.lastFrame ? 1 : 0);
+  return referenceLane || (!framePair && referenceCount > 1) ? "video.reference_to_video" : "video.image_to_video";
+}
 
 /** The row's duration ladder (clipped to the canvas ceiling), or the floor..max range when none. */
 export function studioDurations(row: CanvasModelRow): number[] {
@@ -123,7 +183,7 @@ export function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
   if (!type) return null;
   const hint: StudioModelHint = STUDIO_MODEL_HINTS[row.model] ?? { label: row.model };
   const rowLabel = typeof row.label === "string" ? row.label.trim() : "";
-  const rules = studioAudioRules(row, hint);
+  const rules = studioAudioRules(row, hint) ?? hint.rules;
   return {
     providerId: STUDIO_MEDIA_PROVIDER_ID,
     providerLabel: STUDIO_MEDIA_PROVIDER_LABEL,

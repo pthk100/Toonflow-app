@@ -59,10 +59,11 @@ async function canvasRequest(directory: string, mediaType: "image" | "video" | "
     for (const image of request.images ?? []) references.push(await referenceFor(directory, image));
     if (request.firstFrame) references.push(await referenceFor(directory, request.firstFrame));
     if (request.lastFrame) references.push(await referenceFor(directory, request.lastFrame));
-    if (!references.length) throw new Error("AICS Studio: connect at least one reference image");
+    const capability = canvasVideoCapability(request.modelId, request);
+    if (capability !== "video.text_to_video" && !references.length) throw new Error("AICS Studio: connect at least one reference image");
     return {
       version: 1,
-      capability: references.length > 1 ? "video.reference_to_video" : "video.image_to_video",
+      capability,
       model: request.modelId,
       prompt,
       durationS: Math.max(1, Math.round(request.duration ?? 4)),
@@ -198,6 +199,7 @@ export {
   toStudioMediaModel,
 } from "./studioModelCatalogue";
 import { toStudioMediaModel } from "./studioModelCatalogue";
+import { canvasVideoCapability } from "./studioModelCatalogue";
 
 
 /** The canvas model list in SaaS mode: the studio's enabled canvas_models rows. */
