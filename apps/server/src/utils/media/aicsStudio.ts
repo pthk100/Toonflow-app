@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import type { MediaGenerationRequest, MediaModel } from "@mymypanda/tools-scaffold/runtime";
-import { AicsClient, type CanvasApproval, type CanvasModelRow, type CanvasQuote } from "../../../../../aics/api-client.ts";
+import { AicsClient, type CanvasApproval, type CanvasQuote } from "../../../../../aics/api-client.ts";
 import { resolveSaasMode } from "../../../../../aics/saas.ts";
 import { currentSaasAuthorization, currentSaasWorkspaceId } from "../../../../../aics/request-context.ts";
 import { readReference } from "./generation";
@@ -15,6 +15,7 @@ type CanvasBody = {
   prompt: string;
   durationS?: number | null;
   ratio?: string | null;
+  size?: string;
   references?: CanvasReference[];
   lora?: string;
 };
@@ -73,12 +74,17 @@ async function canvasRequest(directory: string, mediaType: "image" | "video" | "
   if (mediaType === "image") {
     const references: CanvasReference[] = [];
     for (const image of request.images ?? []) references.push(await referenceFor(directory, image));
+    // The resolution tier (1K/2K/4K) is part of the canonical request and of its approval hash.
+    // Only a tier the studio knows is sent; a stale node value from another provider is dropped
+    // here rather than refused by the studio.
+    const size = typeof request.size === "string" && /^[124]K$/.test(request.size.trim()) ? request.size.trim() : undefined;
     return {
       version: 1,
       capability: references.length ? "image.edit" : "image.text_to_image",
       model: request.modelId,
       prompt,
       ratio: request.ratio ?? "9:16",
+      ...(size ? { size } : {}),
       ...(references.length ? { references } : {}),
       ...(lora ? { lora } : {}),
     };
@@ -180,68 +186,16 @@ export async function renderAicsCanvas(
 // render is quote (price surface) -> approval (cost dialog) -> render (this module's caller).
 // ---------------------------------------------------------------------------------------------
 
-export const STUDIO_MEDIA_PROVIDER_ID = "aics";
-export const STUDIO_MEDIA_PROVIDER_LABEL = "AI Content Studio";
+export {
+  isStudioMediaProvider,
+  STUDIO_MEDIA_PROVIDER_ID,
+  STUDIO_MEDIA_PROVIDER_LABEL,
+  STUDIO_MODEL_HINTS,
+  studioDurationMap,
+  toStudioMediaModel,
+} from "./studioModelCatalogue";
+import { toStudioMediaModel } from "./studioModelCatalogue";
 
-export function isStudioMediaProvider(providerId: unknown): boolean {
-  return providerId === STUDIO_MEDIA_PROVIDER_ID;
-}
-
-type StudioModelHint = {
-  label: string;
-  mode?: (string | string[])[];
-  imageRatios?: string[];
-  imageSizes?: string[];
-  audio?: boolean | "optional";
-};
-
-// Labels and node-facing capabilities for the models the local/studio lane knows; an unknown id
-// still lists, with the fields its capability implies.
-const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
-  "flux2-klein-draft": { label: "FLUX.2 Klein 4B (local)", mode: ["text"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
-  "qwen-image-2512-draft": { label: "Qwen-Image 2512 (local)", mode: ["text"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
-  "flux2-klein-img2img": { label: "FLUX.2 Klein 4B (local, reference)", mode: ["singleImage"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
-  "seedream-4-0-250828": { label: "Seedream 4.0 (BytePlus)", mode: ["text"], imageRatios: ["1:1", "9:16", "16:9"], imageSizes: ["1K"] },
-  "seedance-2.5": { label: "Seedance 2.5", mode: ["singleImage"], imageRatios: ["9:16", "16:9", "1:1"] },
-  "ltx-draft": { label: "LTX 2.5 Local (audio)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
-  "ltx-msr-draft": { label: "LTX 2.5 MSR Local (2 refs)", mode: [["imageReference:2"]], imageRatios: ["9:16"], audio: true },
-  "ltx-xpldv-draft": { label: "LTX 2.5 XPLDV (exploded view)", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
-  "ltx-lora-draft": { label: "LTX 2.5 + LoRA", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
-  "chatterbox-turbo": { label: "Chatterbox Turbo (English TTS)" },
-  "chatterbox-turbo-ref": { label: "Chatterbox Turbo (English TTS, reference)" },
-  "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)" },
-};
-
-function studioDurationMap(row: CanvasModelRow): { duration: number[]; resolution: string[]; ratio: string[] }[] {
-  const min = Math.max(1, Math.round(row.min_clip_seconds || 1));
-  const max = Math.max(min, Math.min(15, Math.round(row.max_duration_s || min)));
-  const allowed = (row.allowed_durations ?? []).map(Number).filter(value => Number.isFinite(value) && value >= 1);
-  const durations = allowed.length ? allowed : Array.from({ length: max - min + 1 }, (_, index) => min + index);
-  return [{ duration: [...new Set(durations)].sort((left, right) => left - right), resolution: ["480p"], ratio: ["9:16"] }];
-}
-
-function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
-  const type = row.capability.startsWith("image.") ? "image"
-    : row.capability.startsWith("video.") ? "video"
-    : row.capability.startsWith("audio.") || row.capability.startsWith("tts.") ? "audio" : null;
-  if (!type) return null;
-  const hint: StudioModelHint = STUDIO_MODEL_HINTS[row.model] ?? { label: row.model };
-  return {
-    providerId: STUDIO_MEDIA_PROVIDER_ID,
-    providerLabel: STUDIO_MEDIA_PROVIDER_LABEL,
-    modelId: row.model,
-    label: hint.label,
-    type,
-    supportsPrice: true,
-    ...(hint.mode ? { mode: hint.mode } : {}),
-    ...(type === "image" ? { imageRatios: hint.imageRatios ?? ["1:1", "9:16", "16:9"], imageSizes: hint.imageSizes ?? ["1K"] } : {}),
-    ...(type === "video" ? {
-      imageRatios: hint.imageRatios ?? ["9:16"],
-      durationResolutionMap: studioDurationMap(row),
-      ...(hint.audio !== undefined ? { audio: hint.audio } : {}),
-    } : {}),
-  };
-}
 
 /** The canvas model list in SaaS mode: the studio's enabled canvas_models rows. */
 export async function listStudioMediaModels(): Promise<MediaModel[]> {

@@ -70,6 +70,8 @@ export interface CanvasModelRow {
   min_clip_seconds: number;
   allowed_durations: number[] | null;
   max_duration_s: number;
+  /** The catalogue label the studio serves (null/absent → the fork's own hint labels the model). */
+  label?: string | null;
 }
 
 export interface CanvasDocument {
