@@ -7,6 +7,7 @@ import signWindows from "./signWindows";
 import desktopConfig from "../../../electrobun.config";
 import prepareRuntime from "./prepareRuntime";
 import prepareMacRuntime from "./prepareMacRuntime";
+import { checkStudioApprovalsBundle } from "../../../scripts/checks/studioApprovalsBundle.mjs";
 
 const projectDir = resolve(import.meta.dir, "../../..");
 const mode = process.argv[2];
@@ -119,6 +120,12 @@ if (mode === "dev") {
   }
 }
 await $`${process.execPath} run build`.cwd(resolve(projectDir, "apps/web"));
+// ACT: the studio approval store is compiled into the web chunk and every node UMD; a module-level
+// Map gives each bundle its own copy and breaks "Approve & render" at runtime.
+if (mode !== "dev") {
+  const approvalBundle = checkStudioApprovalsBundle(projectDir);
+  if (!approvalBundle.ok) throw new Error(`studioApprovals bundle check failed: ${approvalBundle.failures.join("; ")}`);
+}
 await $`${process.execPath} run build:modules`.cwd(resolve(projectDir, "apps/server"));
 await $`${process.execPath} run build`.cwd(resolve(projectDir, "packages/mcp"));
 const agentDirectory = dirname(realpathSync(Bun.resolveSync("@earendil-works/pi-coding-agent", resolve(projectDir, "apps/server"))));

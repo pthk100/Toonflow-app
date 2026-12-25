@@ -56,6 +56,7 @@
     "package:desktop": "bun run --cwd apps/desktop package",
     "release:desktop": "bun run apps/desktop/scripts/release.ts",
     "typecheck": "bun run --filter '@mymypanda/*' typecheck",
+    "check:studio-approvals-bundle": "node scripts/checks/studioApprovalsBundle.mjs",
     "build:tools": "bun -e \"import { rmSync } from '@mymypanda/file'; import { resolve } from 'node:path'; rmSync(resolve('build/tools'), { recursive: true, force: true });\" && NODE_ENV=production bun run --filter './packages/tools/*' build"
   },
   "devDependencies": {
