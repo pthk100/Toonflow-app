@@ -30,7 +30,7 @@
             </div>
           </template>
         </el-card>
-        <p v-if="!hasWorkspace" class="workspaceHint" role="status">请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。</p>
+        <p v-if="!hasWorkspace" class="workspaceHint" role="status">请选择一个文件夹作为工作目录：空文件夹会新建项目，已有内容的文件夹会直接打开。</p>
         <p v-else-if="needsModel" class="workspaceHint" role="status">
           {{ missingModelHint }}
           <el-button link type="primary" size="small" :disabled="disabled" @click="emit('create')">新建空白画布</el-button>

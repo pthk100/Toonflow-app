@@ -6291,5 +6291,10 @@
   "TOONFLOW_WORKER_BASE_PORT 必须是 1–65534 之间的整数，下一端口留给第二个进程": "TOONFLOW_WORKER_BASE_PORT must be an integer between 1 and 65534, and the next port is reserved for the second process.",
   "WebDAV 地址": "WebDAV Address",
   "WebDAV 地址须以 http:// 或 https:// 开头，不带账号和参数": "WebDAV Addresses must begin with http:// or https://, without accounts or parameters.",
-  "Windows 和 macOS 新增启动画面。": "Windows and macOS Added a new start screen."
+  "Windows 和 macOS 新增启动画面。": "Windows and macOS Added a new start screen.",
+  "“{0}” 里已有内容。要在这个文件夹里继续（打开已有项目），还是换一个空文件夹新建项目？": "“{0}” already has content. Continue in this folder (open the existing project), or choose an empty folder for a new project?",
+  "文件夹不为空": "This folder isn't empty",
+  "在这个文件夹继续": "Continue in this folder",
+  "换一个文件夹": "Choose another folder",
+  "请选择一个文件夹作为工作目录：空文件夹会新建项目，已有内容的文件夹会直接打开。": "Choose a folder as the working directory: an empty folder starts a new project, a folder with content opens as an existing project."
 }

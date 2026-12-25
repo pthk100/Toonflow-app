@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { translate } from "@mymypanda/i18n/vue";
+import { t, translate } from "@mymypanda/i18n/vue";
 import axios from "axios";
 import { computed, defineAsyncComponent, onActivated, onDeactivated, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { useSceneNode } from "./pages/trumanMap/sceneNode";
@@ -351,7 +351,7 @@ async function openProject(project: Pick<Project, "directory" | "name">) {
 // 多租户下不选文件夹：服务端在本人目录下建一个“未命名项目”（被占用时自动加编号），建好直接打开，之后在画布里改名。
 async function createProject(request?: NonNullable<typeof workspaceStore.pendingAgentMessage>) {
   if (creating.value || opening.value) return;
-  const path = publicWeb.value ? "" : request ? request.directory : await relocationPicker.value?.chooseDirectory() ?? "";
+  let path = publicWeb.value ? "" : request ? request.directory : await relocationPicker.value?.chooseDirectory() ?? "";
   if ((!publicWeb.value && !path) || creating.value || opening.value || pageLifetime.signal.aborted) return;
   creating.value = true;
   try {
@@ -362,8 +362,25 @@ async function createProject(request?: NonNullable<typeof workspaceStore.pending
       if (!pageActive.value || !memberId || memberId !== currentUser.value?.id) return;
       if (!findNodeModel(modelChoices.value, request.model)) return ElMessage.warning(missingModelHint.value);
     }
-    const { directory, empty } = await useWorkspaceFiles(publicWeb.value ? (await createServerProject(translate("未命名项目"))).id : path).list();
-    if (request && !empty) return ElMessage.warning("该文件夹不为空，请重新选择空文件夹；已有项目请使用“新建项目”入口或点击项目列表打开。");
+    let listing = await useWorkspaceFiles(publicWeb.value ? (await createServerProject(translate("未命名项目"))).id : path).list();
+    // 选中的文件夹已有内容时不直接拦下：问清是打开已有项目继续，还是换一个空文件夹新建项目。
+    while (request && !listing.empty) {
+      const name = listing.directory.split(/[\\/]/).filter(Boolean).at(-1) || listing.directory;
+      const choice = await ElMessageBox.confirm(
+        t`“${name}” 里已有内容。要在这个文件夹里继续（打开已有项目），还是换一个空文件夹新建项目？`,
+        translate("文件夹不为空"),
+        { confirmButtonText: translate("在这个文件夹继续"), cancelButtonText: translate("换一个文件夹"), type: "warning", distinguishCancelAndClose: true },
+      ).then(() => "open" as const, (action: string) => action === "cancel" ? "choose" as const : "close" as const);
+      if (choice === "close") return;
+      if (choice === "choose") {
+        path = await relocationPicker.value?.chooseDirectory() ?? "";
+        if (!path || pageLifetime.signal.aborted) return;
+        listing = await useWorkspaceFiles(path).list();
+        continue;
+      }
+      break;
+    }
+    const { directory, empty } = listing;
     if (empty) await useWorkspaceFiles(directory).writeJson("Canvas 1.json", { mymypandaCanvas: true, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, true);
     await workspaceStore.openProject(directory);
     if (request && (request.prompt.trim() || request.attachments?.length)) {
