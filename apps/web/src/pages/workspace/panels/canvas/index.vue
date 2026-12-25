@@ -221,6 +221,7 @@ import { useWorkspaceProject } from "@/stores/workspace";
 import { cloudStorage, publicWeb } from "@/stores/multiTenant";
 import { generalSettings, settingsStorage } from "@/stores/settings";
 import { getShortcutBindings, shortcutLabel, shortcutMatches, shortcutPressed } from "@/lib/canvasShortcuts";
+import { createWheelZoomAccumulator, wheelZoomFactor } from "@/lib/canvasWheelZoom";
 import useWorkspaceFiles, { type TextSnapshot } from "@/lib/workspaceFiles";
 import { activeAicsCanvasSession, CanvasRevisionConflictError, sameShotList, type CanvasDocumentInput, type CanvasSessionClient, type CanvasShotInput, type CanvasShotRow } from "@/lib/aicsCanvas";
 import anonymousData from "@/lib/anonymousData";
@@ -1708,6 +1709,26 @@ async function pasteClipboardNode(position: { x: number; y: number }, command?: 
     return false;
   }
 }
+// ACT: 滚轮/捏合一帧可能派发多次（高刷鼠标、触控板），d3 变换和随后的 Vue 更新每帧只做一次：
+// 事件里只累计倍数并派发一个 rAF，锚点取这一帧最后一次事件的位置；边界在应用时按最新缩放钳制。
+const wheelZoom = createWheelZoomAccumulator<Event>({
+  zoom: () => viewport.value.zoom,
+  bounds: () => {
+    const extent = flow.d3Zoom.value?.scaleExtent() ?? [0.1, 8];
+    return [extent[0], extent[1]] as const;
+  },
+  apply: (factor, point, source) => {
+    const zoom = flow.d3Zoom.value;
+    const selection = flow.d3Selection.value;
+    if (!zoom || !selection) return;
+    const rect = selection.node()?.getBoundingClientRect();
+    if (!rect) return;
+    const anchor = point ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    selection.call<[number, [number, number], Event | undefined]>(zoom.scaleBy, factor, [anchor.x - rect.left, anchor.y - rect.top], source);
+  },
+});
+onScopeDispose(() => wheelZoom.dispose());
+
 function zoomCanvas(event: WheelEvent | (Event & { scale: number })) {
   if (event.type === "gestureend") gestureScale = undefined;
   if (!props.active || props.settingsVisible || document.fullscreenElement || flow.userSelectionActive.value) return;
@@ -1732,25 +1753,20 @@ function zoomCanvas(event: WheelEvent | (Event & { scale: number })) {
       factor = 1;
     } else if (pinching && gestureScale !== undefined) {
       factor = 1;
-    } else if (pinching) {
-      factor = 2 ** (-event.deltaY * 0.02);
     } else {
-      // ACT: 捏合已单独处理；实体滚轮只按 deltaMode 换算，避免 Vue Flow 基于 UA 的额外倍率。
-      const delta = -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002);
-      factor = 2 ** delta;
+      // ACT: 捏合与实体滚轮统一按 deltaMode 换算成倍数，避免 Vue Flow 基于 UA 的额外倍率。
+      factor = wheelZoomFactor(event.deltaY, event.deltaMode, pinching);
     }
     point = { x: event.clientX, y: event.clientY };
   }
   const zoom = flow.d3Zoom.value;
   const selection = flow.d3Selection.value;
   if (!zoom || !selection) return;
+  // preventDefault 必须同步执行，否则 Ctrl+滚轮/捏合会先被浏览器页面缩放接管；变换本身推迟到下一帧。
   event.preventDefault();
   event.stopPropagation();
   if (factor === 1) return;
-  const bounds = selection.node()?.getBoundingClientRect();
-  if (!bounds) return;
-  point ??= { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
-  selection.call<[number, [number, number], Event]>(zoom.scaleBy, factor, [point.x - bounds.left, point.y - bounds.top], event);
+  wheelZoom.add(factor, point, event);
 }
 
 function preventMiddleClick(event: MouseEvent) {
