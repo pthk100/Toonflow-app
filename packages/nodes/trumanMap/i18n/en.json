@@ -33602,5 +33602,13 @@
   "已按镜头表切分：{0} 镜 {1} 秒": "Cut to the take grid: {0} shots · {1}s",
   "预演台 blockout 文件：{0}": "Previs desk blockout files: {0}",
   "这一集没有镜头表": "This episode has no take grid",
-  "blockout 目录名无效：{0}": "Invalid blockout folder name: {0}"
+  "blockout 目录名无效：{0}": "Invalid blockout folder name: {0}",
+  "读取场景与选中锚点": "Reading the scene and the selection",
+  "保存演绎动线": "Saving the performance track",
+  "校验交付并保存场景修订": "Validating the delivery and saving the scene revision",
+  "模型回复已完成，正在接入场景": "The model's reply is complete; applying it to the scene",
+  "草稿预览暂不可用：{0}": "Draft preview is unavailable: {0}",
+  "模型仍在载入": "the model is still loading",
+  "上下文没有压缩成功，本轮只带最近的对话：{0}": "Context compaction failed; this turn only carries the recent conversation: {0}",
+  "草稿预览：{0}": "Draft preview: {0}"
 }

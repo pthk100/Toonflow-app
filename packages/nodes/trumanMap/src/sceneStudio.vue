@@ -4220,7 +4220,7 @@ function flushAiProgress() {
       if (index >= 0) views[index] = view;
       else views.push(view);
       if (views.length > 8) views.splice(0, views.length - 8);
-    } else if (event.type === "complete") message.statusText = "模型回复已完成，正在接入场景";
+    } else if (event.type === "complete") message.statusText = translate("模型回复已完成，正在接入场景");
     else if (event.type === "tool" || event.type === "text" || event.type === "thinking" || event.type === "question") activeReplyStream?.receive(event);
   }
   pendingAiProgress.clear();
@@ -4243,7 +4243,7 @@ function previewAiDocument(value: SceneDocument | null) {
     viewport?.setWorldTimePreview(JSON.stringify(aiPreviewDocument.value?.time) !== JSON.stringify(props.modelValue.time) ? aiPreviewDocument.value?.time : undefined);
     viewport?.sync({ ...viewportDocument(), view: viewport.getView() });
   } catch (error) {
-    receiveAiProgress({ type: "status", warning: true, message: `草稿预览暂不可用：${error instanceof Error ? error.message : "模型仍在载入"}` });
+    receiveAiProgress({ type: "status", warning: true, message: t`草稿预览暂不可用：${error instanceof Error ? error.message : translate("模型仍在载入")}` });
   }
 }
 function selectPromptImages(event: Event) {
@@ -4646,7 +4646,7 @@ async function runAi(queued?: { text: string }) {
       try { await compactSession(session, fold, generationController.signal); }
       catch (error) {
         generationController.signal.throwIfAborted();
-        receiveAiProgress({ type: "status", warning: true, message: `上下文没有压缩成功，本轮只带最近的对话：${error instanceof Error ? error.message : "摘要生成失败"}` });
+        receiveAiProgress({ type: "status", warning: true, message: t`上下文没有压缩成功，本轮只带最近的对话：${error instanceof Error ? error.message : translate("摘要生成失败")}` });
       }
     }
     const context = sessionHistory(session, turnId);
@@ -5435,7 +5435,7 @@ function mountViewport() {
       canSimulateObjects: () => !locked.value && !aiPreviewDocument.value && !timelineSeeking.value,
       onMultiSelect: (ids, additive) => selectObjects(additive ? [...new Set([...selectedObjectIds.value, ...ids])] : ids),
       onSelect: selectObject, onObjectCarry: active => { objectCarrying.value = active; }, onTransform: updateObject, onTransformMany: updateObjects, onViewChange: view => { if (!disposed) commitPresentation({ view }); },
-      onError: text => { if (!disposed) { if (aiPreviewDocument.value) { if (text) receiveAiProgress({ type: "status", warning: true, message: `草稿预览：${text}` }); return; } stageError.value = text; } },
+      onError: text => { if (!disposed) { if (aiPreviewDocument.value) { if (text) receiveAiProgress({ type: "status", warning: true, message: t`草稿预览：${text}` }); return; } stageError.value = text; } },
       onObjectAnchor: anchor => { objectAnchor.value = anchor; },
       onTerrainTreeSelect: selectTerrainTree,
       onObjectPreview: (id, values) => { if (!disposed) objectDragPreview.value = values ? { id, values } : undefined; },

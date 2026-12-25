@@ -19,25 +19,25 @@
         <template v-for="(row, rowIndex) in assetRows" :key="rowIndex">
           <div class="assetRow" :style="{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }">
             <article v-for="asset in row" :key="asset.id" class="assetCard" :class="{ expanded: expandedAsset?.id === asset.id }">
-              <button type="button" class="assetMain" :class="{ selected: selecting && selectedIdSet.has(asset.id), selecting }" :disabled="disabled" draggable="false" :aria-pressed="selecting ? selectedIdSet.has(asset.id) : undefined" :title="assetTitle(asset, builtinAssetSet.has(asset))" @click="addAsset(asset, $event)" @pointerdown="startAssetDrag($event, asset)">
+              <button type="button" class="assetMain" :class="{ selected: selecting && selectedIdSet.has(asset.id), selecting }" :disabled="disabled" draggable="false" :aria-pressed="selecting ? selectedIdSet.has(asset.id) : undefined" :title="assetTitle(asset, builtinAssetIds.has(asset.id))" @click="addAsset(asset, $event)" @pointerdown="startAssetDrag($event, asset)">
                 <assetThumbnail :asset="asset" :loadModel="loadModel" />
                 <span v-if="selecting" class="selectionMark" aria-hidden="true"><icon-check v-if="selectedIdSet.has(asset.id)" :size="12" /></span>
-                <span class="assetName">{{ getAssetDisplayName(asset, builtinAssetSet.has(asset)) }}</span>
+                <span class="assetName">{{ getAssetDisplayName(asset, builtinAssetIds.has(asset.id)) }}</span>
                 <span class="assetMeta">{{ translate(asset.theme || asset.category) }}<span v-if="asset.theme"> · {{ translate(getAssetItemType(asset)) }}</span></span>
               </button>
-              <button v-if="derivableIds.has(asset.id)" type="button" class="derivativeToggle" :disabled="disabled" :aria-label="t`${getAssetDisplayName(asset, builtinAssetSet.has(asset))}的款式与状态`" :aria-expanded="expandedAsset?.id === asset.id" :aria-controls="derivativePanelId" @click="toggleDerivatives(asset)"><span>款式与状态</span><icon-chevron-down :size="12" /></button>
+              <button v-if="derivableIds.has(asset.id)" type="button" class="derivativeToggle" :disabled="disabled" :aria-label="t`${getAssetDisplayName(asset, builtinAssetIds.has(asset.id))}的款式与状态`" :aria-expanded="expandedAsset?.id === asset.id" :aria-controls="derivativePanelId" @click="toggleDerivatives(asset)"><span>款式与状态</span><icon-chevron-down :size="12" /></button>
             </article>
           </div>
-          <section v-if="expandedAsset && row.some(asset => asset.id === expandedAsset?.id)" :id="derivativePanelId" class="derivativePanel" :aria-label="t`${getAssetDisplayName(expandedAsset, builtinAssetSet.has(expandedAsset))}的款式与状态`">
-            <header class="derivativeHeader"><strong>{{ getAssetDisplayName(expandedAsset, builtinAssetSet.has(expandedAsset)) }}</strong><span>{{ derivatives.length }} 个衍生</span><button type="button" aria-label="收起衍生素材" @click="closeDerivatives"><icon-x :size="14" /></button></header>
+          <section v-if="expandedAsset && row.some(asset => asset.id === expandedAsset?.id)" :id="derivativePanelId" class="derivativePanel" :aria-label="t`${getAssetDisplayName(expandedAsset, builtinAssetIds.has(expandedAsset.id))}的款式与状态`">
+            <header class="derivativeHeader"><strong>{{ getAssetDisplayName(expandedAsset, builtinAssetIds.has(expandedAsset.id)) }}</strong><span>{{ derivatives.length }} 个衍生</span><button type="button" aria-label="收起衍生素材" @click="closeDerivatives"><icon-x :size="14" /></button></header>
             <div class="derivativeFilters">
               <label><span>状态</span><select v-model="derivativeState" :disabled="disabled" aria-label="衍生状态"><option value="">全部状态</option><option v-for="item in assetStates" :key="item" :value="item">{{ translate(item) }}</option></select></label>
               <label v-if="derivativeVariants.length"><span>款式</span><select v-model="derivativeVariant" :disabled="disabled" aria-label="衍生款式"><option value="">全部款式</option><option v-for="variant in derivativeVariants" :key="variant" :value="variant">{{ variantName(variant) }}</option></select></label>
             </div>
             <div class="derivativeGrid" :style="{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }">
-              <button v-for="asset in visibleDerivatives" :key="asset.id" type="button" class="derivativeCard" :class="{ selected: selecting && selectedIdSet.has(asset.id), selecting }" :disabled="disabled" draggable="false" :aria-pressed="selecting ? selectedIdSet.has(asset.id) : undefined" :title="assetTitle(asset, !!expandedAsset && builtinAssetSet.has(expandedAsset))" @click="addAsset(asset, $event)" @pointerdown="startAssetDrag($event, asset)">
+              <button v-for="asset in visibleDerivatives" :key="asset.id" type="button" class="derivativeCard" :class="{ selected: selecting && selectedIdSet.has(asset.id), selecting }" :disabled="disabled" draggable="false" :aria-pressed="selecting ? selectedIdSet.has(asset.id) : undefined" :title="assetTitle(asset, !!expandedAsset && builtinAssetIds.has(expandedAsset.id))" @click="addAsset(asset, $event)" @pointerdown="startAssetDrag($event, asset)">
                 <span v-if="selecting" class="selectionMark" aria-hidden="true"><icon-check v-if="selectedIdSet.has(asset.id)" :size="12" /></span>
-                <assetThumbnail :asset="asset" :loadModel="loadModel" /><span>{{ asset.recipe ? `${translate(asset.state || '原始')} · ${variantName(asset.recipe.variant)}` : getAssetDisplayName(asset, !!expandedAsset && builtinAssetSet.has(expandedAsset)) }}</span>
+                <assetThumbnail :asset="asset" :loadModel="loadModel" /><span>{{ asset.recipe ? `${translate(asset.state || '原始')} · ${variantName(asset.recipe.variant)}` : getAssetDisplayName(asset, !!expandedAsset && builtinAssetIds.has(expandedAsset.id)) }}</span>
               </button>
             </div>
             <nav v-if="derivativePageCount > 1" class="derivativePages" aria-label="衍生素材分页"><button type="button" :disabled="disabled || derivativePage === 1" @click="derivativePage--">上一组</button><span>{{ derivativePage }} / {{ derivativePageCount }}</span><button type="button" :disabled="disabled || derivativePage === derivativePageCount" @click="derivativePage++">下一组</button></nav>
@@ -106,7 +106,7 @@ const derivativeState = ref<AssetState | "">("原始");
 const derivativeVariant = ref<number | "">("");
 const derivativePage = ref(1);
 const derivativePageSize = 12;
-const builtinAssetSet = new Set(builtinAssets);
+const builtinAssetIds = new Set(builtinAssets.map(asset => asset.id));
 const derivableIds = new Set(builtinAssets.filter(hasAssetDerivatives).map(asset => asset.id));
 const localAssets = shallowRef<SceneAsset[]>([]);
 const fileError = ref("");
@@ -118,7 +118,7 @@ let resizeObserver: ResizeObserver | undefined;
 // 按引用逐层比较（不整份 JSON.stringify）：场景里内联了 AI 模型顶点时，每次提交都序列化几 MB。
 watch(() => props.localAssets ?? [], assets => { if (!sameJson(assets, localAssets.value)) localAssets.value = assets; }, { immediate: true });
 const allAssets = computed(() => [...new Map([...builtinAssets, ...localAssets.value].filter(asset => !isCatalogDerivative(asset)).map(asset => [asset.id, asset])).values()]);
-const translatedAssetNames = computed(() => new Map(allAssets.value.filter(asset => builtinAssetSet.has(asset)).map(asset => [asset, getAssetDisplayName(asset, true).toLocaleLowerCase()])));
+const translatedAssetNames = computed(() => new Map(allAssets.value.filter(asset => builtinAssetIds.has(asset.id)).map(asset => [asset, getAssetDisplayName(asset, true).toLocaleLowerCase()])));
 function matchesAssetSearch(asset: SceneAsset, tokens: string[]) {
   const text = getAssetSearchText(asset);
   const translatedName = translatedAssetNames.value.get(asset) ?? "";
@@ -148,7 +148,7 @@ const assetTotal = computed(() => {
   return filteredAssets.value.reduce((sum, asset) => {
     if (!derivableIds.has(asset.id)) return sum + 1;
     if (!query || getAssetSearchText(asset, false).includes(query) || (translatedAssetNames.value.get(asset) ?? "").includes(query)) return sum + 1 + countAssetDerivatives(asset, matchesMetadata);
-    return sum + 1 + getAssetDerivatives(asset).filter(child => matchesMetadata(child) && matchesDerivativeSearch(child, query, builtinAssetSet.has(asset))).length;
+    return sum + 1 + getAssetDerivatives(asset).filter(child => matchesMetadata(child) && matchesDerivativeSearch(child, query, builtinAssetIds.has(asset.id))).length;
   }, 0);
 });
 const assetPageCount = computed(() => Math.max(1, Math.ceil(filteredAssets.value.length / assetPageSize)));
@@ -157,7 +157,7 @@ const assetRows = computed(() => Array.from({ length: Math.ceil(visibleAssets.va
 const derivativeVariants = computed(() => [...new Set(derivatives.value.flatMap(asset => asset.recipe ? [asset.recipe.variant] : []))].sort((first, second) => first - second));
 const filteredDerivatives = computed(() => {
   const query = search.value.trim().toLocaleLowerCase();
-  const builtin = !!expandedAsset.value && builtinAssetSet.has(expandedAsset.value);
+  const builtin = !!expandedAsset.value && builtinAssetIds.has(expandedAsset.value.id);
   const filterByName = !!query && expandedAsset.value && !getAssetSearchText(expandedAsset.value, false).includes(query) && !(translatedAssetNames.value.get(expandedAsset.value) ?? "").includes(query);
   return derivatives.value.filter(asset => (category.value === "全部" || asset.category === category.value) && (!theme.value || asset.theme === theme.value) && (!itemType.value || getAssetItemType(asset) === itemType.value) && (!derivativeState.value || (asset.state ?? "原始") === derivativeState.value) && (derivativeVariant.value === "" || (asset.recipe?.variant ?? 0) === derivativeVariant.value) && (!filterByName || matchesDerivativeSearch(asset, query, builtin)));
 });

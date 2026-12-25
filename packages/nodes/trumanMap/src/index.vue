@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { ElDialog } from "element-plus";
-import { translate } from "@mymypanda/i18n/vue";
+import { locale, translate } from "@mymypanda/i18n/vue";
 import { useVueFlow } from "@vue-flow/core";
 import { IconCube3dSphere } from "@tabler/icons-vue";
 import { nodeSkeleton, useNode, uploadNodeFile, type WorkspaceFiles, type NodeAiModel, z } from "@mymypanda/nodes-scaffold/runtime";
@@ -653,8 +653,8 @@ ${upstreamScript.slice(0, maxScriptLength)}` : ""}${sets.length ? `\n\n剧本分
   const signal = AbortSignal.any([input.signal, controller.signal]);
   let draft: ReturnType<typeof makeWorldDraft> | undefined;
   try {
-    input.onStatus("读取场景与选中锚点");
-    input.onProgress?.({ type: "status", message: "读取场景与选中锚点" });
+    input.onStatus(translate("读取场景与选中锚点"));
+    input.onProgress?.({ type: "status", message: translate("读取场景与选中锚点") });
     const context = await getWorldContext(signal);
     // 演绎里只给场景已有素材和人物（新增群演/NPC用），其余素材在场景对话里添加。
     const assets = lifeOnly ? [...new Map([...builtinAssets.filter(asset => asset.shape === "riggedPerson" || asset.shape === "person"), ...input.document.objects.map(object => object.asset)].map(asset => [asset.id, asset])).values()] : [...new Map([...builtinAssets, ...input.assets].map(asset => [asset.id, asset])).values()];
@@ -670,7 +670,12 @@ ${upstreamScript.slice(0, maxScriptLength)}` : ""}${sets.length ? `\n\n剧本分
     ]);
     const hostTools = fast ? hostToolNames.filter(name => name === "askUser") : hostToolNames;
     const skillNote = input.skill ? await skillInstruction(input.skill, hostTools.includes("skillOperator"), signal) : "";
-    const systemPrompt = [createHolodeckPrompt("scene", input.lifeGroupId, lifeOnly, { fast, briefAttached: lifeOnly, scriptReference }), fast ? "" : hostReplyStyle, hostContext].filter(Boolean).join("\n\n");
+    // The host reply style above says "default Chinese". When the interface language is English,
+    // tell the model to answer in English instead (progress notes, questions and summaries alike).
+    const replyLanguage = /^zh/i.test(locale.value)
+      ? ""
+      : "## Reply language\n- The interface language is English. Write every message to the user — progress notes, questions and final summaries — in English, whatever language the user's prompt, script or scene text uses. The “默认中文 / default Chinese” line above does not apply here.";
+    const systemPrompt = [createHolodeckPrompt("scene", input.lifeGroupId, lifeOnly, { fast, briefAttached: lifeOnly, scriptReference }), fast ? "" : hostReplyStyle, replyLanguage, hostContext].filter(Boolean).join("\n\n");
     const result = await runHolodeckAgent({
       directory: context.directory, providerId: selectedModel.providerId, modelId: selectedModel.modelId, thinkingLevel: input.thinkingLevel, reasoningLevels,
       prompt: (skillNote ? `${skillNote}\n\n` : "") + prompt + brief, request: said, images,
@@ -681,8 +686,8 @@ ${upstreamScript.slice(0, maxScriptLength)}` : ""}${sets.length ? `\n\n剧本分
       if (!draft.changed) {
         return { document: input.document, summary: [result.text.trim() || translate("本轮未修改场景或演绎。"), result.incomplete].filter(Boolean).join("\n"), changed: false };
       }
-      input.onStatus(lifeOnly ? "保存演绎动线" : "校验交付并保存场景修订");
-      input.onProgress?.({ type: "status", message: lifeOnly ? "保存演绎动线" : "校验交付并保存场景修订" });
+      input.onStatus(lifeOnly ? translate("保存演绎动线") : translate("校验交付并保存场景修订"));
+      input.onProgress?.({ type: "status", message: lifeOnly ? translate("保存演绎动线") : translate("校验交付并保存场景修订") });
       await draft.finalize(signal);
       const proposal = lifeOnly ? draft.getResult() : await prepareDocument(draft.getResult(), context.files, signal);
       if (!lifeOnly) await draft.validatePreparedDocument(proposal, signal);
