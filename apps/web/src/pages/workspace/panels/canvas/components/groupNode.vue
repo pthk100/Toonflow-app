@@ -62,6 +62,8 @@ const resize = shallowRef<{
   position: { x: number; y: number };
   width: number;
   height: number;
+  /** 缩放期间成员固定（拖动中不能增删节点）；开始时快照一次，避免每个指针事件遍历全部节点。 */
+  children: GraphNode[];
   resolve: () => void;
 }>();
 
@@ -96,7 +98,8 @@ function startResize(event: PointerEvent, corner: ResizeCorner) {
     resize.value = {
       node, corner, element, pointerId: event.pointerId,
       point: flow.screenToFlowCoordinate({ x: event.clientX, y: event.clientY }),
-      position: { ...node.position }, width: node.dimensions.width, height: node.dimensions.height, resolve,
+      position: { ...node.position }, width: node.dimensions.width, height: node.dimensions.height,
+      children: flow.getNodes.value.filter(child => child.parentNode === props.id), resolve,
     };
     node.resizing = true;
     element.setPointerCapture(event.pointerId);
@@ -107,11 +110,10 @@ function startResize(event: PointerEvent, corner: ResizeCorner) {
   });
 }
 
-function moveResize(event: PointerEvent) {
-  if (props.readOnly) return finishResize();
-  const state = resize.value;
-  if (!state || event.pointerId !== state.pointerId) return;
-  if (flow.findNode(props.id) !== state.node) return finishResize();
+let resizeFrame = 0;
+let pendingResize: PointerEvent | undefined;
+
+function applyResize(state: NonNullable<typeof resize.value>, event: PointerEvent) {
   const point = flow.screenToFlowCoordinate({ x: event.clientX, y: event.clientY });
   const width = Math.max(120, state.width + (point.x - state.point.x) * state.corner.x);
   const height = Math.max(80, state.height + (point.y - state.point.y) * state.corner.y);
@@ -121,9 +123,7 @@ function moveResize(event: PointerEvent) {
   };
   const dx = position.x - state.node.position.x;
   const dy = position.y - state.node.position.y;
-  for (const child of flow.getNodes.value) {
-    if (child.parentNode === props.id) flow.updateNode(child.id, { position: { x: child.position.x - dx, y: child.position.y - dy } });
-  }
+  for (const child of state.children) flow.updateNode(child.id, { position: { x: child.position.x - dx, y: child.position.y - dy } });
   flow.updateNode(props.id, {
     position,
     style: { ...(typeof state.node.style === "object" ? state.node.style : {}), width: `${width}px`, height: `${height}px` },
@@ -131,9 +131,35 @@ function moveResize(event: PointerEvent) {
   state.node.dimensions = { width, height };
 }
 
+// 指针事件可能比帧更密；一帧只应用最后一次位移（成员用开始时的快照，不再每个事件扫全部节点）。
+function flushResize() {
+  resizeFrame = 0;
+  const event = pendingResize;
+  pendingResize = undefined;
+  const state = resize.value;
+  if (!event || !state || event.pointerId !== state.pointerId) return;
+  if (flow.findNode(props.id) !== state.node) return finishResize();
+  applyResize(state, event);
+}
+
+function moveResize(event: PointerEvent) {
+  if (props.readOnly) return finishResize();
+  const state = resize.value;
+  if (!state || event.pointerId !== state.pointerId) return;
+  if (flow.findNode(props.id) !== state.node) return finishResize();
+  pendingResize = event;
+  if (!resizeFrame) resizeFrame = requestAnimationFrame(flushResize);
+}
+
 function finishResize(event?: PointerEvent) {
   const state = resize.value;
   if (!state || (event && event.pointerId !== state.pointerId)) return;
+  // 松手可能落在下一帧之前：先把未应用的最后一次位移补上，不能丢。
+  if (resizeFrame) cancelAnimationFrame(resizeFrame);
+  resizeFrame = 0;
+  const pending = pendingResize;
+  pendingResize = undefined;
+  if (pending && pending.pointerId === state.pointerId && flow.findNode(props.id) === state.node) applyResize(state, pending);
   resize.value = undefined;
   state.node.resizing = false;
   if (state.element.hasPointerCapture(state.pointerId)) state.element.releasePointerCapture(state.pointerId);

@@ -17,7 +17,7 @@
     @click.capture="updateCanvasSelection"
     @auxclick.capture="preventMiddleClick"
     @pointermove="movePointer"
-    @pointerleave="pointerPosition = undefined; collabCursor = null"
+    @pointerleave="leavePointer"
     @dragover="dragFilesOver"
     @drop="dropFiles">
     <!-- selectionKeyCode 不跟着 active 变：Vue Flow 按它给包着全部节点的 .vue-flow__pane 加减 selection 类，切一次项目整个画布都要重算样式；后台画布本来就收不到鼠标事件。 -->
@@ -939,11 +939,33 @@ function selectFiles(position: { x: number; y: number }) {
   input.click();
 }
 
-function movePointer(event: PointerEvent) {
-  pointerPosition = { x: event.clientX, y: event.clientY };
+let pointerFrame = 0;
+let pendingPointer: PointerEvent | undefined;
+function flushPointer() {
+  pointerFrame = 0;
+  const event = pendingPointer;
+  pendingPointer = undefined;
+  if (!event || !pointerPosition) return;
   if (!event.buttons) updateCanvasSelection(event);
   if (collab.room) collabCursor.value = screenToFlowCoordinate(pointerPosition);
 }
+// ACT: 指针事件可能比帧更密（高刷鼠标/触屏）。pointerPosition 保持同步更新（缩放锚点、加节点落点要用），
+// 悬停选区状态和协作者光标每帧只应用最后一次事件。
+function movePointer(event: PointerEvent) {
+  pointerPosition = { x: event.clientX, y: event.clientY };
+  pendingPointer = event;
+  if (!pointerFrame) pointerFrame = requestAnimationFrame(flushPointer);
+}
+function leavePointer() {
+  pointerPosition = undefined;
+  collabCursor.value = null;
+  pendingPointer = undefined;
+}
+onScopeDispose(() => {
+  if (pointerFrame) cancelAnimationFrame(pointerFrame);
+  pointerFrame = 0;
+  pendingPointer = undefined;
+});
 
 // 拖完松手立即原地再按，系统按双击计次，再次松手会派发 dblclick，误触发节点聚焦、改名输入框和空白处节点菜单，
 // 后续按下落进输入框变成拖选文字。本轮连击中任一次按下后移动超过 4px 即视为拖动，在根节点捕获阶段拦下这次 dblclick。
@@ -1367,9 +1389,11 @@ watch(
 onScopeDispose(() => elementSaveWatchers.forEach((stop) => stop()));
 // ACT: 多选时移动视口暂停连线动画；直接写根元素属性，不经响应式，避免每次切换都重渲整个画布页并波及 VueFlow 插槽内的面板。
 const resumeEdgeAnimations = debounce(() => { canvasElement.value?.removeAttribute("data-moving-selection"); }, 150);
-watch(() => [viewport.value.x, viewport.value.y, viewport.value.zoom], () => {
-  // 多租户窗口各自记住视口，仅平移、缩放不争用共享画布的写锁。实际编辑仍保存完整快照。
-  if (!publicWeb.value && !saveError) scheduleCanvasSave();
+// ACT: 滚轮/捏合/拖拽一帧可能产生多次视口变化；弹层滚动的补发和多选动画的暂停每帧最多做一次，
+// 最后一帧的视口状态（弹层位置、是否多选）不会漏。
+let viewportFrame = 0;
+function flushViewportEffects() {
+  viewportFrame = 0;
   // ACT: 视口平移缩放只改 transform，传送到 body 的节点弹层（popper）收不到滚动事件而停在原地。
   // .vue-flow 是 overflow:hidden 的滚动父级，popper 只在弹层可见时监听它的 scroll，这里补发一次让所有已打开的弹层跟随锚点。
   flow.vueFlowRef.value?.dispatchEvent(new Event("scroll"));
@@ -1377,7 +1401,16 @@ watch(() => [viewport.value.x, viewport.value.y, viewport.value.zoom], () => {
     canvasElement.value?.toggleAttribute("data-moving-selection", true);
     resumeEdgeAnimations();
   }
+}
+watch(() => [viewport.value.x, viewport.value.y, viewport.value.zoom], () => {
+  // 多租户窗口各自记住视口，仅平移、缩放不争用共享画布的写锁。实际编辑仍保存完整快照。
+  if (!publicWeb.value && !saveError) scheduleCanvasSave();
+  if (!viewportFrame) viewportFrame = requestAnimationFrame(flushViewportEffects);
 }, { flush: "post" });
+onScopeDispose(() => {
+  if (viewportFrame) cancelAnimationFrame(viewportFrame);
+  viewportFrame = 0;
+});
 onScopeDispose(resumeEdgeAnimations.cancel);
 
 watch(
