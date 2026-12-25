@@ -115,6 +115,7 @@ export const AICS_CANVAS_MODEL_IDS = new Set([
   "chatterbox-turbo",
   "chatterbox-turbo-ref",
   "ace-step-1.5-xl",
+  "stable-audio-3-small-sfx",
 ]);
 
 export function isAicsMediaRequest(request: { providerId?: string; modelId?: string }) {

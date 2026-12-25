@@ -90,12 +90,15 @@ async function canvasRequest(directory: string, mediaType: "image" | "video" | "
     };
   }
   const music = request.modelId === "ace-step-1.5-xl";
+  const sfx = request.modelId === "stable-audio-3-small-sfx";
+  const capability = music ? "audio.text_to_music" : sfx ? "audio.text_to_sfx" : "tts.speak";
+  const durationDefault = sfx ? 5 : 30;
   return {
     version: 1,
-    capability: music ? "audio.text_to_music" : "tts.speak",
+    capability,
     model: request.modelId,
     prompt,
-    ...(music ? { durationS: Math.max(1, Math.round(Number(others.durationS ?? 30))) } : {}),
+    ...(music || sfx ? { durationS: Math.max(1, Math.round(Number(others.durationS ?? durationDefault))) } : {}),
     ...(lora ? { lora } : {}),
   };
 }

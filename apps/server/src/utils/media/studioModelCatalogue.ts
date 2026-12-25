@@ -32,6 +32,8 @@ export type StudioModelHint = {
   /** Video ratio menu when the row's ladder alone cannot say it. */
   videoRatios?: string[];
   audio?: boolean | "optional";
+  /** Default duration (seconds) picked in the audio node's duration menu when the row has a ladder. */
+  durationDefaultS?: number;
 };
 
 /**
@@ -71,7 +73,8 @@ export const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
   "ltx-lora-draft": { label: "LTX 2.5 + LoRA", mode: ["singleImage"], imageRatios: ["9:16"], audio: true },
   "chatterbox-turbo": { label: "Chatterbox Turbo (English TTS)" },
   "chatterbox-turbo-ref": { label: "Chatterbox Turbo (English TTS, reference)" },
-  "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)" },
+  "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)", durationDefaultS: 30 },
+  "stable-audio-3-small-sfx": { label: "Stable Audio 3 Small SFX", durationDefaultS: 5 },
 };
 
 /** The row's duration ladder (clipped to the canvas ceiling), or the floor..max range when none. */
@@ -92,6 +95,27 @@ export function studioDurationMap(row: CanvasModelRow, hint: StudioModelHint = S
   return [{ duration: studioDurations(row), resolution: hint.videoResolutions ?? ["480p"], ratio: hint.videoRatios ?? ["9:16"] }];
 }
 
+/**
+ * The audio node's duration menu: the row's `allowed_durations` ladder becomes a `durationS` select
+ * in the node's model form (modelForm renders `rules`), so music/SFX length is chosen per render
+ * instead of the old fixed 30 s default. Only the duration-bearing audio capabilities take it;
+ * a TTS row has no ladder and no field.
+ */
+export function studioAudioRules(row: CanvasModelRow, hint: StudioModelHint = STUDIO_MODEL_HINTS[row.model] ?? { label: row.model }): MediaModel["rules"] | undefined {
+  if (row.capability !== "audio.text_to_music" && row.capability !== "audio.text_to_sfx") return undefined;
+  const allowed = [...new Set((row.allowed_durations ?? []).map(Number).filter(value => Number.isFinite(value) && value >= 1))].sort((left, right) => left - right);
+  if (allowed.length === 0) return undefined;
+  const requested = hint.durationDefaultS;
+  const value = requested !== undefined && allowed.includes(requested) ? requested : allowed[0];
+  return [{
+    type: "select",
+    field: "durationS",
+    title: "Duration",
+    value,
+    options: allowed.map(seconds => ({ label: `${seconds} s`, value: seconds })),
+  }] as MediaModel["rules"];
+}
+
 export function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
   const type = row.capability.startsWith("image.") ? "image"
     : row.capability.startsWith("video.") ? "video"
@@ -99,6 +123,7 @@ export function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
   if (!type) return null;
   const hint: StudioModelHint = STUDIO_MODEL_HINTS[row.model] ?? { label: row.model };
   const rowLabel = typeof row.label === "string" ? row.label.trim() : "";
+  const rules = studioAudioRules(row, hint);
   return {
     providerId: STUDIO_MEDIA_PROVIDER_ID,
     providerLabel: STUDIO_MEDIA_PROVIDER_LABEL,
@@ -106,6 +131,7 @@ export function toStudioMediaModel(row: CanvasModelRow): MediaModel | null {
     label: rowLabel || hint.label,
     type,
     supportsPrice: true,
+    ...(rules ? { rules } : {}),
     ...(hint.mode ? { mode: hint.mode } : {}),
     ...(type === "image" ? { imageRatios: hint.imageRatios ?? ["1:1", "9:16", "16:9"], imageSizes: hint.imageSizes ?? ["1K"] } : {}),
     ...(type === "video" ? {
