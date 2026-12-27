@@ -163,6 +163,21 @@ describe("canvas catalogue — Seedream 4.0 and Seedance 2.5", () => {
     ]);
   });
 
+  test("wan-animate-draft is a stunt-take row: one still, 9:16, 480p, the row's 1..5 s ladder", () => {
+    const row: CanvasModelRow = {
+      model: "wan-animate-draft", capability: "video.motion_transfer", provider_id: "comfyui", unit: "second",
+      cost_micros_per_unit: 6000, min_clip_seconds: 1, allowed_durations: [1, 2, 3, 4, 5], max_duration_s: 5,
+      label: "Wan 2.2 Animate (stunt take)",
+    };
+    const model = toStudioMediaModel(row)!;
+    expect(model.modelId).toBe("wan-animate-draft");
+    expect(model.type).toBe("video");
+    expect(model.mode).toEqual(["singleImage"]);
+    expect(model.durationResolutionMap).toEqual([
+      { duration: [1, 2, 3, 4, 5], resolution: ["480p"], ratio: ["9:16"] },
+    ]);
+  });
+
   test("the served row label wins and the hint is the fallback", () => {
     // A catalogue label edited in the DB reaches the picker with no fork rebuild.
     expect(toStudioMediaModel({ ...SEEDANCE, label: "Seedance 2.5 · canvas" })!.label).toBe("Seedance 2.5 · canvas");

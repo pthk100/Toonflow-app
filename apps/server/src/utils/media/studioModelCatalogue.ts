@@ -108,6 +108,18 @@ export const STUDIO_MODEL_HINTS: Record<string, StudioModelHint> = {
       options: [{ label: "XPLDV exploded view", value: "xpldv" }],
     }] as MediaModel["rules"],
   },
+  // Stunt take (video.motion_transfer, migration 0111): the node needs a character still AND a
+  // driving clip (mp4/webm/mov). The canvas render contract admits no video.motion_transfer
+  // capability and has no clip input, so the canvas_models row is seeded enabled = false and
+  // GET /v1/canvas/models never lists it; the hint carries the controls its studio row declares
+  // (a still reference, 9:16, 480p, the row's 1..5 s ladder) for the day the contract gains one.
+  "wan-animate-draft": {
+    label: "Wan 2.2 Animate (stunt take)",
+    mode: ["singleImage"],
+    imageRatios: ["9:16"],
+    videoResolutions: ["480p"],
+    videoRatios: ["9:16"],
+  },
   "chatterbox-turbo": { label: "Chatterbox Turbo (English TTS)" },
   "chatterbox-turbo-ref": { label: "Chatterbox Turbo (English TTS, reference)" },
   "ace-step-1.5-xl": { label: "ACE-Step 1.5 XL (music)", durationDefaultS: 30 },
