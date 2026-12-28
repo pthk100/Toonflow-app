@@ -245,6 +245,8 @@ export async function getAicsPrevisView(
 export interface PrevisEpisodePlanEntry {
   index: number;
   id: string;
+  /** The authored marker's title, when the script named its episodes. */
+  title?: string;
   shots: number;
   /** whole seconds, as the picker prints them */
   duration: number;
@@ -281,7 +283,8 @@ export async function getAicsEpisodePlan(directory: string, authorization: strin
     return [{ beatIds: candidate.beatIds.map(String), duration }];
   });
   const scenes = (contract.scenes ?? []) as Array<{ id?: string; location?: string }>;
-  const plan = planEpisodes(beats, shots, { targetSeconds, scenes });
+  const episodes = (contract.episodes ?? []) as Array<{ number?: number; title?: string; firstBeatId: string }>;
+  const plan = planEpisodes(beats, shots, { targetSeconds, scenes, episodes });
   return {
     schemaVersion: plan.schemaVersion,
     format: plan.format,
@@ -291,6 +294,7 @@ export async function getAicsEpisodePlan(directory: string, authorization: strin
     episodes: plan.episodes.map((entry) => ({
       index: entry.index,
       id: entry.id,
+      ...(entry.title ? { title: entry.title } : {}),
       shots: entry.shots,
       duration: Math.round(entry.duration),
       beats: entry.beats,

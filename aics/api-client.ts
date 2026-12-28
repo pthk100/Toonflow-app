@@ -211,6 +211,7 @@ export interface ScriptDocument {
   shots?: Array<{ id?: string; beatIds?: string[]; textSpan?: { start?: number; end?: number } }>;
   scenes?: Array<{ id?: string; heading?: string }>;
   entities?: Array<{ tag?: string; name?: string; kind?: string }>;
+  episodes?: Array<{ number?: number; title?: string; firstBeatId: string }>;
   [key: string]: unknown;
 }
 

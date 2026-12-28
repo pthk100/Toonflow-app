@@ -27,6 +27,12 @@ export interface PlanShot {
   duration: number;
 }
 
+export interface PlanEpisode {
+  number?: number;
+  title?: string;
+  firstBeatId: string;
+}
+
 export interface PlanOptions {
   targetSeconds?: number;
   flexSeconds?: number;
@@ -35,6 +41,8 @@ export interface PlanOptions {
   hardMaxSeconds?: number;
   graceSeconds?: number;
   scenes?: Array<{ id?: string; location?: string }>;
+  /** Authored episode boundaries from the source ("EPISODE 1: THE VECTOR"), when it declared them. */
+  episodes?: PlanEpisode[];
 }
 
 export interface PlannedEpisode {
@@ -48,6 +56,8 @@ export interface PlannedEpisode {
   duration: number;
   hook: string;
   cliffhanger: string;
+  /** The authored marker's title, when the script named its episodes. */
+  title?: string;
   cutReason: string;
   breakStrength: number;
   weakBreak: boolean;
@@ -108,6 +118,29 @@ function cutReason(beats: PlanBeat[], i: number): string {
   return "duration";
 }
 
+/**
+ * The episode boundaries the SOURCE declares ("EPISODE 1: THE VECTOR" → script.v1.episodes),
+ * resolved to beat indices. Returns null when there are none, which is the duration-cut path every
+ * unmarked script keeps. Mirrors the studio's `authoredCuts`: beats before the first marker stay
+ * with the first episode, a marker whose first beat is gone is skipped, and a marker that does not
+ * move forward is ignored — the first one wins.
+ */
+function authoredCuts(beats: PlanBeat[], episodes: PlanEpisode[] | undefined): Array<{ at: number; number: number; title: string }> | null {
+  if (!Array.isArray(episodes) || episodes.length === 0) return null;
+  const indexOf = new Map(beats.map((beat, index) => [beat.id, index]));
+  const cuts: Array<{ at: number; number: number; title: string }> = [];
+  for (const entry of episodes) {
+    if (!entry || typeof entry !== "object") continue;
+    const at = indexOf.get(entry.firstBeatId);
+    if (at === undefined) continue;
+    if (cuts.length && at <= cuts[cuts.length - 1]!.at) continue;
+    cuts.push({ at, number: Number.isInteger(entry.number) ? (entry.number as number) : cuts.length + 1, title: CLEAN(entry.title) });
+  }
+  if (!cuts.length) return null;
+  if (cuts[0]!.at > 0) cuts[0] = { ...cuts[0]!, at: 0 };
+  return cuts;
+}
+
 const firstLine = (slice: PlanBeat[]) => {
   const dialogue = slice.find((beat) => beat.kind === "dialogue" && CLEAN(beat.text));
   return CLEAN((dialogue || slice[0] || {}).text).slice(0, 140);
@@ -157,6 +190,61 @@ export function planEpisodes(beats: PlanBeat[], shots: PlanShot[], options: Plan
   const isTakeStart = (index: number) => index >= 0 && index < beats.length && takesByBeat.has(beats[index]!.id);
 
   const episodes: PlannedEpisode[] = [];
+
+  // A script that names its own episodes ("EPISODE 1: THE VECTOR") is cut where the writer cut it:
+  // those boundaries, those titles, no clock and no tail-folding — the studio's own path, mirrored.
+  const cuts = authoredCuts(beats, options.episodes);
+  if (cuts) {
+    for (const [index, cut] of cuts.entries()) {
+      const end = index + 1 < cuts.length ? cuts[index + 1]!.at : beats.length;
+      const slice = beats.slice(cut.at, end);
+      if (!slice.length) continue;
+      const seconds = slice.reduce((sum, beat) => sum + duration(beat), 0);
+      const cast: string[] = [];
+      const locations: string[] = [];
+      for (const beat of slice) {
+        if (beat.speakerTag) {
+          const tag = beat.speakerTag.replace(/^@/, "");
+          if (!cast.includes(tag)) cast.push(tag);
+        }
+        const location = beat.sceneId === undefined ? undefined : locationOf.get(beat.sceneId);
+        if (location && !locations.includes(location)) locations.push(location);
+      }
+      const hook = firstLine(slice);
+      const strength = breakStrength(beats, end);
+      episodes.push({
+        id: `E${String(episodes.length + 1).padStart(3, "0")}`,
+        index: episodes.length + 1,
+        sceneIds: sceneRange(slice),
+        firstBeat: slice[0]!.id,
+        lastBeat: slice[slice.length - 1]!.id,
+        beats: slice.length,
+        shots: slice.reduce((sum, beat) => sum + (takesByBeat.get(beat.id)?.length ?? 0), 0),
+        duration: seconds,
+        hook,
+        cliffhanger: lastLine(slice, hook),
+        cutReason: "episode_marker",
+        breakStrength: strength,
+        weakBreak: strength === 0,
+        overTarget: seconds - target,
+        ...(cut.title ? { title: cut.title } : {}),
+        cast,
+        locations,
+      });
+    }
+    return {
+      schemaVersion: "episode-plan.v1",
+      format: { aspect: "9:16", targetSeconds: target, minSeconds: min, maxSeconds: max },
+      episodes,
+      totals: {
+        episodes: episodes.length,
+        duration: episodes.reduce((sum, episode) => sum + episode.duration, 0),
+        beats: episodes.reduce((sum, episode) => sum + episode.beats, 0),
+        shots: episodes.reduce((sum, episode) => sum + episode.shots, 0),
+      },
+    };
+  }
+
   let start = 0;
   while (start < beats.length) {
     let reach = 0;
