@@ -5,6 +5,7 @@ import type { MediaGenerationRequest, MediaModel } from "@mymypanda/tools-scaffo
 import { AicsClient, type CanvasApproval, type CanvasQuote } from "../../../../../aics/api-client.ts";
 import { resolveSaasMode } from "../../../../../aics/saas.ts";
 import { currentSaasAuthorization, currentSaasWorkspaceId } from "../../../../../aics/request-context.ts";
+import { resolveAicsProject } from "./aicsCanvas";
 import { readReference } from "./generation";
 
 type CanvasReference = { mime: string; dataBase64: string };
@@ -114,8 +115,10 @@ export type NodeStudioPrice = {
 
 // The bytes are held server-side from quote to render: the provider only passes
 // the quote id and approval id, so a client cannot swap the reference bytes
-// between confirmation and rendering.
-const pendingQuotes = new Map<string, { canvas: CanvasBody; expires: number }>();
+// between confirmation and rendering. The bound studio project rides along for
+// the same reason: the studio appends that film's look style still to a
+// video.reference_to_video request at BOTH ends, so the quote's hash covers it.
+const pendingQuotes = new Map<string, { canvas: CanvasBody; expires: number; projectId?: string }>();
 
 function prunePending(now = Date.now()) {
   for (const [id, entry] of pendingQuotes) if (entry.expires <= now) pendingQuotes.delete(id);
@@ -128,11 +131,14 @@ export async function quoteAicsCanvas(
   authorization: string,
 ): Promise<NodeStudioPrice> {
   const canvas = await canvasRequest(directory, mediaType, request);
-  const quote: CanvasQuote = await clientFor(authorization).canvasQuote(canvas);
+  // The canvas holds no look — the studio does. Naming the bound project lets the studio append
+  // the film's style still to a reference_to_video request before the quote hash.
+  const { projectId } = await resolveAicsProject(directory, authorization);
+  const quote: CanvasQuote = await clientFor(authorization).canvasQuote(canvas, { projectId });
   const expires = new Date(quote.expiresAt).getTime();
   prunePending();
   if (pendingQuotes.size >= 500) pendingQuotes.delete(pendingQuotes.keys().next().value!);
-  pendingQuotes.set(quote.quoteId, { canvas, expires: Number.isFinite(expires) ? expires : Date.now() + 15 * 60_000 });
+  pendingQuotes.set(quote.quoteId, { canvas, expires: Number.isFinite(expires) ? expires : Date.now() + 15 * 60_000, projectId });
   // The studio's wire field is tokens (canvas_quotes.tokens); older builds said credits.
   const credits = quote.tokens ?? quote.credits ?? 0;
   return {
@@ -163,6 +169,7 @@ export async function renderAicsCanvas(
     quoteId: input.quoteId,
     approvalId: input.approvalId,
     request: pending.canvas,
+    ...(pending.projectId ? { projectId: pending.projectId } : {}),
   });
   if (!rendered.assetKey || !/^ws\/[0-9a-f-]{36}\//.test(rendered.assetKey) || rendered.assetKey.includes("..")) {
     throw new Error("AICS Studio: render did not return a tenant-scoped asset key");

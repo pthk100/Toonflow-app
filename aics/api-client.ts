@@ -300,9 +300,16 @@ export class AicsClient {
     );
   }
 
-  /** Price one canonical canvas request; returns the one-time confirm token. */
-  canvasQuote(request: unknown): Promise<CanvasQuote> {
-    return this.call<CanvasQuote>("POST", "/v1/canvas/quote", { request });
+  /**
+   * Price one canonical canvas request; returns the one-time confirm token. `projectId` names the
+   * studio project this canvas is bound to: the studio owns the film's look, so it appends the
+   * look's style still to a video.reference_to_video request before the hash — the quote covers it.
+   */
+  canvasQuote(request: unknown, options?: { projectId?: string }): Promise<CanvasQuote> {
+    return this.call<CanvasQuote>("POST", "/v1/canvas/quote", {
+      request,
+      ...(options?.projectId ? { projectId: options.projectId } : {}),
+    });
   }
 
   /** The studio's enabled canvas model catalogue (capability, unit, price). */
@@ -320,12 +327,17 @@ export class AicsClient {
     });
   }
 
-  /** Render an approved canvas request. The control plane is the only render gateway. */
+  /**
+   * Render an approved canvas request. The control plane is the only render gateway. `projectId`
+   * is the same one the quote named, so the studio appends the film's style still at both ends and
+   * the quote's hash still describes the bytes rendered.
+   */
   renderCanvas(input: {
     jobId: string;
     quoteId: string;
     approvalId: string;
     request: unknown;
+    projectId?: string;
   }): Promise<CanvasRenderResult> {
     return this.call<CanvasRenderResult>("POST", "/v1/canvas/render", input);
   }
